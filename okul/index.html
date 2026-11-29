@@ -60,6 +60,24 @@ nav{flex-wrap:wrap;justify-content:flex-end;gap:6px 18px}@media (max-width:1100p
 .bg-ac{position:relative}.bg-ac summary{list-style:none;cursor:pointer;color:#e5e9f2;font-weight:600;white-space:nowrap}.bg-ac summary::-webkit-details-marker{display:none}.bg-ac summary:hover,.bg-ac[open] summary{color:#e8a92a}.bg-ac>div{position:absolute;right:0;top:calc(100% + 12px);background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:8px;min-width:190px;display:flex;flex-direction:column;z-index:20}.bg-ac>div a{color:#14213d!important;padding:9px 12px;border-radius:8px;text-decoration:none;font-weight:600}.bg-ac>div a:hover{background:#fbf3df}
 nav{flex-wrap:nowrap!important;align-items:center}nav a{white-space:nowrap}
 </style>
+<style>/* K-1044 Okulun En Kültürlüleri */
+.ky{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ky .kart{padding:24px 24px 18px}
+.ky-ust{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.ky-ust h3{margin:0;white-space:nowrap}
+.ky-sec{display:flex;background:#f1ede3;border-radius:999px;padding:3px}.ky-sec button{border:0;background:none;cursor:pointer;font:inherit;white-space:nowrap;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--soluk)}.ky-sec button.on{background:var(--lacivert);color:#fff}
+.kursu{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin:6px 0 16px}
+.ks{text-align:center;border-radius:14px 14px 6px 6px;padding:12px 6px 10px;color:#fff;display:flex;flex-direction:column;justify-content:center}
+.ks .m{width:34px;height:34px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font:800 16px Poppins,sans-serif;color:#1a1300}
+.ks b{display:block;font:700 17px Poppins,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ks small{display:block;font-size:12.5px;opacity:.85;white-space:nowrap}.ks i{display:block;font-style:normal;font-weight:800;margin-top:4px}
+.ks1{background:linear-gradient(#1d2f57,#14213d);height:178px}.ks1 .m{background:#e8a92a}
+.ks2{background:linear-gradient(#2a3a5e,#1b2a4a);height:160px}.ks2 .m{background:#cfd6e2}
+.ks3{background:linear-gradient(#2a3a5e,#1b2a4a);height:150px}.ks3 .m{background:#d9a273}
+.ksr{display:flex;align-items:center;gap:12px;padding:9px 4px;border-top:1px solid var(--cizgi);font-size:15px}
+.ksr em{width:26px;font-style:normal;font-weight:700;color:var(--soluk)}.ksr b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ksr span{color:var(--soluk);font-size:13px;white-space:nowrap}.ksr strong{min-width:62px;text-align:right;color:var(--lacivert)}
+.ky-bos{padding:34px 10px;text-align:center;color:var(--soluk);font-size:15px}
+.ky-not{margin-top:14px;font-size:13px;color:var(--soluk)}
+@media (max-width:900px){.ky{grid-template-columns:1fr}}@media (max-width:520px){.ky-ust h3{font-size:17px}.ks b{font-size:15px}.kursu{gap:6px}}
+</style>
 </head>
 <body>
 <header class="ust"><div class="ust-ic">
@@ -85,6 +103,14 @@ nav{flex-wrap:nowrap!important;align-items:center}nav a{white-space:nowrap}
 <section class="bolum" id="haberler">
   <h2>Son Haberler</h2><div class="alt">Okulumuzdan haberler</div>
   <div data-haberler=""></div>
+</section>
+
+<section class="bolum" id="kulturlu">
+  <h2>Okulun En Kültürlüleri</h2><div class="alt">Atlas Bilgi Yarışması · sınıflar tahtada, öğrenciler telefonda yarışıyor</div>
+  <div class="ky">
+    <div class="kart"><div class="ky-ust"><h3>Okulun En Kültürlü Sınıfı</h3><div class="ky-sec"><button data-kyd="sinif|hafta" class="on">Bu hafta</button><button data-kyd="sinif|genel">Genel</button></div></div><div data-ky="sinif"><div class="ky-bos">Yükleniyor…</div></div><div class="ky-not">Her gün teneffüste tahtaya gelen soruyu sınıf birlikte cevaplar. Doğru +100, yanlış −50.</div></div>
+    <div class="kart"><div class="ky-ust"><h3>Okulun En Kültürlü Öğrencisi</h3><div class="ky-sec"><button data-kyd="ogrenci|hafta" class="on">Bu hafta</button><button data-kyd="ogrenci|genel">Genel</button></div></div><div data-ky="ogrenci"><div class="ky-bos">Yükleniyor…</div></div><div class="ky-not">Her akşam telefona gelen 2 soru, her soruya 10 saniye. Ad ve soyadın baş harfi gösterilir.</div></div>
+  </div>
 </section>
 
 <section class="bolum" id="videolar">
@@ -178,5 +204,6 @@ nav{flex-wrap:nowrap!important;align-items:center}nav a{white-space:nowrap}
 <script src="haberler.js?v=202611272150"></script>
 <script src="videolar.js?v=202611270600"></script>
 <script src="icerik.js?v=202611270700"></script>
+<script src="kulturlu.js?v=202611292230"></script>
 </body>
 </html>
