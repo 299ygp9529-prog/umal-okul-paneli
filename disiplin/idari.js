@@ -2475,6 +2475,7 @@ ${L.map((x, i) => { const teb = (DV.M.teb || {})[x.no] || {}, tb = Object.keys(t
     if (EV.sek === 'donem') return dsCiz();
     if (EV.sek === 'kayit') return kyCiz();
     if (EV.sek === 'zaman') return zcCiz();
+    if (EV.sek === 'meclis') return mcCiz();
     const S = evSiniflar(), bosOR = S.filter(s => !evOR(s)).length, adlar = ogretmenler().map(o => o.ad);
     kok.innerHTML = bas('Evraklar', 'Sınıf Rehberlik Listesi · ' + esc(EV.M.yil), '<button class="ikincil" data-evx="dosya">Dosyadan doldur</button><button class="ikincil" data-evx="excel">Excel</button><button class="ikincil" data-evx="yazdir">Yazdır</button><button class="birincil" data-evx="kaydet">Kaydet</button>') +
       evSekmeler() + `
@@ -2489,7 +2490,43 @@ ${L.map((x, i) => { const teb = (DV.M.teb || {})[x.no] || {}, tb = Object.keys(t
   }
 
   // ---- Evraklar sekmeleri
-  const evSekmeler = () => `<div class="id-adimlar">${[['rehber', 'Sınıf Rehberlik Listesi'], ['izin', 'İzin Belgesi'], ['faaliyet', 'Faaliyetli Öğrenci Belgesi'], ['gec', 'Geç Kalan Öğrenci Çizelgesi'], ['donem', 'Dönem Sonu İş ve İşlemleri'], ['kayit', 'Öğrenci Kayıt Dosyası'], ['zaman', 'Ders Zaman Çizelgesi']].map(([k, ad]) => `<button data-evsek="${k}" ${EV.sek === k ? 'class="secili" style="border-color:#ffd43b;color:#ffe580"' : ''}>${ikon('evrak', 18)}${ad}</button>`).join('')}</div>`;
+  const evSekmeler = () => `<div class="id-adimlar">${[['rehber', 'Sınıf Rehberlik Listesi'], ['izin', 'İzin Belgesi'], ['faaliyet', 'Faaliyetli Öğrenci Belgesi'], ['gec', 'Geç Kalan Öğrenci Çizelgesi'], ['donem', 'Dönem Sonu İş ve İşlemleri'], ['kayit', 'Öğrenci Kayıt Dosyası'], ['zaman', 'Ders Zaman Çizelgesi'], ['meclis', 'Okul Meclisi']].map(([k, ad]) => `<button data-evsek="${k}" ${EV.sek === k ? 'class="secili" style="border-color:#ffd43b;color:#ffe580"' : ''}>${ikon('evrak', 18)}${ad}</button>`).join('')}</div>`;
+  // ---- Okul Meclisi (29 Kasım 2026): başkan, 7 üye, Onur Kurulu 2. başkanı · sınıf, numara, ad, soyad, telefon
+  // Kayıt: umal_idari 'evrak:meclis:<yıl>' = { L: [{ g, sinif, no, ad, soyad, tel }] } · sınıf ve numara yazılınca ad/soyad okul listesinden gelir
+  const MC_GOREV = ['Okul Meclisi Başkanı', ...Array.from({ length: 7 }, (_, i) => `Okul Meclisi Üyesi`), 'Onur Kurulu 2. Başkanı'];
+  const MC = { V: null, yil: '' };
+  async function mcYukle() { MC.yil = egitimYili(); const v = await oku('evrak:meclis:' + MC.yil); MC.V = v && Array.isArray(v.L) ? v : { L: [] }; while (MC.V.L.length < MC_GOREV.length) MC.V.L.push({}); MC.V.L.forEach((r, i) => { r.g = MC_GOREV[i]; }); }
+  async function mcCiz() {
+    if (!MC.V || MC.yil !== egitimYili()) { kok.innerHTML = '<div class="soluk">Yükleniyor…</div>'; try { await mcYukle(); } catch (e) { kok.innerHTML = bas('Evraklar') + evSekmeler() + `<div class="kart">${kurulumHata(e)}</div>`; return; } }
+    const S = evSiniflar();
+    kok.innerHTML = bas('Evraklar', 'Okul Meclisi · ' + esc(MC.yil), '<button class="ikincil" data-mcx="excel">Excel</button><button class="ikincil" data-mcx="yazdir">Yazdır</button><button class="birincil" data-mcx="kaydet">Kaydet</button>') + evSekmeler() +
+      `<div class="kart id-not">Okul Meclisi başkanı, 7 üyesi ve Onur Kurulu 2. başkanı. <b>Sınıf ve numara</b> yazılınca ad ve soyad okul listesinden gelir; değiştirilebilir.</div>
+      <div class="kart"><div class="id-kaydir"><table class="id-liste" style="width:100%;min-width:760px"><thead><tr><th style="width:34px">#</th><th style="width:190px">Görev</th><th style="width:96px">Sınıf</th><th style="width:84px">Numara</th><th>Adı</th><th>Soyadı</th><th style="width:150px">Telefon</th></tr></thead><tbody>
+      ${MC.V.L.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td><b style="${i === 0 || i === 8 ? 'color:#ffd43b' : ''}">${esc(r.g)}</b></td>
+        <td><input data-mc="${i}|sinif" list="mcSinif" value="${esc(r.sinif || '')}" placeholder="Sınıf" style="width:100%"></td>
+        <td><input data-mc="${i}|no" inputmode="numeric" value="${esc(r.no || '')}" style="width:100%"></td>
+        <td><input data-mc="${i}|ad" value="${esc(r.ad || '')}" style="width:100%"></td>
+        <td><input data-mc="${i}|soyad" value="${esc(r.soyad || '')}" style="width:100%"></td>
+        <td><input data-mc="${i}|tel" type="tel" inputmode="tel" value="${esc(r.tel || '')}" placeholder="05xx xxx xx xx" style="width:100%"></td></tr>`).join('')}
+      </tbody></table></div><datalist id="mcSinif">${S.map(x => `<option value="${esc(x)}">`).join('')}</datalist><div id="idBilgi" class="id-bilgi"></div></div>`;
+  }
+  function mcGirdi(ev) {
+    const t = ev.target, [i, k] = t.dataset.mc.split('|'), r = MC.V.L[+i]; if (!r) return; r[k] = t.value.trim(); EV.degisti = true;
+    if (k === 'sinif' || k === 'no') { const o = OGR.find(x => norm(x.sinif) === norm(r.sinif || '') && String(x.no) === String(+r.no)); if (o) {
+      const p = C.baslik(o.ad).split(/\s+/); r.soyad = p.length > 1 ? p.pop().toLocaleUpperCase('tr') : ''; r.ad = p.join(' ');
+      const tr_ = t.closest('tr'); tr_.querySelector(`[data-mc="${i}|ad"]`).value = r.ad; tr_.querySelector(`[data-mc="${i}|soyad"]`).value = r.soyad; } }
+  }
+  function mcBelge() {
+    return dyBelgeKabuk('Okul Meclisi', `<section class="sy">${dyUst()}<h1>OKUL MECLİSİ VE ONUR KURULU ÖĞRENCİ TEMSİLCİLERİ</h1>
+      <table><thead><tr><th style="width:8mm">#</th><th style="width:45mm">Görev</th><th style="width:16mm">Sınıf</th><th style="width:16mm">No</th><th>Adı</th><th>Soyadı</th><th style="width:32mm">Telefon</th></tr></thead><tbody>
+      ${MC.V.L.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td><b>${esc(r.g)}</b></td><td style="text-align:center">${esc(r.sinif || '')}</td><td style="text-align:center">${esc(r.no || '')}</td><td>${esc(r.ad || '')}</td><td>${esc(r.soyad || '')}</td><td>${esc(r.tel || '')}</td></tr>`).join('')}</tbody></table>
+      <div class="imz"><div></div><div>${esc(MUDUR)}<br>Okul Müdürü</div></div></section>`, false);
+  }
+  async function mcTik(x) {
+    if (x === 'kaydet') { try { await yaz('evrak:meclis:' + MC.yil, MC.V); EV.degisti = false; bilgi('Kaydedildi.', 'yesil'); } catch (e) { bilgi('Kaydedilemedi: ' + C.hataYaz(e), 'kirmizi'); } return; }
+    if (x === 'yazdir') { C.belgeOnizle(mcBelge(), 'Okul Meclisi', false); return; }
+    if (x === 'excel') { indir('Okul Meclisi ' + MC.yil, [['Görev', 'Sınıf', 'Numara', 'Adı', 'Soyadı', 'Telefon'], ...MC.V.L.map(r => [r.g, r.sinif || '', r.no || '', r.ad || '', r.soyad || '', r.tel || ''])]); return; }
+  }
   // ---- İzin Belgesi (Veli Beyanıdır) · okulun basılı formunun aynısı; öğrenci seçilirse şube, numara ve ad doldurulur
   function izCiz() {
     const S = evSiniflar(), L = OGR.filter(o => o.sinif === EV.izSinif).sort((a, b) => (+a.no) - (+b.no));
@@ -2829,6 +2866,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
 </style></head><body>${Array.from({ length: sayfa }, (_, i) => tek(i)).join('')}</body></html>`;
   }
   function evGirdi(ev) { const d = ev.target.dataset;
+    if (d.mc) return mcGirdi(ev);
     if (d.zc || d.zcten) { const t = ev.target, V = ZC.V; if (d.zcten) { V.ozel = V.ozel || {}; if (t.value === '') delete V.ozel[d.zcten]; else V.ozel[d.zcten] = Math.max(0, +t.value); }
       else V[d.zc] = t.type === 'number' ? Math.max(0, Math.min(d.zc === 'sayi' ? 12 : 600, +t.value || 0)) : t.value; EV.degisti = true;
       if (['sayi', 'ogleSonra', 'dyk'].includes(d.zc)) { zcCiz(); return; } zcOnizle(); return; }
@@ -2866,6 +2904,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
   }
   async function evTik(ev) {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.mcx) return mcTik(d.mcx);
     if (d.evsek) { if (EV.sek === 'rehber' && EV.degisti && !await onayla('Kaydedilmemiş değişiklikler var. Yine de geçilsin mi?')) return; EV.sek = d.evsek; evCiz(); return; }
     if (d.izsinif != null) { EV.izSinif = d.izsinif; EV.izNo = ''; izCiz(); return; }
     if (d.izno) { EV.izNo = d.izno; izCiz(); return; }
