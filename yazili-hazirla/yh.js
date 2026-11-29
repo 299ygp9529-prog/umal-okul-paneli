@@ -260,6 +260,7 @@ body.yh-acik #pencere{z-index:70}
 .yh-kart h4{margin:0 0 8px;font-size:13px}
 .yh-satir{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:12px;color:#cfe3ff;flex-wrap:wrap}
 .yh-satir>label{min-width:78px;color:var(--soluk)}
+.yh-kok{flex:none;width:34px;height:30px;border-radius:8px;border:1px solid var(--cizgi,#2a3d5c);background:transparent;color:#bff9ff;font:700 17px Arial,sans-serif;cursor:pointer}.yh-kok:hover{border-color:#22e8ff;background:rgba(34,232,255,.08)}
 .yh-satir input[type=number]{width:58px}
 .yh-satir input,.yh-satir select,.yh-satir textarea{background:#0b1626;border:1px solid var(--cizgi);color:#fff;border-radius:7px;padding:5px 7px;font-family:inherit;font-size:12.5px}
 .yh-satir textarea{width:100%;min-height:54px;resize:vertical}
@@ -429,18 +430,41 @@ body.yh-acik #pencere{z-index:70}
   }
 
   // ------------------------------------------------------------------ şekiller (SVG)
+  const KOK_ALAN = ['a', 'b', 'c', 'aA', 'aB', 'aC', 'ust', 'yan', 'r', 'et'];   // √ düğmesi olan şekil alanları
   const SEKIL_TURLERI = [['ucgen', 'Üçgen'], ['dik', 'Dik üçgen'], ['aci', 'Açı'], ['dortgen', 'Dörtgen'], ['cember', 'Çember'], ['koordinat', 'Koordinat düzlemi'], ['sayi', 'Sayı doğrusu']];
   function sekilVarsayilan(t) {
     return ({ ucgen: { t, k: 'A,B,C', a: '', b: '', c: '', aA: '', aB: '', aC: '' }, dik: { t, k: 'A,B,C', a: '', b: '', c: '', aA: '', aC: '' },
       aci: { t, k: 'A,O,B', olcu: 50, et: 'x' }, dortgen: { t, tip: 'dikdortgen', k: 'A,B,C,D', ust: '', yan: '' },
       cember: { t, m: 'O', r: 'r', kiris: false }, koordinat: { t, n: 5, noktalar: 'A(2,3), B(-3,1)', dogru: '' }, sayi: { t, bas: -5, son: 5, noktalar: '' } })[t];
   }
+  // 29 Kasım 2026: şekil etiketlerinde kök — "√5", "2√13", "√(x+1)" gerçek kök işaretiyle (üst çizgi kök içini örter). Genişlik tarayıcıda ölçülür.
+  const kokOlc = (() => { let c = null; return (t, fz) => { try { c = c || document.createElement('canvas').getContext('2d'); c.font = `${fz}px Arial, Helvetica, sans-serif`; return c.measureText(t).width; } catch (e) { return t.length * fz * 0.56; } }; })();
+  function kokluYazi(x, y, s, fz, an, ink) {
+    const P = [], re = /√(?:\(([^()]*)\)|([0-9A-Za-zçğıöşüÇĞİÖŞÜ.,πα-ω]+))/g; let i = 0, m;
+    while ((m = re.exec(s))) { if (m.index > i) P.push({ t: s.slice(i, m.index) }); P.push({ t: m[1] !== undefined ? m[1] : m[2], k: true }); i = re.lastIndex; }
+    if (i < s.length) P.push({ t: s.slice(i) });
+    const kw = fz * 0.56, bos = fz * 0.05, son = fz * 0.06;   // kök işaretinin eni, içe boşluk, çizginin taşması
+    P.forEach(p => { p.w = kokOlc(p.t, fz) + (p.k ? kw + bos + son : 0); });
+    const W = P.reduce((t, p) => t + p.w, 0); let cx = an === 'start' ? x : an === 'end' ? x - W : x - W / 2;
+    const ust = y - fz * 0.5, alt = y + fz * 0.4, sw = Math.max(1.2, fz * 0.06), T = (v, t) => `<text x="${v.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fz.toFixed(1)}" dominant-baseline="middle" style="font-family:Arial,Helvetica,sans-serif" fill="${ink}">${esc(t)}</text>`;
+    let g = '';
+    for (const p of P) {
+      if (!p.k) { g += T(cx, p.t); cx += p.w; continue; }
+      const x0 = cx, xk = x0 + kw, xs = x0 + p.w;
+      g += `<path d="M${(x0 + fz * 0.02).toFixed(1)} ${(y + fz * 0.06).toFixed(1)} L${(x0 + fz * 0.13).toFixed(1)} ${(y - fz * 0.01).toFixed(1)}" stroke="${ink}" stroke-width="${(sw * 0.8).toFixed(2)}" stroke-linecap="round" fill="none"/>`
+        + `<path d="M${(x0 + fz * 0.13).toFixed(1)} ${(y - fz * 0.01).toFixed(1)} L${(x0 + fz * 0.29).toFixed(1)} ${alt.toFixed(1)}" stroke="${ink}" stroke-width="${(sw * 1.7).toFixed(2)}" stroke-linecap="round" fill="none"/>`
+        + `<path d="M${(x0 + fz * 0.29).toFixed(1)} ${alt.toFixed(1)} L${(xk - fz * 0.02).toFixed(1)} ${ust.toFixed(1)} L${xs.toFixed(1)} ${ust.toFixed(1)}" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
+        + T(xk + bos, p.t);
+      cx = xs;
+    }
+    return g;
+  }
   function sekilSVG(o) {
     const W = 320, H = 220, ink = '#111', f = "font-family:Arial,Helvetica,sans-serif";
-    const yz = (x, y, s, b, an) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${((b || 15) * 1.45).toFixed(1)}" text-anchor="${an || 'middle'}" dominant-baseline="middle" style="${f}" fill="${ink}">${esc(s)}</text>`;
+    const yz = (x, y, s, b, an) => /√/.test(String(s || '')) ? kokluYazi(x, y, String(s), (b || 15) * 1.45, an || 'middle', ink) : `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${((b || 15) * 1.45).toFixed(1)}" text-anchor="${an || 'middle'}" dominant-baseline="middle" style="${f}" fill="${ink}">${esc(s)}</text>`;
     const cz = (a, b2, w, d) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b2[0].toFixed(1)}" y2="${b2[1].toFixed(1)}" stroke="${ink}" stroke-width="${(w || 1.8) * 1.35}"${d ? ' stroke-dasharray="5 4"' : ''}/>`;
     const dis = (P, mer, d) => { const vx = P[0] - mer[0], vy = P[1] - mer[1], l = Math.hypot(vx, vy) || 1; return [P[0] + vx / l * d, P[1] + vy / l * d]; };
-    const kenarEt = (P, Q, mer, s) => { if (!s) return ''; const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], nx = -(Q[1] - P[1]), ny = Q[0] - P[0], l = Math.hypot(nx, ny) || 1; let ux = nx / l, uy = ny / l; if ((m[0] - mer[0]) * ux + (m[1] - mer[1]) * uy < 0) { ux = -ux; uy = -uy; } return yz(m[0] + ux * 19, m[1] + uy * 19, s, 14); };
+    const kenarEt = (P, Q, mer, s) => { if (!s) return ''; const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], nx = -(Q[1] - P[1]), ny = Q[0] - P[0], l = Math.hypot(nx, ny) || 1; let ux = nx / l, uy = ny / l; if ((m[0] - mer[0]) * ux + (m[1] - mer[1]) * uy < 0) { ux = -ux; uy = -uy; } const d = 19 + (/√/.test(String(s)) ? Math.max(0, (kokOlc(String(s).replace(/[√()]/g, ''), 20.3) + 13 * (String(s).split('√').length - 1)) / 2 - 6) * Math.abs(ux) : 0); return yz(m[0] + ux * d, m[1] + uy * d, s, 14); };   // köklü etiket genişse kenardan biraz uzaklaşır
     const aciYay = (V, P, Q, s, r) => { if (!s) return ''; r = r || 26; const a1 = Math.atan2(P[1] - V[1], P[0] - V[0]), a2 = Math.atan2(Q[1] - V[1], Q[0] - V[0]); let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
       const p1 = [V[0] + r * Math.cos(a1), V[1] + r * Math.sin(a1)], p2 = [V[0] + r * Math.cos(a1 + d), V[1] + r * Math.sin(a1 + d)], am = a1 + d / 2;
       return `<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" fill="none" stroke="${ink}" stroke-width="1.8"/>` + yz(V[0] + (r + 16) * Math.cos(am), V[1] + (r + 16) * Math.sin(am), s, 13); };
@@ -1409,7 +1433,7 @@ body.yh-acik #pencere{z-index:70}
         m.querySelector('.yh-modal-ic').innerHTML = `<h2>${fig ? 'Şekli düzenle' : 'Şekil ekle'}</h2>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${SEKIL_TURLERI.map(([t, a]) => `<button class="yh-cip ${o.t === t ? 'on' : ''}" data-t="${t}">${esc(a)}</button>`).join('')}</div>
           <div class="yh-izgara2"><div>${o.t === 'dortgen' ? `<div class="yh-satir"><label>Çeşit</label><select data-a="tip">${[['dikdortgen', 'Dikdörtgen'], ['kare', 'Kare'], ['paralel', 'Paralelkenar'], ['yamuk', 'Yamuk']].map(([v, a]) => `<option value="${v}" ${o.tip === v ? 'selected' : ''}>${a}</option>`).join('')}</select></div>` : ''}
-            ${(alanlar[o.t] || []).map(([a, et]) => `<div class="yh-satir"><label>${esc(et)}</label><input data-a="${a}" value="${esc(o[a] ?? '')}" style="flex:1;min-width:0"></div>`).join('')}
+            ${(alanlar[o.t] || []).map(([a, et]) => `<div class="yh-satir"><label>${esc(et)}</label><input data-a="${a}" value="${esc(o[a] ?? '')}" style="flex:1;min-width:0">${KOK_ALAN.includes(a) ? `<button type="button" class="yh-kok" data-kok="${a}" title="Kök ekle: √5, 2√3, √(x+1)">√</button>` : ''}</div>`).join('')}
             ${o.t === 'cember' ? `<div class="yh-satir"><label></label><label style="min-width:0;display:flex;gap:6px;align-items:center;color:#cfe3ff"><input type="checkbox" data-a="kiris" ${o.kiris ? 'checked' : ''}> Kiriş çiz</label></div>` : ''}
             <div class="yh-not">Boş bıraktığınız etiketler çizilmez. Şekil kâğıtta istediğiniz boyutta, sağda ya da ortada durabilir.</div></div>
             <div class="yh-on"><img id="sOn" alt=""></div></div>
@@ -1417,6 +1441,8 @@ body.yh-acik #pencere{z-index:70}
         const on = () => { m.querySelector('#sOn').src = svgUri(sekilSVG(o)); }; on();
         m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { o = sekilVarsayilan(b.dataset.t); ciz(); });
         m.querySelectorAll('[data-a]').forEach(i => { i.oninput = i.onchange = () => { o[i.dataset.a] = i.type === 'checkbox' ? i.checked : i.value; on(); }; });
+        m.querySelectorAll('[data-kok]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { const i = m.querySelector(`input[data-a="${b.dataset.kok}"]`); if (!i) return; const a = i.selectionStart ?? i.value.length, z = i.selectionEnd ?? a, sec = i.value.slice(a, z);
+          i.value = i.value.slice(0, a) + (sec ? `√(${sec})` : '√') + i.value.slice(z); const yer = a + (sec ? sec.length + 3 : 1); i.focus(); try { i.setSelectionRange(yer, yer); } catch (e) {} o[i.dataset.a] = i.value; on(); }; });   // 29 Kasım 2026: kök düğmesi (seçili yazı varsa kökün içine alır)
         m.querySelector('[data-v]').onclick = k;
         m.querySelector('[data-ok]').onclick = () => { k(); const src = svgUri(sekilSVG(o));
           if (fig) { fig.dataset.sekil = JSON.stringify(o); fig.querySelector('img').src = src; degisti(false); setTimeout(diz, 60); }
