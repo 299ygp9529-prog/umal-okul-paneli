@@ -1412,17 +1412,18 @@
     const f = PL.form;
     if (f.rh) return `<div class="pl-form"><b style="font-size:15px">${esc(f.ders)}</b><span class="et-rh" style="margin-left:6px">${RHAD()}</span>
       <label>Gün</label><div class="pl-cip">${GUN.map((g, i) => `<button type="button" class="${f.g === i ? 'secili' : ''}" data-pfg="${i}">${g.slice(0, 3)}</button>`).join('')}</div>
-      <label>Süre</label><div class="pl-cip">${[10, 15, 20, 30, 45, 60, 90, 120].map(d => `<button type="button" class="${f.dk === d ? 'secili' : ''}" data-pfs="${d}">${sure(d)}</button>`).join('')}</div>
+      <label>Süre</label><div class="pl-cip">${[10, 15, 20, 30, 45, 60, 90, 120].map(d => `<button type="button" class="${f.dk === d ? 'secili' : ''}" data-pfs="${d}">${sure(d)}</button>`).join('')}<span class="pl-dk"><input type="number" id="plDk" min="5" max="600" step="5" inputmode="numeric" value="${[10, 15, 20, 30, 45, 60, 90, 120].includes(f.dk) ? '' : (f.dk || '')}" placeholder="başka" aria-label="Süre, dakika">dk</span></div>
       <div class="dg"><button type="button" class="ikincil" data-pfvaz="1">Vazgeç</button><button type="button" class="birincil" data-pfekle="1">Kaydet</button></div></div>`;
     return `<div class="pl-form"><label>Ders / çalışma</label><div class="pl-cip">${plDersler().map(d => `<button type="button" class="${f.ders === d ? 'secili' : ''}" data-pfd="${esc(d)}">${esc(d)}</button>`).join('')}</div>
       <label for="plKonu">Konu (isteğe bağlı)</label><input type="text" id="plKonu" maxlength="80" value="${esc(f.konu || '')}" placeholder="ör. Türev">
       <div class="pl-iki"><div><label for="plSoru">Soru adedi</label><input type="number" id="plSoru" min="0" max="999" inputmode="numeric" value="${f.soru || ''}" placeholder="ör. 40"></div><div><label for="plKaynak">Kaynak</label><input type="text" id="plKaynak" maxlength="40" value="${esc(f.kaynak || '')}" placeholder="kitap / yayın"></div></div>
-      <label>Süre</label><div class="pl-cip">${[15, 30, 45, 60, 90, 120].map(d => `<button type="button" class="${f.dk === d ? 'secili' : ''}" data-pfs="${d}">${sure(d)}</button>`).join('')}</div>
+      <label>Süre</label><div class="pl-cip">${[15, 30, 45, 60, 90, 120].map(d => `<button type="button" class="${f.dk === d ? 'secili' : ''}" data-pfs="${d}">${sure(d)}</button>`).join('')}<span class="pl-dk"><input type="number" id="plDk" min="5" max="600" step="5" inputmode="numeric" value="${[15, 30, 45, 60, 90, 120].includes(f.dk) ? '' : (f.dk || '')}" placeholder="başka" aria-label="Süre, dakika">dk</span></div>
       <div class="dg"><button type="button" class="ikincil" data-pfvaz="1">Vazgeç</button><button type="button" class="birincil" data-pfekle="1" ${f.ders ? '' : 'disabled'}>${f.id ? 'Kaydet' : 'Ekle'}</button></div></div>`;
   }
   $('#s-plan').addEventListener('input', ev => {
     if (ev.target.id === 'plDegNot') { PL.deg = PL.deg || {}; PL.deg.not = ev.target.value; return; }
-    if (!PL.form) return; if (ev.target.id === 'plKonu') PL.form.konu = ev.target.value; else if (ev.target.id === 'plSoru') PL.form.soru = Math.max(0, Math.min(999, parseInt(ev.target.value, 10) || 0)); else if (ev.target.id === 'plKaynak') PL.form.kaynak = ev.target.value; });
+    if (!PL.form) return; if (ev.target.id === 'plKonu') PL.form.konu = ev.target.value; else if (ev.target.id === 'plSoru') PL.form.soru = Math.max(0, Math.min(999, parseInt(ev.target.value, 10) || 0)); else if (ev.target.id === 'plKaynak') PL.form.kaynak = ev.target.value;
+    else if (ev.target.id === 'plDk') { const v = parseInt(ev.target.value, 10); if (v >= 1) { PL.form.dk = Math.max(5, Math.min(600, v)); ev.target.closest('.pl-cip').querySelectorAll('[data-pfs]').forEach(x => x.classList.toggle('secili', +x.dataset.pfs === v)); } } });   // öğrenci önerisi: kendi dakikası
   $('#s-plan').addEventListener('click', ev => {
     const t = ev.target, b = t.closest('button'), hk = PL.hafta && iso(PL.hafta), y = () => { const sy = window.scrollY; plCiz(); window.scrollTo(0, sy); };
     if (!b) { const r = t.closest('[data-pac]'); if (r && PL.veri) { PL.acik = PL.acik === r.dataset.pac ? null : r.dataset.pac; PL.form = null; y(); } return; }
