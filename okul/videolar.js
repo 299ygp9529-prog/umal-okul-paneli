@@ -4,7 +4,8 @@
 (function () {
   var URL_ = 'https://ceqdghykweubeaokwadt.supabase.co', ANAHTAR = 'sb_publishable_YCctPAToPYgrvfeieRumPw_4SNsfaEZ';
   // Sitede kalıcı duran videolar (dosya okulun kendi sitesinde). Adresler okul/ klasörüne göredir.
-  var SABIT = [{ baslik: 'Okulun Hafızası', aciklama: 'Atlas kendini anlatıyor', dosya: 'haber/atlas-klip.mp4?v=1', kapak: 'haber/atlas-yayinda.jpg', sure: '2:01' }];
+  var SABIT = [{ baslik: 'Atlas Gel!', aciklama: 'Atlas\'ın yeni şarkısı: Atlasdaş, bilgi yarışması, okulun sitesi, okulun kitapları ve satranç şampiyonası', dosya: 'haber/atlas-gel.mp4?v=1', kapak: 'haber/atlas-gel.jpg', sure: '3:50' },   // 29 Kasım 2026
+    { baslik: 'Okulun Hafızası', aciklama: 'Atlas kendini anlatıyor', dosya: 'haber/atlas-klip.mp4?v=1', kapak: 'haber/atlas-yayinda.jpg', sure: '2:01' }];
   var CSS = '.vd{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}' +
     '.vd button{all:unset;box-sizing:border-box;display:block;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px rgba(15,26,48,.08);cursor:pointer;color:#1f2937;transition:transform .2s,box-shadow .2s}' +
     '.vd button:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,26,48,.14)}.vd button:focus-visible{outline:3px solid #e8a92a;outline-offset:3px}' +
