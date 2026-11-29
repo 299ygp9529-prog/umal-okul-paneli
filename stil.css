@@ -3275,3 +3275,5 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
   #yenileDug { box-shadow: inset 0 0 0 1px rgba(255,255,255,.95), 0 0 8px rgba(40,130,255,.28), 0 2px 6px rgba(20,110,255,.18), inset 0 -2px 6px rgba(80,130,210,.35); }
   #yenileDug.yd-yeni { box-shadow: inset 0 0 0 2px #ffd43b, 0 0 8px rgba(255,212,59,.45); }
 }
+/* 29 Kasım 2026 (Ahmet Fehmi Çam): masaüstü yan panelde en üstteki okul logosu, saat ve tarih gösterilmez; menüye yer açılır (öğeler sayfada kalır, yalnız gizlidir) */
+@media (min-width: 761px) { .yan > .logo3d, .yan > #saatKutu { display: none !important; } .yan #menu { flex: 1 1 auto; } }
