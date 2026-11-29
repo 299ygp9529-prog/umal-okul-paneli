@@ -3277,3 +3277,6 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 }
 /* 29 Kasım 2026 (Ahmet Fehmi Çam): masaüstü yan panelde en üstteki okul logosu, saat ve tarih gösterilmez; menüye yer açılır (öğeler sayfada kalır, yalnız gizlidir) */
 @media (min-width: 761px) { .yan > .logo3d, .yan > #saatKutu { display: none !important; } .yan #menu { flex: 1 1 auto; } }
+/* 29 Kasım 2026: Kendi kaydolanlar — dar kartta Tanıyorum / Erişimi kaldır dışarı taşmasın; sığmazsa yazının altına iner */
+.er-satir:has(.oto-dug) { flex-wrap: wrap; } .er-satir:has(.oto-dug) > div { flex: 1 1 200px; min-width: 0; } .er-satir small { overflow-wrap: anywhere; }
+.oto-dug { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; } .oto-dug button { white-space: nowrap; }
