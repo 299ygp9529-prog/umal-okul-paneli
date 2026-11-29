@@ -3280,3 +3280,5 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 /* 29 Kasım 2026: Kendi kaydolanlar — dar kartta Tanıyorum / Erişimi kaldır dışarı taşmasın; sığmazsa yazının altına iner */
 .er-satir:has(.oto-dug) { flex-wrap: wrap; } .er-satir:has(.oto-dug) > div { flex: 1 1 200px; min-width: 0; } .er-satir small { overflow-wrap: anywhere; }
 .oto-dug { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; } .oto-dug button { white-space: nowrap; }
+/* 29 Kasım 2026: Öğretmenler — "Kendi kaydolanlar" kutusu varken Kullanıcı ekle ile yan yana eşit en ve boy; zümre listesi alt satırda tam genişlik (önceden 400 px sütuna sıkışıp adlar kesiliyordu) */
+@media (min-width: 761px) { .og-izgara:has(> .er-liste) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } .og-izgara:has(> .er-liste) > .og-zum { grid-column: 1 / -1; } .og-izgara:has(> .er-liste) > .kart { margin-top: 0; margin-bottom: 0; } }
