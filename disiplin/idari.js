@@ -1010,7 +1010,7 @@ p{margin:2mm 0;line-height:1.45}.k{font-size:9pt}.sayfa{page-break-after:always}
     const y = V.yazi, g = (x && x.gundem) || zmDonemGundem(V, ZM.don);
     const kat = Z ? [...Z.O, ...((x && x.ek) || [])] : [], yok = new Set((x && x.yok) || []);
     const alan = (k, ad, ek = '') => `<label>${ad}<input data-zm="${k}" value="${esc((x || {})[k] || '')}" ${ek}></label>`;
-    kok.innerHTML = bas('Zümre Tutanakları', `${esc(ZM.yil)} · Zümre öğretmenler kurulu toplantı tutanakları`, '<button class="ikincil" data-zmx="bos">Boş yazdır</button><button class="ikincil" data-zmx="kaydet">Kaydet</button><button class="birincil" data-zmx="yazdir">Yazdır</button>') +
+    kok.innerHTML = bas('Zümre Tutanakları', `${esc(ZM.yil)} · Zümre öğretmenler kurulu toplantı tutanakları`, '<button class="ikincil" data-zmx="sinifata">Zümreye sınıf ata</button><button class="ikincil" data-zmx="bos">Boş yazdır</button><button class="ikincil" data-zmx="kaydet">Kaydet</button><button class="birincil" data-zmx="yazdir">Yazdır</button>') +
       `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 12px">${ZM_DONEM.map(([k, ad, alt]) => `<button data-zmdon="${k}" class="kart" style="text-align:left;margin:0;cursor:pointer;${ZM.don === k ? 'border-color:#ffd43b;background:rgba(255,212,59,.08)' : ''}"><b style="display:block;font-size:15px;${ZM.don === k ? 'color:#ffe580' : ''}">${ad}</b><span class="soluk kucuk">${alt} · ${sayi(k)} / ${L.length} zümre hazır${(ZM.V[k] || {}).yazi ? ' · MEB yazısı yüklü' : ''}</span></button>`).join('')}</div>
       <div class="kart"><span class="id-et" style="margin-top:0">MEB resmî yazısı · ${d[1]}</span>
         ${y ? `<div style="margin:4px 0 8px"><b>${esc(y.ad)}</b> <span class="soluk kucuk">· ${esc(tGos(y.tarih))} yüklendi · gündem bu yazıdan alındı</span></div>` : '<div class="soluk kucuk" style="margin:4px 0 8px">Henüz yazı yüklenmedi; gündem için okulun hazır maddeleri kullanılıyor. MEB yazısı yayımlanınca buraya yükleyin (PDF, Word ya da metin); gündem maddeleri yazıdan çıkarılır, onayınızla bu dönemin bütün zümrelerine uygulanır.</div>'}
@@ -1080,8 +1080,266 @@ table.i tr,li,p{break-inside:avoid}.sat i{display:block;height:7.5mm;border-bott
 </style></head><body>${zler.map(tek).join('')}</body></html>`;
   }
   const BUYUK = s => String(s || '').toLocaleUpperCase(tr);
+  // ---- Zümre kapı kartları (29 Kasım 2026): derse özel çizim arka planda (antet gibi), önde büyük derslik ve zümre adı. A4 dikey.
+  const ZK = {
+    'Coğrafya': { r: ['#0b4f6c', '#1a8fb0', '#7fd3c8'], v: () => {
+      let g = '';
+      g += `<g transform="translate(0 110)">`;
+      // kontur çizgileri (topografya)
+      for (let i = 0; i < 9; i++) g += `<path d="M-20 ${300 + i * 14} C 120 ${250 + i * 16}, 240 ${330 + i * 10}, 380 ${280 + i * 14} S 560 ${250 + i * 12}, 640 ${290 + i * 14}" fill="none" stroke="#ffffff" stroke-opacity="${0.10 + i * 0.015}" stroke-width="2"/>`;
+      // dağlar
+      g += `<path d="M0 420 L0 330 L90 240 L140 285 L215 175 L300 300 L340 262 L420 330 L470 290 L600 360 L600 420Z" fill="#0d3b4f"/>
+        <path d="M215 175 L248 222 L232 216 L222 232 L204 214 L190 222Z" fill="#e8f6f5"/><path d="M90 240 L112 262 L98 258 L88 270 L78 255Z" fill="#e8f6f5"/>
+        <path d="M0 420 L0 372 L120 312 L210 352 L330 300 L460 356 L600 318 L600 420Z" fill="#0a2e3e"/>`;
+      // dünya
+      g += `<g transform="translate(420 150)"><circle r="104" fill="#0e6f8f"/><circle r="104" fill="url(#zkKure)"/>
+        <path d="M-62 -66c18 6 30 -6 46 2s8 26 26 30 30 -10 40 4-6 30 -26 34-20 22-42 14-14-30-34-34-28 -6-30 -24 8-32 20-26z" fill="#7fd3a4"/>
+        <path d="M8 34c16-6 34 4 44 18s-4 34-22 38-34-8-36-24 2-26 14-32z" fill="#7fd3a4"/><path d="M-92 18c10-4 22 4 24 14s-8 20-18 18-14-26-6-32z" fill="#7fd3a4"/>
+        <g fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6"><ellipse rx="104" ry="36"/><ellipse rx="104" ry="72"/><line x1="-104" x2="104"/><ellipse rx="40" ry="104"/><ellipse rx="78" ry="104"/><line y1="-104" y2="104"/></g>
+        <circle r="104" fill="none" stroke="#ffffff" stroke-width="3"/></g>`;
+      // yörünge halkası + uydu noktası
+      g += `<ellipse cx="420" cy="150" rx="150" ry="40" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-dasharray="3 9" transform="rotate(-18 420 150)"/>`;
+      // pusula gülü
+      g += `<g transform="translate(120 120)"><circle r="62" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".6" stroke-width="2"/><circle r="48" fill="none" stroke="#ffffff" stroke-opacity=".35"/>
+        <path d="M0 -58 L10 -10 L0 0 L-10 -10Z" fill="#ffd166"/><path d="M0 58 L10 10 L0 0 L-10 10Z" fill="#ffffff"/><path d="M58 0 L10 10 L0 0 L10 -10Z" fill="#ffffff"/><path d="M-58 0 L-10 10 L0 0 L-10 -10Z" fill="#ffffff"/>
+        <path d="M0 -58 L0 0 L10 -10Z" fill="#f4a93a"/><circle r="5" fill="#0b4f6c"/>
+        <text y="-68" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff" font-family="Arial">K</text></g>`;
+      // harita iğnesi
+      g += `<g transform="translate(300 118)"><path d="M0 46 C -6 30 -26 14 -26 -4 a26 26 0 0 1 52 0 c0 18 -20 34 -26 50z" fill="#ff6b5b"/><circle cy="-4" r="10" fill="#ffffff"/></g>`;
+      g += `<rect x="0" y="418" width="600" height="80" fill="#0a2e3e"/></g>`;
+      g += `<g fill="#ffffff" fill-opacity=".22"><ellipse cx="110" cy="58" rx="62" ry="18"/><ellipse cx="150" cy="44" rx="38" ry="20"/><ellipse cx="470" cy="40" rx="70" ry="16"/><ellipse cx="440" cy="30" rx="34" ry="16"/></g>`;
+      return g; } },
+    'Matematik': { r: ['#2a1b6e', '#5b3fd1', '#a08cff'], v: () => {
+      let g = '';
+      // ızgara
+      for (let x = 0; x <= 600; x += 30) g += `<line x1="${x}" y1="0" x2="${x}" y2="580" stroke="#ffffff" stroke-opacity=".08"/>`;
+      for (let y = 0; y <= 580; y += 30) g += `<line x1="0" y1="${y}" x2="600" y2="${y}" stroke="#ffffff" stroke-opacity=".08"/>`;
+      g += `<g transform="translate(0 80)">`;
+      // eksenler ve sinüs + parabol
+      g += `<line x1="40" y1="300" x2="580" y2="300" stroke="#ffffff" stroke-opacity=".55" stroke-width="2"/><line x1="90" y1="400" x2="90" y2="40" stroke="#ffffff" stroke-opacity=".55" stroke-width="2"/>`;
+      let p = 'M40 300'; for (let x = 40; x <= 580; x += 6) p += ` L${x} ${(300 - 60 * Math.sin((x - 90) / 45)).toFixed(1)}`; g += `<path d="${p}" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>`;
+      let q = ''; for (let x = 150; x <= 470; x += 5) { const y = 400 - ((x - 310) ** 2) / 95; q += (q ? ' L' : 'M') + x + ' ' + y.toFixed(1); } g += `<path d="${q}" fill="none" stroke="#7af0d0" stroke-width="3.5" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+      // üçgen + çember (geometri)
+      g += `<g transform="translate(430 120)"><circle r="78" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-width="2.5"/><path d="M0 -78 L67.5 39 L-67.5 39Z" fill="#a08cff" fill-opacity=".35" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/><circle r="4" fill="#ffd166"/><path d="M-67.5 39 L0 -78" stroke="#ffd166" stroke-width="3"/></g>`;
+      // pergel
+      g += `<g transform="translate(170 70) rotate(18)" stroke="#ffffff" stroke-width="6" stroke-linecap="round"><line x1="0" y1="0" x2="-34" y2="150"/><line x1="0" y1="0" x2="40" y2="146"/><circle r="10" fill="#ffd166" stroke="none"/><line x1="-14" y1="70" x2="18" y2="70" stroke-width="4"/></g>`;
+      // semboller
+      const S = [['π', 300, 110, 74], ['∑', 520, 300, 54], ['√', 60, 150, 50], ['∞', 300, 380, 46], ['x²', 230, 210, 40]];
+      for (const [t, x, y, f] of S) g += `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="${f}" fill="#ffffff" fill-opacity=".85">${t}</text>`;
+      return g + '</g>'; } },
+    'Kimya': { r: ['#08463a', '#11906f', '#7ef0b8'], v: () => {
+      let g = '';
+      // altıgen desen (benzen)
+      const hex = (cx, cy, r, op) => { let d = ''; for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="none" stroke="#ffffff" stroke-opacity="${op}" stroke-width="2"/>`; };
+      for (let i = 0; i < 7; i++) for (let j = 0; j < 8; j++) g += hex(40 + i * 92 + (j % 2) * 46, 40 + j * 80, 46, .07);
+      g += `<g transform="translate(0 80)">`;
+      g += `<g>${hex(470, 110, 60, .9)}<circle cx="470" cy="110" r="32" fill="none" stroke="#ffd166" stroke-width="3"/></g>`;
+      // erlenmeyer
+      g += `<g transform="translate(150 120)"><path d="M-22 0 L-22 70 L-92 210 Q-100 228 -80 228 L80 228 Q100 228 92 210 L22 70 L22 0Z" fill="#ffffff" fill-opacity=".15" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-58 140 L58 140 L88 206 Q94 220 80 220 L-80 220 Q-94 220 -88 206Z" fill="#ffd166"/><path d="M-58 140 L58 140 L66 158 L-66 158Z" fill="#ffe7a3"/>
+        <rect x="-30" y="-12" width="60" height="14" rx="4" fill="#ffffff"/><circle cx="-20" cy="185" r="8" fill="#ffffff" fill-opacity=".7"/><circle cx="18" cy="170" r="5" fill="#ffffff" fill-opacity=".7"/><circle cx="8" cy="110" r="6" fill="#ffffff" fill-opacity=".5"/><circle cx="-4" cy="72" r="4" fill="#ffffff" fill-opacity=".5"/></g>`;
+      // tüp
+      g += `<g transform="translate(300 180) rotate(-12)"><rect x="-18" y="0" width="36" height="170" rx="18" fill="#ffffff" fill-opacity=".15" stroke="#ffffff" stroke-width="4"/><path d="M-14 90 L14 90 L14 152 A14 14 0 0 1 -14 152Z" fill="#ff7aa8"/><rect x="-24" y="-8" width="48" height="12" rx="4" fill="#ffffff"/></g>`;
+      // molekül
+      const at = [[430, 270, 26, '#ff7aa8'], [510, 230, 18, '#ffffff'], [520, 320, 18, '#ffffff'], [380, 340, 18, '#ffffff'], [360, 220, 16, '#ffd166']];
+      for (let i = 1; i < at.length; i++) g += `<line x1="${at[0][0]}" y1="${at[0][1]}" x2="${at[i][0]}" y2="${at[i][1]}" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>`;
+      for (const [x, y, r, c] of at) g += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 3}" fill="#ffffff" fill-opacity=".45"/>`;
+      g += `<text x="540" y="400" text-anchor="end" font-family="Arial" font-weight="700" font-size="34" fill="#ffffff" fill-opacity=".85">H₂O · NaCl · CO₂</text>`;
+      return g + '</g>'; } },
+  };
+  const ZKW = '#ffffff';
+  const zkYild = (n, renk, seed) => { let r = seed || 3, g = ''; const R = () => (r = (r * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) g += `<circle cx="${(R() * 600).toFixed(0)}" cy="${(R() * 580).toFixed(0)}" r="${(1 + R() * 2.4).toFixed(1)}" fill="${renk}" fill-opacity="${(.3 + R() * .6).toFixed(2)}"/>`; return g; };
+  Object.assign(ZK, {
+    'Fizik': { r: ['#101d4a', '#2c4fb8', '#69c3ff'], v: () => {
+      let g = zkYild(60, ZKW, 5);
+      // atom
+      g += `<g transform="translate(390 230)" fill="none" stroke="${ZKW}" stroke-width="4"><ellipse rx="150" ry="52"/><ellipse rx="150" ry="52" transform="rotate(60)"/><ellipse rx="150" ry="52" transform="rotate(-60)"/></g>
+        <circle cx="390" cy="230" r="26" fill="#ffd166"/><circle cx="540" cy="230" r="11" fill="#7af0ff"/><circle cx="315" cy="100" r="11" fill="#7af0ff"/><circle cx="315" cy="360" r="11" fill="#7af0ff"/>`;
+      // dalga + mercek ışını
+      let p = 'M0 470'; for (let x = 0; x <= 600; x += 5) p += ` L${x} ${(470 - 34 * Math.sin(x / 28)).toFixed(1)}`; g += `<path d="${p}" fill="none" stroke="#ffd166" stroke-width="4"/>`;
+      g += `<g transform="translate(110 250)"><path d="M0 -110 Q38 0 0 110 Q-38 0 0 -110Z" fill="${ZKW}" fill-opacity=".25" stroke="${ZKW}" stroke-width="3"/>
+        <path d="M-110 -60 L0 -60 L110 40 M-110 0 L110 0 M-110 60 L0 60 L110 -40" fill="none" stroke="#ff9a62" stroke-width="3"/></g>`;
+      // sarkaç
+      g += `<g stroke="${ZKW}" stroke-width="3"><line x1="200" y1="0" x2="250" y2="130"/><line x1="200" y1="0" x2="200" y2="140" stroke-dasharray="4 6" stroke-opacity=".6"/></g><circle cx="250" cy="130" r="16" fill="#ff9a62"/>`;
+      g += `<text x="560" y="555" text-anchor="end" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="48" fill="${ZKW}" fill-opacity=".85">E = mc²</text>`;
+      return g; } },
+    'Biyoloji': { r: ['#0c4a2a', '#2e9b4f', '#c4f08a'], v: () => {
+      let g = '';
+      // DNA sarmalı
+      for (let i = 0; i < 26; i++) { const y = 20 + i * 21, x1 = 470 + 70 * Math.sin(i / 2.2), x2 = 470 - 70 * Math.sin(i / 2.2);
+        g += `<line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="${ZKW}" stroke-opacity=".55" stroke-width="3"/><circle cx="${x1.toFixed(1)}" cy="${y}" r="7" fill="#ffd166"/><circle cx="${x2.toFixed(1)}" cy="${y}" r="7" fill="#ff7aa8"/>`; }
+      // yaprak
+      g += `<g transform="translate(170 200) rotate(-25)"><path d="M0 -150 C 110 -90 110 90 0 150 C -110 90 -110 -90 0 -150Z" fill="#7fe08a" fill-opacity=".85"/><path d="M0 -150 L0 170" stroke="#0c4a2a" stroke-width="5"/>
+        ${[-90, -45, 0, 45, 90].map(y => `<path d="M0 ${y} Q 40 ${y - 30} 70 ${y - 40} M0 ${y} Q -40 ${y - 30} -70 ${y - 40}" stroke="#0c4a2a" stroke-width="3" fill="none"/>`).join('')}</g>`;
+      // hücre
+      g += `<g transform="translate(200 450)"><ellipse rx="120" ry="80" fill="${ZKW}" fill-opacity=".2" stroke="${ZKW}" stroke-width="4"/><circle cx="20" cy="0" r="30" fill="#ff9a62"/><circle cx="20" cy="0" r="12" fill="#c2410c"/>
+        <ellipse cx="-60" cy="-20" rx="22" ry="10" fill="#ffd166"/><ellipse cx="-50" cy="35" rx="18" ry="9" fill="#ffd166"/><ellipse cx="75" cy="40" rx="16" ry="8" fill="#ffd166"/></g>`;
+      return g; } },
+    'Türk Dili ve Edebiyatı': { r: ['#5a1430', '#b0365a', '#ffb39e'], v: () => {
+      let g = '';
+      // açık kitap
+      g += `<g transform="translate(300 400)"><path d="M0 -10 C -80 -50 -180 -50 -260 -20 L-260 130 C -180 100 -80 100 0 140Z" fill="${ZKW}"/><path d="M0 -10 C 80 -50 180 -50 260 -20 L260 130 C 180 100 80 100 0 140Z" fill="#fff4ee"/>
+        <path d="M0 -10 L0 140" stroke="#b0365a" stroke-width="3"/>
+        ${[0, 1, 2, 3, 4].map(i => `<path d="M-230 ${10 + i * 22} C -170 ${-12 + i * 22} -90 ${-12 + i * 22} -30 ${12 + i * 22}" stroke="#d9a3b3" stroke-width="3" fill="none"/><path d="M30 ${12 + i * 22} C 90 ${-12 + i * 22} 170 ${-12 + i * 22} 230 ${10 + i * 22}" stroke="#d9a3b3" stroke-width="3" fill="none"/>`).join('')}</g>`;
+      // dolma kalem
+      g += `<g transform="translate(450 150) rotate(35)"><rect x="-16" y="-130" width="32" height="170" rx="10" fill="#1d1d3a"/><rect x="-16" y="-60" width="32" height="10" fill="#ffd166"/><path d="M-16 40 L16 40 L0 100Z" fill="#ffd166"/><line x1="0" y1="55" x2="0" y2="92" stroke="#1d1d3a" stroke-width="3"/></g>`;
+      // harfler
+      const H = [['A', 90, 140, 90], ['ş', 210, 90, 64], ['Ğ', 120, 290, 70], ['ö', 300, 200, 58], ['“ ”', 520, 330, 70], ['Ç', 40, 420, 56]];
+      for (const [t, x, y, f] of H) g += `<text x="${x}" y="${y}" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="${f}" fill="${ZKW}" fill-opacity=".8">${t}</text>`;
+      return g; } },
+    'Tarih': { r: ['#4a2a0c', '#a8662a', '#ffd9a0'], v: () => {
+      let g = '';
+      // sütunlu yapı
+      g += `<g transform="translate(300 330)" fill="${ZKW}" fill-opacity=".9"><path d="M-200 -120 L0 -210 L200 -120Z"/><rect x="-210" y="-120" width="420" height="22"/>
+        ${[-160, -80, 0, 80, 160].map(x => `<rect x="${x - 18}" y="-92" width="36" height="200" rx="4"/>`).join('')}<rect x="-230" y="108" width="460" height="22"/><rect x="-250" y="130" width="500" height="22"/></g>`;
+      // kum saati
+      g += `<g transform="translate(90 110)"><rect x="-44" y="-70" width="88" height="12" rx="4" fill="#ffd166"/><rect x="-44" y="58" width="88" height="12" rx="4" fill="#ffd166"/>
+        <path d="M-34 -58 L34 -58 L4 0 L34 58 L-34 58 L-4 0Z" fill="${ZKW}" fill-opacity=".25" stroke="${ZKW}" stroke-width="3"/><path d="M-22 -46 L22 -46 L2 -8Z M-26 54 L26 54 L0 26Z" fill="#ffd166"/></g>`;
+      // parşömen
+      g += `<g transform="translate(500 90) rotate(8)"><rect x="-70" y="-50" width="140" height="100" fill="#fff1d6"/><circle cx="-70" cy="0" r="50" fill="none"/>
+        <rect x="-80" y="-60" width="16" height="120" rx="8" fill="#d99a5a"/><rect x="64" y="-60" width="16" height="120" rx="8" fill="#d99a5a"/>
+        ${[0, 1, 2, 3].map(i => `<line x1="-50" y1="${-30 + i * 18}" x2="50" y2="${-30 + i * 18}" stroke="#a8662a" stroke-width="3"/>`).join('')}</g>`;
+      g += `<text x="300" y="555" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="40" fill="${ZKW}" fill-opacity=".8" letter-spacing="8">1071 · 1453 · 1923</text>`;
+      return g; } },
+    'İngilizce': { r: ['#0e2a5c', '#c8283c', '#ffb0b8'], v: () => {
+      let g = '';
+      // konuşma balonları
+      g += `<g><path d="M60 90 h260 a30 30 0 0 1 30 30 v100 a30 30 0 0 1 -30 30 h-190 l-50 46 v-46 h-20 a30 30 0 0 1 -30 -30 v-100 a30 30 0 0 1 30 -30z" fill="${ZKW}" fill-opacity=".92"/>
+        <text x="190" y="195" text-anchor="middle" font-family="Arial" font-weight="900" font-size="64" fill="#0e2a5c">Hello!</text></g>
+        <g><path d="M300 300 h230 a30 30 0 0 1 30 30 v90 a30 30 0 0 1 -30 30 h-20 v46 l-50 -46 h-160 a30 30 0 0 1 -30 -30 v-90 a30 30 0 0 1 30 -30z" fill="#ffd166"/>
+        <text x="415" y="398" text-anchor="middle" font-family="Arial" font-weight="900" font-size="54" fill="#0e2a5c">ABC</text></g>`;
+      // kelimeler
+      const K = [['book', 460, 140, 40], ['school', 80, 420, 38], ['friend', 70, 520, 34], ['world', 470, 230, 34]];
+      for (const [t, x, y, f] of K) g += `<text x="${x}" y="${y}" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="${f}" fill="${ZKW}" fill-opacity=".75">${t}</text>`;
+      return g; } },
+    'Din Kültürü ve Ahlak Bilgisi': { r: ['#0b3b3a', '#1f7f74', '#c8f0d8'], v: () => {
+      let g = '';
+      // geometrik desen (sekiz köşeli yıldız)
+      const yz = (cx, cy, r, op) => { let d = ''; for (let i = 0; i < 16; i++) { const a = Math.PI / 8 * i, rr = i % 2 ? r * .72 : r; d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="none" stroke="${ZKW}" stroke-opacity="${op}" stroke-width="2.5"/>`; };
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) g += yz(50 + i * 100 + (j % 2) * 50, 50 + j * 100, 40, .16);
+      // kubbe ve minare silueti
+      g += `<g fill="${ZKW}" fill-opacity=".92"><path d="M170 470 L170 360 Q300 210 430 360 L430 470Z"/><rect x="140" y="460" width="320" height="40"/><path d="M296 222 L304 222 L300 196Z"/>
+        <rect x="92" y="240" width="26" height="260"/><path d="M88 240 L105 180 L122 240Z"/><rect x="482" y="240" width="26" height="260"/><path d="M478 240 L495 180 L512 240Z"/>
+        <rect x="86" y="320" width="38" height="8"/><rect x="476" y="320" width="38" height="8"/></g>
+        <path d="M300 120 a36 36 0 1 0 22 64 a30 30 0 1 1 -22 -64z" fill="#ffd166"/>`;
+      g += `<rect x="0" y="500" width="600" height="80" fill="#0b3b3a" fill-opacity=".6"/>`;
+      return g; } },
+    'Felsefe': { r: ['#2b1f45', '#6a4c93', '#e5c8ff'], v: () => {
+      let g = zkYild(40, ZKW, 9);
+      // düşünen baş silueti + çark
+      g += `<g transform="translate(250 300)"><path d="M-120 200 L-120 120 C -170 80 -170 -40 -110 -100 C -40 -170 90 -150 130 -60 C 150 -20 150 10 170 40 L140 50 C 140 90 120 110 80 110 L60 110 L60 200Z" fill="${ZKW}" fill-opacity=".9"/>
+        <g transform="translate(-10 -20)" fill="none" stroke="#6a4c93" stroke-width="10"><circle r="42"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="0" y1="-42" x2="0" y2="-60" transform="rotate(${a})"/>`).join('')}</g><circle cx="-10" cy="-20" r="14" fill="#6a4c93"/></g>`;
+      // soru işareti ve ampul
+      g += `<text x="470" y="200" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="170" fill="#ffd166">?</text>`;
+      g += `<g transform="translate(500 400)"><circle r="40" fill="#ffd166" fill-opacity=".9"/><rect x="-18" y="38" width="36" height="26" rx="5" fill="${ZKW}"/>${[0, 60, 120, 180, 240, 300].map(a => `<line x1="0" y1="-56" x2="0" y2="-72" stroke="#ffd166" stroke-width="5" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}</g>`;
+      return g; } },
+    'Görsel Sanatlar': { r: ['#5c1a5e', '#d1437a', '#ffd27a'], v: () => {
+      let g = '';
+      // palet
+      g += `<g transform="translate(260 300) rotate(-10)"><path d="M0 -170 C 150 -170 240 -70 220 40 C 205 120 120 110 100 150 C 80 200 30 190 -40 180 C -180 160 -230 40 -200 -60 C -170 -140 -90 -170 0 -170Z" fill="#fff4e0"/><ellipse cx="60" cy="90" rx="34" ry="26" fill="#d1437a" fill-opacity=".35"/>
+        <circle cx="-120" cy="-40" r="30" fill="#ff4d6d"/><circle cx="-60" cy="-110" r="30" fill="#ffd166"/><circle cx="30" cy="-120" r="30" fill="#3ec1d3"/><circle cx="120" cy="-80" r="30" fill="#5ee08a"/><circle cx="-110" cy="60" r="30" fill="#7b5cff"/></g>`;
+      // fırça
+      g += `<g transform="translate(470 210) rotate(40)"><rect x="-10" y="-200" width="20" height="210" rx="9" fill="#8b5a2b"/><rect x="-13" y="0" width="26" height="40" fill="#c0c7d2"/><path d="M-13 40 C -16 80 0 110 0 120 C 0 110 16 80 13 40Z" fill="#ff4d6d"/></g>`;
+      g += `<path d="M30 520 C 150 450 260 560 380 490 S 560 470 600 520" fill="none" stroke="#3ec1d3" stroke-width="22" stroke-linecap="round" stroke-opacity=".85"/>`;
+      return g; } },
+    'Müzik': { r: ['#121a40', '#3a3fb0', '#ff9ad5'], v: () => {
+      let g = '';
+      // porte
+      for (let i = 0; i < 5; i++) g += `<path d="M0 ${300 + i * 22} C 150 ${260 + i * 22} 300 ${340 + i * 22} 600 ${290 + i * 22}" fill="none" stroke="${ZKW}" stroke-opacity=".7" stroke-width="3"/>`;
+      // notalar
+      const N = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="22" ry="15" transform="rotate(-20)" fill="${ZKW}"/><rect x="18" y="-110" width="7" height="110" fill="${ZKW}"/><path d="M25 -110 C 60 -90 70 -60 50 -30 C 58 -60 45 -75 25 -80Z" fill="${ZKW}"/></g>`;
+      g += N(120, 330, 1) + N(260, 330, 1.2) + N(420, 300, 1);
+      // sol anahtarı yerine gitar
+      g += `<g transform="translate(470 150) rotate(30)"><ellipse cx="0" cy="60" rx="62" ry="70" fill="#ffd166"/><ellipse cx="0" cy="-20" rx="48" ry="52" fill="#ffd166"/><circle cx="0" cy="40" r="20" fill="#121a40"/>
+        <rect x="-9" y="-200" width="18" height="190" fill="#8b5a2b"/><rect x="-16" y="-230" width="32" height="36" rx="6" fill="#8b5a2b"/>${[-6, -2, 2, 6].map(x => `<line x1="${x}" y1="-200" x2="${x}" y2="100" stroke="${ZKW}" stroke-width="1.2"/>`).join('')}</g>`;
+      g += `<g fill="${ZKW}" fill-opacity=".85"><text x="80" y="170" font-family="Georgia,serif" font-size="120">♪</text><text x="250" y="520" font-family="Georgia,serif" font-size="96">♫</text></g>`;
+      return g; } },
+    'Beden Eğitimi ve Spor': { r: ['#7a2a00', '#e2611c', '#ffd166'], v: () => {
+      let g = '';
+      // saha çizgileri
+      g += `<g fill="none" stroke="${ZKW}" stroke-opacity=".35" stroke-width="4"><rect x="30" y="30" width="540" height="520" rx="10"/><line x1="30" y1="290" x2="570" y2="290"/><circle cx="300" cy="290" r="70"/></g>`;
+      // basketbol topu
+      g += `<g transform="translate(200 200)"><circle r="100" fill="#ff8a3d" stroke="#5a1d00" stroke-width="5"/><g fill="none" stroke="#5a1d00" stroke-width="5"><line x1="-100" x2="100"/><line y1="-100" y2="100"/><path d="M-70 -70 C -20 -30 -20 30 -70 70"/><path d="M70 -70 C 20 -30 20 30 70 70"/></g></g>`;
+      // futbol topu
+      g += `<g transform="translate(430 400)"><circle r="78" fill="${ZKW}" stroke="#222" stroke-width="4"/><path d="M0 -26 L25 -8 L15 22 L-15 22 L-25 -8Z" fill="#222"/>
+        ${[0, 72, 144, 216, 288].map(a => `<g transform="rotate(${a})"><line x1="0" y1="-26" x2="0" y2="-56" stroke="#222" stroke-width="4"/><path d="M-18 -64 L18 -64 L10 -78 L-10 -78Z" fill="#222"/></g>`).join('')}</g>`;
+      // düdük / kupa
+      g += `<g transform="translate(470 140)"><path d="M-50 -60 L50 -60 L40 0 C 30 30 -30 30 -40 0Z" fill="#ffd166"/><path d="M-50 -50 C -90 -50 -90 0 -44 0 M50 -50 C 90 -50 90 0 44 0" fill="none" stroke="#ffd166" stroke-width="8"/><rect x="-8" y="22" width="16" height="30" fill="#ffd166"/><rect x="-36" y="50" width="72" height="16" rx="4" fill="#ffd166"/></g>`;
+      return g; } },
+    'Bilişim Teknolojileri': { r: ['#06202e', '#0b6b8a', '#5ef0e0'], v: () => {
+      let g = '';
+      // devre yolları
+      const Y = [[0, 80, 160, 80, 220, 140, 340], [600, 470, 470, 400, 380, 400], [0, 520, 120, 520, 180, 460, 300]];
+      for (let i = 0; i < 12; i++) { const y = 30 + i * 48; g += `<path d="M0 ${y} H${120 + (i * 37) % 160} l30 30 H${360 + (i * 53) % 200}" fill="none" stroke="${ZKW}" stroke-opacity=".18" stroke-width="3"/><circle cx="${360 + (i * 53) % 200}" cy="${y + 30}" r="6" fill="${ZKW}" fill-opacity=".3"/>`; }
+      // dizüstü
+      g += `<g transform="translate(300 330)"><rect x="-190" y="-170" width="380" height="240" rx="16" fill="#0d2233" stroke="${ZKW}" stroke-width="5"/><rect x="-170" y="-150" width="340" height="200" rx="6" fill="#0b6b8a"/>
+        <path d="M-230 80 L230 80 L200 110 L-200 110Z" fill="${ZKW}"/>
+        <text x="-140" y="-95" font-family="Courier New,monospace" font-weight="700" font-size="30" fill="#5ef0e0">&lt;kod&gt;</text><text x="-120" y="-50" font-family="Courier New,monospace" font-weight="700" font-size="30" fill="#ffd166">if (x &gt; 0)</text>
+        <text x="-90" y="-5" font-family="Courier New,monospace" font-weight="700" font-size="30" fill="${ZKW}">yaz("Merhaba")</text><text x="-140" y="35" font-family="Courier New,monospace" font-weight="700" font-size="30" fill="#5ef0e0">&lt;/kod&gt;</text></g>`;
+      g += `<text x="300" y="540" text-anchor="middle" font-family="Courier New,monospace" font-weight="700" font-size="34" fill="${ZKW}" fill-opacity=".55" letter-spacing="6">01001 10110 01101</text>`;
+      return g; } },
+    '_genel': { r: ['#0f2147', '#22a6c9', '#bdf3ff'], v: () => {
+      let g = '';
+      // kitap yığını + kalem
+      const K = [['#ff7a59', 0], ['#ffd166', 1], ['#5ee08a', 2], ['#7fb2ff', 3]];
+      for (const [c, i] of K) g += `<rect x="${170 + i * 8}" y="${430 - i * 56}" width="${260 - i * 16}" height="50" rx="8" fill="${c}"/><rect x="${185 + i * 8}" y="${440 - i * 56}" width="${230 - i * 16}" height="8" fill="${ZKW}" fill-opacity=".6"/>`;
+      g += `<g transform="translate(450 160) rotate(30)"><rect x="-14" y="-130" width="28" height="200" fill="#ffd166"/><path d="M-14 70 L14 70 L0 110Z" fill="#f4c07a"/><path d="M-5 96 L5 96 L0 110Z" fill="#333"/><rect x="-14" y="-150" width="28" height="22" fill="#ff7aa8"/></g>`;
+      g += zkYild(30, ZKW, 2);
+      return g; } },
+  });
+    ZK['Almanca'] = ZK['İngilizce']; ZK['Yabancı Dil'] = ZK['İngilizce'];
+  let zkNo = 0;
+  function zkSVG(ad) {
+    const z = ZK[ad] || ZK._genel; const [a, b, c] = z.r, u = 'z' + (++zkNo);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 580" preserveAspectRatio="xMidYMax slice" style="display:block"><defs><linearGradient id="${u}G" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".65" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
+      <radialGradient id="${u}K" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient></defs>
+      <rect width="600" height="580" fill="url(#${u}G)"/>${z.v().replace(/#zkKure/g, '#' + u + 'K')}</svg>`;
+  }
+  function zkSayfa(ad, sinif, O) {
+    const [a, b] = (ZK[ad] || ZK._genel).r, U = ad.toLocaleUpperCase('tr');
+    const S = U.length > 14 && / VE /.test(U) ? [U.slice(0, U.lastIndexOf(' VE ')), U.slice(U.lastIndexOf(' VE ') + 1)] : [U], en = Math.max(...S.map(x => x.length));
+    const pt = Math.max(40, Math.min(120, Math.floor(180 / (en * 0.70) * 2.835))), snPt = String(sinif || '').length > 4 ? 120 : 150;
+    return `<section class="sy" style="--a:${a};--b:${b}"><div class="arka">${zkSVG(ad)}</div><div class="perde"></div>
+    <div class="kb"><img src="${LOGO()}" alt=""><div><b>ÜMRANİYE MERKEZ ANADOLU LİSESİ</b><span>${esc(egitimYili())} Eğitim Öğretim Yılı</span></div></div>
+    <div class="orta">${sinif ? `<div class="sn" style="font-size:${snPt}pt">${esc(sinif)}</div>` : ''}<h1 style="font-size:${pt}pt">${S.map(esc).join('<br>')}</h1><h2>ZÜMRESİ</h2></div>
+    ${O.length ? `<div class="og"><small>ZÜMRE ÖĞRETMENLERİ</small><div>${O.map(x => `<span>${esc(C.baslik(x))}</span>`).join('')}</div></div>` : ''}</section>`;
+  }
+  const ZK_CSS = `@page{size:A4 portrait;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;color:#0f2147;background:#ccd3dc}.sy{position:relative;width:210mm;height:297mm;background:#fff;margin:0 auto 8mm;padding:14mm 14mm 13mm;display:flex;flex-direction:column;page-break-after:always;overflow:hidden}@media print{body{background:#fff}.sy{margin:0}}.arka{position:absolute;inset:0;opacity:.30}.arka svg{width:100%;height:100%;display:block}.perde{position:absolute;inset:0;background:radial-gradient(ellipse 75% 45% at 50% 52%,rgba(255,255,255,.93) 0,rgba(255,255,255,.80) 55%,rgba(255,255,255,.35) 100%)}.kb,.orta,.og{position:relative}.kb{display:flex;align-items:center;gap:4mm;background:rgba(255,255,255,.88);border-radius:4mm;padding:2.5mm 4mm;align-self:flex-start}.kb img{height:15mm}.kb b{display:block;font-size:13pt;letter-spacing:.4px}.kb span{font-size:10pt;color:#5a6b85}.orta{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.sn{font-size:150pt;font-weight:900;line-height:.95;color:var(--a);letter-spacing:-3px}.orta h1{margin:8mm 0 0;line-height:1;font-weight:900;letter-spacing:-1px;color:var(--a);white-space:nowrap}.orta h2{margin:4mm 0 0;font-size:30pt;letter-spacing:14px;font-weight:700;color:var(--b);padding-left:14px}.og{background:rgba(255,255,255,.9);border-radius:4mm;padding:4mm 5mm}.og small{font-size:9pt;letter-spacing:3px;color:#5a6b85;font-weight:700}.og div{display:flex;flex-wrap:wrap;gap:2mm 7mm;margin-top:2.5mm;font-size:15pt;font-weight:700}`;
+  const zkBelge = (L) => `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Zümre kapı kartları</title><style>${ZK_CSS}.sy:last-child{page-break-after:auto}</style></head><body>${L.map(x => zkSayfa(x.ad, x.sinif, x.O)).join('')}</body></html>`;
+  // ---- Zümreye sınıf ata (29 Kasım 2026): her zümreye bir derslik; ilk açılışta 9-A'dan başlayarak sırayla önerilir. Kayıt: umal_idari 'zumre:sinif:<yıl>' = { A: { zümre: sınıf } }
+  const ZS = { acik: false, A: null, degisti: false };
+  const zsSiralar = () => { const S = siniflar(), i = S.indexOf('9-A'); const j = i >= 0 ? i : Math.max(0, S.findIndex(s => /^9-/.test(s))); return S.slice(j).concat(S.slice(0, j)); };
+  const zsSirayla = () => { const S = zsSiralar(), A = {}; zmZumreler().forEach((z, i) => { if (S[i]) A[z.ad] = S[i]; }); return A; };
+  async function zsAc() {
+    kok.innerHTML = '<div class="soluk">Yükleniyor…</div>';
+    try { const v = await oku('zumre:sinif:' + ZM.yil); ZS.A = v && v.A ? v.A : null; } catch (e) { ZS.A = null; }
+    ZS.degisti = false; if (!ZS.A || !Object.keys(ZS.A).length) { ZS.A = zsSirayla(); ZS.degisti = true; }
+    ZS.acik = true; zsCiz();
+  }
+  function zsCiz() {
+    const L = zmZumreler(), S = siniflar(), kul = {}; for (const [z, s] of Object.entries(ZS.A || {})) if (s) (kul[s] = kul[s] || []).push(z);
+    kok.innerHTML = bas('Zümre Tutanakları', `${esc(ZM.yil)} · Zümreye sınıf ata`, '<button class="ikincil" data-zsx="geri">‹ Tutanaklara dön</button><button class="ikincil" data-zsx="sirayla">Sırayla ata (9-A\'dan)</button><button class="ikincil" data-zsx="kaydet">Kaydet</button><button class="birincil" data-zsx="hepsi">Kapı kartlarını yazdır</button>') +
+      `<div class="kart id-not">Her zümreye bir derslik verin. İlk açılışta zümreler <b>9-A'dan başlayarak</b> sırayla atanır; istediğinizi değiştirebilirsiniz. <b>Kapı kartı</b>, dersliğin kapısına asılacak A4 çıktıdır: derslik ve zümre adı büyük, arkasında derse özel çizim.${ZS.degisti ? ' <b style="color:#ffd43b">Henüz kaydedilmedi.</b>' : ''}</div>
+      ${L.length ? `<div class="kart"><div class="id-kaydir"><table class="id-liste" style="width:100%"><thead><tr><th>Zümre</th><th style="width:90px;text-align:center">Öğretmen</th><th style="width:170px">Derslik</th><th style="width:130px"></th></tr></thead><tbody>
+      ${L.map(z => { const s = (ZS.A || {})[z.ad] || '', cift = s && kul[s] && kul[s].length > 1; return `<tr><td><b>${esc(z.ad)}</b></td><td style="text-align:center">${z.O.length}</td>
+        <td><select data-zssec="${esc(z.ad)}" style="width:100%;${cift ? 'border-color:#ff9a3a' : ''}"><option value="">Seçilmedi</option>${S.map(x => `<option ${x === s ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>${cift ? `<small style="display:block;color:#ff9a3a;margin-top:3px">Bu derslik ${kul[s].length} zümrede</small>` : ''}</td>
+        <td><button class="ikincil" data-zskart="${esc(z.ad)}">Kapı kartı</button></td></tr>`; }).join('')}
+      </tbody></table></div><div id="idBilgi" class="id-bilgi"></div></div>` : '<div class="kart soluk">Ders programında öğretmen bulunamadı.</div>'}`;
+  }
+  const zsKart = ad => { const z = zmZumreler().find(x => x.ad === ad); return { ad, sinif: (ZS.A || {})[ad] || '', O: z ? z.O : [] }; };
+  async function zsTik(b) {
+    const d = b.dataset, k = d.zsx;
+    if (d.zskart) { C.belgeOnizle(zkBelge([zsKart(d.zskart)]), d.zskart + ' zümresi kapı kartı', false); return true; }
+    if (k === 'geri') { if (ZS.degisti && !await onayla('Derslik ataması kaydedilmedi. Yine de dönülsün mü?')) return true; ZS.acik = false; zmCiz(); return true; }
+    if (k === 'sirayla') { if (Object.values(ZS.A || {}).some(Boolean) && !await onayla("Bütün zümreler 9-A'dan başlayarak yeniden sırayla atansın mı?")) return true; ZS.A = zsSirayla(); ZS.degisti = true; zsCiz(); return true; }
+    if (k === 'kaydet') { try { await yaz('zumre:sinif:' + ZM.yil, { A: ZS.A }); ZS.degisti = false; zsCiz(); bilgi('Kaydedildi.', 'yesil'); } catch (e) { bilgi('Kaydedilemedi: ' + C.hataYaz(e), 'kirmizi'); } return true; }
+    if (k === 'hepsi') { const L = zmZumreler().map(z => zsKart(z.ad)); if (!L.length) return true; C.belgeOnizle(zkBelge(L), 'Zümre kapı kartları', false); return true; }
+    return false;
+  }
   async function zmTik(ev) {
     const b = ev.target.closest('button'); if (!b) return false; const d = b.dataset, V = ZM.V[ZM.don], k = d.zmx;
+    if (d.zsx || d.zskart) return zsTik(b);
+    if (k === 'sinifata') { zsAc(); return true; }
     if (d.zmdon) { if (ZM.degisti && !await onayla('Kaydedilmemiş değişiklikler var. Yine de geçilsin mi?')) return true; if (ZM.degisti) { ZM.V[ZM.don] = (await oku(`zumre:${ZM.yil}:${ZM.don}`)) || zmBos(); } ZM.don = d.zmdon; ZM.oneri = null; ZM.degisti = false; zmCiz(); return true; }
     if (d.zmz) { ZM.z = d.zmz; zmCiz(); return true; }
     if (d.zmogr) { const x = zmKayit(V, ZM.z), S_ = new Set(x.yok || []); if (S_.has(d.zmogr)) S_.delete(d.zmogr); else S_.add(d.zmogr); x.yok = [...S_]; ZM.degisti = true; zmCiz(); return true; }
@@ -2948,7 +3206,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
       if (ev.target.closest('[data-id-geri]')) { if (degisti() && !await onayla('Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?')) return; aktif = null; kok.onclick = kok.oninput = kok.onkeydown = kok.onchange = null; geri.fn(); return; }
       ({ sorumluluk: sbTik, telafi: tfTik, kurul: krTik, sinifOlustur: soTik, veli: vtTik, sok: skTik, evrak: evTik, zumre: zmTik, devam: dvTik, dyk: dyTik, dilek: dlTik, video: vdTik, site: siTik, evde: eeTik, sosyal: seTik, turnuva: trTik, tahliye: thTik, ariza: lmTik, kutuphane: lmTik, ziyaretci: lmTik, demirbas: lmTik, mezun: lmTik }[aktif])(ev);
     };
-    kok.onchange = async ev => { const t = ev.target; if (aktif === 'dyk') return dyDosya(ev); if (aktif === 'evde') return eeDosya(ev); if (aktif === 'sosyal') return seDosya(ev); if (LMC[aktif]) { const t_ = ev.target; if (t_.dataset && (t_.dataset.lmfoto || t_.dataset.lmexcel)) return lmDosya(ev); return lmGirdi(ev); } if (aktif === 'evrak') return evDosya(ev); if (aktif === 'zumre') return zmDosya(ev); if (aktif === 'devam') return dvDosya(ev); if (aktif !== 'veli' || !t.dataset || !t.dataset.vtdosya || !t.files.length) return; const M = VT.M; let top = 0, hata = '';
+    kok.onchange = async ev => { const t = ev.target; if (aktif === 'dyk') return dyDosya(ev); if (aktif === 'evde') return eeDosya(ev); if (aktif === 'sosyal') return seDosya(ev); if (LMC[aktif]) { const t_ = ev.target; if (t_.dataset && (t_.dataset.lmfoto || t_.dataset.lmexcel)) return lmDosya(ev); return lmGirdi(ev); } if (aktif === 'evrak') return evDosya(ev); if (aktif === 'zumre' && t.dataset && t.dataset.zssec != null) { ZS.A = ZS.A || {}; ZS.A[t.dataset.zssec] = t.value; ZS.degisti = true; zsCiz(); return; } if (aktif === 'zumre') return zmDosya(ev); if (aktif === 'devam') return dvDosya(ev); if (aktif !== 'veli' || !t.dataset || !t.dataset.vtdosya || !t.files.length) return; const M = VT.M; let top = 0, hata = '';
       for (const f of t.files) { try { const sat = /\.xlsx$/i.test(f.name) ? await C.xlsxSatirlar(f) : /\.(xls|html?|xml)$/i.test(f.name) ? await C.xlsSatirlar(f) : (await f.text()).split(/\r?\n/).map(x => x.split(x.includes('\t') ? '\t' : x.includes(';') ? ';' : ',').map(z => z.replace(/^"|"$/g, '')));
           const r = vtDevamOku(sat); if (r.n) { M.devam = Object.assign(M.devam || {}, r.R); top += r.n; } else hata = `${f.name}: ${r.hata}`; } catch (e) { hata = `${f.name}: okunamadı (${e.message || e})`; } }
       VT.degisti = true; vtCiz(); if (top) bilgi(`${top} öğrencinin devamsızlığı yüklendi. Kaydet'e basmayı unutmayın.`, 'yesil'); if (hata) uyar(hata); };
