@@ -1065,9 +1065,7 @@ p{margin:2mm 0;line-height:1.45}.k{font-size:9pt}.sayfa{page-break-after:always}
         <h1>${esc(ZM.yil)} EĞİTİM ÖĞRETİM YILI ${d[3]} AYI<br>${esc(BUYUK(Z.ad))} ZÜMRE ÖĞRETMENLER KURULU TOPLANTI TUTANAĞI</h1>
         <table class="k"><tr><th>Toplantı tarihi ve saati</th><td>${zaman}</td></tr><tr><th>Toplantı yeri</th><td>${esc(x.yer || '')}</td></tr><tr><th>Zümre başkanı</th><td>${esc(x.baskan || '')}</td></tr>
         <tr><th>Katılan öğretmenler</th><td>${bos ? '' : esc(O.filter(a => !yok.has(a)).map(a => C.baslik(a)).join(', '))}</td></tr>${!bos && yok.size ? `<tr><th>Katılmayan öğretmenler</th><td>${esc([...yok].map(a => C.baslik(a)).join(', '))}</td></tr>` : ''}</table>
-        <h2>GÜNDEM</h2><ol>${G.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
-        <h2>GÜNDEM MADDELERİNİN GÖRÜŞÜLMESİ</h2>${String(x.gorusme || '').trim() ? metin(x.gorusme) : satirlar(gS)}
-        <h2>ALINAN KARARLAR</h2>${String(x.karar || '').trim() ? metin(x.karar) : satirlar(kS)}
+        <h2>GÜNDEM</h2><ol>${G.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${''/* 29 Kasım 2026: çıktıda yalnız gündem maddeleri; görüşülmesi ve alınan kararlar yazdırılmaz (panelde girilenler saklı kalır) */}
         <div class="son"><h2>KATILAN ÖĞRETMENLER</h2><table class="i"><thead><tr><th style="width:10mm">Sıra</th><th>Adı soyadı</th><th style="width:38mm">Branşı</th><th style="width:32mm">Görevi</th><th style="width:38mm">İmza</th></tr></thead><tbody>
         ${(bos ? Array.from({ length: Math.max(6, Z.O.length) }, () => '') : O.filter(a => !yok.has(a))).map((a, i) => `<tr><td class="c">${i + 1}</td><td>${esc(a ? C.baslik(a) : '')}</td><td>${a ? esc(Z.ad) : ''}</td><td>${a && C.baslik(a) === x.baskan ? 'Zümre Başkanı' : (a ? 'Üye' : '')}</td><td></td></tr>`).join('')}</tbody></table>
         <div class="alt"><div>${esc(x.baskan || '……………………………')}<br>Zümre Başkanı</div><div>UYGUNDUR<br>…./…./20…<br><br>${esc(MUDUR)}<br>Okul Müdürü</div></div></div></section>`; };
