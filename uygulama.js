@@ -313,6 +313,7 @@
         await ogrencileriYukle().catch(() => []);
         window.UmalAsistan.ac({ sb, rol: D.rol, ogrenciler: () => D.ogrenciler || [], esc, baslik, pencereAc, uyar, hataYaz, raporYazdir, raporBant });
       } catch (e) { uyar('Atlas asistanı açılamadı: ' + hataYaz(e)); } };
+    window.UmalAtlasSor = ac;   // 29 Kasım 2026: masaüstünde yüzen düğme kalktı; arama kutusundan "Atlas'a sor" ile açılır
     // K-716dh: "Atlas'a sor" sürüklenebilir; bırakılan yer hatırlanır (bir şeyin üstüne gelirse kenara çekilir)
     let sur = null, surDi = false;
     const yer = () => { try { const y = JSON.parse(localStorage.getItem('asFabYer') || 'null'); if (y && isFinite(y.x) && isFinite(y.y)) { const x = Math.min(Math.max(8, y.x), innerWidth - b.offsetWidth - 8), yy = Math.min(Math.max(8, y.y), innerHeight - b.offsetHeight - 8); Object.assign(b.style, { left: x + 'px', top: yy + 'px', right: 'auto', bottom: 'auto' }); } } catch (e) {} };
@@ -1392,6 +1393,7 @@
   ];
   // K-618: menü simgeleri (çizgi SVG) — masaüstünde simge üstte, ad altta
   const MENU_IK = {
+    atlasSor: '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" fill-opacity=".25"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
     atlasdas: '<path d="M3.500 5.500c2.800-1 5.700-.8 8.500 1 2.800-1.800 5.700-2 8.500-1V19c-2.800-1-5.700-.8-8.500 1-2.800-1.800-5.700-2-8.500-1Z" fill="currentColor" fill-opacity=".18"/><path d="M3.500 5.500c2.800-1 5.700-.8 8.500 1 2.800-1.800 5.700-2 8.500-1V19c-2.800-1-5.700-.8-8.500 1-2.800-1.800-5.700-2-8.500-1Z"/><path d="M12 6.500V20"/>',
     otahta: '<rect x="2.800" y="4" width="18.400" height="12.500" rx="2.200" fill="currentColor" fill-opacity=".18"/><rect x="2.800" y="4" width="18.400" height="12.500" rx="2.200"/><path d="M8.500 20.200h7M12 16.500v3.700"/><rect x="9.300" y="9.300" width="5.400" height="4.200" rx="1"/><path d="M10.300 9.300V8.200a1.700 1.700 0 0 1 3.400 0v1.100"/>',
     oprogram: '<rect x="3.500" y="4.500" width="17" height="15.500" rx="2.800" fill="currentColor" fill-opacity=".18"/><rect x="3.500" y="4.500" width="17" height="15.500" rx="2.800"/><path d="M8 2.800v3.400M16 2.800v3.400M3.500 9.500h17M8 13.500h2.200M12.500 13.500h3.500M8 16.800h2.200"/>',
@@ -1564,13 +1566,21 @@
     const kel = araNorm(q).split(/[\s,.;]+/).filter(Boolean); if (!kel.length) return [];
     return BOLUMLER.filter(bolIzin).map(b => { const ad = araNorm(b.ad), adK = ad.split(/\s+/), ek = araNorm(ARA_EK[b.id] || ''), ekK = ek.split(/\s+/); let p = 0;
       for (const k of kel) { if (ad.startsWith(k)) p += 6; else if (adK.some(w => w.startsWith(k))) p += 5; else if (ad.includes(k)) p += 3; else if (ekK.some(w => w.startsWith(k))) p += 2; else if (ek.includes(k)) p += 1; else return null; }
-      return [b, p - (b.ust ? .5 : 0)]; }).filter(Boolean).concat(araIdari(kel)).sort((a, c) => c[1] - a[1]).map(x => x[0]).slice(0, 12);
+      return [b, p - (b.ust ? .5 : 0)]; }).filter(Boolean).concat(araIdari(kel), araAtlas(kel)).sort((a, c) => c[1] - a[1]).map(x => x[0]).slice(0, 12);
   }
   // 27 Kasım 2026: İdari İşlemler içindeki paneller de aranır; sonuca basınca doğrudan o panel açılır (disiplin.js window.UMAL_IDARI_HEDEF'i okur)
   const ARA_IDARI = [['site', 'Okul İnternet Sitesi', 'okul internet sitesi web site duyuru etkinlik takvim video kadro öğretmen müdür mesajı kulüp mezun yerleşim'], ['dilek', 'Dilek ve Şikâyetler', 'dilek şikayet öneri teşekkür site mesaj'],
     ['devam', 'Devamsızlık', 'devamsızlık özürsüz özürlü veli bildirim'], ['dyk', 'DYK Programı', 'dyk kurs destekleme yetiştirme ek ders'], ['zumre', 'Zümre Tutanakları', 'zümre toplantı tutanak'], ['evrak', 'Evraklar', 'evrak izin belgesi faaliyet geç kalan dönem sonu kayıt dosyası zaman çizelgesi'],
     ['sok', 'Şube Öğretmenler Kurulu', 'şök şube öğretmenler kurulu'], ['veli', 'Veli Toplantısı', 'veli toplantısı davet tutanak'], ['sinifOlustur', 'Sınıf Oluşturma', 'sınıf oluşturma şube dağılım'], ['kurul', 'Kurul ve Komisyonlar', 'kurul komisyon'],
     ['telafi', 'Telafi Sınavı', 'telafi sınavı'], ['sorumluluk', 'Sorumluluk ve Beceri Sınavı', 'sorumluluk beceri sınavı']];
+  // 29 Kasım 2026: "Atlas'a sor" (yapay zekâ asistanı) arama kutusundan bulunur; masaüstündeki yüzen kısayol kaldırıldı
+  function araAtlas(kel) {
+    if (!['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol)) return [];
+    const ad = araNorm("Atlas'a sor"), adK = ad.split(/[\s']+/), ekK = araNorm('atlasa asistan yapay zeka soru sor yardim rapor ozet').split(/\s+/); let p = 0;
+    for (const k of kel) { if (ad.startsWith(k)) p += 6; else if (adK.some(w => w.startsWith(k))) p += 5; else if (ad.includes(k)) p += 3; else if (ekK.some(w => w.startsWith(k))) p += 2; else return []; }
+    return [[{ id: 'atlasSor', ad: "Atlas'a sor", alt: 'yapay zekâ asistanı' }, p]];
+  }
+  document.addEventListener('click', ev => { const h = ev.target.closest && ev.target.closest('[data-b="atlasSor"], [data-tb="atlasSor"]'); if (!h) return; ev.stopPropagation(); ev.preventDefault(); if (window.UmalAtlasSor) window.UmalAtlasSor(); }, true);
   function araIdari(kel) {
     const b0 = BOLUMLER.find(b => b.id === 'disiplin'); if (!b0 || !bolIzin(b0)) return [];
     return ARA_IDARI.map(([h, ad0, ek0]) => { const ad = araNorm(ad0), adK = ad.split(/\s+/), ekK = araNorm(ek0).split(/\s+/); let p = 0;
