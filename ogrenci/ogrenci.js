@@ -1293,6 +1293,10 @@
   const sure = dk => dk >= 60 ? `${Math.floor(dk / 60)} sa${dk % 60 ? ' ' + (dk % 60) + ' dk' : ''}` : `${dk} dk`;
   const PL_EK = ['Soru çözümü', 'Konu tekrarı', 'Deneme sınavı', 'Kitap okuma', 'Ödev'];
   const plDersler = () => { const s_ = new Set(); Object.values(S.program || {}).forEach(c => c && c.ders && s_.add(c.ders)); return [...s_].sort((a, b) => a.localeCompare(b, tr)).concat(PL_EK); };
+  // öğrenci önerisi (Egemen Karaca, 29 Kasım): ders ve çalışma türü ayrı seçilir; tür birden fazla olabilir. Eski kayıtlar (ders = tür adı) aynen görünür.
+  const plYalnizDers = f => { const s_ = new Set(); Object.values(S.program || {}).forEach(c => c && c.ders && s_.add(c.ders)); if (f && f.ders && !PL_EK.includes(f.ders)) s_.add(f.ders); return [...s_].sort((a, b) => a.localeCompare(b, tr)); };
+  const plTurEt = x => (Array.isArray(x.tur) ? x.tur : []).filter(t => t && t !== x.ders).map(t => `<em class="et-tur">${esc(t)}</em>`).join('');
+  const plFormAc = x => { const f = Object.assign({}, x), T = new Set(Array.isArray(x.tur) ? x.tur : []); if (PL_EK.includes(f.ders)) { T.add(f.ders); f.ders = ''; } f.tur = PL_EK.filter(t => T.has(t)); return f; };
   const plHafta = () => { const k = iso(PL.hafta); const v = PL.veri; v.haftalar = v.haftalar || {}; return (v.haftalar[k] = v.haftalar[k] || []); };
   async function plYukle() {
     if (PL.veri) return true;
@@ -1364,7 +1368,7 @@
     const bugun = iso(PL.hafta) === iso(pzt(simdi())) ? gunIdx(simdi()) : -1;
     const bos = d !== 'tam' ? [...Array(7).keys()].filter(g => g !== gi && !gunGorevleri(hk, g).length) : [];   // K-592: haftanın bütün boş günleri
     return `<div class="pl-gorev d-${d || 'bos'} ${x.rh ? 'rh' : ''} ${ac ? 'acik' : ''}" style="--r:${dersRenk(x.ders)}" data-pac="${key}"><span class="pl-tik d-${d || 'bos'}">${ik}</span><i class="nokta"></i>
-      <div class="ic"><b>${esc(x.ders)}${x.rh ? `<em class="et-rh">${RHAD()}</em>` : ''}${x.degisti ? `<em class="et-dg">${x.telafi ? 'taşındı' : 'değiştirdin'}</em>` : ''}</b><small>${gAlt(x)}</small>${x.kisa ? `<small class="kisa">Kötü günde: ${esc(x.kisa)}</small>` : ''}${d === 'yok' && x.n ? `<small class="neden">${esc(x.n)}</small>` : ''}</div><span class="ok-ac">›</span></div>
+      <div class="ic"><b>${esc(x.ders)}${x.rh ? '' : plTurEt(x)}${x.rh ? `<em class="et-rh">${RHAD()}</em>` : ''}${x.degisti ? `<em class="et-dg">${x.telafi ? 'taşındı' : 'değiştirdin'}</em>` : ''}</b><small>${gAlt(x)}</small>${x.kisa ? `<small class="kisa">Kötü günde: ${esc(x.kisa)}</small>` : ''}${d === 'yok' && x.n ? `<small class="neden">${esc(x.n)}</small>` : ''}</div><span class="ok-ac">›</span></div>
       ${ac ? `<div class="pl-sheet"><div class="pl-dur">${Object.entries(DURUM).filter(([k_]) => k_ !== 'kisa' || x.kisa).map(([k_, [ad]]) => `<button data-pd="${k_}" class="d-${k_} ${d === k_ ? 'secili' : ''}">${ad}</button>`).join('')}</div>
         ${d === 'yok' ? `<div class="pl-neden"><small>Neden yapamadın?</small><div class="pl-cip">${NEDEN.map(n => `<button data-pn="${esc(n)}" class="${x.n === n ? 'secili' : ''}">${esc(n)}</button>`).join('')}</div></div>` : ''}
         ${PL.bosAc === key ? `<div class="pl-serbest"><small>Hangi boş gününe taşınsın?</small>${bos.length ? `<div class="pl-cip">${bos.map(g => `<button data-ptel="${g}">${GUN[g]}</button>`).join('')}</div>` : '<div class="soluk kucuk">Bu hafta boş gün yok.</div>'}</div>` : ''}<div class="pl-alt">${d !== 'tam' ? `<button data-pbos="1" class="${PL.bosAc === key ? 'secili' : ''}">Boş günüme taşı</button>` : ''}<button data-pdz="1">${x.rh ? 'Taşı / kısalt' : 'Düzenle'}</button>${d ? '<button data-pgeri="1">İşareti kaldır</button>' : ''}<button data-psil2="1" class="sil">${x.rh ? 'Bu hafta çıkar' : 'Sil'}</button></div></div>` : ''}`;
@@ -1415,11 +1419,13 @@
       <label>Gün</label><div class="pl-cip">${GUN.map((g, i) => `<button type="button" class="${f.g === i ? 'secili' : ''}" data-pfg="${i}">${g.slice(0, 3)}</button>`).join('')}</div>
       <label>Süre</label><div class="pl-cip">${[10, 15, 20, 30, 45, 60, 90, 120].map(d => `<button type="button" class="${f.dk === d ? 'secili' : ''}" data-pfs="${d}">${sure(d)}</button>`).join('')}<span class="pl-dk"><input type="number" id="plDk" min="5" max="600" step="5" inputmode="numeric" value="${[10, 15, 20, 30, 45, 60, 90, 120].includes(f.dk) ? '' : (f.dk || '')}" placeholder="başka" aria-label="Süre, dakika">dk</span></div>
       <div class="dg"><button type="button" class="ikincil" data-pfvaz="1">Vazgeç</button><button type="button" class="birincil" data-pfekle="1">Kaydet</button></div></div>`;
-    return `<div class="pl-form"><label>Ders / çalışma</label><div class="pl-cip">${plDersler().map(d => `<button type="button" class="${f.ders === d ? 'secili' : ''}" data-pfd="${esc(d)}">${esc(d)}</button>`).join('')}</div>
+    const FT = f.tur || [], DL = plYalnizDers(f);
+    return `<div class="pl-form">${DL.length ? `<label>Ders</label><div class="pl-cip">${DL.map(d => `<button type="button" class="${f.ders === d ? 'secili' : ''}" data-pfd="${esc(d)}">${esc(d)}</button>`).join('')}</div>` : ''}
+      <label>Çalışma türü <span class="pl-ipucu">birden fazla seçebilirsin</span></label><div class="pl-cip coklu">${PL_EK.map(d => `<button type="button" class="${FT.includes(d) ? 'secili' : ''}" data-pft="${esc(d)}">${esc(d)}</button>`).join('')}</div>
       <label for="plKonu">Konu (isteğe bağlı)</label><input type="text" id="plKonu" maxlength="80" value="${esc(f.konu || '')}" placeholder="ör. Türev">
       <div class="pl-iki"><div><label for="plSoru">Soru adedi</label><input type="number" id="plSoru" min="0" max="999" inputmode="numeric" value="${f.soru || ''}" placeholder="ör. 40"></div><div><label for="plKaynak">Kaynak</label><input type="text" id="plKaynak" maxlength="40" value="${esc(f.kaynak || '')}" placeholder="kitap / yayın"></div></div>
       <label>Süre</label><div class="pl-cip">${[15, 30, 45, 60, 90, 120].map(d => `<button type="button" class="${f.dk === d ? 'secili' : ''}" data-pfs="${d}">${sure(d)}</button>`).join('')}<span class="pl-dk"><input type="number" id="plDk" min="5" max="600" step="5" inputmode="numeric" value="${[15, 30, 45, 60, 90, 120].includes(f.dk) ? '' : (f.dk || '')}" placeholder="başka" aria-label="Süre, dakika">dk</span></div>
-      <div class="dg"><button type="button" class="ikincil" data-pfvaz="1">Vazgeç</button><button type="button" class="birincil" data-pfekle="1" ${f.ders ? '' : 'disabled'}>${f.id ? 'Kaydet' : 'Ekle'}</button></div></div>`;
+      <div class="dg"><button type="button" class="ikincil" data-pfvaz="1">Vazgeç</button><button type="button" class="birincil" data-pfekle="1" ${f.ders || FT.length ? '' : 'disabled'}>${f.id ? 'Kaydet' : 'Ekle'}</button></div></div>`;
   }
   $('#s-plan').addEventListener('input', ev => {
     if (ev.target.id === 'plDegNot') { PL.deg = PL.deg || {}; PL.deg.not = ev.target.value; return; }
@@ -1448,17 +1454,18 @@
     if (b.dataset.pbos) { PL.bosAc = PL.bosAc === ak ? null : ak; y(); return; }
     if (b.dataset.ptel != null && (own || rx)) { PL.bosAc = null; const g = +b.dataset.ptel; if (rx) { rDeg({ g, telafi: true }); rDur(null); } else { own.g = g; own.d = ''; own.ok = false; own.n = ''; plKaydet(); } PL.acik = null; y(); return; }
     if (b.dataset.psil2 && (own || rx)) { if (rx) rDeg({ sil: true }); else { L.splice(L.indexOf(own), 1); plKaydet(); } PL.acik = null; y(); return; }
-    if (b.dataset.pdz && (own || rx)) { PL.form = rx ? { rh: true, id, g: rx.g, dk: rx.dkAyar, ders: rx.ders } : Object.assign({}, own); PL.acik = null; y(); return; }
+    if (b.dataset.pdz && (own || rx)) { PL.form = rx ? { rh: true, id, g: rx.g, dk: rx.dkAyar, ders: rx.ders } : plFormAc(own); PL.acik = null; y(); return; }
     // form
     if (b.dataset.ph != null) { PL.veri.hedef = +b.dataset.ph; plKaydet(); y(); return; }
     if (b.dataset.pekle != null) { PL.form = { g: +b.dataset.pekle, dk: 45 }; PL.acik = null; y(); return; }
-    if (b.dataset.pfd != null) { PL.form.ders = b.dataset.pfd; y(); return; }
+    if (b.dataset.pfd != null) { PL.form.ders = PL.form.ders === b.dataset.pfd ? '' : b.dataset.pfd; y(); return; }
+    if (b.dataset.pft != null) { const T = new Set(PL.form.tur || []); T.has(b.dataset.pft) ? T.delete(b.dataset.pft) : T.add(b.dataset.pft); PL.form.tur = PL_EK.filter(t => T.has(t)); y(); return; }
     if (b.dataset.pfg != null) { PL.form.g = +b.dataset.pfg; y(); return; }
     if (b.dataset.pfs != null) { PL.form.dk = +b.dataset.pfs; y(); return; }
     if (b.dataset.pfvaz) { PL.form = null; y(); return; }
     if (b.dataset.pfekle && PL.form && PL.form.rh) { const f = PL.form, ori = (RH.plan.veri.gorevler || []).find(z => z.id === f.id) || {}, W = rhW(hk); W.degis = W.degis || {}; const c = Object.assign({}, W.degis[f.id] || {});
       if (f.g !== +ori.g) c.g = f.g; else delete c.g; if (f.dk !== +ori.dk) c.dk = f.dk; else delete c.dk; delete c.telafi; if (Object.keys(c).length) W.degis[f.id] = c; else delete W.degis[f.id]; PL.form = null; rhKaydet(hk); y(); return; }
-    if (b.dataset.pfekle && PL.form && PL.form.ders) { const f = PL.form, g_ = { id: f.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 5), g: f.g, ders: f.ders, konu: (f.konu || '').trim(), soru: f.soru || 0, kaynak: (f.kaynak || '').trim(), dk: f.dk || 45, ok: !!f.ok, d: f.d || '', n: f.n || '' };
+    if (b.dataset.pfekle && PL.form && (PL.form.ders || (PL.form.tur || []).length)) { const f = PL.form, FT = f.tur || [], g_ = { id: f.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 5), g: f.g, ders: f.ders || FT[0], tur: f.ders ? FT.slice() : FT.slice(1), konu: (f.konu || '').trim(), soru: f.soru || 0, kaynak: (f.kaynak || '').trim(), dk: f.dk || 45, ok: !!f.ok, d: f.d || '', n: f.n || '' };
       const k_ = L.findIndex(z => z.id === g_.id); if (k_ >= 0) L[k_] = g_; else L.push(g_); PL.form = null; plKaydet(); y(); return; }   // K-586: düzeltme
     if (b.dataset.pkopya) { const once = Object.keys(PL.veri.haftalar).filter(k => k < hk && PL.veri.haftalar[k].length).sort().pop(); if (once) { PL.veri.haftalar[once].forEach(x => L.push(Object.assign({}, x, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ok: false, d: '', n: '' }))); plKaydet(); y(); } return; }
     if (b.dataset.psv != null) { const x = PL.sv[+b.dataset.psv]; if (!x) return; const gun = new Date(x.d); gun.setDate(gun.getDate() - 1);
