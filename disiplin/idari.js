@@ -2732,6 +2732,7 @@ ${L.map((x, i) => { const teb = (DV.M.teb || {})[x.no] || {}, tb = Object.keys(t
     if (EV.sek === 'kayit') return kyCiz();
     if (EV.sek === 'zaman') return zcCiz();
     if (EV.sek === 'meclis') return mcCiz();
+    if (EV.sek === 'egzersiz') return egCiz();
     const S = evSiniflar(), bosOR = S.filter(s => !evOR(s)).length, adlar = ogretmenler().map(o => o.ad);
     kok.innerHTML = bas('Evraklar', 'Sınıf Rehberlik Listesi · ' + esc(EV.M.yil), '<button class="ikincil" data-evx="dosya">Dosyadan doldur</button><button class="ikincil" data-evx="excel">Excel</button><button class="ikincil" data-evx="yazdir">Yazdır</button><button class="birincil" data-evx="kaydet">Kaydet</button>') +
       evSekmeler() + `
@@ -2746,7 +2747,7 @@ ${L.map((x, i) => { const teb = (DV.M.teb || {})[x.no] || {}, tb = Object.keys(t
   }
 
   // ---- Evraklar sekmeleri
-  const evSekmeler = () => `<div class="id-adimlar">${[['rehber', 'Sınıf Rehberlik Listesi'], ['izin', 'İzin Belgesi'], ['faaliyet', 'Faaliyetli Öğrenci Belgesi'], ['gec', 'Geç Kalan Öğrenci Çizelgesi'], ['donem', 'Dönem Sonu İş ve İşlemleri'], ['kayit', 'Öğrenci Kayıt Dosyası'], ['zaman', 'Ders Zaman Çizelgesi'], ['meclis', 'Okul Meclisi']].map(([k, ad]) => `<button data-evsek="${k}" ${EV.sek === k ? 'class="secili" style="border-color:#ffd43b;color:#ffe580"' : ''}>${ikon('evrak', 18)}${ad}</button>`).join('')}</div>`;
+  const evSekmeler = () => `<div class="id-adimlar">${[['rehber', 'Sınıf Rehberlik Listesi'], ['izin', 'İzin Belgesi'], ['faaliyet', 'Faaliyetli Öğrenci Belgesi'], ['gec', 'Geç Kalan Öğrenci Çizelgesi'], ['donem', 'Dönem Sonu İş ve İşlemleri'], ['kayit', 'Öğrenci Kayıt Dosyası'], ['zaman', 'Ders Zaman Çizelgesi'], ['meclis', 'Okul Meclisi'], ['egzersiz', 'Egzersiz Çalışmaları']].map(([k, ad]) => `<button data-evsek="${k}" ${EV.sek === k ? 'class="secili" style="border-color:#ffd43b;color:#ffe580"' : ''}>${ikon('evrak', 18)}${ad}</button>`).join('')}</div>`;
   // ---- Okul Meclisi (29 Kasım 2026): başkan, 7 üye, Onur Kurulu 2. başkanı · sınıf, numara, ad, soyad, telefon
   // Kayıt: umal_idari 'evrak:meclis:<yıl>' = { L: [{ g, sinif, no, ad, soyad, tel }] } · sınıf ve numara yazılınca ad/soyad okul listesinden gelir
   const MC_GOREV = ['Okul Meclisi Başkanı', ...Array.from({ length: 7 }, (_, i) => `Okul Meclisi Üyesi`), 'Onur Kurulu 2. Başkanı'];
@@ -2782,6 +2783,151 @@ ${L.map((x, i) => { const teb = (DV.M.teb || {})[x.no] || {}, tb = Object.keys(t
     if (x === 'kaydet') { try { await yaz('evrak:meclis:' + MC.yil, MC.V); EV.degisti = false; bilgi('Kaydedildi.', 'yesil'); } catch (e) { bilgi('Kaydedilemedi: ' + C.hataYaz(e), 'kirmizi'); } return; }
     if (x === 'yazdir') { C.belgeOnizle(mcBelge(), 'Okul Meclisi', false); return; }
     if (x === 'excel') { indir('Okul Meclisi ' + MC.yil, [['Görev', 'Sınıf', 'Numara', 'Adı', 'Soyadı', 'Telefon'], ...MC.V.L.map(r => [r.g, r.sinif || '', r.no || '', r.ad || '', r.soyad || '', r.tel || ''])]); return; }
+  }
+  // ---- Egzersiz Çalışmaları (29 Kasım 2026): ders dışı egzersizler · açan öğretmen, açılış/onay, öğrenciler, plan dosyasından aylık/haftalık plan, bu haftanın takvimi
+  // Kayıt: umal_idari 'evrak:egzersiz:<yıl>' = { L: [{ id, ad, alan, dal, ogretmen, acilis, onayTarih, onaySayi, yer, seans (metin), durum, ogr: [no], plan: [{ tarih, ay, hafta, saat, konu }], dosya }] }
+  // Dayanak: MEB 19.08.2010 tarih ve 2010/49 sayılı genelge (en az öğrenci sayıları, haftada en çok 6 saat ek ders)
+  const EG_ALAN = ['Beden eğitimi ve spor', 'Halk oyunları', 'Güzel sanatlar', 'İzcilik', 'Bilim olimpiyatları', 'Proje çalışması'];
+  const EG_MIN = { 'futbol': 18, 'hentbol': 14, 'basketbol': 12, 'voleybol': 12, 'atletizm': 12, 'güreş': 10, 'badminton': 8, 'kros': 8, 'judo': 7, 'karate': 7, 'tekvando': 7, 'masa tenisi': 6, 'jimnastik': 6, 'yüzme': 6, 'satranç': 6, 'boks': 6, 'eskrim': 6, 'kayak': 6, 'halk oyunları': 12, 'izcilik': 12, 'resim': 8, 'heykel': 8, 'mimari': 8, 'plastik sanatlar': 8 };
+  const EG_DURUM = [['onay', 'Onay bekliyor', '#ffd43b'], ['acik', 'Açık', '#3ef08a'], ['kapandi', 'Kapandı', '#9fb2cc']];
+  const EG_GUN = ['pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi', 'pazar'], EG_GK = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  const EG_AY = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
+  const EG_RENK = ['#22e8ff', '#c99bff', '#ffb547', '#5ee08a', '#ff8a8a', '#7fb2ff', '#ffe14d', '#66f0c8'];
+  const EG = { V: null, yil: '', sec: '', gor: 'ay', hafta: 0, degisti: false };
+  const egMin = x => { const k = norm(x.dal || '') || norm(x.alan || ''); for (const [a, n] of Object.entries(EG_MIN)) if (k && (k.includes(norm(a)) || norm(a).includes(k))) return n; return x.alan === 'Halk oyunları' || x.alan === 'İzcilik' ? 12 : null; };
+  function egSeans(s) {   // "Salı 15.30-17.10 (2), Perşembe 15.30-17.10" → [{gun, bas, bit, saat}]
+    const out = []; for (const p of String(s || '').split(/[,;\n]+/)) { const t = p.trim().toLocaleLowerCase(tr); if (!t) continue;
+      const g = EG_GUN.findIndex(x => t.startsWith(x.slice(0, 3))); if (g < 0) continue;
+      const m = /(\d{1,2})[.:](\d{2})\s*[-–]\s*(\d{1,2})[.:](\d{2})/.exec(t), sa = /\((\d+)\)/.exec(t);
+      const bas = m ? `${m[1].padStart(2, '0')}:${m[2]}` : '', bit = m ? `${m[3].padStart(2, '0')}:${m[4]}` : '', dk = m ? (+m[3] * 60 + +m[4]) - (+m[1] * 60 + +m[2]) : 0;
+      out.push({ gun: g, bas, bit, saat: sa ? +sa[1] : (dk > 0 ? Math.max(1, Math.round(dk / 45)) : 1) }); }
+    return out;
+  }
+  const egHaftalik = x => egSeans(x.seans).reduce((t, s) => t + s.saat, 0);
+  const egTarih = t => { const d = new Date(t + 'T12:00:00'); return isNaN(d) ? null : d; };
+  const egIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const egPzt = (ek) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * (ek || 0)); return d; };
+  async function egYukle() { EG.yil = egitimYili(); const v = await oku('evrak:egzersiz:' + EG.yil); EG.V = v && Array.isArray(v.L) ? v : { L: [] }; EG.degisti = false; if (!EG.V.L.find(x => x.id === EG.sec)) EG.sec = (EG.V.L[0] || {}).id || ''; }
+  function egPlanOku(R, yilBas) {   // dosya satırlarından plan: tarih (gg.aa.yyyy / gg.aa), ay adı, hafta no, saat, konu (en uzun metin)
+    const P = []; let ay = '', S = null;   // S: başlık satırı bulunursa sütunlar (Hafta, Tarih, Saat, Konu)
+    const y0 = +String(yilBas || egitimYili()).slice(0, 4);
+    for (const r of R) { const H0 = (r || []).map(c => String(c ?? '').replace(/\s+/g, ' ').trim()), H = H0.filter(Boolean); if (!H.length) continue;
+      const hn = H0.map(c => norm(c));
+      if (!S && hn.some(c => /konu|etkinlik|calisma/.test(c)) && hn.some(c => /^(tarih|hafta|saat|ay)$/.test(c))) { S = { hafta: hn.findIndex(c => /^hafta/.test(c)), saat: hn.findIndex(c => /^(ders )?saat/.test(c)), konu: hn.findIndex(c => /konu|etkinlik|calisma/.test(c)) }; continue; }
+      const tum = H.join(' '), k = tum.toLocaleLowerCase(tr);
+      const aB = EG_AY.find(a => new RegExp('(^|[^a-zçğıöşü])' + a + '([^a-zçğıöşü]|$)').test(k)); if (aB) ay = aB;
+      const dm = /(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/.exec(tum); let tarih = '';
+      if (dm && +dm[2] >= 1 && +dm[2] <= 12 && +dm[1] >= 1 && +dm[1] <= 31) { let yy = dm[3] ? +dm[3] : (+dm[2] >= 8 ? y0 : y0 + 1); if (yy < 100) yy += 2000; tarih = `${yy}-${String(+dm[2]).padStart(2, '0')}-${String(+dm[1]).padStart(2, '0')}`; ay = EG_AY[+dm[2] - 1]; }
+      const hm0 = /(\d{1,2})\s*\.?\s*hafta/.exec(k), hS = S && S.hafta >= 0 ? /^(\d{1,2})/.exec(H0[S.hafta] || '') : null, hm = hm0 || hS;
+      const sm = S && S.saat >= 0 ? (/^\d{1,2}$/.test(H0[S.saat] || '') ? H0[S.saat] : '') : H.find(c => /^\d{1,2}$/.test(c) && +c > 0 && +c <= 6);
+      const konu = S && S.konu >= 0 && (H0[S.konu] || '').length > 3 ? H0[S.konu] : H.filter(c => !/^\d{1,2}([./]\d{1,2}([./]\d{2,4})?)?$/.test(c) && !EG_AY.includes(c.toLocaleLowerCase(tr)) && !/^\d+\s*\.?\s*hafta$/i.test(c) && !EG_GUN.includes(c.toLocaleLowerCase(tr))).sort((a, b) => b.length - a.length)[0] || '';
+      if (konu.length < 4 || /^(ay|hafta|tarih|saat|gün|konu|çalışma konusu|etkinlik|açıklama|sıra)$/i.test(konu) || (!tarih && !hm)) continue;
+      P.push({ tarih, ay, hafta: hm ? +hm[1] : '', saat: sm ? +sm : '', konu }); }
+    return P;
+  }
+  async function egCiz() {
+    if (!EG.V || EG.yil !== egitimYili()) { kok.innerHTML = '<div class="soluk">Yükleniyor…</div>'; try { await egYukle(); } catch (e) { kok.innerHTML = bas('Evraklar') + evSekmeler() + `<div class="kart">${kurulumHata(e)}</div>`; return; } }
+    const L = EG.V.L, x = L.find(q => q.id === EG.sec), O = ogretmenler();
+    const durumEt = d => { const q = EG_DURUM.find(z => z[0] === d) || EG_DURUM[0]; return `<span style="font-size:11px;padding:2px 9px;border-radius:99px;background:${q[2]}22;color:${q[2]}">${q[1]}</span>`; };
+    const ogrS = q => { const n = (q.ogr || []).length, m = egMin(q); return `${n}${m ? ` <small style="color:${n < m ? '#ff8a8a' : 'var(--soluk)'}">(en az ${m})</small>` : ''}`; };
+    const saatOg = {}; L.filter(q => q.durum !== 'kapandi' && q.ogretmen).forEach(q => { saatOg[q.ogretmen] = (saatOg[q.ogretmen] || 0) + egHaftalik(q); });
+    const uyari = [...Object.entries(saatOg).filter(([, s]) => s > 6).map(([o, s]) => `${esc(C.baslik(o))}: haftada ${s} saat (en çok 6).`),
+      ...L.filter(q => q.durum !== 'kapandi' && egMin(q) && (q.ogr || []).length < egMin(q)).map(q => `${esc(q.ad || 'Adsız')}: ${(q.ogr || []).length} öğrenci, en az ${egMin(q)} olmalı.`)];
+    // bu hafta
+    const pzt = egPzt(EG.hafta), gunler = Array.from({ length: 7 }, (_, i) => { const d = new Date(pzt); d.setDate(pzt.getDate() + i); return d; });
+    const hsVar = L.some(q => q.durum !== 'kapandi' && egSeans(q.seans).some(s => s.gun >= 5)), gS = hsVar ? 7 : 5;
+    const hafta = gunler.slice(0, gS).map((d, i) => { const t = egIso(d); const K = L.map((q, k) => [q, k]).filter(([q]) => q.durum !== 'kapandi' && (!q.acilis || q.acilis <= t)).flatMap(([q, k]) => egSeans(q.seans).filter(s => s.gun === i).map(s => ({ q, k, s, p: (q.plan || []).find(p => p.tarih === t) })));
+      return `<div class="eg-gun"><b>${EG_GK[i]} ${d.getDate()}</b>${K.map(({ q, k, s, p }) => `<button class="eg-ks" style="--r:${EG_RENK[k % EG_RENK.length]}" data-egsec="${esc(q.id)}"><b>${esc(q.ad || 'Adsız')}</b><small>${esc(s.bas && s.bit ? s.bas.replace(':', '.') + '-' + s.bit.replace(':', '.') : s.saat + ' saat')}${q.yer ? ' · ' + esc(q.yer) : ''}</small>${p ? esc(p.konu) : ''}${q.durum === 'onay' ? '<i>onay bekliyor</i>' : ''}</button>`).join('')}</div>`; }).join('');
+    const son = new Date(gunler[6]), ayK = d => `${d.getDate()} ${EG_AY[d.getMonth()].replace(/^./, c => c.toLocaleUpperCase(tr))}`;
+    // plan
+    let planH = '';
+    if (x) { const P = (x.plan || []).map((p, i) => ({ ...p, i })).sort((a, b) => (a.tarih || '9') .localeCompare(b.tarih || '9') || (+a.hafta || 0) - (+b.hafta || 0));
+      const grup = p => { if (EG.gor === 'ay') { const d = p.tarih ? egTarih(p.tarih) : null; return d ? `${EG_AY[d.getMonth()].toLocaleUpperCase(tr)} ${d.getFullYear()}` : (p.ay ? p.ay.toLocaleUpperCase(tr) : 'TARİHSİZ'); }
+        if (p.tarih) { const d = egTarih(p.tarih); const z = new Date(d); z.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const s = new Date(z); s.setDate(z.getDate() + 6); return `${ayK(z)} – ${ayK(s)} haftası`; } return p.hafta ? `${p.hafta}. hafta` : 'TARİHSİZ'; };
+      const G = new Map(); P.forEach(p => { const g = grup(p); if (!G.has(g)) G.set(g, []); G.get(g).push(p); });
+      planH = P.length ? `<div class="id-kaydir"><table class="eg-pl"><thead><tr><th style="width:56px">Hafta</th><th style="width:150px">Tarih</th><th style="width:60px">Saat</th><th>Çalışma konusu</th><th style="width:34px"></th></tr></thead><tbody>
+        ${[...G].map(([g, A]) => `<tr class="eg-ay"><td colspan="5">${esc(g)} · ${A.reduce((t, p) => t + (+p.saat || 0), 0)} saat</td></tr>${A.map(p => `<tr><td><input data-eg="p|${p.i}|hafta" value="${esc(p.hafta)}" style="width:44px"></td><td><input type="date" data-eg="p|${p.i}|tarih" value="${esc(p.tarih)}"></td><td><input data-eg="p|${p.i}|saat" inputmode="numeric" value="${esc(p.saat)}" style="width:44px"></td><td><input data-eg="p|${p.i}|konu" value="${esc(p.konu)}" style="width:100%"></td><td><button class="bag" data-egpsil="${p.i}" aria-label="Satırı sil" style="color:var(--kirmizi)">×</button></td></tr>`).join('')}`).join('')}</tbody></table></div>`
+        : '<div class="soluk kucuk" style="margin-top:8px">Henüz plan yok. Öğretmenin plan dosyasını yükleyin ya da metnini yapıştırın.</div>'; }
+    kok.innerHTML = bas('Evraklar', 'Egzersiz Çalışmaları · ' + esc(EG.yil), '<button class="ikincil" data-egx="yonetmelik">Yönetmelik bilgileri</button><button class="ikincil" data-egx="excel">Excel</button><button class="ikincil" data-egx="yazdir">Yazdır</button><button class="ikincil" data-egx="kaydet">Kaydet</button><button class="birincil" data-egx="yeni">+ Yeni egzersiz</button>') + evSekmeler() +
+      `<div class="kart id-not">Ders dışı egzersiz çalışmaları (spor, halk oyunları, güzel sanatlar, izcilik). Öğretmenin getirdiği plan dosyasını (PDF, Word, Excel) yükleyin: <b>aylık ve haftalık plan dosyadan okunur</b>, düzeltip kaydedersiniz. Haftada en çok 6 saat ve dala göre en az öğrenci sayısı denetlenir.${EG.degisti ? ' <b style="color:#ffd43b">Kaydedilmemiş değişiklik var.</b>' : ''}</div>
+      <div class="kart">${L.length ? `<div class="soluk kucuk" style="margin-bottom:6px">${L.length} egzersiz · ${L.filter(q => q.durum === 'acik').length} açık · ${L.filter(q => q.durum === 'onay').length} onay bekliyor</div>
+        <div class="eg-sat eg-bas"><span>Egzersiz</span><span>Öğretmen</span><span>Açılış</span><span>Haftalık</span><span>Öğrenci</span><span>Durum</span></div>
+        ${L.map(q => `<button class="eg-sat ${q.id === EG.sec ? 'secili' : ''}" data-egsec="${esc(q.id)}"><b>${esc(q.ad || 'Adsız egzersiz')}</b><span>${esc(C.baslik(q.ogretmen || '—'))}</span><span>${esc(q.acilis ? tGos(q.acilis) : '—')}</span><span>${egHaftalik(q)} saat${egSeans(q.seans).length ? ' · ' + egSeans(q.seans).map(s => EG_GK[s.gun]).join(', ') : ''}</span><span>${ogrS(q)}</span><span>${durumEt(q.durum)}</span></button>`).join('')}`
+        : '<div class="soluk">Henüz egzersiz yok. <b>+ Yeni egzersiz</b> ile ekleyin.</div>'}
+        ${uyari.length ? `<div class="kucuk" style="margin-top:10px;color:#ff8a8a;line-height:1.7">${uyari.join('<br>')}</div>` : ''}<div id="idBilgi" class="id-bilgi"></div></div>
+      <div class="eg-iki">
+      ${x ? `<div class="kart" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><b style="font-size:16px">${esc(x.ad || 'Adsız egzersiz')}</b>${x.dosya ? `<span class="soluk kucuk">Plan: ${esc(x.dosya.ad)} · ${esc(tGos(x.dosya.t))} yüklendi</span>` : ''}</div>
+        <datalist id="egOgrt">${O.map(o => `<option value="${esc(o.ad)}">${esc(o.brans || '')}</option>`).join('')}</datalist><datalist id="egDal">${Object.keys(EG_MIN).map(a => `<option value="${esc(C.baslik(a))}">`).join('')}</datalist>
+        <div class="id-form" style="margin-top:8px">
+          <label>Egzersizin adı<input data-eg="ad" value="${esc(x.ad || '')}" placeholder="ör. Voleybol · Kız takımı"></label>
+          <label>Öğretmen<input data-eg="ogretmen" list="egOgrt" value="${esc(x.ogretmen || '')}"></label>
+          <label>Açılış tarihi<input type="date" data-eg="acilis" value="${esc(x.acilis || '')}"></label>
+          <label>Alan<select data-eg="alan">${EG_ALAN.map(a => `<option ${x.alan === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label>
+          <label>Dal<input data-eg="dal" list="egDal" value="${esc(x.dal || '')}" placeholder="ör. Voleybol"></label>
+          <label>Yer<input data-eg="yer" value="${esc(x.yer || '')}" placeholder="ör. Spor salonu"></label>
+          <label>Onay tarihi<input type="date" data-eg="onayTarih" value="${esc(x.onayTarih || '')}"></label>
+          <label>Onay sayısı<input data-eg="onaySayi" value="${esc(x.onaySayi || '')}"></label>
+          <label>Durum<select data-eg="durum">${EG_DURUM.map(([k, a]) => `<option value="${k}" ${x.durum === k ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+          <label class="genis" style="grid-column:1/-1">Gün ve saat <span class="soluk kucuk">· virgülle ayırın, ders saati parantezde: Salı 15.30-17.10 (2), Perşembe 15.30-17.10 (2)</span><input data-eg="seans" value="${esc(x.seans || '')}"></label>
+          <label class="genis" style="grid-column:1/-1">Öğrenci numaraları <span class="soluk kucuk">· ${(x.ogr || []).length} öğrenci${(x.ogr || []).length ? ': ' + esc((x.ogr || []).slice(0, 8).map(n => { const o = OGR.find(q => String(q.no) === String(n)); return o ? C.baslik(o.ad) : n + ' (bulunamadı)'; }).join(', ')) + ((x.ogr || []).length > 8 ? '…' : '') : ''}</span><input data-eg="ogr" value="${esc((x.ogr || []).join(', '))}" placeholder="ör. 101, 245, 312"></label></div>
+        <div class="dugmeler" style="justify-content:flex-start;margin-top:10px;flex-wrap:wrap"><label class="ikincil" style="cursor:pointer">Plan dosyasını yükle<input type="file" data-egdosya="1" accept=".pdf,.docx,.xlsx,.xls,.csv,.txt" style="display:none"></label><button class="ikincil" data-egx="yapistir">Plan metnini yapıştır</button><button class="ikincil" data-egx="satir">+ Plan satırı</button><button class="ikincil" data-egx="tekyaz">Bu egzersizi yazdır</button><button class="bag" data-egx="sil" style="color:var(--kirmizi)">Egzersizi sil</button></div>
+        <div class="cipler" style="margin:12px 0 4px"><button class="cip ${EG.gor === 'ay' ? 'secili' : ''}" data-eggor="ay">Aylık plan</button><button class="cip ${EG.gor === 'hafta' ? 'secili' : ''}" data-eggor="hafta">Haftalık plan</button></div>${planH}</div>`
+        : '<div class="kart soluk" style="margin:0">Listeden bir egzersiz seçin.</div>'}
+      <div class="kart" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">${EG.hafta === 0 ? 'Bu hafta' : 'Hafta'} · ${ayK(gunler[0])} – ${ayK(son)}</b><span><button class="bag" data-eghafta="-1" aria-label="Önceki hafta">‹</button> <button class="bag" data-eghafta="0">Bugün</button> <button class="bag" data-eghafta="1" aria-label="Sonraki hafta">›</button></span></div>
+        <div class="eg-hf" style="grid-template-columns:repeat(${gS},minmax(0,1fr))">${hafta}</div>
+        ${Object.keys(saatOg).length ? `<div class="kucuk" style="margin-top:10px;line-height:1.7"><b>Öğretmen başına haftalık saat</b><br>${Object.entries(saatOg).map(([o, s]) => `<span style="${s > 6 ? 'color:#ff8a8a' : ''}">${esc(C.baslik(o))} ${s} / 6</span>`).join(' · ')}</div>` : ''}</div></div>`;
+  }
+  function egGirdi(ev) {
+    const t = ev.target, x = EG.V && EG.V.L.find(q => q.id === EG.sec); if (!x) return; const k = t.dataset.eg;
+    if (k.startsWith('p|')) { const [, i, a] = k.split('|'), p = (x.plan || [])[+i]; if (p) { p[a] = t.value; EG.degisti = true; EV.degisti = true; } return; }
+    if (k === 'ogr') { x.ogr = [...new Set(t.value.split(/[\s,;]+/).map(s => s.replace(/\D/g, '')).filter(Boolean).map(s => String(+s)))]; EG.degisti = true; EV.degisti = true; return; }
+    x[k] = t.value; EG.degisti = true; EV.degisti = true; if (ev.type === 'change' || t.tagName === 'SELECT' || t.type === 'date') egCiz();
+  }
+  async function egPlanEkle(R, ad) {
+    const x = EG.V.L.find(q => q.id === EG.sec); if (!x) return;
+    const P = egPlanOku(R, EG.yil); if (!P.length) { bilgi('Dosyada plan satırı bulunamadı (tarih ya da "1. hafta" ve konu olan satırlar aranır). Satırları "+ Plan satırı" ile elle ekleyebilirsiniz.', 'kirmizi'); return; }
+    if ((x.plan || []).length && !await onayla(`Bu egzersizin ${(x.plan || []).length} satırlık planı, dosyadan okunan ${P.length} satırla değiştirilsin mi?`)) return;
+    x.plan = P; if (ad) x.dosya = { ad, t: bugun() }; EG.degisti = true; egCiz(); bilgi(`${P.length} plan satırı okundu. Kontrol edip Kaydet'e basın.`, 'yesil');
+  }
+  async function egDosya(ev) { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return; try { await egPlanEkle(await dosyaSatirlar(f), f.name); } catch (e) { bilgi('Dosya okunamadı: ' + C.hataYaz(e), 'kirmizi'); } }
+  function egBelge(tek) {
+    const L = tek ? EG.V.L.filter(q => q.id === EG.sec) : EG.V.L;
+    const liste = `<section class="sy">${dyUst()}<h1>DERS DIŞI EGZERSİZ ÇALIŞMALARI</h1><table><thead><tr><th style="width:8mm">#</th><th>Egzersiz</th><th>Öğretmen</th><th style="width:22mm">Açılış</th><th>Gün ve saat</th><th style="width:14mm">Saat</th><th style="width:16mm">Öğrenci</th><th style="width:22mm">Durum</th></tr></thead><tbody>
+      ${L.map((q, i) => `<tr><td style="text-align:center">${i + 1}</td><td><b>${esc(q.ad || '')}</b><br><span style="color:#555">${esc([q.alan, q.dal].filter(Boolean).join(' · '))}</span></td><td>${esc(C.baslik(q.ogretmen || ''))}</td><td style="text-align:center">${esc(q.acilis ? tGos(q.acilis) : '')}</td><td>${esc(q.seans || '')}${q.yer ? '<br>' + esc(q.yer) : ''}</td><td style="text-align:center">${egHaftalik(q)}</td><td style="text-align:center">${(q.ogr || []).length}</td><td>${esc((EG_DURUM.find(z => z[0] === q.durum) || EG_DURUM[0])[1])}</td></tr>`).join('')}</tbody></table>
+      <div class="imz"><div></div><div>${esc(MUDUR)}<br>Okul Müdürü</div></div></section>`;
+    const planlar = L.filter(q => (q.plan || []).length).map(q => { const P = q.plan.slice().sort((a, b) => (a.tarih || '9').localeCompare(b.tarih || '9') || (+a.hafta || 0) - (+b.hafta || 0)); let ay = '';
+      return `<section class="sy">${dyUst()}<h1>${esc(BUYUK(q.ad || 'EGZERSİZ'))} · AYLIK ÇALIŞMA PLANI</h1><div class="top" style="margin-bottom:3mm">Öğretmen: <b>${esc(C.baslik(q.ogretmen || ''))}</b> · ${esc([q.alan, q.dal].filter(Boolean).join(' · '))} · ${esc(q.seans || '')}${q.yer ? ' · ' + esc(q.yer) : ''}</div>
+        <table><thead><tr><th style="width:14mm">Hafta</th><th style="width:30mm">Tarih</th><th style="width:12mm">Saat</th><th>Çalışma konusu</th></tr></thead><tbody>
+        ${P.map(p => { const d = p.tarih ? egTarih(p.tarih) : null, a = d ? `${EG_AY[d.getMonth()].toLocaleUpperCase(tr)} ${d.getFullYear()}` : (p.ay || '').toLocaleUpperCase(tr); const ust = a && a !== ay ? `<tr><td colspan="4" style="background:#eef3fa;font-weight:bold">${esc(a)}</td></tr>` : ''; ay = a || ay;
+          return `${ust}<tr><td style="text-align:center">${esc(p.hafta)}</td><td>${d ? esc(tGos(p.tarih) + ' ' + gunAd(p.tarih)) : ''}</td><td style="text-align:center">${esc(p.saat)}</td><td>${esc(p.konu)}</td></tr>`; }).join('')}</tbody></table>
+        <div class="imz"><div>${esc(C.baslik(q.ogretmen || ''))}<br>Egzersiz öğretmeni</div><div>${esc(MUDUR)}<br>Okul Müdürü</div></div></section>`; }).join('');
+    return dyBelgeKabuk('Egzersiz çalışmaları', (tek ? '' : liste) + planlar || liste, false);
+  }
+  const EG_YON = `<div class="eg-yon"><h2 style="margin:0 0 4px">Egzersiz çalışmaları · önemli kurallar</h2><div class="soluk kucuk" style="margin-bottom:10px">Dayanak: MEB 19.08.2010 tarih ve 2010/49 sayılı genelge (53578). Her yıl il ve ilçe millî eğitim müdürlüğünün yazısıyla birlikte uygulanır; yeni yılın yazısını kontrol edin.</div>
+    <h3>Alanlar</h3><p>İzcilik, beden eğitimi ve spor, halk oyunları, güzel sanatlar (bilim olimpiyatları ve proje çalışmaları da ek ders kapsamında duyuruluyor). Şiir dinletisi, konuşma-yazma, dergi ve gazetecilik, model uçak, bayram ve tören hazırlıkları egzersiz sayılmaz.</p>
+    <h3>En az öğrenci sayısı</h3><table class="eg-yt"><tr><td>Futbol</td><td>18</td><td>Hentbol</td><td>14</td><td>Basketbol</td><td>12</td></tr><tr><td>Voleybol</td><td>12</td><td>Atletizm</td><td>12</td><td>Güreş</td><td>10</td></tr><tr><td>Badminton</td><td>8</td><td>Kros</td><td>8</td><td>Judo, karate, tekvando</td><td>7</td></tr>
+    <tr><td>Masa tenisi, jimnastik, yüzme</td><td>6</td><td>Satranç, boks, eskrim, kayak</td><td>6</td><td>Halk oyunları</td><td>12</td></tr><tr><td>İzcilik</td><td>12</td><td>Resim, heykel, mimari</td><td>8</td><td>Müzik, edebiyat, tiyatro, drama</td><td>okul müdürlüğü belirler</td></tr></table>
+    <p>Öğrenci sayısı en azın altına düşerse egzersiz durdurulur; o tarihten sonra ek ders ödenmez.</p>
+    <h3>Saat ve zaman</h3><ul><li>Öğretmene haftada en çok <b>6 saat</b> ek ders ödenir (gündüz ücreti); çalışma yapılmayan süre için ödenmez.</li><li>Okulun yıllık toplam ders saatinin %6'sını geçemez.</li><li>Ders saatleri, boş saatler ve öğle arasında yapılmaz; tam gün okulda ders sonrası ya da hafta sonu yapılır.</li><li>Resmî ve dinî bayramlarda yapılmaz.</li><li>Yer ya da saat değişikliği önceden okul müdürlüğüne yazıyla bildirilir, ilçenin onayı alınır. Yapılamayan çalışma ancak onaylı telafi programıyla yapılır.</li></ul>
+    <h3>Öğretmen</h3><ul><li>Her gruba bir öğretmen verilir.</li><li>Müdür, müdür yardımcısı, müdür yetkili öğretmen ve ücretli öğretmen egzersiz ek dersi alamaz.</li><li>Birden çok okulda görevli öğretmen önce kendi okulunda çalışır; birden fazla okul ya da dalda çalışsa da bir kez ödenir.</li><li>Branş dışında çalışacak öğretmen, yeterliğini gösteren belgenin okulca onaylı örneğini plana ekler. İzcilikte MEB İzci Liderliği Sertifikası gerekir.</li><li>Grup sayısından fazla istekli öğretmen varsa öğretmenler kurulu karar verir.</li></ul>
+    <h3>Plan ve belgeler</h3><ul><li>Yıllık plan ve aylık programlar her günün çalışmasını ayrı ayrı, saat ve yeriyle gösterir; bilgisayarda yazılır, öğretmene özgüdür (fotokopi ya da ortak imza olmaz). 2+2+2 ya da 3+3 düzeninde hazırlanır.</li><li>Plan üç nüsha; öğretmen ve okul müdürü imzalar, öğrenci listesi eklenir. Her öğrenci için yazılı veli izin belgesi alınır.</li><li>Plan, üst yazıyla ilçe/il millî eğitim müdürlüğünün onayına gönderilir. <b>Onaydan önce çalışma başlamaz, ek ders ödenmez.</b></li><li>Çalışmalar günlük egzersiz defterine işlenir ve imzalanır.</li></ul>
+    <h3>Denetim ve kapanış</h3><ul><li>Okul müdürü (ya da müdür yardımcısı) denetimden sorumludur.</li><li>Amacından sapan, hedefine ulaşamayan çalışma durdurulur. Haber vermeden yapılmayan çalışmanın ek dersi ödenmez.</li><li>Yıllık program bitince öğretmen okul müdürlüğüne sonuç raporu verir. Yıl içinde ya da sonunda bir gösteri, sergi ya da turnuva yapılır.</li></ul></div>`;
+  async function egTik(b) {
+    const d = b.dataset, x = EG.V && EG.V.L.find(q => q.id === EG.sec), k = d.egx;
+    if (d.egsec) { EG.sec = d.egsec; egCiz(); return; }
+    if (d.eggor) { EG.gor = d.eggor; egCiz(); return; }
+    if (d.eghafta != null) { EG.hafta = d.eghafta === '0' ? 0 : EG.hafta + (+d.eghafta); egCiz(); return; }
+    if (d.egpsil != null && x) { x.plan.splice(+d.egpsil, 1); EG.degisti = true; egCiz(); return; }
+    if (k === 'yonetmelik') { C.pencereAc(EG_YON); return; }
+    if (k === 'yeni') { const q = { id: uid(), ad: '', alan: EG_ALAN[0], dal: '', ogretmen: '', acilis: bugun(), onayTarih: '', onaySayi: '', yer: '', seans: '', durum: 'onay', ogr: [], plan: [] }; EG.V.L.push(q); EG.sec = q.id; EG.degisti = true; egCiz(); setTimeout(() => { const i = kok.querySelector('[data-eg="ad"]'); if (i) i.focus(); }, 30); return; }
+    if (k === 'kaydet') { try { await yaz('evrak:egzersiz:' + EG.yil, EG.V); EG.degisti = false; EV.degisti = false; egCiz(); bilgi('Kaydedildi.', 'yesil'); } catch (e) { bilgi('Kaydedilemedi: ' + C.hataYaz(e), 'kirmizi'); } return; }
+    if (k === 'excel') { indir('Egzersiz çalışmaları ' + EG.yil, [['Egzersiz', 'Alan', 'Dal', 'Öğretmen', 'Açılış', 'Onay tarihi', 'Onay sayısı', 'Gün ve saat', 'Haftalık saat', 'Yer', 'Öğrenci sayısı', 'Durum'], ...EG.V.L.map(q => [q.ad || '', q.alan || '', q.dal || '', C.baslik(q.ogretmen || ''), q.acilis ? tGos(q.acilis) : '', q.onayTarih ? tGos(q.onayTarih) : '', q.onaySayi || '', q.seans || '', egHaftalik(q), q.yer || '', (q.ogr || []).length, (EG_DURUM.find(z => z[0] === q.durum) || EG_DURUM[0])[1]])]); return; }
+    if (k === 'yazdir') { if (!EG.V.L.length) return; C.belgeOnizle(egBelge(false), 'Egzersiz çalışmaları', false); return; }
+    if (!x) return;
+    if (k === 'tekyaz') { C.belgeOnizle(egBelge(true), (x.ad || 'Egzersiz') + ' · plan', false); return; }
+    if (k === 'satir') { x.plan = x.plan || []; x.plan.push({ tarih: '', ay: '', hafta: '', saat: '', konu: '' }); EG.degisti = true; egCiz(); return; }
+    if (k === 'yapistir') { const m = await girdiAl('Plan metnini yapıştırın (her satırda tarih ya da "1. hafta" ve çalışma konusu):', ''); if (!m || !m.trim()) return; await egPlanEkle(m.split(/\r?\n/).map(s => s.split(/\t|\s{2,}|;|\|/)), ''); return; }
+    if (k === 'sil') { if (!await onayla(`"${x.ad || 'Adsız egzersiz'}" silinsin mi? Kaydet'e basınca kalıcı olur.`)) return; EG.V.L = EG.V.L.filter(q => q !== x); EG.sec = (EG.V.L[0] || {}).id || ''; EG.degisti = true; egCiz(); return; }
   }
   // ---- İzin Belgesi (Veli Beyanıdır) · okulun basılı formunun aynısı; öğrenci seçilirse şube, numara ve ad doldurulur
   function izCiz() {
@@ -3123,6 +3269,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
   }
   function evGirdi(ev) { const d = ev.target.dataset;
     if (d.mc) return mcGirdi(ev);
+    if (d.eg) return egGirdi(ev);
     if (d.zc || d.zcten) { const t = ev.target, V = ZC.V; if (d.zcten) { V.ozel = V.ozel || {}; if (t.value === '') delete V.ozel[d.zcten]; else V.ozel[d.zcten] = Math.max(0, +t.value); }
       else V[d.zc] = t.type === 'number' ? Math.max(0, Math.min(d.zc === 'sayi' ? 12 : 600, +t.value || 0)) : t.value; EV.degisti = true;
       if (['sayi', 'ogleSonra', 'dyk'].includes(d.zc)) { zcCiz(); return; } zcOnizle(); return; }
@@ -3161,7 +3308,8 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
   async function evTik(ev) {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.mcx) return mcTik(d.mcx);
-    if (d.evsek) { if (EV.sek === 'rehber' && EV.degisti && !await onayla('Kaydedilmemiş değişiklikler var. Yine de geçilsin mi?')) return; EV.sek = d.evsek; evCiz(); return; }
+    if (d.egx || d.egsec || d.eggor || d.eghafta != null || d.egpsil != null) return egTik(b);
+    if (d.evsek) { if ((EV.sek === 'rehber' || EV.sek === 'egzersiz') && EV.degisti && !await onayla('Kaydedilmemiş değişiklikler var. Yine de geçilsin mi?')) return; EV.sek = d.evsek; evCiz(); return; }
     if (d.izsinif != null) { EV.izSinif = d.izsinif; EV.izNo = ''; izCiz(); return; }
     if (d.izno) { EV.izNo = d.izno; izCiz(); return; }
     if (d.zcb) { ZC.V.boyut = d.zcb; EV.degisti = true; zcCiz(); return; }
@@ -3204,7 +3352,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
       if (ev.target.closest('[data-id-geri]')) { if (degisti() && !await onayla('Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?')) return; aktif = null; kok.onclick = kok.oninput = kok.onkeydown = kok.onchange = null; geri.fn(); return; }
       ({ sorumluluk: sbTik, telafi: tfTik, kurul: krTik, sinifOlustur: soTik, veli: vtTik, sok: skTik, evrak: evTik, zumre: zmTik, devam: dvTik, dyk: dyTik, dilek: dlTik, video: vdTik, site: siTik, evde: eeTik, sosyal: seTik, turnuva: trTik, tahliye: thTik, ariza: lmTik, kutuphane: lmTik, ziyaretci: lmTik, demirbas: lmTik, mezun: lmTik }[aktif])(ev);
     };
-    kok.onchange = async ev => { const t = ev.target; if (aktif === 'dyk') return dyDosya(ev); if (aktif === 'evde') return eeDosya(ev); if (aktif === 'sosyal') return seDosya(ev); if (LMC[aktif]) { const t_ = ev.target; if (t_.dataset && (t_.dataset.lmfoto || t_.dataset.lmexcel)) return lmDosya(ev); return lmGirdi(ev); } if (aktif === 'evrak') return evDosya(ev); if (aktif === 'zumre' && t.dataset && t.dataset.zssec != null) { ZS.A = ZS.A || {}; ZS.A[t.dataset.zssec] = t.value; ZS.degisti = true; zsCiz(); return; } if (aktif === 'zumre') return zmDosya(ev); if (aktif === 'devam') return dvDosya(ev); if (aktif !== 'veli' || !t.dataset || !t.dataset.vtdosya || !t.files.length) return; const M = VT.M; let top = 0, hata = '';
+    kok.onchange = async ev => { const t = ev.target; if (aktif === 'dyk') return dyDosya(ev); if (aktif === 'evde') return eeDosya(ev); if (aktif === 'sosyal') return seDosya(ev); if (LMC[aktif]) { const t_ = ev.target; if (t_.dataset && (t_.dataset.lmfoto || t_.dataset.lmexcel)) return lmDosya(ev); return lmGirdi(ev); } if (aktif === 'evrak' && t.dataset && t.dataset.egdosya) return egDosya(ev); if (aktif === 'evrak') return evDosya(ev); if (aktif === 'zumre' && t.dataset && t.dataset.zssec != null) { ZS.A = ZS.A || {}; ZS.A[t.dataset.zssec] = t.value; ZS.degisti = true; zsCiz(); return; } if (aktif === 'zumre') return zmDosya(ev); if (aktif === 'devam') return dvDosya(ev); if (aktif !== 'veli' || !t.dataset || !t.dataset.vtdosya || !t.files.length) return; const M = VT.M; let top = 0, hata = '';
       for (const f of t.files) { try { const sat = /\.xlsx$/i.test(f.name) ? await C.xlsxSatirlar(f) : /\.(xls|html?|xml)$/i.test(f.name) ? await C.xlsSatirlar(f) : (await f.text()).split(/\r?\n/).map(x => x.split(x.includes('\t') ? '\t' : x.includes(';') ? ';' : ',').map(z => z.replace(/^"|"$/g, '')));
           const r = vtDevamOku(sat); if (r.n) { M.devam = Object.assign(M.devam || {}, r.R); top += r.n; } else hata = `${f.name}: ${r.hata}`; } catch (e) { hata = `${f.name}: okunamadı (${e.message || e})`; } }
       VT.degisti = true; vtCiz(); if (top) bilgi(`${top} öğrencinin devamsızlığı yüklendi. Kaydet'e basmayı unutmayın.`, 'yesil'); if (hata) uyar(hata); };
@@ -3258,6 +3406,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
 .id-iki{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}.id-kurullar{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:10px}.id-kurul{display:flex;flex-direction:column;gap:6px}.id-kurul>.id-satir:first-child>input{flex:1 1 100%}
 .id-uyeler{display:flex;flex-wrap:wrap;gap:5px}.id-uye{display:inline-flex;align-items:center;gap:4px;background:var(--koyu);border:1px solid var(--cizgi);border-radius:9px;padding:3px 4px 3px 8px;font-size:13px}.id-uye input{width:96px;padding:2px 6px;font-size:12px;border-radius:7px}.id-uye button{background:none;border:0;color:var(--kirmizi);cursor:pointer}
 .id-sube{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}.id-sube .kart{border-top:3px solid var(--sv,#22e8ff);padding:10px 12px;margin:0}.id-sube b{display:block;font-size:18px}.id-sube span{display:block}.id-sube small{color:var(--soluk)}.id-sube .uyari{border-top-color:#ff9a3a}
+.eg-sat{display:grid;grid-template-columns:1.3fr 1fr .7fr 1fr .8fr .7fr;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--cizgi,rgba(255,255,255,.1));background:transparent;color:inherit;font:inherit;margin-top:6px;cursor:pointer}.eg-sat.secili{border-color:#ffd43b;background:rgba(255,212,59,.07)}.eg-bas{cursor:default;border:0;padding:0 12px;color:var(--soluk);font-size:12px}.eg-iki{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}@media (max-width:1100px){.eg-iki{grid-template-columns:1fr}.eg-sat{grid-template-columns:1fr 1fr}.eg-bas{display:none}}.eg-hf{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}.eg-gun{border:1px solid var(--cizgi,rgba(255,255,255,.1));border-radius:10px;padding:6px;min-height:110px}.eg-gun>b{display:block;font-size:12px;color:var(--soluk);margin-bottom:6px}.eg-ks{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--r);background:rgba(255,255,255,.05);border-radius:6px;padding:5px 7px;margin-bottom:6px;font-size:12px;color:inherit;cursor:pointer;overflow-wrap:break-word;hyphens:auto}.eg-ks small{display:block;color:var(--soluk)}.eg-ks i{display:block;font-style:normal;color:#ffd43b}.eg-pl{width:100%;border-collapse:collapse;font-size:13px}.eg-pl th,.eg-pl td{padding:5px 6px;border-bottom:1px solid var(--cizgi,rgba(255,255,255,.08));text-align:left}.eg-pl th{color:var(--soluk);font-weight:600}.eg-ay td{font-weight:800;color:#ffe580;background:rgba(255,212,59,.06)}.eg-yon h3{margin:14px 0 4px;font-size:15px;color:#bff9ff}.eg-yon p,.eg-yon li{line-height:1.6}.eg-yon ul{margin:0;padding-left:20px}.eg-yt{border-collapse:collapse;margin:6px 0;font-size:13px}.eg-yt td{border:1px solid var(--cizgi,rgba(255,255,255,.15));padding:4px 8px}.eg-yt td:nth-child(even){font-weight:800;text-align:center;color:#ffe580}
 .dya-adim{display:flex;align-items:center;gap:10px;font-size:15px;flex-wrap:wrap}.dya-adim i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--neon);color:#04222b;font-weight:900}.dya-ozet{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.dya-ozet>div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 14px}.dya-ozet b{display:block;font-size:22px}.dya-kut{margin:0 0 5px;padding:5px 7px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
 .id-adimlar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.id-adimlar button{display:flex;align-items:center;gap:7px;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:7px 12px;color:#a9bcd8;cursor:pointer;font-weight:700;font-size:13px}.id-adimlar span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--koyu);font-size:12px}.id-adimlar button.secili{border-color:var(--neon);color:#fff}.id-adimlar button.secili span{background:var(--neon);color:#04222b}
 .id-takip{background:var(--koyu);border:1px solid var(--cizgi);border-radius:10px;padding:6px 8px;margin-bottom:6px}
