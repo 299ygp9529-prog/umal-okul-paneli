@@ -1294,7 +1294,10 @@
   const PL_EK = ['Soru çözümü', 'Konu tekrarı', 'Deneme sınavı', 'Kitap okuma', 'Ödev'];
   const plDersler = () => { const s_ = new Set(); Object.values(S.program || {}).forEach(c => c && c.ders && s_.add(c.ders)); return [...s_].sort((a, b) => a.localeCompare(b, tr)).concat(PL_EK); };
   // öğrenci önerisi (Egemen Karaca, 29 Kasım): ders ve çalışma türü ayrı seçilir; tür birden fazla olabilir. Eski kayıtlar (ders = tür adı) aynen görünür.
-  const plYalnizDers = f => { const s_ = new Set(); Object.values(S.program || {}).forEach(c => c && c.ders && s_.add(c.ders)); if (f && f.ders && !PL_EK.includes(f.ders)) s_.add(f.ders); return [...s_].sort((a, b) => a.localeCompare(b, tr)); };
+  const plYalnizDers = f => { const s_ = new Set(); Object.values(S.program || {}).forEach(c => c && c.ders && s_.add(c.ders)); plKendiDers().forEach(d => s_.add(d)); if (f && f.ders && !PL_EK.includes(f.ders)) s_.add(f.ders); return [...s_].sort((a, b) => a.localeCompare(b, tr)); };
+  // K-1076: öğrencinin kendi eklediği ders adları (ör. özel ders öğrencisi ya da programında olmayan bir ders); planında saklanır
+  const plKendiDers = () => (PL.veri && Array.isArray(PL.veri.dersler) ? PL.veri.dersler : []).filter(d => typeof d === 'string' && d.trim());
+  const plDersAd = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 30).split(' ').map(w => w ? w.charAt(0).toLocaleUpperCase(tr) + w.slice(1) : w).join(' ');
   const plTurEt = x => (Array.isArray(x.tur) ? x.tur : []).filter(t => t && t !== x.ders).map(t => `<em class="et-tur">${esc(t)}</em>`).join('');
   const plFormAc = x => { const f = Object.assign({}, x), T = new Set(Array.isArray(x.tur) ? x.tur : []); if (PL_EK.includes(f.ders)) { T.add(f.ders); f.ders = ''; } f.tur = PL_EK.filter(t => T.has(t)); return f; };
   const plHafta = () => { const k = iso(PL.hafta); const v = PL.veri; v.haftalar = v.haftalar || {}; return (v.haftalar[k] = v.haftalar[k] || []); };
@@ -1318,13 +1321,16 @@
   const DURUM = { tam: ['Yaptım', 1], kisa: ['Kısa hâlini yaptım', .5], yarim: ['Yarısını yaptım', .5], yok: ['Yapamadım', 0] };
   const NEDEN = ['Zaman yetmedi', 'Konuyu anlamadım', 'Sınav / ödev yoğunluğu', 'Hastaydım', 'Odaklanamadım', 'Diğer'];
   const kisalt = dk => Math.max(10, Math.round(dk / 2 / 5) * 5);
+  // K-1076: yoğun haftada sayfalar da yarıya iner: "s. 12–20" → "s. 12–16", "10 sayfa" → "5 sayfa" (tek sayfa aynı kalır)
+  const yariSayfa = k => String(k || '').replace(/\bs\.\s*(\d+)\s*[–-]\s*(\d+)/g, (m, a, b) => { a = +a; b = +b; if (b <= a) return m; const n = Math.ceil((b - a + 1) / 2); return n <= 1 ? `s. ${a}` : `s. ${a}–${a + n - 1}`; })
+    .replace(/(\d+)\s*(sayfa|sf\.?)(?=\s|$|·|,)/gi, (m, n, e) => Math.max(1, Math.ceil(+n / 2)) + ' ' + e);
   const rhW = hk => { const P = RH.plan; P.ogr = P.ogr && typeof P.ogr === 'object' && !Array.isArray(P.ogr) ? P.ogr : {}; P.ogr.haftalar = P.ogr.haftalar || {}; return (P.ogr.haftalar[hk] = P.ogr.haftalar[hk] || {}); };
   const rhWoku = hk => (((RH.plan || {}).ogr || {}).haftalar || {})[hk] || {};
   function rhGorevler(hk) {   // rehberlik planının bu haftaya uyarlanmış hâli
     const P = RH.plan; if (!P || !P.veri) return [];
     const W = rhWoku(hk), dg = W.degis || {}, du = W.durum || {}, ok = P.ok || {};
     return (P.veri.gorevler || []).map(x => { const c = dg[x.id] || {}, dk0 = c.dk != null ? +c.dk : (+x.dk || 0), st = du[x.id] || (ok[hk + '|' + x.id] ? { d: 'tam' } : {});
-      return Object.assign({}, x, { rh: true, g: c.g != null ? +c.g : +x.g, dk: W.yogun ? kisalt(dk0) : dk0, dkAyar: dk0, sil: !!c.sil, degisti: (c.g != null && +c.g !== +x.g) || (c.dk != null && +c.dk !== +x.dk), telafi: !!c.telafi, d: st.d || '', n: st.n || '' }); });
+      return Object.assign({}, x, { rh: true, konu: W.yogun ? yariSayfa(x.konu) : x.konu, g: c.g != null ? +c.g : +x.g, dk: W.yogun ? kisalt(dk0) : dk0, dkAyar: dk0, sil: !!c.sil, degisti: (c.g != null && +c.g !== +x.g) || (c.dk != null && +c.dk !== +x.dk), telafi: !!c.telafi, d: st.d || '', n: st.n || '' }); });
   }
   const ownGorevler = hk => ((PL.veri && PL.veri.haftalar) || {})[hk] || [];
   const durumOf = x => x.rh ? x.d : (x.d || (x.ok ? 'tam' : ''));
@@ -1354,7 +1360,7 @@
     const W = rhWoku(hk), dh = iso(PL.hafta) === iso(pzt(simdi())) ? degerHafta() : null, D_ = PL.deg || {};
     const zorL = [...new Set((P.veri.gorevler || []).map(x => x.ders))];
     k.innerHTML = `<div class="rp-kart"><div class="rp-bas"><div><h2>${ozel() ? 'Öğretmeninle hazırladığın plan' : 'Rehberlik servisiyle hazırladığın plan'}</h2><div class="alt"><b>${RHAD()}</b> etiketli görevler. Dokun: işaretle, taşı, kısalt.</div></div>
-        <button class="rp-yogun ${W.yogun ? 'acik' : ''}" data-pyogun="1"><i></i><span>Yoğun hafta<small>${W.yogun ? 'süreler yarıya indi' : 'sınav / ödev haftası'}</small></span></button></div>
+        <button class="rp-yogun ${W.yogun ? 'acik' : ''}" data-pyogun="1"><i></i><span>Yoğun hafta<small>${W.yogun ? 'süreler ve sayfalar yarıya indi' : 'sınav / ödev haftası'}</small></span></button></div>
       ${P.veri.not ? `<div class="rp-not">${esc(P.veri.not)}</div>` : ''}</div>
       ${dh ? `<div class="rp-deger"><h2>${dh === iso(pzt(simdi())) ? 'Bu hafta' : 'Geçen hafta'} nasıl geçti?</h2>
         <div class="rp-his">${[[1, 'Zor geçti'], [2, 'İdare eder'], [3, 'İyi geçti']].map(([v, t]) => `<button class="${D_.his === v ? 'secili' : ''}" data-phis="${v}">${t}</button>`).join('')}</div>
@@ -1420,7 +1426,10 @@
       <label>Süre</label><div class="pl-cip">${[10, 15, 20, 30, 45, 60, 90, 120].map(d => `<button type="button" class="${f.dk === d ? 'secili' : ''}" data-pfs="${d}">${sure(d)}</button>`).join('')}<span class="pl-dk"><input type="number" id="plDk" min="5" max="600" step="5" inputmode="numeric" value="${[10, 15, 20, 30, 45, 60, 90, 120].includes(f.dk) ? '' : (f.dk || '')}" placeholder="başka" aria-label="Süre, dakika">dk</span></div>
       <div class="dg"><button type="button" class="ikincil" data-pfvaz="1">Vazgeç</button><button type="button" class="birincil" data-pfekle="1">Kaydet</button></div></div>`;
     const FT = f.tur || [], DL = plYalnizDers(f);
-    return `<div class="pl-form">${DL.length ? `<label>Ders</label><div class="pl-cip">${DL.map(d => `<button type="button" class="${f.ders === d ? 'secili' : ''}" data-pfd="${esc(d)}">${esc(d)}</button>`).join('')}</div>` : ''}
+    const KD = plKendiDers();
+    // K-1076: "Ders adı" — öğrenci yazar; yazdığı dersler hatırlanır ve bir dahaki sefere burada seçilebilir (yazmadığı ders eklenmez)
+    return `<div class="pl-form"><label for="plDersAd">Ders adı</label>${DL.length ? `<div class="pl-cip">${DL.map(d => `<button type="button" class="${f.ders === d && !f.dersYaz ? 'secili' : ''} ${KD.includes(d) ? 'kendi' : ''}" data-pfd="${esc(d)}">${esc(d)}${KD.includes(d) ? `<span class="pl-dsil" data-pdsil="${esc(d)}" role="button" aria-label="${esc(d)} dersini listeden çıkar">✕</span>` : ''}</button>`).join('')}</div>` : ''}
+        <input type="text" id="plDersAd" maxlength="30" value="${esc(f.dersYaz || '')}" placeholder="${DL.length ? 'ya da yeni ders adı yaz' : 'ör. Matematik'}" style="margin-top:${DL.length ? 8 : 0}px">
       <label>Çalışma türü <span class="pl-ipucu">birden fazla seçebilirsin</span></label><div class="pl-cip coklu">${PL_EK.map(d => `<button type="button" class="${FT.includes(d) ? 'secili' : ''}" data-pft="${esc(d)}">${esc(d)}</button>`).join('')}</div>
       <label for="plKonu">Konu (isteğe bağlı)</label><input type="text" id="plKonu" maxlength="80" value="${esc(f.konu || '')}" placeholder="ör. Türev">
       <div class="pl-iki"><div><label for="plSoru">Soru adedi</label><input type="number" id="plSoru" min="0" max="999" inputmode="numeric" value="${f.soru || ''}" placeholder="ör. 40"></div><div><label for="plKaynak">Kaynak</label><input type="text" id="plKaynak" maxlength="40" value="${esc(f.kaynak || '')}" placeholder="kitap / yayın"></div></div>
@@ -1429,7 +1438,9 @@
   }
   $('#s-plan').addEventListener('input', ev => {
     if (ev.target.id === 'plDegNot') { PL.deg = PL.deg || {}; PL.deg.not = ev.target.value; return; }
-    if (!PL.form) return; if (ev.target.id === 'plKonu') PL.form.konu = ev.target.value; else if (ev.target.id === 'plSoru') PL.form.soru = Math.max(0, Math.min(999, parseInt(ev.target.value, 10) || 0)); else if (ev.target.id === 'plKaynak') PL.form.kaynak = ev.target.value;
+    if (!PL.form) return; if (ev.target.id === 'plDersAd') { const f_ = PL.form; f_.dersYaz = ev.target.value; f_.ders = plDersAd(ev.target.value);
+      document.querySelectorAll('#s-plan [data-pfd]').forEach(x => x.classList.remove('secili')); const e_ = document.querySelector('#s-plan [data-pfekle]'); if (e_ && !f_.rh) e_.disabled = !(f_.ders || (f_.tur || []).length); return; }
+    if (ev.target.id === 'plKonu') PL.form.konu = ev.target.value; else if (ev.target.id === 'plSoru') PL.form.soru = Math.max(0, Math.min(999, parseInt(ev.target.value, 10) || 0)); else if (ev.target.id === 'plKaynak') PL.form.kaynak = ev.target.value;
     else if (ev.target.id === 'plDk') { const v = parseInt(ev.target.value, 10); if (v >= 1) { PL.form.dk = Math.max(5, Math.min(600, v)); ev.target.closest('.pl-cip').querySelectorAll('[data-pfs]').forEach(x => x.classList.toggle('secili', +x.dataset.pfs === v)); } } });   // öğrenci önerisi: kendi dakikası
   $('#s-plan').addEventListener('click', ev => {
     const t = ev.target, b = t.closest('button'), hk = PL.hafta && iso(PL.hafta), y = () => { const sy = window.scrollY; plCiz(); window.scrollTo(0, sy); };
@@ -1458,13 +1469,17 @@
     // form
     if (b.dataset.ph != null) { PL.veri.hedef = +b.dataset.ph; plKaydet(); y(); return; }
     if (b.dataset.pekle != null) { PL.form = { g: +b.dataset.pekle, dk: 45 }; PL.acik = null; y(); return; }
-    if (b.dataset.pfd != null) { PL.form.ders = PL.form.ders === b.dataset.pfd ? '' : b.dataset.pfd; y(); return; }
+    if (t.closest('[data-pdsil]') && PL.form) { const d_ = t.closest('[data-pdsil]').dataset.pdsil; PL.veri.dersler = plKendiDers().filter(x => x !== d_); if (PL.form.ders === d_) PL.form.ders = ''; plKaydet(); y(); return; }   // K-1076
+    if (b.dataset.pfd != null) { PL.form.ders = PL.form.ders === b.dataset.pfd && !PL.form.dersYaz ? '' : b.dataset.pfd; PL.form.dersYaz = ''; y(); return; }
     if (b.dataset.pft != null) { const T = new Set(PL.form.tur || []); T.has(b.dataset.pft) ? T.delete(b.dataset.pft) : T.add(b.dataset.pft); PL.form.tur = PL_EK.filter(t => T.has(t)); y(); return; }
     if (b.dataset.pfg != null) { PL.form.g = +b.dataset.pfg; y(); return; }
     if (b.dataset.pfs != null) { PL.form.dk = +b.dataset.pfs; y(); return; }
     if (b.dataset.pfvaz) { PL.form = null; y(); return; }
     if (b.dataset.pfekle && PL.form && PL.form.rh) { const f = PL.form, ori = (RH.plan.veri.gorevler || []).find(z => z.id === f.id) || {}, W = rhW(hk); W.degis = W.degis || {}; const c = Object.assign({}, W.degis[f.id] || {});
       if (f.g !== +ori.g) c.g = f.g; else delete c.g; if (f.dk !== +ori.dk) c.dk = f.dk; else delete c.dk; delete c.telafi; if (Object.keys(c).length) W.degis[f.id] = c; else delete W.degis[f.id]; PL.form = null; rhKaydet(hk); y(); return; }
+    if (b.dataset.pfekle && PL.form && !PL.form.rh && PL.form.ders) {   // K-1076: yazılan yeni ders adı hatırlanır (aynısı varsa onun yazımı kullanılır)
+      const ad_ = plDersAd(PL.form.ders), var_ = plYalnizDers().find(x => x.toLocaleLowerCase(tr) === ad_.toLocaleLowerCase(tr));
+      PL.form.ders = var_ || ad_; if (!var_ && ad_) PL.veri.dersler = [...plKendiDers(), ad_].slice(-30); PL.form.dersYaz = ''; }
     if (b.dataset.pfekle && PL.form && (PL.form.ders || (PL.form.tur || []).length)) { const f = PL.form, FT = f.tur || [], g_ = { id: f.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 5), g: f.g, ders: f.ders || FT[0], tur: f.ders ? FT.slice() : FT.slice(1), konu: (f.konu || '').trim(), soru: f.soru || 0, kaynak: (f.kaynak || '').trim(), dk: f.dk || 45, ok: !!f.ok, d: f.d || '', n: f.n || '' };
       const k_ = L.findIndex(z => z.id === g_.id); if (k_ >= 0) L[k_] = g_; else L.push(g_); PL.form = null; plKaydet(); y(); return; }   // K-586: düzeltme
     if (b.dataset.pkopya) { const once = Object.keys(PL.veri.haftalar).filter(k => k < hk && PL.veri.haftalar[k].length).sort().pop(); if (once) { PL.veri.haftalar[once].forEach(x => L.push(Object.assign({}, x, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ok: false, d: '', n: '' }))); plKaydet(); y(); } return; }
