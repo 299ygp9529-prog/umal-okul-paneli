@@ -7218,6 +7218,33 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   }
   // Öğretmenin o günkü ders saati; dersi olmayan güne (okulda değil) büyük maliyet; hiç dersi bilinmeyen öğretmen her güne eşit
   function nobetMaliyet(dersSay0, a, g) { const d = dersSay0[nobetAdK(a)]; if (!d || !d.some(x => x > 0)) return 0; return d[g] > 0 ? d[g] : 60; }
+  // 30 Kasım 2026: dışarıdan nöbet çizelgesi (Excel / yapıştırılan tablo) → 5 günlük taslak. Satırlar yer, sütunlar gün (ya da tersi).
+  function nobetTabloOku(S, bilinen) {
+    const nk = x => String(x ?? '').toLocaleLowerCase('tr').replace(/[\s._]+/g, ' ').trim();
+    const GUNR = [/^(pazartesi|pzt|pts)(?!\p{L})/u, /^(sal[ıi]|sl)(?!\p{L})/u, /^([çc]ar[şs]amba|[çc]r[şs]|[çc]ar)(?!\p{L})/u, /^(per[şs]embe|pr[şs]|per)(?!\p{L})/u, /^(cuma|cm)(?!\p{L})/u];
+    const gunBul = x => { const k = nk(x); return k ? GUNR.findIndex(re => re.test(k)) : -1; };
+    const yerBul = x => { const k = nk(x); if (!k || k.length > 40) return null; if (/m[üu]d[üu]r/.test(k)) return 'my'; if (/bah[çc]e/.test(k)) return 'Bahçe'; if (/giri[şs]|kantin/.test(k)) return 'Giriş-Kantin';
+      const m = k.match(/(?:^|\D)([123])\s*\.?\s*kat/) || k.match(/kat\s*([123])(?!\d)/); return m ? m[1] + '. Kat' : null; };
+    const B = new Map(); (bilinen || []).forEach(a => { if (a) B.set(nk(a), a); });
+    const bilinmeyen = new Set();
+    const adlar = c => String(c ?? '').split(/\r?\n|[,;]|\s+[\/–—-]\s+|\s{3,}/).map(a => a.replace(/^\d+[.)]\s*/, '').replace(/\s+/g, ' ').trim()).filter(a => a.length > 2 && /\p{L}/u.test(a) && gunBul(a) < 0 && !yerBul(a))
+      .map(a => { const b = B.get(nk(a)); if (!b) bilinmeyen.add(a); return b || a; });
+    const Y = [0, 1, 2, 3, 4].map(() => Object.assign(Object.fromEntries(NOBET_DONGU.map(y => [y, []])), { my: '' }));
+    const ekle = (g, yer, c) => { if (g < 0 || g > 4 || !yer) return; const L = adlar(c); if (!L.length) return; if (yer === 'my') { if (!Y[g].my) Y[g].my = L[0]; return; } L.forEach(a => { if (!Y[g][yer].includes(a)) Y[g][yer].push(a); }); };
+    const R = (S || []).map(r => (r || []).map(c => String(c ?? '')));
+    let bi = -1, kol = null, ters = false;
+    for (let i = 0; i < R.length && bi < 0; i++) { const g = R[i].map(gunBul); if (new Set(g.filter(x => x >= 0)).size >= 3) { bi = i; kol = g; } }
+    if (bi < 0) for (let i = 0; i < R.length && bi < 0; i++) { const y = R[i].map(yerBul); if (new Set(y.filter(Boolean)).size >= 3) { bi = i; kol = y; ters = true; } }
+    if (bi < 0) return { hata: 'Tabloda gün adları (Pazartesi … Cuma) ya da nöbet yerleri (Bahçe, Giriş-Kantin, 1. Kat …) bulunamadı.' };
+    let son = null;
+    for (let i = bi + 1; i < R.length; i++) { const r = R[i];
+      if (!ters) { const lb = r.slice(0, 3).map(yerBul).find(Boolean); if (lb) son = lb;
+        if (!son) continue; r.forEach((c, k) => { if (kol[k] >= 0) ekle(kol[k], son, c); }); }
+      else { const g = r.slice(0, 3).map(gunBul).find(x => x >= 0); if (g != null) son = g; if (son == null) continue; r.forEach((c, k) => { if (kol[k]) ekle(son, kol[k], c); }); } }
+    const top = new Set(Y.flatMap(L => NOBET_DONGU.flatMap(y => L[y]))).size;
+    if (!top) return { hata: 'Tabloda öğretmen adı okunamadı.' };
+    return { Y, top, my: Y.filter(L => L.my).length, gun: Y.filter(L => NOBET_DONGU.some(y => L[y].length)).length, bilinmeyen: [...bilinmeyen] };
+  }
   function nobetUygunluk(Y, dersSay0) {   // kaç öğretmen en az dersi olan gününde nöbetçi
     let n = 0, top = 0; Y.forEach((L, g) => NOBET_DONGU.forEach(y => (L[y] || []).forEach(a => { const d = dersSay0[nobetAdK(a)]; if (!d || !d.some(x => x > 0)) return; top++;
       const en = Math.min(...d.filter(x => x > 0)); if (d[g] === en) n++; })));
@@ -7296,7 +7323,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       $('#nbIc').innerHTML = `<div class="kart"><div class="nb-ust"><div class="cipler"><button class="cip ${sekme === 'cizelge' ? 'secili' : ''}" data-sk="cizelge">Çizelge</button><button class="cip ${sekme === 'ogretmen' ? 'secili' : ''}" data-sk="ogretmen">Öğretmenler</button></div>
           <div class="cipler">${taslak ? '' : cipler}</div><div class="dugmeler" style="margin:0">${taslak
             ? `${dagitMod !== null ? '<button class="ikincil" id="nbKaris">↻ Yeniden karıştır</button>' : ''}<button class="birincil" id="nbKaydet">Kaydet</button><button class="ikincil" id="nbVazgec">Vazgeç</button>`
-            : `${yonetir && sekme === 'cizelge' ? `<button class="birincil" id="nbDP">Ders programına göre dağıt</button><button class="ikincil" id="nbDPEkle">Ders programı ekle</button><button class="ikincil" id="nbDuzenle">✎ Düzenle</button><button class="ikincil" id="nbDagit">⟳ Baştan dağıt</button>${NOBET_KAYITLI.length ? '<button class="ikincil" id="nbResmi">Resmî çizelgeye dön</button>' : ''}` : ''}<button class="ikincil" id="nbYazdir">Yazdır</button>`}</div></div>
+            : `${yonetir && sekme === 'cizelge' ? `<button class="birincil" id="nbDP">Ders programına göre dağıt</button><button class="ikincil" id="nbDPEkle">Ders programı ekle</button><button class="ikincil" id="nbIce">⇪ Dışarıdan çizelge ekle</button><button class="ikincil" id="nbDuzenle">✎ Düzenle</button><button class="ikincil" id="nbDagit">⟳ Baştan dağıt</button>${NOBET_KAYITLI.length ? '<button class="ikincil" id="nbResmi">Resmî çizelgeye dön</button>' : ''}` : ''}<button class="ikincil" id="nbYazdir">Yazdır</button>`}</div></div>
         <div class="kucuk" style="margin:6px 0 10px"><b class="turuncu">${esc(ayAd(ayIdx))}</b> · ${taslak ? '<span class="turuncu">Taslak (kaydedilmedi).</span> Bir öğretmene, sonra yer değiştireceği öğretmene ya da taşınacağı kutuya dokunun. Kaydedince bu aydan itibaren geçerli olur; sonraki aylar buna göre döner.' : esc(degisim) + (NOBET_KAYITLI.length ? ' · <span class="turuncu">panelden düzenlendi</span>' : '')}</div>${ic}</div>`;
       if (sekme === 'cizelge' && yonetir && Object.keys(dersSay).length) {   // 27 Kasım 2026: kaç öğretmen en az dersi olan gününde
         const u = nobetUygunluk(Y, dersSay), k = $('#nbIc .kart'); if (k && u.top) k.insertAdjacentHTML('beforeend', `<div class="kucuk" style="margin-top:8px">Ders programına göre <b class="${u.n === u.top ? 'yesil' : 'turuncu'}">${u.n} / ${u.top}</b> öğretmen haftada en az dersi olan gününde nöbetçi.${u.n < u.top && !taslak ? ' Hepsini uygun güne almak için <b>Ders programına göre dağıt</b>\'a basın.' : ''}<br><span class="soluk">Kullanılan ders programı: ${esc((D.program && D.program.kaynak) || 'Atlas ders programı')} · ${Object.keys(dersSay).length} öğretmen</span></div>`); }
@@ -7326,6 +7353,32 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         $('#nbKarma').onchange = e => { karma = e.target.checked; e.target.nextElementSibling.classList.toggle('k', !karma); };
         const baslat = m => { $('#pencere').classList.add('gizli'); if (m === 2 && !Object.keys(dersSay).length) { uyar('Ders programı bulunamadı. Önce ders programını yükleyin.'); return; } dagitMod = m; tohum = (Date.now() % 100000) + 1; taslak = nobetDagit(nobetDonemGunler(ayIdx), m === 2 ? 2 : !!m, dersGun, cins, tohum, karma, dersSay); secAd = null; ciz(); };
         $('#nbD0').onclick = () => baslat(0); $('#nbD1').onclick = () => baslat(1); $('#nbD2').onclick = () => baslat(2); return; }
+      if (t.id === 'nbIce') {   // 30 Kasım 2026: dışarıdan çizelge → taslak (Kaydet'e basılmadan hiçbir şey değişmez)
+        const bilinen = new Set(); [ayIdx - 1, ayIdx, ayIdx + 1].filter(n => n >= 0).forEach(n => nobetDonemGunler(n).forEach(L => { NOBET_DONGU.forEach(y => L[y].forEach(a => bilinen.add(a))); if (L.my) bilinen.add(L.my); }));
+        for (const h of Object.values((D.program || {}).siniflar || {})) for (const c of Object.values(h)) for (const o of (c && c.ogretmen) || []) bilinen.add(o);
+        let sonuc = null;
+        pencereAc(`<h2 style="margin-top:0">Dışarıdan nöbet çizelgesi ekle · ${esc(ayAd(ayIdx))}</h2>
+          <div class="soluk" style="margin-bottom:12px">Okulun nöbet çizelgesini Excel dosyası olarak seçin ya da Excel'den kopyalayıp aşağıya yapıştırın. Satırlarda nöbet yerleri (Bahçe, Giriş-Kantin, 1. Kat, 2. Kat, 3. Kat, Nöbetçi Müdür Yrd.), sütunlarda günler olmalı (tersi de olur).</div>
+          <label class="ikincil" style="display:block;cursor:pointer;text-align:center;border-style:dashed;padding:16px"><b>Excel dosyası seç</b><br><small class="soluk">.xlsx · .xls · .csv</small><input type="file" id="nbIceDosya" accept=".xlsx,.xls,.csv,.txt,.tsv,.html,.htm,.xml" hidden></label>
+          <div class="soluk kucuk" style="margin:12px 0 6px">ya da yapıştırın</div>
+          <textarea id="nbIceMetin" rows="6" style="width:100%;font:13px ui-monospace,monospace" placeholder="Excel'den kopyalanan tablo"></textarea>
+          <div id="nbIceSonuc"></div>
+          <div class="dugmeler"><button class="ikincil" id="nbIceVaz">Vazgeç</button><button class="birincil" id="nbIceAc" disabled>Taslak olarak aç</button></div>
+          <div class="soluk kucuk">Çizelge önce taslak olarak gelir; elle düzeltebilirsiniz. "Kaydet"e basmadan hiçbir şey değişmez. Kaydedince ${esc(ayAd(ayIdx))} ayından itibaren geçerli olur, sonraki aylar her zamanki kuralla döner.</div>`);
+        const goster = S => { sonuc = nobetTabloOku(S, [...bilinen]); const k = $('#nbIceSonuc');
+          k.innerHTML = sonuc.hata ? `<div class="kart" style="margin-top:12px;border-color:var(--kirmizi,#ff3b4e)">${esc(sonuc.hata)}</div>`
+            : `<div class="kart" style="margin-top:12px;border-color:#ff9a3a"><b>Okunan:</b> ${sonuc.gun} gün · ${sonuc.top} öğretmen · ${sonuc.my} müdür yardımcısı${sonuc.bilinmeyen.length ? `<br><span class="turuncu kucuk">Atlas'taki öğretmen listesinde bulunamayan ${sonuc.bilinmeyen.length} ad: ${sonuc.bilinmeyen.map(a => '"' + esc(a) + '"').join(', ')} — kontrol edin.</span>` : ''}</div>`;
+          $('#nbIceAc').disabled = !!sonuc.hata; };
+        const tsv = m => { const R = []; let r = [], c = '', q = false; for (let i = 0; i < m.length; i++) { const ch = m[i];
+            if (q) { if (ch === '"' && m[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; }
+            else if (ch === '"' && c === '') q = true; else if (ch === '\t') { r.push(c); c = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && m[i + 1] === '\n') i++; r.push(c); R.push(r); r = []; c = ''; } else c += ch; }
+          r.push(c); R.push(r); return R.some(x => x.length > 1) ? R : m.split(/\r?\n/).map(x => x.split(x.includes(';') ? ';' : ',')); };
+        $('#nbIceMetin').oninput = e => { const m = e.target.value; if (m.trim()) goster(tsv(m)); else { $('#nbIceSonuc').innerHTML = ''; $('#nbIceAc').disabled = true; } };
+        $('#nbIceDosya').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+          try { const S = /\.xlsx$/i.test(f.name) ? await xlsxSatirlar(f) : await xlsSatirlar(f); goster(S); } catch (er) { $('#nbIceSonuc').innerHTML = `<div class="kart" style="margin-top:12px">${esc('Dosya okunamadı: ' + (er.message || er))}</div>`; $('#nbIceAc').disabled = true; } };
+        $('#nbIceVaz').onclick = () => $('#pencere').classList.add('gizli');
+        $('#nbIceAc').onclick = () => { if (!sonuc || sonuc.hata) return; $('#pencere').classList.add('gizli'); taslak = sonuc.Y; secAd = null; dagitMod = null; sekme = 'cizelge'; ciz(); };
+        return; }
       if (t.id === 'nbDPEkle') { window.UMAL_DP_ICE = true; ac('dersprog'); return; }   // Ders Programı Hazırla › Taslak ve yayın › Dışarıdan program yükle
       if (t.id === 'nbDP') {   // 27 Kasım 2026: tek dokunuşla ders programına göre (her öğretmen en az dersi olan güne)
         if (!Object.keys(dersSay).length) { uyar('Atlas\'ta ders programı bulunamadı. Ders programını gönderin, yükleyelim.'); return; }
