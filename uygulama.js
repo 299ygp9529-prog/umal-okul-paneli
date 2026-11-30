@@ -1120,6 +1120,10 @@
       const y = el.querySelector('[data-sry]'); if (y) y.onclick = () => { const [sf, n] = y.dataset.sry.split('|'); el.classList.add('gizli'); aZ = 0; try { tumuKapat(); } catch (e) {} ac('dersyoklama'); };
     };
     await tur(); setInterval(() => { if (!document.hidden) tur().catch(() => {}); }, 30000);
+    // K-1064: telefon uyku/arka plandan dönünce kart eski dakikayla kalmasın ("27 dk sonra" hatası) — hemen yeniden hesapla; dakika dönerken de tazele
+    const tazele = () => { if (!document.hidden) tur().catch(() => {}); };
+    document.addEventListener('visibilitychange', tazele); window.addEventListener('pageshow', tazele); window.addEventListener('focus', tazele);
+    setTimeout(function dakika() { tazele(); setTimeout(dakika, 60000 - Date.now() % 60000 + 200); }, 60000 - Date.now() % 60000 + 200);
   }
   const modSecHtml = () => `<span class="mod-sec" role="group" aria-label="Görev"><button type="button" data-mod="bas" class="${D.rol === 'bas' ? 'secili' : ''}">Kurucu</button><button type="button" data-mod="ogretmen" class="${D.rol === 'ogretmen' ? 'secili' : ''}">Öğretmen</button></span>`;
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-mod]'); if (!b || D.gercekRol !== 'bas') return; ev.preventDefault(); ev.stopPropagation();
