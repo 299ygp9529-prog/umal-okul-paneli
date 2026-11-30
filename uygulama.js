@@ -7190,14 +7190,17 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     ],
   };
   // Dönemler: her dönem kendi başlangıç çizelgesinden ay ay döner (yeni dönemde nöbet arkadaşları karışabilir; gün yine değişmez).
+  // K-1075: okulun 30.11.2026'dan geçerli yeni resmî haftalık nöbet çizelgesi (idare, Erdoğan AKKAYA imzalı) aynen. gunHassas: 30 Kasım'dan
+  // itibaren geçerli (Kasım'ın önceki günleri eski çizelgede kalır); ilk ay dönüşü Ocak 2027'nin ilk iş günü. yayin: bundan önce panelde
+  // kaydedilmiş düzenlemelerin önüne geçer, sonra yapılan düzenlemeler yine geçerlidir.
   const NOBET_DONEMLER = [NOBET_RESMI, {
-    baslangic: '2026-12-01',
+    baslangic: '2026-11-30', gunHassas: true, yayin: 1796040778,
     gunler: [
-      { 'Bahçe': ['Yavuz OKUYUCU', 'Hasan UZUN'], 'Giriş-Kantin': ['Serkan YILDIRIM', 'Halil SARSAR'], '1. Kat': ['Şenol SÖĞÜT', 'Hünkarer ULUSOY'], '2. Kat': ['Emine GÜLEÇ', 'Nuray YILMAZ'], '3. Kat': ['Faruk CEBBA', 'Mustafa Murat YAMAN'], my: 'Mürüvvet ACAR' },
-      { 'Bahçe': ['Büşra ÖZ', 'Mesut DİNDAR'], 'Giriş-Kantin': ['Yeşim Deniz KAYA', 'Fatma KAYA'], '1. Kat': ['Bikem Avan ÇELİK', 'Sinem Perihan DEMİRCİ'], '2. Kat': ['Yakut Ertok ALEMDAR', 'Nurhayat ŞAMLIOĞLU'], '3. Kat': ['Zeynep ERKEN', 'Esra EREN'], my: 'Mehmet TATAR' },
-      { 'Bahçe': ['Şirin GÜNDÜZ', 'Ayşe GÖV'], 'Giriş-Kantin': ['Gamze AVCI', 'Nurullah OCAK'], '1. Kat': ['Abdullah AKTOPRAK', 'Murat US'], '2. Kat': ['Yasemin ÇELİK', 'Doğan KESKİN'], '3. Kat': ['Büşra İBRAHİMAĞAOĞLU', 'Ahmet Fehmi ÇAM'], my: 'Mürüvvet ACAR' },
-      { 'Bahçe': ['Fatma BİÇER', 'Erdoğan YALÇIN'], 'Giriş-Kantin': ['Cengiz YILDIRIM', 'Ertan ÖZARSLAN'], '1. Kat': ['Muhammet BAYSAL', 'Abdullah DÜNDAR'], '2. Kat': ['Gülten ÇAKICI', 'Adnan KARA'], '3. Kat': ['Suat TOSUN', 'Ayfer ÖZEL'], my: 'Mehmet TATAR' },
-      { 'Bahçe': ['Sultan KIL', 'Cenk BİBİNOĞLU'], 'Giriş-Kantin': ['Medine Fırat EFE', 'Asuman Ezgi ACINAN'], '1. Kat': ['Tamer ŞAHİN', 'Gülşen ÇOPUR'], '2. Kat': ['Gülizar KULAKLI', 'Muzaffer ÇELİK'], '3. Kat': ['Betül LÜLECİ', 'Zehra DİKTAŞ'], my: 'Özgür CAN' },
+      { 'Giriş-Kantin': ['Serkan YILDIRIM', 'Halil SARSAR'], '1. Kat': ['Şenol SÖĞÜT', 'Hünkarer ULUSOY'], '2. Kat': ['Emine GÜLEÇ', 'Nuray YILMAZ'], '3. Kat': ['Faruk CEBBA', 'Mustafa Murat YAMAN'], 'Bahçe': ['Yavuz OKUYUCU', 'Hasan UZUN'], my: 'Mürüvvet ACAR' },
+      { 'Giriş-Kantin': ['Yeşim Deniz KAYA', 'Gülten ÇAKICI'], '1. Kat': ['Betül LÜLECİ', 'Sinem Perihan DEMİRCİ'], '2. Kat': ['Yakut Ertok ALEMDAR', 'Nurhayat ŞAMLIOĞLU'], '3. Kat': ['Zeynep ERKEN', 'Esra EREN'], 'Bahçe': ['Erdoğan YALÇIN', 'Mesut DİNDAR'], my: 'Mehmet TATAR' },
+      { 'Giriş-Kantin': ['Murat US', 'Zehra DİKTAŞ'], '1. Kat': ['Abdullah AKTOPRAK', 'Nurullah OCAK'], '2. Kat': ['Yasemin ÇELİK', 'Ahmet Fehmi ÇAM'], '3. Kat': ['Büşra İBRAHİMAĞAOĞLU', 'Doğan KESKİN'], 'Bahçe': ['Şirin GÜNDÜZ', 'Ayşe GÖV'], my: 'Mürüvvet ACAR' },
+      { 'Giriş-Kantin': ['Cengiz YILDIRIM', 'Ertan ÖZARSLAN'], '1. Kat': ['Muhammet BAYSAL', 'Abdullah DÜNDAR'], '2. Kat': ['Adnan KARA', 'Fatma KAYA'], '3. Kat': ['Suat TOSUN', 'Ayfer ÖZEL'], 'Bahçe': ['Fatma BİÇER', 'Bikem Avan ÇELİK'], my: 'Mehmet TATAR' },
+      { 'Giriş-Kantin': ['Medine Fırat EFE', 'Asuman Ezgi ACINAN'], '1. Kat': ['Tamer ŞAHİN', 'Gülşen ÇOPUR'], '2. Kat': ['Gülizar KULAKLI', 'Sultan KIL'], '3. Kat': ['Büşra ÖZ', 'Gamze AVCI'], 'Bahçe': ['Cenk BİBİNOĞLU', 'Muzaffer ÇELİK'], my: 'Özgür CAN' },
     ],
   }];
   const RESMI_TATIL = ['01-01', '04-23', '05-01', '05-19', '07-15', '08-30', '10-29'];   // sabit resmî tatiller (ayın ilk iş günü hesabında atlanır)
@@ -7206,9 +7209,15 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   const ayKod = t => t.getFullYear()*12 + t.getMonth();
   // K-468: panelden yapılan düzenlemeler (elle ya da baştan dağıtım) umal_ayarlar 'nobet'.donemler içinde durur: [{ baslangic, gunler }].
   // Kayıtlı ilk dönemden itibaren koddaki sonraki dönemler geçersizdir; kayıtlı dönem de ay ay aynı kuralla döner.
-  let NOBET_KAYITLI = [];
-  const nobetKayitliAl = N => { NOBET_KAYITLI = ((N && Array.isArray(N.donemler)) ? N.donemler : []).filter(d => d && d.baslangic && Array.isArray(d.gunler) && d.gunler.length === 5).sort((a, b) => a.baslangic.localeCompare(b.baslangic)); };
-  const nobetDonemleri = () => { if (!NOBET_KAYITLI.length) return NOBET_DONEMLER; const ilk = ayKod(new Date(NOBET_KAYITLI[0].baslangic + 'T12:00:00')); return [...NOBET_DONEMLER.filter(d => ayKod(new Date(d.baslangic + 'T12:00:00')) < ilk), ...NOBET_KAYITLI]; };
+  let NOBET_KAYITLI = [], NOBET_KAYIT_T = 0;
+  const nobetKayitliAl = N => { NOBET_KAYIT_T = +(N && N.kayit) || 0; NOBET_KAYITLI = ((N && Array.isArray(N.donemler)) ? N.donemler : []).filter(d => d && d.baslangic && Array.isArray(d.gunler) && d.gunler.length === 5).sort((a, b) => a.baslangic.localeCompare(b.baslangic)); };
+  const nobetDonemleri = () => { if (!NOBET_KAYITLI.length) return NOBET_DONEMLER; const ilk = ayKod(new Date(NOBET_KAYITLI[0].baslangic + 'T12:00:00'));
+    const L = [...NOBET_DONEMLER.filter(d => ayKod(new Date(d.baslangic + 'T12:00:00')) < ilk), ...NOBET_KAYITLI];
+    // K-1075: idarenin yeni resmî çizelgesi, kendisinden önce kaydedilmiş panel düzenlemelerinin (aynı ya da sonraki aylar) önüne geçer
+    NOBET_DONEMLER.filter(d => d.yayin && d.yayin > NOBET_KAYIT_T).forEach(r => {
+      for (let i = L.length - 1; i >= 0; i--) if (L[i] !== r && L[i].baslangic > r.baslangic && !NOBET_DONEMLER.includes(L[i])) L.splice(i, 1);
+      if (!L.includes(r)) L.push(r); });
+    return L.sort((a, b) => a.baslangic.localeCompare(b.baslangic)); };
   const nobetOz = (a, b) => { const t = [a, b].map(x => x.toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim()).sort().join('|') + '|nb7'; let h = 2166136261; for (const c of unescape(encodeURIComponent(t))) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
   const NOBET_DENGE = ['15pd72b', '1255zr8', '4ya22c', '1t49nz', 'e3epxb', 'h7pwbp'];   // dağıtım denge tablosu
   // Baştan dağıtım: gunlerDe=false → herkes kendi gününde kalır, yalnız yerler ve nöbet arkadaşları karışır; true → günler de (öğretmenin dersi olan günlere) yeniden dağıtılır.
@@ -7318,11 +7327,13 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const en = Math.min(...d.filter(x => x > 0)); if (d[g] === en) n++; })));
     return { n, top };
   }
-  function nobetDonemGunler(n) {   // n: Kasım 2026'dan itibaren kaçıncı ay → o ayın gün gün yerleri
+  function nobetDonemGunler(n, t) {   // n: Kasım 2026'dan itibaren kaçıncı ay → o ayın gün gün yerleri; t verilirse (belli bir gün) gün hassas dönemler o günden itibaren
     const ilk = ayKod(new Date(NOBET_RESMI.baslangic + 'T12:00:00')), hedef = ilk + n;
+    const tg = t ? t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0') : null;
     const NOBET_DL = nobetDonemleri(); let dn = NOBET_DL[0];
-    for (const d of NOBET_DL) if (ayKod(new Date(d.baslangic + 'T12:00:00')) <= hedef) dn = d;
-    return nobetAy(dn, hedef - ayKod(new Date(dn.baslangic + 'T12:00:00')));
+    for (const d of NOBET_DL) if (ayKod(new Date(d.baslangic + 'T12:00:00')) <= hedef && (!tg || !d.gunHassas || d.baslangic <= tg)) dn = d;
+    const b0 = new Date(dn.baslangic + 'T12:00:00');
+    return nobetAy(dn, Math.max(0, hedef - ayKod(b0) - (dn.gunHassas && b0.getDate() > 1 ? 1 : 0)));   // K-1075: ay ortasında başlayan çizelge ilk ay dönmez
   }
   function nobetAyFark(R, yil, ay) {   // çizelgenin başladığı aydan bu yana kaç ay geçti (değişim: her ayın ilk iş günü)
     const b = new Date(R.baslangic + 'T12:00:00'); return (yil - b.getFullYear())*12 + ay - b.getMonth();
@@ -7340,7 +7351,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   function nobetBugun(N, t = new Date()) {   // bugünün nöbetçileri: [{yer, ad}] (hafta sonu boş)
     const g = (t.getDay() + 6) % 7; if (g > 4) return [];
     nobetKayitliAl(N);
-    const R = nobetResmi(N), Y = nobetDonemGunler(nobetAyFark(R, t.getFullYear(), t.getMonth()))[g];
+    const R = nobetResmi(N), Y = nobetDonemGunler(nobetAyFark(R, t.getFullYear(), t.getMonth()), t)[g];
     return [...NOBET_GORUNUM.flatMap(y => Y[y].map(ad => ({ yer: y, ad }))), ...(Y.my ? [{ yer: 'Nöbetçi Müdür Yardımcısı', ad: Y.my }] : [])];
   }
   async function nobet() {
