@@ -2599,6 +2599,14 @@ body.ogt-sakin main *, body.ogt-sakin main *::before, body.ogt-sakin main *::aft
 .op-ders.op-bosd { background: repeating-linear-gradient(135deg, #ffffff04 0 8px, transparent 8px 16px); } .op-ders.op-bosd .op-saat { opacity: .55; } .op-ders.op-bosd .op-ic b { color: #6f819b; font-weight: 700; letter-spacing: .04em; font-size: 15px; }
 .op-ders.op-bosd .op-saat b { font-size: 15px; }
 /* K-773: görevlendirilen ders turuncu, kimin dersi */
+/* K-1056: öğle arası satırı */
+.op-ogle { display: grid; grid-template-columns: 84px 1fr; border-top: 1px solid #ffffff10; background: linear-gradient(90deg, rgba(255,180,70,.16), rgba(255,180,70,.03)); box-shadow: inset 3px 0 0 #ffb446; }
+.op-ogle .op-saat { padding: 8px 4px; } .op-ogle .op-saat b { font-size: 14px; color: #ffcf8a; } .op-ogle .op-saat i { background: #ffb446; }
+.op-ogle .op-ic { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding: 10px 14px; }
+.op-og-s { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; color: #ffb446; background: rgba(255,180,70,.12); border: 1px solid rgba(255,180,70,.35); }
+.op-og-s svg { width: 24px; height: 24px; }
+.op-og-m { display: flex; flex-direction: column; gap: 1px; } .op-og-m b { color: #ffcf8a; font-size: 15px; letter-spacing: .08em; } .op-og-m small { color: #c9a77a; font-size: 13px; font-weight: 600; }
+.op-ogle.su { background: linear-gradient(90deg, rgba(255,180,70,.3), rgba(255,180,70,.06)); } .op-ogle.gecti .op-ic, .op-ogle.gecti .op-saat { opacity: .5; }
 .op-ders.gorevli { background: linear-gradient(90deg, rgba(255,154,61,.16), rgba(255,154,61,.04)); box-shadow: inset 3px 0 0 #ff9a3d; }
 .op-ders.gorevli .op-saat small, .op-ders.gorevli .op-saat b { color: #ffb46b; } .op-ders.gorevli .op-ic > b { color: #ffcf9e; }
 .op-ders .op-ic .op-gv { display: inline-flex; align-self: flex-start; width: auto; margin-top: 6px; padding: 3px 9px; border-radius: 999px; background: rgba(255,154,61,.16); border: 1px solid rgba(255,154,61,.5); color: #ffb46b !important; font-size: 11.5px; font-weight: 800; font-style: normal; letter-spacing: .04em; }
