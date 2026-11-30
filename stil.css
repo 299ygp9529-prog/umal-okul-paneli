@@ -3284,3 +3284,15 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 @media (min-width: 761px) { .og-izgara:has(> .er-liste) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } .og-izgara:has(> .er-liste) > .og-zum { grid-column: 1 / -1; } .og-izgara:has(> .er-liste) > .kart { margin-top: 0; margin-bottom: 0; } }
 /* 29 Kasım 2026: masaüstünde yüzen "Atlas'a sor" kısayolu gösterilmez; "Ne yapmak istersin?" kutusuna "Atlas'a sor" yazılınca açılır (telefonda üst çubuktaki Atlas düğmesi aynen) */
 @media (min-width: 761px) { #asFab { display: none !important; } }
+
+/* 30 Kasım 2026: Sınıf Albümü + ders yoklamasında büyük fotoğraf */
+.alb-ara { width: min(300px, 100%); background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 10px; padding: 9px 12px; color: #fff; font: inherit; margin-left: auto; }
+.alb-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
+.alb-k { all: unset; box-sizing: border-box; cursor: pointer; background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 14px; padding: 8px; text-align: center; display: flex; flex-direction: column; gap: 3px; }
+.alb-k:hover { border-color: var(--neon); } .alb-k b { font-size: 13.5px; color: #fff; line-height: 1.25; margin-top: 4px; } .alb-k small { color: var(--soluk); font-size: 12px; }
+.alb-f { aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(160deg, #3a5a8a, #1b2c48); color: #cfe0ff; font-weight: 800; font-size: 28px; }
+.alb-f img, .alb-buyuk img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
+.alb-buyuk { width: min(320px, 80vw); aspect-ratio: 3 / 4; margin: 0 auto; border-radius: 16px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(160deg, #3a5a8a, #1b2c48); color: #cfe0ff; font-size: 64px; font-weight: 800; }
+@media (max-width: 760px) { .alb-izgara { grid-template-columns: repeat(3, 1fr); gap: 8px; } .alb-k { padding: 6px; } .alb-k b { font-size: 12px; } .alb-ara { width: 100%; } }
+.dya-o .msj-av { width: 52px; height: 64px; border-radius: 10px; font-size: 15px; }
+.dya-o .msj-av img { -webkit-user-drag: none; -webkit-touch-callout: none; }

@@ -1035,7 +1035,7 @@
           <div class="dya-sec2 gizli">${['gec', 'nobet', 'izin', 'yok', 'var'].map(k => `<button class="cip dy-${k}" data-dyad="${k}">${DUR[k]}</button>`).join('')}</div></div>`).join('')}</div>
         <div class="dya-alt"><div>${altYaz()}</div><span class="dya-kd ${OTO.ok ? 'ok' : ''}" id="dyaKd">${OTO.yazi()}</span></div>`;
       { const ip = document.getElementById('dyaIpucu'); if (ip && !ipucuGitti) setTimeout(() => { ipucuGitti = true; if (!ip.isConnected) return; ip.style.height = ip.offsetHeight + 'px'; void ip.offsetHeight; ip.classList.add('kalk'); setTimeout(() => ip.remove(), 450); }, 3000); }
-      dyaSecBagla(); fotolariYukle(ros.map(o => o.no)).catch(() => {}); $('#dyaOzet').onclick = () => dersYoklamaBolumu('ozet'); $('#dyaGb').onclick = () => gbAc('gb', { sinif: sec.sinif });
+      dyaSecBagla(); fotolariYukle(ros.map(o => o.no)).catch(() => {}); sinifFotoYukle(sec.sinif).catch(() => {}); $('#dyaOzet').onclick = () => dersYoklamaBolumu('ozet'); $('#dyaGb').onclick = () => gbAc('gb', { sinif: sec.sinif });
       const ata = (n, d) => { st[n] = d; const r = I.querySelector(`[data-dyar="${CSS.escape(n)}"]`), b = r.querySelector('.dya-o'); b.className = 'dya-o ' + d; b.querySelector('em').textContent = DUR[d]; r.querySelector('.dya-sec2').classList.add('gizli'); I.querySelector('.dya-alt > div').innerHTML = altYaz(); OTO.degisti(); };
       I.querySelectorAll('[data-dyar]').forEach(r => { const n = r.dataset.dyar, b = r.querySelector('.dya-o'); let x0 = null, y0 = 0, kay = false;
         b.addEventListener('pointerdown', ev => { x0 = ev.clientX; y0 = ev.clientY; kay = false; });
@@ -1360,6 +1360,7 @@
     { id: 'oprogram', ad: 'Ders Programım', roller: ['ogretmen'], ciz: () => ogtProgram() },   // K-741: öğretmen günlük programı (telefon alt sekmesi)
     { id: 'obil', ad: 'Okul Bildirimleri', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => gbAc('obil') },   // K-723
     { id: 'dersyoklama', ad: 'Ders Yoklaması', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => dersYoklamaBolumu() },   // K-690
+    { id: 'album', ad: 'Sınıf Albümü', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => sinifAlbumu() },   // 30 Kasım 2026: girdiği sınıfların öğrenci fotoğrafları
     { id: 'notlar', ad: 'Not Yükle', roller: ['bas', 'yonetici', 'ogretmen'], ciz: notlarBolumu },   // K-619: sınav notları (öğrenci yalnız kendi notunu görür)
     { id: 'duyuru', ad: 'Öğrenci Duyuruları', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: duyurularBolumu },   // K-569
     { id: 'rehberlik', ad: 'Rehberlik', roller: ['bas', 'rehberlik'], ciz: rehberlik },
@@ -1393,6 +1394,7 @@
   ];
   // K-618: menü simgeleri (çizgi SVG) — masaüstünde simge üstte, ad altta
   const MENU_IK = {
+    album: '<rect x="3.500" y="4.500" width="17" height="15" rx="2.500" fill="currentColor" fill-opacity=".18"/><circle cx="9" cy="10.500" r="2.200"/><path d="M5.500 18c.7-2.300 1.900-3.300 3.500-3.300s2.800 1 3.500 3.300"/><path d="M14.500 9.500h3.500M14.500 12.500h3.500M14.500 15.500h2"/>',
     atlasSor: '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" fill-opacity=".25"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
     atlasdas: '<path d="M3.500 5.500c2.800-1 5.700-.8 8.500 1 2.800-1.800 5.700-2 8.500-1V19c-2.800-1-5.700-.8-8.500 1-2.800-1.800-5.700-2-8.500-1Z" fill="currentColor" fill-opacity=".18"/><path d="M3.500 5.500c2.800-1 5.700-.8 8.500 1 2.800-1.800 5.700-2 8.500-1V19c-2.800-1-5.700-.8-8.500 1-2.800-1.800-5.700-2-8.500-1Z"/><path d="M12 6.500V20"/>',
     otahta: '<rect x="2.800" y="4" width="18.400" height="12.500" rx="2.200" fill="currentColor" fill-opacity=".18"/><rect x="2.800" y="4" width="18.400" height="12.500" rx="2.200"/><path d="M8.500 20.200h7M12 16.500v3.700"/><rect x="9.300" y="9.300" width="5.400" height="4.200" rx="1"/><path d="M10.300 9.300V8.200a1.700 1.700 0 0 1 3.400 0v1.100"/>',
@@ -1450,7 +1452,7 @@
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'obil', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'konu']],
-    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
+    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
   const menuSay = () => { try { return JSON.parse(localStorage.getItem(menuSayAnahtar()) || '{}') || {}; } catch (e) { return {}; } };
@@ -1486,7 +1488,7 @@
     const ALT = { rehberlik: ['rehberlik', 'randevu', 'yonlendirme', 'sorutakip', 'calismaplan'].filter(altVar) };
     const ALT_AD = { rehberlik: 'Formlar & Anketler' }, ALT_IK = { rehberlik: 'rehform' };
     const sayi = id => id === 'randevu' ? (MK.nr || 0) : id === 'yonlendirme' ? (MK.ny || 0) : id === 'rehberlik' && ALT.rehberlik.length > 1 ? Math.max(0, msayi(id) - (MK.nr || 0) - (MK.ny || 0)) : msayi(id);
-    const gruplar = MENU_GRUP.map(([g, rk, L]) => [g, rk, L.filter(id => izin.has(id) && !(D.rol === 'yonetici' && g === 'Öğretmen' && id !== 'dersyoklama' && id !== 'gb' && id !== 'obil')).flatMap(id => ALT[id] && ALT[id].length > 1 ? ALT[id] : [id])]).filter(x => x[2].length);   // K-716s: idarede Öğretmen grubu yok
+    const gruplar = MENU_GRUP.map(([g, rk, L]) => [g, rk, L.filter(id => izin.has(id) && !(D.rol === 'yonetici' && g === 'Öğretmen' && id !== 'dersyoklama' && id !== 'album' && id !== 'gb' && id !== 'obil')).flatMap(id => ALT[id] && ALT[id].length > 1 ? ALT[id] : [id])]).filter(x => x[2].length);   // K-716s: idarede Öğretmen grubu yok
     const kalan = [...izin].filter(id => id !== 'ozelders' && id !== 'dosyalar' && id !== 'cikti' && !MENU_GRUP.some(g => g[2].includes(id))); if (kalan.length) gruplar.push(['Diğer', '#9fb3cf', kalan]);
     { const t = menuSon(), z = id => t[id] || 0, gz = L => Math.max(0, ...L.map(z));   // K-716da: son kullanılan önce (sıralama kararlı: hiç açılmayanlar eski sırasında)
       gruplar.forEach(g => { g[2] = g[2].map((id, i) => [id, i]).sort((a, b) => z(b[0]) - z(a[0]) || a[1] - b[1]).map(x => x[0]); });
@@ -1551,7 +1553,7 @@
   // K-990: Atlas'ta ara — bölüm adları ve içlerindeki işlerin anahtar kelimeleriyle; yazdıkça süzülür
   const ARA_EK = {
     harita: 'öğrenci nerede konum sınıf yer bulucu', kontrol: 'akıllı tahta kilitle aç kapat tahtalar ekran', sinav: 'sınav kartı oturma salon yoklama gözetmen', takvim: 'yazılı ortak sınav tarih takvim program',
-    kelebek: 'oturma planı salon dağıtım sıra yerleşim', nobet: 'nöbetçi öğretmen nöbet çizelgesi', anket: 'anket form soru rehberlik', konu: 'sınav konuları kazanım konu dağılımı',
+    album: 'sınıf albümü fotoğraf öğrenci fotoğrafları yüz tanı sınıf listesi', kelebek: 'oturma planı salon dağıtım sıra yerleşim', nobet: 'nöbetçi öğretmen nöbet çizelgesi', anket: 'anket form soru rehberlik', konu: 'sınav konuları kazanım konu dağılımı',
     dosyalar: 'ders dosyaları atlas sınıf pdf havuzu belge dosya paylaş', dersprog: 'ders programı hazırla çizelge saat', gorev: 'boş ders görevlendirme izinli öğretmen ders doldurma', dpistek: 'ders programı isteği boş gün tercih',
     gb: 'tebrik uyarı yazılı uyarı öğrenci veli mesaj takdir', veli: 'veli kodları veli kartı giriş kodu erişim', otahta: 'tahta kilitle aç kapat dersim', oprogram: 'ders programım günlük ders saat',
     obil: 'bildirim duyuru okul bildirimi gönder', dersyoklama: 'yoklama devamsızlık gelmeyen ders', notlar: 'not yükle e-okul puan kâğıdı soru puan fotoğraf not', duyuru: 'duyuru öğrenci haber',
@@ -1837,6 +1839,51 @@
         if (s && !el.querySelector('img')) el.innerHTML = `<img alt="" src="${s}">`;
       });
     }
+  }
+  // 30 Kasım 2026: bir sınıfın fotoğrafları sunucudan (öğretmen yalnız dersine girdiği sınıfı, idare hepsini alır). Sunucu işlevi yoksa eski yol.
+  async function sinifFotoYukle(sinif) {
+    if (!sinif) return; const k = 'sinif:' + sinif; if (D.istenenFoto.has(k)) return; D.istenenFoto.add(k);
+    let ok = false;
+    try { const { data, error } = await sb.rpc('umal_sinif_fotolari', { p_sinif: sinif });
+      if (!error && data && data.ok) { ok = true; Object.entries(data.foto || {}).forEach(([no, f]) => { if (!FOTO_GIZLI.has(no) && f) D.fotolar[no] = 'data:image/jpeg;base64,' + f; }); } } catch (e) {}
+    if (!ok) { D.istenenFoto.delete(k); await fotolariYukle((D.ogrenciler || []).filter(o => o.sinif === sinif).map(o => o.no)).catch(() => {}); return; }
+    document.querySelectorAll('[data-foto]').forEach(el => { const s_ = D.fotolar[el.dataset.foto]; if (s_ && !el.querySelector('img')) el.innerHTML = `<img alt="" src="${s_}" draggable="false">`; });
+  }
+  // 30 Kasım 2026: Sınıf Albümü — öğretmen girdiği sınıfların, idare bütün sınıfların öğrenci fotoğraflarını görür. Fotoğraflar yalnız görüntülenir.
+  const ALB = { sinif: null, ara: '' };
+  async function sinifAlbumu() {
+    const I = $('#icerik'); I.innerHTML = '<div class="ust"><h1>Sınıf Albümü</h1></div><div class="kart soluk">Yükleniyor…</div>';
+    const r_ = await dyDerslerim(); const tum = [...new Set((D.ogrenciler || []).map(o => o.sinif).filter(Boolean))].sort(sinifSira);
+    const L = D.rol === 'ogretmen' ? (r_.siniflarim || []).filter(x => tum.includes(x)).sort(sinifSira) : tum;
+    const su = r_.simdi && r_.simdi.sinif;
+    if (!ALB.sinif || !L.includes(ALB.sinif)) ALB.sinif = su && L.includes(su) ? su : (L[0] || null);
+    if (D.bolum !== 'album') return;
+    if (!L.length) { I.innerHTML = `<div class="ust"><h1>Sınıf Albümü</h1></div><div class="kart soluk">Ders programında girdiğiniz bir sınıf bulunamadı. Ders programınız yüklenince sınıflarınız burada görünür.</div>`; return; }
+    const nk = x => String(x || '').toLocaleLowerCase(tr).replace(/[çğıöşü]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[c]));
+    const bas = ad => esc(String(baslik(ad || '')).split(' ').map(z => z[0] || '').slice(0, 2).join(''));
+    const izgara = () => {
+      const ros = (D.ogrenciler || []).filter(o => o.sinif === ALB.sinif && (!ALB.ara || nk(o.ad).includes(nk(ALB.ara)) || String(o.no).startsWith(ALB.ara.trim()))).sort((a, b) => (+a.no) - (+b.no));
+      const g = $('#albIzgara'); if (!g) return;
+      g.innerHTML = ros.map(o => { const f = !FOTO_GIZLI.has(o.no) && D.fotolar[o.no];
+        return `<button class="alb-k" data-albno="${esc(o.no)}"><span class="alb-f" data-foto="${esc(o.no)}">${f ? `<img alt="" src="${f}" draggable="false">` : bas(o.ad)}</span><b>${esc(baslik(o.ad))}</b><small>${esc(o.no)}</small></button>`; }).join('') || '<div class="soluk">Aranan öğrenci bu sınıfta yok.</div>';
+    };
+    const ciz = () => {
+      const n = (D.ogrenciler || []).filter(o => o.sinif === ALB.sinif).length;
+      I.innerHTML = `<div class="ust"><h1>Sınıf Albümü</h1><input id="albAra" class="alb-ara" type="search" placeholder="Ad ya da numara ara" value="${esc(ALB.ara)}" autocomplete="off"></div>
+        <div class="kart alb-kart"><div class="cipler">${L.map(x => `<button class="cip ${x === ALB.sinif ? 'secili' : ''}" data-albs="${esc(x)}">${esc(x)}${x === su ? ' · şu an dersiniz' : ''}</button>`).join('')}</div>
+        <div class="soluk kucuk" style="margin:8px 0 12px">${esc(ALB.sinif)} · ${n} öğrenci · ${D.rol === 'ogretmen' ? 'Yalnız dersine girdiğiniz sınıflar görünür. ' : ''}Fotoğraflar yalnız görüntülenir.</div>
+        <div class="alb-izgara" id="albIzgara"></div></div>`;
+      izgara(); sinifFotoYukle(ALB.sinif).catch(() => {});
+      $('#albAra').oninput = e => { ALB.ara = e.target.value; izgara(); };
+    };
+    ciz();
+    I.oncontextmenu = e => { if (e.target.closest('.alb-f, .alb-buyuk')) e.preventDefault(); };
+    I.onclick = e => {
+      const c = e.target.closest('[data-albs]'); if (c) { ALB.sinif = c.dataset.albs; ALB.ara = ''; ciz(); return; }
+      const k = e.target.closest('[data-albno]'); if (!k) return;
+      const o = (D.ogrenciler || []).find(x => x.no === k.dataset.albno); if (!o) return; const f = !FOTO_GIZLI.has(o.no) && D.fotolar[o.no];
+      pencereAc(`<div class="alb-buyuk" oncontextmenu="return false">${f ? `<img alt="" src="${f}" draggable="false">` : `<span>${bas(o.ad)}</span>`}</div><h2 style="margin:14px 0 2px;text-align:center">${esc(baslik(o.ad))}</h2><div class="soluk" style="text-align:center">${esc(o.no)} · ${esc(o.sinif)}</div>`);
+    };
   }
   // K-841/K-842: okul tatil takvimi (Tahta Kontrol › Tatil günleri + resmî tatiller) ve ders olmayan günün sıcak kartı
   const TATIL_RESMI = { '01-01': 'Yılbaşı', '04-23': '23 Nisan', '05-01': '1 Mayıs', '05-19': '19 Mayıs', '07-15': '15 Temmuz', '08-30': '30 Ağustos', '10-29': 'Cumhuriyet Bayramı' };
