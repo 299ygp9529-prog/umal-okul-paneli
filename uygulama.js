@@ -1870,7 +1870,7 @@
     const ciz = () => {
       const n = (D.ogrenciler || []).filter(o => o.sinif === ALB.sinif).length;
       I.innerHTML = `<div class="ust"><h1>Sınıf Albümü</h1><input id="albAra" class="alb-ara" type="search" placeholder="Ad ya da numara ara" value="${esc(ALB.ara)}" autocomplete="off"></div>
-        <div class="kart alb-kart"><div class="cipler">${L.map(x => `<button class="cip ${x === ALB.sinif ? 'secili' : ''}" data-albs="${esc(x)}">${esc(x)}${x === su ? ' · şu an dersiniz' : ''}</button>`).join('')}</div>
+        <div class="kart alb-kart"><div class="alb-sc">${L.map(x => `<button class="alb-s ${x === ALB.sinif ? 'secili' : ''}" style="--c:${seviyeRenk(x)}" data-albs="${esc(x)}"><em></em><b>${esc(x)}</b><small>${(D.ogrenciler || []).filter(o => o.sinif === x).length} öğrenci</small>${x === su ? '<span class="su">ŞU AN DERSİNİZ</span>' : ''}</button>`).join('')}</div>
         <div class="soluk kucuk" style="margin:8px 0 12px">${esc(ALB.sinif)} · ${n} öğrenci · ${D.rol === 'ogretmen' ? 'Yalnız dersine girdiğiniz sınıflar görünür. ' : ''}Fotoğraflar yalnız görüntülenir.</div>
         <div class="alb-izgara" id="albIzgara"></div></div>`;
       izgara(); sinifFotoYukle(ALB.sinif).catch(() => {});
