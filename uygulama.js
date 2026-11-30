@@ -916,8 +916,9 @@
     const I = $('#icerik'), bug = bugunISO(), d0 = new Date(OP.tarih + 'T12:00:00'), pzt = new Date(d0); pzt.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
     const G = Array.from({ length: 5 }, (_, i) => { const x = new Date(pzt); x.setDate(pzt.getDate() + i); return x.toISOString().slice(0, 10); }), GA = ['Pzt', 'Sal', 'Çrş', 'Prş', 'Cum'];
     const kay = n => { const x = new Date(pzt); x.setDate(pzt.getDate() + n * 7); OP.tarih = x.toISOString().slice(0, 10); ogtProgram(); };
+    if (!TATIL) await tatilYukle();   // K-1063: tatil günleri şeritte işaretli
     I.innerHTML = `<div class="op"><div class="op-ust"><h1>Ders Programım</h1><span class="soluk kucuk">${esc(d0.toLocaleDateString(tr, { month: 'long', year: 'numeric' }))}</span></div>
-      <div class="op-serit"><button class="op-ok" data-opk="-1" aria-label="Önceki hafta">‹</button>${G.map((g, i) => `<button class="op-gun ${g === OP.tarih ? 'secili' : ''} ${g === bug ? 'bugun' : ''}" data-opg="${g}"><b>${+g.slice(8)}</b><span>${GA[i]}</span></button>`).join('')}<button class="op-ok" data-opk="1" aria-label="Sonraki hafta">›</button></div><div id="opListe" class="op-liste"><div class="soluk">Yükleniyor…</div></div></div>`;
+      <div class="op-serit"><button class="op-ok" data-opk="-1" aria-label="Önceki hafta">‹</button>${G.map((g, i) => `<button class="op-gun ${g === OP.tarih ? 'secili' : ''} ${g === bug ? 'bugun' : ''} ${tatilOf(g) ? 'tatil' : ''}" data-opg="${g}" ${tatilOf(g) ? `title="${esc(tatilOf(g).ad)}"` : ''}><b>${+g.slice(8)}</b><span>${GA[i]}</span></button>`).join('')}<button class="op-ok" data-opk="1" aria-label="Sonraki hafta">›</button></div><div id="opListe" class="op-liste"><div class="soluk">Yükleniyor…</div></div></div>`;
     I.querySelectorAll('[data-opg]').forEach(b => b.onclick = () => { OP.tarih = b.dataset.opg; ogtProgram(); });
     I.querySelectorAll('[data-opk]').forEach(b => b.onclick = () => kay(+b.dataset.opk));
     const { ben, L, zil } = await ogtDersleriGun(OP.tarih); const E = $('#opListe'); if (!E) return;
@@ -928,7 +929,7 @@
       <div class="nb-ic"><small class="nb-ust">${OP.tarih === bug ? 'Bugün nöbetçisiniz' : 'Nöbet gününüz'}</small><b class="nb-yer">${esc(nb[0].yer || 'Nöbet')}</b>
       <div class="nb-cipler">${nb[0].es.map(a => nbCip('Arkadaşınız', a)).join('')}${nb[0].my ? nbCip('Müdür yrd.', nb[0].my, true) : ''}</div></div></div>` : '';   // K-930: nöbet günü
     for (const g of G) ogtNobetGun(g, ben).then(r => { const b = I.querySelector(`[data-opg="${g}"]`); if (b && r.length) { b.classList.add('nobetli'); b.title = 'Nöbet günü'; } });
-    if (!L.length) { if (!TATIL) await tatilYukle(); E.innerHTML = nbK + gunBosKart(OP.tarih); return; }
+    if (!L.length || tatilOf(OP.tarih)) { if (!TATIL) await tatilYukle(); E.innerHTML = nbK + gunBosKart(OP.tarih); return; }   // K-1063: tatilde dersler yerine tatil kartı
     const an = new Date(), t = an.getHours() * 60 + an.getMinutes(), dk = x => { const [h, m] = String(x).split(':').map(Number); return h * 60 + m; }, bugun = OP.tarih === bug;
     const satir = x => { const su = bugun && dk(x.bas) - 5 <= t && t < dk(x.bit) + 10, gecti = OP.tarih < bug || (bugun && dk(x.bit) + 10 <= t);
       if (x.bos) return `<div class="op-ders op-bosd ${gecti ? 'gecti' : ''}"><span class="op-saat"><small>${x.n}. Ders</small><b>${esc(String(x.bas))}</b><i></i><b>${esc(String(x.bit))}</b></span><span class="op-ic"><b>Boş</b></span></div>`;
@@ -1896,7 +1897,16 @@
   const TATIL_RESMI = { '01-01': 'Yılbaşı', '04-23': '23 Nisan', '05-01': '1 Mayıs', '05-19': '19 Mayıs', '07-15': '15 Temmuz', '08-30': '30 Ağustos', '10-29': 'Cumhuriyet Bayramı' };
   let TATIL = null;
   async function tatilYukle() { try { const { data } = await sb.rpc('umal_okul_tatil_durum'); if (data && data.ok) TATIL = data; } catch (e) {} return TATIL; }
-  function tatilOf(iso) { if (!iso) return null; const md = iso.slice(5, 10); if (TATIL_RESMI[md]) return { ad: TATIL_RESMI[md], bas: iso, bit: iso };
+  // K-1063: MEB 2026-2027 çalışma takvimi ve 2027 dinî bayramlar (resmî kaynak: meb.gov.tr çalışma takvimi; bayramlar Diyanet takvimi)
+  const TATIL_MEB = [
+    { ad: 'Ramazan Bayramı', bas: '2027-03-09', bit: '2027-03-11' }, { ad: 'Ramazan Bayramı arifesi', bas: '2027-03-08', bit: '2027-03-08' },
+    { ad: 'Kurban Bayramı', bas: '2027-05-16', bit: '2027-05-19' }, { ad: 'Kurban Bayramı arifesi', bas: '2027-05-15', bit: '2027-05-15' },
+    { ad: '1. dönem ara tatili', bas: '2026-11-16', bit: '2026-11-20' }, { ad: 'Yarıyıl tatili', bas: '2027-01-25', bit: '2027-02-05' },
+    { ad: '2. dönem ara tatili', bas: '2027-03-08', bit: '2027-03-12' }];
+  function tatilOf(iso) { if (!iso) return null; const md = iso.slice(5, 10);
+    const mb = TATIL_MEB.find(x => iso >= x.bas && iso <= x.bit); if (mb && /Bayram/.test(mb.ad)) return mb;
+    if (TATIL_RESMI[md]) return { ad: TATIL_RESMI[md], bas: iso, bit: iso };
+    if (mb) return mb;
     return ((TATIL && TATIL.liste) || []).find(x => x && x.bas && iso >= x.bas && iso <= (x.bit || x.bas)) || null; }
   const GB_IK = '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6c-2 3 2 4 0 7M24 5c-2 3 2 4 0 7M31 6c-2 3 2 4 0 7" opacity=".55"/><path d="M9 19h28v9a12 12 0 0 1-12 12h-4A12 12 0 0 1 9 28z" fill="currentColor" fill-opacity=".18"/><path d="M37 22h2.5a4.5 4.5 0 0 1 0 9H36"/><path d="M6 43h34"/></svg>';
   function gunBosKart(iso, ek) {   // tatil · hafta sonu · dersi olmayan gün: Atlas'ın sıcak bir cümlesi, kahve; animasyon yok
