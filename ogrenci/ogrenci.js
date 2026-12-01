@@ -1625,7 +1625,13 @@
     if (son && r === 1) son.classList.add('iz-3'); else if (son && r === 2) son.classList.add('iz-2'); }
   ['kutular', 'rhKutular'].forEach(id => { const el = document.getElementById(id); if (!el) return; let z = 0; const f = () => { cancelAnimationFrame(z); z = requestAnimationFrame(() => izgDoldur(el)); };
     try { new MutationObserver(m => { if (m.some(x => x.type === 'childList')) f(); }).observe(el, { childList: true }); } catch (e) {} f(); });
-  function zilCiz() { const z = $('#zilUst'); if (!z) return; z.classList.toggle('gizli', !S.kod || S.sinif === 'ÖZEL'); const n = (BL && BL.n) || 0; const d = z.querySelector('.zil-nokta'); if (d) d.classList.toggle('gizli', !n); }
+  function zilCiz() { const z = $('#zilUst'); if (!z) return; z.classList.toggle('gizli', !S.kod || S.sinif === 'ÖZEL'); const n = (BL && BL.n) || 0; const d = z.querySelector('.zil-nokta'); if (d) { d.classList.toggle('gizli', !n); d.classList.add('sayili'); d.textContent = n > 99 ? '99+' : n ? String(n) : ''; }
+    // 1 Aralık 2026: telefondaki kırmızı sayının nereden geldiği görünsün: ana sayfanın üstünde şerit + "Gör"
+    const k = $('#liste'); if (!k) return; let sr = $('#blSerit');
+    if (!sr) { sr = document.createElement('div'); sr.id = 'blSerit'; sr.className = 'bl-serit gizli'; k.insertBefore(sr, k.firstChild); sr.onclick = () => blAc(); }
+    const goster_ = !!n && !!S.kod && S.sinif !== 'ÖZEL' && BL.yuklendi;
+    sr.classList.toggle('gizli', !goster_);
+    if (goster_) sr.innerHTML = `<span class="bl-serit-n">${n > 99 ? '99+' : n}</span><span class="bl-serit-m"><b>${n} okunmamış bildirimin var</b><small>Telefondaki kırmızı sayı bundan</small></span><button type="button">Gör</button>`; }
   if ($('#zilUst')) $('#zilUst').onclick = () => blAc();
   const plBugun = () => { if (!PL.veri && !RH.plan) return null; const G = gunGorevleri(iso(pzt(simdi())), gunIdx(simdi())); return { n: G.length, ok: G.filter(x => puan(x) > 0).length }; };
 
@@ -1934,7 +1940,7 @@
     return d.toLocaleDateString(tr, { day: 'numeric', month: 'long' }) + ' ' + d.toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' }); }
   function blCiz() { const el = $('#blIc'); if (!el) return; const s_ = BL.sec.size;
     el.innerHTML = `<div class="bl-arac">${BL.n ? '<button class="ikincil" id="blHepOku">Tümünü okundu say</button>' : ''}${s_ ? `<button class="ikincil bl-sil" id="blSecSil">Seçilenleri sil (${s_})</button>` : ''}${BL.L.length ? `<button class="ikincil" id="blHepSec">${s_ === BL.L.length ? 'Seçimi kaldır' : 'Tümünü seç'}</button>` : ''}</div>`
-      + (BL.L.length ? BL.L.map(x => `<div class="bl-sat ${x.okundu ? '' : 'yeni'} ${BL.sec.has(x.id) ? 'sec' : ''}"><button class="bl-tik" data-bltik="${x.id}" aria-label="Seç">${BL.sec.has(x.id) ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</button><button class="bl-ic" data-blac="${x.id}"><b>${esc(x.baslik || 'Bildirim')}</b>${x.metin ? `<span>${esc(x.metin)}</span>` : ''}<small>${blZaman(x.zaman)}</small></button></div>`).join('')
+      + (BL.gordun ? '<div class="bl-gordun">Bildirimlerini gördün; telefondaki kırmızı sayı silindi.</div>' : '') + (BL.L.length ? BL.L.map(x => `<div class="bl-sat ${x.okundu && !(BL.goster && BL.goster.has(x.id)) ? '' : 'yeni'} ${BL.sec.has(x.id) ? 'sec' : ''}"><button class="bl-tik" data-bltik="${x.id}" aria-label="Seç">${BL.sec.has(x.id) ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</button><button class="bl-ic" data-blac="${x.id}"><b>${esc(x.baslik || 'Bildirim')}</b>${x.metin ? `<span>${esc(x.metin)}</span>` : ''}<small>${blZaman(x.zaman)}</small></button></div>`).join('')
         : '<div class="kart soluk">Henüz bildirim yok. Mesaj, ödev, duyuru, gezi, anket… sana gelen her yeni şey burada görünür.</div>');
     const h = $('#blHepOku'); if (h) h.onclick = async () => { BL.L.forEach(x => { x.okundu = true; }); BL.n = 0; blCiz(); blRozet(); await blIsle('hepsini_oku'); blRozet(); };
     const hs = $('#blHepSec'); if (hs) hs.onclick = () => { BL.sec = BL.sec.size === BL.L.length ? new Set() : new Set(BL.L.map(x => x.id)); blCiz(); };
@@ -1983,7 +1989,11 @@
     if (k === 'sira') { try { localStorage.removeItem(kSonAn()); } catch (e) {} uyar('Ana sayfa kutuları ilk düzenine döndü.'); return; }
     if (k === 'oneri') return bdAc();
     if (k === 'cikis') { if (await onayla('Çıkış yapılsın mı?')) cikis(); } });
-  function blAc() { BL.sec = new Set(); blCiz(); goster('s-bild'); window.scrollTo(0, 0); blYukle(); }
+  // 1 Aralık 2026: Bildirimler açılınca hepsi okundu sayılır, telefondaki kırmızı sayı silinir; yeni gelenler bu açılışta sarı çerçeveli kalır
+  function blAc() { BL.sec = new Set(); BL.gordun = false; BL.goster = null; blCiz(); goster('s-bild'); window.scrollTo(0, 0);
+    blYukle().then(async ok => { if (!ok || !BL.n || $('#s-bild').classList.contains('gizli')) return;
+      BL.goster = new Set(BL.L.filter(x => !x.okundu).map(x => x.id)); BL.gordun = true;
+      BL.L.forEach(x => { x.okundu = true; }); BL.n = 0; blCiz(); blRozet(); await blIsle('hepsini_oku'); blRozet(); }); }
   // bildirim adresi (/ogrenci/#git=msj&s=… ) → uygulamadaki bölüm açılır
   function blGit(url) { const i = String(url || '').indexOf('#'); if (i < 0) return false; return hedefAc(new URLSearchParams(String(url).slice(i + 1))); }
   function hedefAc(p) { const git = p.get('git') || '', bt = p.get('bt');
