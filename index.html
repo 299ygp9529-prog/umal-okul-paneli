@@ -150,6 +150,12 @@ html.atlas-yenile #acilis, #acilis.tikli { display: flex; position: fixed; inset
 <script src="telsiz.js?v=202611240400"></script>
 <script src="uygulama.js?v=202612010848"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});</script>
+<script>/* Panel açılınca simgedeki kırmızı sayı ve paneldeki bildirimler silinir (öğrenci uygulamasınınkilere dokunulmaz) */
+(function () { const sil = async () => { if (document.hidden) return;
+  try { if (navigator.clearAppBadge) await navigator.clearAppBadge(); } catch (e) {}
+  try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (!r || !r.getNotifications) return;
+    (await r.getNotifications()).forEach(n => { const u = (n.data && n.data.url) || '/'; if (!/^(https?:\/\/[^/]+)?\/ogrenci/.test(u)) n.close(); }); } catch (e) {} };
+  sil(); document.addEventListener('visibilitychange', sil); })();</script>
 <!-- 26 Kasım 2026: OKUL SİTESİ MODU. Yalnız geniş ekranlı bilgisayarda, giriş ekranı açıkken ve uygulama olarak yüklenmemişken çalışır.
      Giriş ekranı okul sitesinin ana görseline dönüşür; giriş kutusu ve Atatürk köşesi aynı öğelerdir (aynı giriş sistemi). Telefonda ve giriş yapılmışken hiçbir şey değişmez. -->
 <style id="okulSiteStil">
