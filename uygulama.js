@@ -1435,6 +1435,7 @@
     { id: 'gezi', ad: 'Gezi Otobüsleri', roller: ['bas', 'yonetici'], ciz: () => geziBolumu(), ust: 'gezikayit' },   // K-702: otobüs koltuk yerleşimi + biletler
     { id: 'telsiz', ad: 'Gezi Telsizi', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => telsizBolumu(), kosul: () => TZ.L.length > 0 || TZ.kurucu, get ust() { return ['bas', 'yonetici'].includes(D.rol) ? 'gezikayit' : undefined; } },   // K-808: gezi günü canlı yazılı grup (yalnız açıkken ve gezideyken)
     { id: 'atlasdas', ad: 'Atlasdaş', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => atlasdasBolumu() },   // 27 Kasım 2026: okulun ortak kitaplığı (atlasdas/atlasdas.js)
+    { id: 'arena', ad: 'Atlas Arena', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => arenaBolumu() },   // K-1098: canlı bilgi yarışması planla ve izle (oyun/arena-ogretmen.js)
     { id: 'ozelders', ad: 'Özel Ders', roller: ['bas'], ciz: ozelDersBolumu },   // K-591: okul dışı özel ders öğrencileri (yalnız baş yönetici)
     { id: 'calismaplan', ad: 'Çalışma planları', roller: ['bas', 'rehberlik'], ciz: calismaPlanlariBolumu, ust: 'rehberlik' },   // K-579
     { id: 'yonlendirme', ad: 'Yönlendirmeler', roller: ['bas', 'rehberlik'], ciz: yonlendirmelerBolumu, ust: 'rehberlik' },   // K-571
@@ -1456,6 +1457,7 @@
   const MENU_IK = {
     album: '<rect x="3.500" y="4.500" width="17" height="15" rx="2.500" fill="currentColor" fill-opacity=".18"/><circle cx="9" cy="10.500" r="2.200"/><path d="M5.500 18c.7-2.300 1.900-3.300 3.500-3.300s2.800 1 3.500 3.300"/><path d="M14.500 9.500h3.500M14.500 12.500h3.500M14.500 15.500h2"/>',
     atlasSor: '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" fill-opacity=".25"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    arena: '<path d="M12 2.800 20 7.400v9.200l-8 4.600-8-4.600V7.400z" fill="currentColor" fill-opacity=".18"/><path d="M12 2.800 20 7.400v9.200l-8 4.600-8-4.600V7.400z"/><path d="m8.600 16 3.400-8 3.400 8M9.800 13.300h4.400"/>',   // K-1098
     atlasdas: '<path d="M3.500 5.500c2.800-1 5.700-.8 8.500 1 2.800-1.800 5.700-2 8.500-1V19c-2.800-1-5.700-.8-8.500 1-2.800-1.800-5.700-2-8.500-1Z" fill="currentColor" fill-opacity=".18"/><path d="M3.500 5.500c2.800-1 5.700-.8 8.500 1 2.800-1.800 5.700-2 8.500-1V19c-2.800-1-5.700-.8-8.500 1-2.800-1.800-5.700-2-8.500-1Z"/><path d="M12 6.500V20"/>',
     otahta: '<rect x="2.800" y="4" width="18.400" height="12.500" rx="2.200" fill="currentColor" fill-opacity=".18"/><rect x="2.800" y="4" width="18.400" height="12.500" rx="2.200"/><path d="M8.500 20.200h7M12 16.500v3.700"/><rect x="9.300" y="9.300" width="5.400" height="4.200" rx="1"/><path d="M10.300 9.300V8.200a1.700 1.700 0 0 1 3.400 0v1.100"/>',
     oprogram: '<rect x="3.500" y="4.500" width="17" height="15.500" rx="2.800" fill="currentColor" fill-opacity=".18"/><rect x="3.500" y="4.500" width="17" height="15.500" rx="2.800"/><path d="M8 2.800v3.400M16 2.800v3.400M3.500 9.500h17M8 13.500h2.200M12.500 13.500h3.500M8 16.800h2.200"/>',
@@ -1512,7 +1514,7 @@
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'obil', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'konu']],
-    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
+    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
   const menuSay = () => { try { return JSON.parse(localStorage.getItem(menuSayAnahtar()) || '{}') || {}; } catch (e) { return {}; } };
@@ -4680,6 +4682,15 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   }
   // ------------------------------------------------------------------ K-591: Özel Ders (okul dışı öğrenciler; yalnız baş yönetici)
   // 27 Kasım 2026: Atlasdaş — öğretmenler de rafına kitap koyar, ödünç alır; uygunsuz kitabı kaldırır (öğrenci tarafıyla aynı ekran)
+  // K-1098: Atlas Arena — öğretmen yarışma planlar, başlatır, canlı izler (kod yalnız açılınca yüklenir)
+  async function arenaBolumu() {
+    D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
+    if (!window.UmalArenaOgretmen) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/arena-ogretmen.js?v=202612022130'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlas Arena yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
+    await programYukle().catch(() => {});
+    const sin = Object.keys((D.program || {}).siniflar || {}).sort((a, b) => a.localeCompare(b, tr, { numeric: true }));
+    I.innerHTML = '<div id="arenaKok"></div>';
+    window.UmalArenaOgretmen.ac({ sb, kok: $('#arenaKok'), uyar, onayla, siniflar: () => sin });
+  }
   async function atlasdasBolumu() {
     D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
     if (!window.UmalAtlasdas) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'atlasdas/atlasdas.js?v=202611281107'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlasdaş yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
