@@ -333,7 +333,7 @@ body.ozel #s-plan > .ust2 { display: none; } body.ozel #rplan .rp-kart { margin-
 .dd-l { display: flex; flex-direction: column; gap: 8px; }
 .dd-k { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: rgba(19,35,58,.92); border: 1px solid #2a4468; border-radius: 14px; padding: 11px 13px; color: #fff; cursor: pointer; }
 .dd-k.yeni { border-color: #7fb2ff; box-shadow: 0 0 12px rgba(127,178,255,.25); }
-.dd-t { flex: none; width: 42px; height: 48px; border-radius: 8px; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #fff; }
+.dd-t { flex: none; width: auto; min-width: 54px; padding: 0 5px; white-space: nowrap; height: 48px; border-radius: 8px; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #fff; }
 .dd-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .dd-m b { font-size: 15px; line-height: 1.3; } .dd-m small { color: #9fb3cf; }
 .dd-e { flex: none; font-size: 11.5px; font-weight: 800; color: #9fb3cf; } .dd-e.yeni { color: #0d1726; background: #7fb2ff; padding: 3px 8px; border-radius: 8px; } .dd-e.tur { color: #ffb867; } .dd-e.ok { color: #22e8ff; }
 .dd-uyari { background: rgba(255,154,58,.10); border: 1px solid rgba(255,154,58,.6); border-radius: 14px; padding: 11px 13px; display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; } .dd-uyari b { color: #ffb867; font-size: 13.5px; }
