@@ -924,7 +924,7 @@
   }
   const ypUygun = (Y, x) => !!(Y && !x.bos && Y.P.sinif.includes(x.sinif) && Y.P.ders.test(ypNk(x.ders)));
   // K-1097: MEB çerçeve yıllık planları (Anadolu lisesi, 2026-2027) — herkesin dersine o haftanın konusu; kişiye özel plan (YPLAN) varsa o öncelikli
-  const YPMEB = { dosya: 'yillik-plan/meb-2026-2027.json?v=202612022000', veri: null };
+  const YPMEB = { dosya: 'yillik-plan/meb-2026-2027.json?v=202612022110', veri: null };
   async function ypMebYukle() { if (!YPMEB.veri) { try { YPMEB.veri = await (await fetch(YPMEB.dosya)).json(); } catch (e) { YPMEB.veri = { hafta: [], p: {} }; } } return YPMEB.veri; }
   function ypMebAnahtar(ders, sinif) {   // programdaki ders adı + sınıf → plan anahtarı (bulunamazsa '')
     const d = ypNk(ders), sv = (String(sinif || '').match(/^(\d+)/) || [])[1] || '', on1 = +sv >= 11;
@@ -932,7 +932,7 @@
       : /^s?(fizik|kimya|biyoloji)$/.test(d) ? d.replace(/^s/, '') : d === 'türkdiliveedebiyatı' ? 'turk-dili-ve-edebiyati'
       : d === 'tarih' ? 'tarih' : /^tcinkılaptarihi/.test(d) ? 'inkilap' : d === 'felsefe' ? 'felsefe' : d === 'müzik' ? 'muzik'
       : d === 'bedeneğitimi' || d === 'sporeğitimi' || d === 'bedeneğitimivespor' ? 'beden-egitimi-ve-spor' : d === 'görselsanatlar' ? 'gorsel-sanatlar'
-      : d === 'coğrafya' ? 'cografya' : d === 'scoğrafya' ? 'cografya4' : '';
+      : d === 'coğrafya' ? 'cografya' : d === 'scoğrafya' ? 'cografya4' : d === 'ingilizce' ? 'ingilizce' : '';   // 2 Aralık 2026: 12. sınıf İngilizce (okulun planı; S. İngilizce değil)
     if (!k || !sv) return '';
     if (k === 'cografya4') return on1 ? 'cografya|' + sv + '|4' : 'cografya|' + sv + '|';
     if (k === 'cografya') return 'cografya|' + sv + '|' + (on1 ? '2' : '');
