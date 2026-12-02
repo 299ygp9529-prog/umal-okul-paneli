@@ -912,7 +912,8 @@
     if (!benim) return []; const my = (L.find(x => x.yer === 'Nöbetçi Müdür Yardımcısı') || {}).ad || '';
     return L.filter(x => nk(x.ad) === nk(benim)).map(x => ({ yer: x.yer === 'Nöbetçi Müdür Yardımcısı' ? 'Nöbetçi müdür yardımcısı' : x.yer, my: x.yer === 'Nöbetçi Müdür Yardımcısı' ? '' : my, es: L.filter(y => y.yer === x.yer && nk(y.ad) !== nk(benim)).map(y => y.ad) })); }
   // K-1080: kişi bazlı yıllık plan — öğretmen Ders Programım'da dersinin o haftaki konusunu görür (plan haftalıktır)
-  const YPLAN = { nurayyılmaz: { dosya: 'yillik-plan/ingilizce-12-yabanci-dil.json?v=202612020800', sinif: ['12-I'], ders: /ingilizce/ } };
+  const YPLAN = { nurayyılmaz: { dosya: 'yillik-plan/ingilizce-12-yabanci-dil.json?v=202612020800', sinif: ['12-I'], ders: /ingilizce/ },
+    cenkbibinoğlu: { dosya: 'yillik-plan/ingilizce-11-yabanci-dil.json?v=202612022100', sinif: ['11-I'], ders: /ingilizce/ } };   // 2 Aralık 2026: Cenk Bibinoğlu 11-I (PRIVILEGE 11, 2026-2027)
   const ypNk = x => String(x || '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü]/g, '');
   const ypTitle = x => String(x || '').replace(/\b[A-ZÇĞİÖŞÜ]{4,}\b/g, w => w[0] + w.slice(1).toLowerCase());   // içerik İngilizce: I → i
   async function ypHafta(ben, tarih) {
