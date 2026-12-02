@@ -150,12 +150,12 @@
     else if (canli && bas_ - t > 30 * 60000) btn = `<button class="ar-btn" disabled>Katılım ${new Date(bas_ - 30 * 60000).toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).replace(':', '.')}'de açılır</button>`;
     else if (!canli && t < bas_) btn = `<button class="ar-btn" disabled>${gunYaz(a.plan)}'de açılır</button>`;
     else btn = `<button class="ar-btn" data-katil="${a.id}">Arena'ya katıl</button>`;
-    const sayac = !bitti && !basladi ? `<div class="ar-sayac" data-hedef="${bas_}"><div><b>00</b><small>saat</small></div><div><b>00</b><small>dakika</small></div><div><b>00</b><small>saniye</small></div></div>` : '';
+    const sayac = !bitti && !basladi ? `<div class="ar-sayac" data-arhedef="${bas_}"><div><b>00</b><small>saat</small></div><div><b>00</b><small>dakika</small></div><div><b>00</b><small>saniye</small></div></div>` : '';
     const kont = canli && !bitti ? `<div class="ar-kont"><span>Katılan</span><span><b>${a.sayi}</b> kişi · kontenjan ${a.kontenjan}</span></div><div class="ar-bar"><i style="width:${Math.min(100, Math.round(100 * a.sayi / a.kontenjan))}%"></i></div>` : '';
     return `<div class="ar-cam">${rz}<div class="ar-bas">${esc(a.siniflar.join(', '))}<br><span>${esc(a.ad)}</span></div><div class="ar-bilgi">${alt}</div>${sayac}${kont}${btn}</div>`;
   }
   function sayacGuncelle() {
-    kok.querySelectorAll('[data-hedef]').forEach(e => { let f = Math.max(0, Math.round((+e.dataset.hedef - simdi()) / 1000));
+    kok.querySelectorAll('[data-arhedef]').forEach(e => { let f = Math.max(0, Math.round((+e.dataset.arhedef - simdi()) / 1000));
       if (f > 99 * 3600) f = 99 * 3600; const b = e.querySelectorAll('b'), v = [Math.floor(f / 3600), Math.floor(f % 3600 / 60), f % 60];
       v.forEach((x, i) => { const s = String(x).padStart(2, '0'); if (b[i] && b[i].textContent !== s) b[i].textContent = s; });
       if (f === 0 && ekran === 'liste' && !e.dataset.bitti) { e.dataset.bitti = '1'; setTimeout(listeYukle, 800 + Math.random() * 1500); } });

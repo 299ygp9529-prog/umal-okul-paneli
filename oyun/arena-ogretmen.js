@@ -85,8 +85,8 @@
     const cip = (L, sec, ad, ek) => L.map(x => `<button data-${ad}="${esc(x)}" class="${sec(x) ? 'on' : ''} ${ek ? ek(x) : ''}">${esc(String(x))}</button>`).join('');
     kok.innerHTML = `<div class="ao"><div class="ao-ust"><h1>${AMB}Yeni yarışma</h1></div><div class="ao-pan">
       <div class="ao-alan" style="margin-top:0"><label>Tür</label><div class="ao-tur">
-        <button data-mod="canli" class="${F.mod === 'canli' ? 'on' : ''}"><b>Canlı</b><small>Herkes aynı saatte, aynı soruyu çözer. İlk katılan 150 kişi yarışır.</small></button>
-        <button data-mod="sureli" class="${F.mod === 'sureli' ? 'on' : ''}"><b>Süreli</b><small>Belirlediğiniz aralıkta herkes istediği an girip çözer. Kişi sınırı yok.</small></button></div></div>
+        <button data-artur="canli" class="${F.mod === 'canli' ? 'on' : ''}"><b>Canlı</b><small>Herkes aynı saatte, aynı soruyu çözer. İlk katılan 150 kişi yarışır.</small></button>
+        <button data-artur="sureli" class="${F.mod === 'sureli' ? 'on' : ''}"><b>Süreli</b><small>Belirlediğiniz aralıkta herkes istediği an girip çözer. Kişi sınırı yok.</small></button></div></div>
       <div class="ao-alan"><label>Sınıflar</label><div class="ao-cip">${cip(sev, v => sin.filter(s => s.startsWith(v + '-')).every(s => F.siniflar.includes(s)), 'sev', () => 'sv').replace(/(data-sev="(\d+)"[^>]*>)\d+/g, '$1Tüm $2. sınıflar')}</div>
         <div class="ao-cip" style="margin-top:8px">${cip(sin, v => F.siniflar.includes(v), 'sin')}</div></div>
       <div class="ao-alan"><label>Konu</label><div class="ao-cip">${cip(KONU, v => F.brans === v, 'konu')}</div></div>
@@ -99,7 +99,7 @@
       <div class="ao-not">${F.mod === 'canli' ? 'Öğrenciler katılımı başlangıçtan 30 dakika önce açılan bekleme salonundan yapar. İsterseniz başlangıçtan önce "Şimdi başlat" ile erken başlatabilirsiniz. Yarışma 07.00 ile 22.00 arasında olmalı; iki canlı yarışma arasında en az 45 dakika bulunur.' : 'Öğrenci "Başla"ya basınca sorular art arda gelir. Sıralama, kapanış saatinden sonra herkese açıklanır.'} Sorular tahtadaki bilgi yarışması havuzundan rastgele seçilir; şıkların sırası her öğrencide farklıdır.</div>
       <div class="ao-alt"><button class="ikincil" data-vazgec>Vazgeç</button><button class="birincil" data-planla>Yarışmayı planla</button></div></div></div>`;
     const yeniden = () => { oku(); form(); };
-    kok.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => { oku(); F.mod = b.dataset.mod; form(); });
+    kok.querySelectorAll('[data-artur]').forEach(b => b.onclick = () => { oku(); F.mod = b.dataset.artur; form(); });
     kok.querySelectorAll('[data-sev]').forEach(b => b.onclick = () => { const L = sin.filter(s => s.startsWith(b.dataset.sev + '-')), hep = L.every(s => F.siniflar.includes(s));
       F.siniflar = hep ? F.siniflar.filter(s => !L.includes(s)) : [...new Set([...F.siniflar, ...L])]; yeniden(); });
     kok.querySelectorAll('[data-sin]').forEach(b => b.onclick = () => { const v = b.dataset.sin; F.siniflar = F.siniflar.includes(v) ? F.siniflar.filter(s => s !== v) : [...F.siniflar, v]; yeniden(); });
