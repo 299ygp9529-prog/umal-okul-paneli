@@ -302,7 +302,7 @@ body.okul-site #osAlt { display: block; background: #f6f4ef; color: #1f2937; fon
   function yuklu() { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone; } catch (e) { return false; } }
   var ata = g.querySelector('.gt-ata'), ataYer = ata ? ata.parentNode : null, ataSonra = ata ? ata.nextSibling : null;
   function bak() {
-    var ac = genis && genis.matches && !yuklu() && !g.classList.contains('gizli');
+    var ac = genis && genis.matches && !g.classList.contains('gizli');   // 2 Aralık 2026: masaüstüne kurulu uygulamada da geniş ekranda okul sitesi (eskiden yalnız tarayıcıda)
     document.body.classList.toggle('okul-site', !!ac);
     if (ata) { if (ac && ata.parentNode !== h) h.appendChild(ata); else if (!ac && ata.parentNode === h) ataYer.insertBefore(ata, ataSonra); }   // Atatürk köşesi solda, okul adının altında
     if (ac) { var f = alt.querySelector('iframe[data-src]'); if (f && !f.src) f.src = f.getAttribute('data-src'); }
