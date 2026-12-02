@@ -3321,3 +3321,14 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .alb-s.secili b { color: #07121f; } .alb-s.secili small { color: #0b1a2b; opacity: .85; } .alb-s.secili em { background: #07121f; box-shadow: none; }
 .alb-s .su { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #07121f; background: rgba(255,255,255,.55); border-radius: 999px; padding: 1px 8px; width: max-content; }
 @media (max-width: 760px) { .alb-sc { gap: 8px; grid-template-columns: repeat(2, 1fr); } .alb-s { min-width: 0; padding: 10px 14px; } .alb-s b { font-size: 20px; } }
+
+/* K-1080: kişi bazlı yıllık plan (Ders Programım) */
+.op-ic .yp-konu { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: #ffcf6e; font-size: 12.5px; font-weight: 700; min-width: 0; cursor: pointer; }
+.op-ic .yp-konu svg { flex: none; } .op-ic .yp-konu span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; color: #ffcf6e; font-size: 12.5px; }
+.op-ic .yp-konu i { font-style: normal; margin-left: auto; padding-left: 4px; }
+.op-ders[data-ypd] { cursor: pointer; }
+.yp .yp-ust { font-size: 11px; letter-spacing: .14em; font-weight: 800; color: #ffcf6e; padding-right: 44px; } .yp .yp-tarih { font-size: 13px; color: var(--soluk); margin-top: 2px; }
+.yp h2 { margin: 4px 0 12px; font-size: 20px; color: var(--neon); }
+.yp-b { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 11px 13px; margin-bottom: 10px; } .yp-b b { display: block; font-size: 13px; color: var(--neon); letter-spacing: .04em; margin-bottom: 6px; }
+.yp-b ul { margin: 0; padding-left: 18px; } .yp-b li { font-size: 14px; line-height: 1.5; color: #e6eef9; } .yp-odev b { color: #ffcf6e; }
+.yp-sonra { display: flex; flex-direction: column; gap: 2px; padding: 6px 2px; color: var(--soluk); font-size: 13px; } .yp-sonra small { font-size: 11px; letter-spacing: .12em; font-weight: 800; color: var(--cok-soluk); text-transform: uppercase; }

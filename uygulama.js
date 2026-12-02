@@ -911,6 +911,25 @@
     const nk = x => String(x || '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü]/g, ''), adlar = L.map(x => x.ad), benim = programAdBul(ben, adlar) || '';
     if (!benim) return []; const my = (L.find(x => x.yer === 'Nöbetçi Müdür Yardımcısı') || {}).ad || '';
     return L.filter(x => nk(x.ad) === nk(benim)).map(x => ({ yer: x.yer === 'Nöbetçi Müdür Yardımcısı' ? 'Nöbetçi müdür yardımcısı' : x.yer, my: x.yer === 'Nöbetçi Müdür Yardımcısı' ? '' : my, es: L.filter(y => y.yer === x.yer && nk(y.ad) !== nk(benim)).map(y => y.ad) })); }
+  // K-1080: kişi bazlı yıllık plan — öğretmen Ders Programım'da dersinin o haftaki konusunu görür (plan haftalıktır)
+  const YPLAN = { nurayyılmaz: { dosya: 'yillik-plan/ingilizce-12-yabanci-dil.json?v=202612020800', sinif: ['12-I'], ders: /ingilizce/ } };
+  const ypNk = x => String(x || '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü]/g, '');
+  const ypTitle = x => String(x || '').replace(/\b[A-ZÇĞİÖŞÜ]{4,}\b/g, w => w[0] + w.slice(1).toLowerCase());   // içerik İngilizce: I → i
+  async function ypHafta(ben, tarih) {
+    const P = YPLAN[ypNk(ben)]; if (!P) return null;
+    if (!P.veri) { try { P.veri = await (await fetch(P.dosya)).json(); } catch (e) { P.veri = { haftalar: [] }; } }
+    const H = P.veri.haftalar || [], i = H.findIndex(h => h.bas <= tarih && tarih <= h.bit);
+    return i < 0 ? null : { P, h: H[i], sonraki: H[i + 1] || null };
+  }
+  const ypUygun = (Y, x) => !!(Y && !x.bos && Y.P.sinif.includes(x.sinif) && Y.P.ders.test(ypNk(x.ders)));
+  const ypKisa = h => ypTitle(String((h.konu || [])[0] || '').split(/\s+-\s+/).slice(0, 2).join(' · '));
+  function ypAc(Y, x) {
+    const t = d => new Date(d + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' }), li = L => L.map(v => `<li>${esc(ypTitle(v).replace(/(\d)-(\d)/g, '$1\u2011$2').replace(/ - /g, ' – '))}</li>`).join('');
+    const blok = (ad, L, c) => L && L.length ? `<div class="yp-b ${c || ''}"><b>${ad}</b><ul>${li(L)}</ul></div>` : '';
+    pencereAc(`<div class="yp"><div class="yp-ust">YILLIK PLAN · ${Y.h.hafta}. HAFTA</div><div class="yp-tarih">${esc(t(Y.h.bas) + ' – ' + t(Y.h.bit))}</div>
+      <h2>${esc(baslik(x.ders))} · ${esc(x.sinif.replace('-', '/'))}</h2>${blok('Bu haftanın konusu', Y.h.konu)}${blok('Sınıfta', Y.h.sinifta)}${blok('Ödev', Y.h.odev, 'yp-odev')}
+      ${Y.sonraki ? `<div class="yp-sonra"><small>Gelecek hafta</small><span>${esc(ypKisa(Y.sonraki))}</span></div>` : ''}</div>`);
+  }
   async function ogtProgram() {
     if (!OP.tarih) OP.tarih = bugunISO();
     const I = $('#icerik'), bug = bugunISO(), d0 = new Date(OP.tarih + 'T12:00:00'), pzt = new Date(d0); pzt.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
@@ -922,6 +941,7 @@
     I.querySelectorAll('[data-opg]').forEach(b => b.onclick = () => { OP.tarih = b.dataset.opg; ogtProgram(); });
     I.querySelectorAll('[data-opk]').forEach(b => b.onclick = () => kay(+b.dataset.opk));
     const { ben, L, zil } = await ogtDersleriGun(OP.tarih); const E = $('#opListe'); if (!E) return;
+    const YPh = await ypHafta(ben, OP.tarih).catch(() => null);   // K-1080
     if (!ben) { E.innerHTML = '<div class="kart soluk">Adınız ders programında bulunamadı. İdare, Öğretmenler sayfasındaki «Ders programında bulunamayan hesaplar» kartından sizi programdaki adınızla eşleyebilir.</div>'; return; }
     const nb = await ogtNobetGun(OP.tarih, ben), bas_ = a => String(a || '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toLocaleUpperCase(tr);
     const nbCip = (et, ad, my) => `<span class="nb-cip ${my ? 'my' : ''}"><i>${esc(bas_(ad))}</i><span><small>${et}</small><b>${esc(baslik(ad))}</b></span></span>`;
@@ -934,7 +954,7 @@
     const satir = x => { const su = bugun && dk(x.bas) - 5 <= t && t < dk(x.bit) + 10, gecti = OP.tarih < bug || (bugun && dk(x.bit) + 10 <= t);
       if (x.bos) return `<div class="op-ders op-bosd ${gecti ? 'gecti' : ''}"><span class="op-saat"><small>${x.n}. Ders</small><b>${esc(String(x.bas))}</b><i></i><b>${esc(String(x.bit))}</b></span><span class="op-ic"><b>Boş</b></span></div>`;
       const asil = x.gorev && x.asil ? baslik(String(x.asil).replace(/\s+\d+$/, '')) : '', ek = asil ? (() => { const k = asil.toLocaleLowerCase(tr), v = (k.match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ['e'])[0], u = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' }[v]; return "'" + (/[aeıioöuü]$/.test(k) ? 'n' : '') + u + 'n'; })() : '';   // Kaya'nın, Yılmaz'ın, Öztürk'ün
-      return `<button class="op-ders ${su ? 'su' : ''} ${gecti ? 'gecti' : ''} ${x.gorev ? 'gorevli' : ''}" ${su ? `data-opy="${esc(x.sinif)}|${x.n}"` : 'disabled'}><span class="op-saat"><small>${x.n}. Ders</small><b>${esc(String(x.bas))}</b><i></i><b>${esc(String(x.bit))}</b></span><span class="op-ic"><b>${esc((x.ders || '').toLocaleUpperCase(tr))}</b><span>${esc(x.sinif.replace('-', '/'))}</span>${x.gorev ? `<em class="op-gv">NÖBET · GÖREVLENDİRME</em>${asil ? `<span class="op-gv-k">${esc(asil + ek)} dersi</span>` : ''}` : ''}${su ? '<em>Şu an · yoklamayı al</em>' : ''}</span></button>`; };
+      return `<button class="op-ders ${su ? 'su' : ''} ${gecti ? 'gecti' : ''} ${x.gorev ? 'gorevli' : ''}" ${su ? `data-opy="${esc(x.sinif)}|${x.n}"` : (ypUygun(YPh, x) ? `data-ypd="${x.n}"` : 'disabled')}><span class="op-saat"><small>${x.n}. Ders</small><b>${esc(String(x.bas))}</b><i></i><b>${esc(String(x.bit))}</b></span><span class="op-ic"><b>${esc((x.ders || '').toLocaleUpperCase(tr))}</b><span>${esc(x.sinif.replace('-', '/'))}</span>${x.gorev ? `<em class="op-gv">NÖBET · GÖREVLENDİRME</em>${asil ? `<span class="op-gv-k">${esc(asil + ek)} dersi</span>` : ''}` : ''}${su ? '<em>Şu an · yoklamayı al</em>' : ''}${ypUygun(YPh, x) ? `<span class="yp-konu" data-ypn="${x.n}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>${esc(ypKisa(YPh.h))}</span><i>›</i></span>` : ''}</span></button>`; };
     // K-772: günün bütün ders saatleri; dersi olmayan saat "Boş"
     // K-1056: dersler arasında 20 dk ve üstü ara (öğle arası) kendi satırıyla görünür
     const dkz = v => { const m_ = String(v || '').match(/(\d{1,2})[:.](\d{2})/); return m_ ? +m_[1] * 60 + +m_[2] : null; };
@@ -944,6 +964,9 @@
     const Z_ = zil || [];
     E.innerHTML = nbK + Z_.map((z, i) => { const n = parseInt(z.ders, 10), B = L.filter(x => x.n === n); return (B.length ? B.map(satir).join('') : satir({ bos: true, n, bas: z.bas, bit: z.bit })) + (i + 1 < Z_.length ? ogle(z, Z_[i + 1]) : ''); }).join('') + L.filter(x => !Z_.some(z => parseInt(z.ders, 10) === x.n)).map(satir).join('');
     E.querySelectorAll('[data-opy]').forEach(b => b.onclick = () => ac('dersyoklama'));
+    const ypBul = n => L.find(x => x.n === +n && ypUygun(YPh, x));   // K-1080
+    E.querySelectorAll('[data-ypd]').forEach(b => b.onclick = () => { const x = ypBul(b.dataset.ypd); if (x) ypAc(YPh, x); });
+    E.querySelectorAll('[data-ypn]').forEach(c => c.onclick = ev => { ev.stopPropagation(); const x = ypBul(c.dataset.ypn); if (x) ypAc(YPh, x); });
   }
   function ogtAltKur() {   // yalnız öğretmen, yalnız telefon (CSS ile)
     if (!ALT_SEKME[D.rol] || document.getElementById('ogtAlt')) return;
