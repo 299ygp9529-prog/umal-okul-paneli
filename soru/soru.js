@@ -26,6 +26,21 @@
   const kaydet = () => { try { localStorage.setItem(ayarAnahtar, JSON.stringify(ayar)); } catch (e) {} };
 
   // ------------------------------------------------------------------ Kütüphaneler
+  // K-1102: düğme simgeleri — emoji yerine Yazılı Hazırla'daki çizgi simge dili (aynı yollar)
+  const IK = {
+    dosya: '<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" fill="currentColor" fill-opacity=".18"/><path d="M12 10.5v5M9.5 13 12 10.5 14.5 13"/>',
+    arti: '<path d="M12 5v14M5 12h14"/>',
+    goz: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="12" r="3"/>',
+    pdf: '<path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z" fill="currentColor" fill-opacity=".18"/><path d="M13.5 3.5V9H19M12 11.5v6M9.5 15l2.5 2.5 2.5-2.5"/>',
+    yeni: '<path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z" fill="currentColor" fill-opacity=".18"/><path d="M13.5 3.5V9H19M12 11.5v6M9 14.5h6"/>',
+    kalem: '<path d="M4 20l1-4.5L15.5 5a2 2 0 0 1 3 3L8 18.5z" fill="currentColor" fill-opacity=".18"/><path d="M13.5 7l3 3"/>',
+    okul: '<path d="M3 20.5h18M5 20.5V10l7-4.5 7 4.5v10.5" fill="currentColor" fill-opacity=".18"/><path d="M10 20.5v-4.5a2 2 0 0 1 4 0v4.5"/>',
+    tahta: '<rect x="2.8" y="4" width="18.4" height="12.5" rx="2.2" fill="currentColor" fill-opacity=".18"/><rect x="2.8" y="4" width="18.4" height="12.5" rx="2.2"/><path d="M8.5 20.2h7M12 16.5v3.7"/>',
+    paylas: '<circle cx="18" cy="5.5" r="2.5" fill="currentColor" fill-opacity=".18"/><circle cx="6" cy="12" r="2.5" fill="currentColor" fill-opacity=".18"/><circle cx="18" cy="18.5" r="2.5" fill="currentColor" fill-opacity=".18"/><path d="M8.2 10.8 15.8 6.7M8.2 13.2l7.6 4.1"/>',
+    kaydet: '<path d="M5 4h11l3 3v13H5z" fill="currentColor" fill-opacity=".18"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+    yazdir: '<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2" fill="currentColor" fill-opacity=".2"/><path d="M7 14.5h10V20H7z"/>'
+  };
+  const ik = k => `<svg class="sh-ik" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IK[k]}</svg>`;
   let pdfjs = null, taban = '', logoUrl = '', sbc = null, eposta = '', yaziliyaCevir = null, okuldaYazdir = null;   // K-989: Sınav Hazırla köprüsü   // K-1101: okulda yazdır
   async function yukle() {
     if (!pdfjs) { pdfjs = await import(taban + 'pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = taban + 'pdf.worker.min.mjs'; }
@@ -46,14 +61,14 @@
     el.innerHTML = '<div class="soluk">Yükleniyor…</div>';
     await yukle();
     el.innerHTML = `<div class="sh-ana">
-      <div class="kart sh-pdf"><div class="sh-arac"><label class="ikincil sh-dosya">📄 PDF aç<input type="file" id="shDosya" accept="application/pdf" multiple hidden></label><select id="shDosyaSec"></select>
+      <div class="kart sh-pdf"><div class="sh-arac"><label class="ikincil sh-dosya">${ik('dosya')}PDF aç<input type="file" id="shDosya" accept="application/pdf" multiple hidden></label><select id="shDosyaSec"></select>
           <span class="sh-sayfa"><button class="bag" id="shOnce" title="Önceki sayfa">‹</button>Sayfa <input id="shGit" type="number" min="1" value="1" title="Sayfa numarası yazıp Enter"><span id="shSayfaYazi">/ —</span><button class="bag" id="shSonra" title="Sonraki sayfa">›</button><button class="ikincil" id="shGitBtn">Sayfaya git</button></span>
-          <button class="ikincil" id="shHepsi" title="Bu sayfada bulunan bütün soruları işaretle">Sayfadakileri işaretle</button><button class="birincil" id="shEkle" disabled>➕ Soru ekle</button></div>
-        <div class="sh-gorunum" id="shGorunum"><div class="sh-bos" id="shBos"><b>Kitap ya da deneme PDF'ini buraya sürükleyin</b><span>ya da "PDF aç". Dosya bilgisayarınızdan çıkmaz.</span><span class="kucuk">Soruya tıklayın (Atlas soruyu kendisi bulur) ya da fareyle kutu çizin; sonra "➕ Soru ekle". Sayfa boşalır, sonraki sayfaya geçebilirsiniz.</span></div><div class="sh-sahne gizli" id="shSahne"><canvas id="shTuval"></canvas><div class="sh-kat" id="shKat"></div></div></div></div>
+          <button class="ikincil" id="shHepsi" title="Bu sayfada bulunan bütün soruları işaretle">Sayfadakileri işaretle</button><button class="birincil" id="shEkle" disabled>${ik('arti')}Soru ekle</button></div>
+        <div class="sh-gorunum" id="shGorunum"><div class="sh-bos" id="shBos"><b>Kitap ya da deneme PDF'ini buraya sürükleyin</b><span>ya da "PDF aç". Dosya bilgisayarınızdan çıkmaz.</span><span class="kucuk">Soruya tıklayın (Atlas soruyu kendisi bulur) ya da fareyle kutu çizin; sonra "Soru ekle". Sayfa boşalır, sonraki sayfaya geçebilirsiniz.</span></div><div class="sh-sahne gizli" id="shSahne"><canvas id="shTuval"></canvas><div class="sh-kat" id="shKat"></div></div></div></div>
       <div class="sh-yan">
-        <div class="sh-eylem"><div class="sh-dugmeler"><button class="ikincil" id="shOnizle">👁 Önizle</button><button class="birincil" id="shIndir">📄 Seçilenleri PDF yap</button></div>
+        <div class="sh-eylem"><div class="sh-dugmeler"><button class="ikincil" id="shOnizle">${ik('goz')}Önizle</button><button class="birincil" id="shIndir">${ik('pdf')}Seçilenleri PDF yap</button></div>
           <div class="kucuk soluk" id="shBilgi" style="text-align:center">Soru seçin, sonra "Seçilenleri PDF yap". PDF bilgisayarınızda hazırlanır.</div></div>
-        <div class="kart"><div class="sh-et sh-et-yeni"><span>SEÇİLEN SORULAR · <span id="shSay">0</span></span><button class="ikincil sh-yeni" id="shYeni" title="Listeyi boşaltır, açık PDF'leri kapatır; ayarlarınız kalır">＋ Yeni test</button></div><div id="shListe" class="sh-liste"></div><div class="kucuk soluk" style="margin-top:6px">Sürükleyerek ya da ▲▼ ile sırayı değiştirin. Cevabı seçerseniz cevap anahtarı çıkar.</div></div>
+        <div class="kart"><div class="sh-et sh-et-yeni"><span>SEÇİLEN SORULAR · <span id="shSay">0</span></span><button class="ikincil sh-yeni" id="shYeni" title="Listeyi boşaltır, açık PDF'leri kapatır; ayarlarınız kalır">${ik('yeni')}Yeni test</button></div><div id="shListe" class="sh-liste"></div><div class="kucuk soluk" style="margin-top:6px">Sürükleyerek ya da ▲▼ ile sırayı değiştirin. Cevabı seçerseniz cevap anahtarı çıkar.</div></div>
         <div class="kart"><div class="sh-et">TEMA</div><div class="sh-temalar" id="shTemalar"></div>
           <div class="sh-et" style="margin-top:12px">RENK</div><div class="sh-renkler" id="shRenkler"></div>
           <div class="sh-et" style="margin-top:12px">DÜZEN</div><div class="sh-cip" data-g="duzen"><span data-v="yan">Yanında çözüm</span><span data-v="alt1">Tek sütun</span><span data-v="alt2">İki sütun</span></div>
@@ -99,6 +114,7 @@
 .sh-yan { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; padding-right: 8px; scrollbar-gutter: stable; }
 .sh-yan .kart { padding: 14px; }
 .sh-et { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--soluk); margin-bottom: 8px; }
+.sh-ik { flex: none; vertical-align: -4px; margin-right: 7px; } .sh-ana button, .sh-ana .sh-dosya, .sh-pd button { display: inline-flex; align-items: center; justify-content: center; }
 .sh-et-yeni { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .sh-yeni { font-size: 12px; letter-spacing: 0; padding: 5px 12px; } .sh-yeni.emin { background: #ff4d5e; color: #fff; border-color: #ff4d5e; }
 .sh-liste { display: flex; flex-direction: column; gap: 6px; }
 .sh-s { display: flex; align-items: center; gap: 8px; background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 10px; padding: 6px 8px; cursor: grab; }
@@ -257,8 +273,14 @@ body.rol-ogretmen .saat-kutu { display: none; }
     if (S.secim.some(x => ayni(x, yeni)) || S.taslak.some(x => ayni(x, yeni))) return false;
     S.taslak.push(yeni); return true;
   }
+  function plHazirla(d) {   // K-1102: pdf-lib ile kaynak PDF'i bir kez çözümle (87 MB'lık kitapta ~3,3 sn sürüyordu, her Önizle ve PDF yap'ta tekrarlanıyordu)
+    const D_ = S.dosyalar[d]; if (!D_) return Promise.reject(new Error('Dosya yok'));
+    if (!D_.pl) D_.pl = window.PDFLib.PDFDocument.load(D_.bayt, { ignoreEncryption: true }).catch(e => { D_.pl = null; throw e; });
+    return D_.pl;
+  }
   function taslakEkle(sessiz) {   // işaretlenenler listeye; sayfa boşalır
     const n = S.taslak.length; if (!n) return 0;
+    [...new Set(S.taslak.map(k => k.d))].forEach(d => { if (window.PDFLib && S.dosyalar[d] && !S.dosyalar[d].pl) setTimeout(() => plHazirla(d).catch(() => {}), 300); });   // K-1102: Önizle'ye basılmadan hazır olsun
     S.secim.push(...S.taslak); S.taslak = [];
     listeCiz(); katCiz(); if (!sessiz) bilgi(n + ' soru eklendi. Başka sayfaya geçip devam edebilirsiniz.');
     return n;
@@ -299,7 +321,7 @@ body.rol-ogretmen .saat-kutu { display: none; }
     const M = S.dosyalar[S.aktif].metin[S.sayfa] || { oner: [] };
     const bu = S.taslak.map((k, i) => [k, i]).filter(([k]) => k.d === S.aktif && k.s === S.sayfa);
     const eklenen = S.secim.filter(k => k.d === S.aktif && k.s === S.sayfa);   // listeye eklenmişler sayfada gösterilmez (sayfa boşalır)
-    const eb = kok.querySelector('#shEkle'); if (eb) { eb.disabled = !S.taslak.length; eb.textContent = S.taslak.length ? `➕ Soru ekle (${S.taslak.length})` : '➕ Soru ekle'; }
+    const eb = kok.querySelector('#shEkle'); if (eb) { eb.disabled = !S.taslak.length; eb.innerHTML = ik('arti') + (S.taslak.length ? `Soru ekle (${S.taslak.length})` : 'Soru ekle'); }
     const rect = k => { const [a, b, c, d] = vpRect([k.x0, k.y0, k.x1, k.y1]); return `left:${Math.min(a, c)}px;top:${Math.min(b, d)}px;width:${Math.abs(c - a)}px;height:${Math.abs(d - b)}px`; };
     const ortusur = (k, o) => k.kno === o.n || ayni(k, Object.assign({ d: S.aktif, s: S.sayfa }, o)) || (Math.min(k.x1, o.x1) - Math.max(k.x0, o.x0) > 20 && Math.min(k.y1, o.y1) - Math.max(k.y0, o.y0) > 15);
     kat.innerHTML = M.oner.filter(o => !bu.some(([k]) => ortusur(k, o)) && !eklenen.some(k => ortusur(k, o))).map((o, j) => `<div class="sh-k oneri" data-o="${M.oner.indexOf(o)}" style="${rect(o)}"><i>${o.n}. soru · ekle</i></div>`).join('')
@@ -327,14 +349,14 @@ body.rol-ogretmen .saat-kutu { display: none; }
       if (/INPUT|TEXTAREA|SELECT/.test((ev.target || {}).tagName || '')) return;
       if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { S.sayfa++; sayfaCiz(); } else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { S.sayfa--; sayfaCiz(); }
     });
-    q('#shHepsi').onclick = () => { if (!hazir) { bilgi('Sayfa yükleniyor, bir saniye…'); return; } const M = (S.dosyalar[S.aktif] || { metin: {} }).metin[S.sayfa]; if (!M) return; let n = 0; M.oner.forEach(o => { if (secimEkle(o, o.n)) n++; }); katCiz(); bilgi(n ? n + ' soru işaretlendi; "➕ Soru ekle" ile listeye alın.' : 'Bu sayfada önerilen soru yok; soruya tıklayın ya da kutu çizin.'); };
+    q('#shHepsi').onclick = () => { if (!hazir) { bilgi('Sayfa yükleniyor, bir saniye…'); return; } const M = (S.dosyalar[S.aktif] || { metin: {} }).metin[S.sayfa]; if (!M) return; let n = 0; M.oner.forEach(o => { if (secimEkle(o, o.n)) n++; }); katCiz(); bilgi(n ? n + ' soru işaretlendi; "Soru ekle" ile listeye alın.' : 'Bu sayfada önerilen soru yok; soruya tıklayın ya da kutu çizin.'); };
     q('#shEkle').onclick = () => taslakEkle();
     // K-1101: Yeni test — seçilen sorular ve açık PDF'ler temizlenir (ikinci dokunuşla onay); tema, renk, başlık ayarları kalır
     q('#shYeni').onclick = ev => {
       const b = ev.currentTarget, n = S.secim.length + S.taslak.length;
       if ((n || S.dosyalar.length) && !b.classList.contains('emin')) {
         b.classList.add('emin'); b.textContent = n ? `${n} soru silinsin mi? Evet` : 'PDF kapatılsın mı? Evet';
-        clearTimeout(b._z); b._z = setTimeout(() => { b.classList.remove('emin'); b.textContent = '＋ Yeni test'; }, 4000); return;
+        clearTimeout(b._z); b._z = setTimeout(() => { b.classList.remove('emin'); b.innerHTML = ik('yeni') + 'Yeni test'; }, 4000); return;
       }
       S.dosyalar.forEach(d => { try { d.doc && d.doc.destroy && d.doc.destroy(); } catch (e) {} });
       Object.assign(S, { dosyalar: [], aktif: -1, sayfa: 1, secim: [], taslak: [], kutu: null }); sayfaCiz.n = (sayfaCiz.n || 0) + 1;
@@ -377,7 +399,7 @@ body.rol-ogretmen .saat-kutu { display: none; }
           const o = M_.oner.find(o => qx >= o.x0 && qx <= o.x1 && qy >= o.y0 && qy <= o.y1);
           let k = null; try { k = o ? null : otoBul(p[0], p[1]); } catch (e) { console.error('otoBul', e); }
           if (o) { bilgi(secimEkle(o, o.n) ? o.n + '. soru işaretlendi.' : o.n + '. soru zaten işaretli ya da eklenmiş.'); katCiz(); return; }
-          if (k) { secimEkle(k); bilgi('Soru işaretlendi. Kutuyu köşelerinden düzeltebilirsiniz; bitince "➕ Soru ekle".'); } else bilgi('Burada soru bulunamadı; fareyle kutu çizin.');
+          if (k) { secimEkle(k); bilgi('Soru işaretlendi. Kutuyu köşelerinden düzeltebilirsiniz; bitince "Soru ekle".'); } else bilgi('Burada soru bulunamadı; fareyle kutu çizin.');
         }
       }
       katCiz();
@@ -410,14 +432,14 @@ body.rol-ogretmen .saat-kutu { display: none; }
     q('#shIndir').onclick = () => uret(false);
     q('#shOnizle').onclick = () => uret(true);
     if (yaziliyaCevir && !q('#shYazili')) {   // K-989: seçilen sorular Yazılı Hazırla'da düzenlenebilir kâğıda dönüşür
-      const d = document.createElement('button'); d.className = 'ikincil'; d.id = 'shYazili'; d.textContent = 'Yazılıya çevir'; d.title = 'Seçilen soruları Yazılı Hazırla\'da düzenlenebilir kâğıt olarak aç';
+      const d = document.createElement('button'); d.className = 'ikincil'; d.id = 'shYazili'; d.innerHTML = ik('kalem') + 'Yazılıya çevir'; d.title = 'Seçilen soruları Yazılı Hazırla\'da düzenlenebilir kâğıt olarak aç';
       const yer = q('#shIndir').parentNode; yer.appendChild(d);
       d.onclick = async () => { if (!S.secim.length) { bilgi('Önce soru seçin.'); return; } d.disabled = true; bilgi('Sorular yazılıya aktarılıyor…');
         try { const L = await secimResimleri(); await yaziliyaCevir(L, { ders: ayar.baslik || '', sinif: ayar.sinif || '' }); } catch (e) { bilgi('Aktarılamadı: ' + (e.message || e)); }
         d.disabled = false; };
     }
     if (okuldaYazdir && !q('#shOkul')) {   // K-1101: seçilen sorular okul düzeninde PDF → Atlas'ın okulda yazdır penceresi (A/B varsa A kitapçığı)
-      const d = document.createElement('button'); d.className = 'ikincil'; d.id = 'shOkul'; d.textContent = 'Okulda yazdır'; d.title = 'Seçilen sorulardan PDF hazırlanır ve okulun yazıcısına gönderilir';
+      const d = document.createElement('button'); d.className = 'ikincil'; d.id = 'shOkul'; d.innerHTML = ik('okul') + 'Okulda yazdır'; d.title = 'Seçilen sorulardan PDF hazırlanır ve okulun yazıcısına gönderilir';
       q('#shIndir').parentNode.appendChild(d);
       d.onclick = () => { taslakEkle(true); if (!S.secim.length) { bilgi('Önce soru seçin.'); return; }
         const kt = ayar.kitapcik ? 'A' : '', ad = (`${ayar.baslik || 'Sorular'} ${ayar.alt || ''}`).trim();
@@ -483,7 +505,7 @@ body.rol-ogretmen .saat-kutu { display: none; }
     if (p.parentElement !== document.body) document.body.appendChild(p);
     p.querySelector('.pencere-ic').classList.add('genis');
     const paylasVar = !!(navigator.canShare && navigator.canShare({ files: [sonuc[0].dosya] }));
-    const dugmeler = r => `<span class="sh-pd">${r.kt ? `<b class="neon">${r.kt} kitapçığı</b>` : ''}${sbc ? `<button class="birincil" data-pd="havuz" data-k="${r.kt}">☁️ Havuza gönder</button>` : ''}${paylasVar ? `<button class="birincil" data-pd="paylas" data-k="${r.kt}">📤 Paylaş</button>` : ''}<button class="${paylasVar ? 'ikincil' : 'birincil'}" data-pd="kaydet" data-k="${r.kt}">💾 Kaydet</button><button class="ikincil" data-pd="yazdir" data-k="${r.kt}">🖨 Yazdır</button></span>`;
+    const dugmeler = r => `<span class="sh-pd">${r.kt ? `<b class="neon">${r.kt} kitapçığı</b>` : ''}${sbc ? `<button class="birincil" data-pd="havuz" data-k="${r.kt}">${ik('tahta')}Havuza gönder</button>` : ''}${paylasVar ? `<button class="birincil" data-pd="paylas" data-k="${r.kt}">${ik('paylas')}Paylaş</button>` : ''}<button class="${paylasVar ? 'ikincil' : 'birincil'}" data-pd="kaydet" data-k="${r.kt}">${ik('kaydet')}Kaydet</button><button class="ikincil" data-pd="yazdir" data-k="${r.kt}">${ik('yazdir')}Yazdır</button></span>`;
     ic.innerHTML = `<div class="sh-pust"><h1 style="margin:0">Önizleme</h1><div class="sh-pdler">${sonuc.map(dugmeler).join('')}</div></div><div class="kucuk soluk" id="shPdBilgi" style="margin:4px 0 8px">${esc(sonuc.map(r => r.ad).join(' · '))}</div><div class="sh-onizle" id="shOnizleIc"></div>`;
     p.classList.remove('gizli');
     ic.querySelector('.sh-pdler').onclick = async ev => {
@@ -497,13 +519,18 @@ body.rol-ogretmen .saat-kutu { display: none; }
       if (!w) pb.textContent = 'Tarayıcı yeni sekmeyi engelledi; "Kaydet" ile indirip açın.';
     };
     const kap = document.getElementById('shOnizleIc');
+    // K-1102: sayfalar ekrana yaklaşınca sırayla çizilir (önce yalnız görünenler); önceden hepsi baştan çiziliyordu
+    const kuyruk = []; let calisan = false;
+    const sira = async () => { if (calisan) return; calisan = true; while (kuyruk.length) { const is = kuyruk.shift(); try { await is(); } catch (e) {} } calisan = false; };
+    const gozcu = 'IntersectionObserver' in window ? new IntersectionObserver(G => G.forEach(g => { if (g.isIntersecting && g.target._ciz) { const f = g.target._ciz; g.target._ciz = null; gozcu.unobserve(g.target); kuyruk.push(f); sira(); } }), { root: kap, rootMargin: '1200px 0px' }) : null;
     for (const r of sonuc) {
       const d = await pdfjs.getDocument({ data: r.bayt.slice() }).promise; r.sayfa = d.numPages;
       if (r.kt) kap.insertAdjacentHTML('beforeend', `<b class="neon">${r.kt} kitapçığı</b>`);
       for (let i = 1; i <= d.numPages; i++) {
         const pg = await d.getPage(i), v = pg.getViewport({ scale: 1.4 }), cv = document.createElement('canvas');
-        cv.width = v.width; cv.height = v.height; cv.style.width = Math.min(760, v.width) + 'px'; kap.appendChild(cv);
-        await pg.render({ canvasContext: cv.getContext('2d'), viewport: v }).promise;
+        cv.width = v.width; cv.height = v.height; cv.style.width = Math.min(760, v.width) + 'px'; cv.style.background = '#fff'; kap.appendChild(cv);
+        const ciz = () => pg.render({ canvasContext: cv.getContext('2d'), viewport: v }).promise;
+        if (gozcu) { cv._ciz = ciz; gozcu.observe(cv); } else await ciz();
       }
     }
   }
@@ -557,7 +584,7 @@ body.rol-ogretmen .saat-kutu { display: none; }
     const VURGU = T.renk, KOYU = sb ? '#000000' : (tekRenk ? T.renk : TM.koyu), GRI = sb ? '#555555' : '#5d6f88', IZGARA = sb ? '#bdbdbd' : acik(VURGU === '#000000' ? '#5d6f88' : VURGU, .78), ACIK = sb ? '#ffffff' : acik(VURGU, .9);
     // kaynak sayfaları göm
     const kaynak = {};
-    const kaynakDoc = async d => kaynak[d] || (kaynak[d] = await PDFDocument.load(S.dosyalar[d].bayt, { ignoreEncryption: true }));
+    const kaynakDoc = d => kaynak[d] || (kaynak[d] = plHazirla(d));   // K-1102: çözümlenmiş kaynak dosyada saklanır
     // her kaynak sayfa bir kez gömülür (aynı sayfadan çok soru alınca resimler tekrar etmesin); soru kırpma çerçevesiyle çizilir
     const gomulu = {}, ogeler = [];
     for (const i of sira) {

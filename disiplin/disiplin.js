@@ -1118,7 +1118,7 @@ p{margin:2mm 0;text-align:justify;line-height:1.5}.sag{text-align:right}.pus{bor
   }
   function cizIadeCiz() {
     const L = iadeSatirlari();
-    kok.innerHTML = `${geriBas('Davranış puanı iade çizelgesi', '<button class="birincil" data-rapor="iade">🖨 Yazdır / PDF</button>')}
+    kok.innerHTML = `${geriBas('Davranış puanı iade çizelgesi', '<button class="birincil" data-rapor="iade"><svg class="dg-ik" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:-3.5px;margin-right:6px"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2" fill="currentColor" fill-opacity=".2"/><path d="M7 14.5h10V20H7z"/></svg>Yazdır / PDF</button>')}
       ${L.length ? `<table class="ds-tablo" style="margin-top:12px"><tr><th>Sınıf</th><th>No</th><th>Öğrenci</th><th>Başlangıç</th><th>Düşülen</th><th>İade</th><th>Son puan</th></tr>${L.map(x => `<tr><td>${esc(x.o.sinif)}</td><td>${esc(x.no)}</td><td>${esc(C.baslik(x.o.ad))}</td><td>100</td><td class="kirmizi">${x.dus ? '−' + x.dus : '0'}</td><td class="yeşil">${x.iade ? '+' + x.iade : '0'}</td><td><b class="neon">${x.son}</b></td></tr>`).join('')}</table>` : '<div class="kart ds-bos" style="margin-top:12px">Bu yıl puanı düşen öğrenci yok.</div>'}`;
   }
   // ---- İstatistik ve ceza alanlar
@@ -1134,7 +1134,7 @@ p{margin:2mm 0;text-align:justify;line-height:1.5}.sag{text-align:right}.pus{bor
   const tablo = (bas, L) => `<div class="kart"><b>${bas}</b>${L.length ? `<table class="ds-tablo" style="margin-top:8px">${L.map(([k, n]) => `<tr><td>${esc(k)}</td><td style="width:70px;text-align:right"><b class="neon">${n}</b></td></tr>`).join('')}</table>` : '<div class="soluk kucuk" style="margin-top:6px">Kayıt yok.</div>'}</div>`;
   function cizIstatistik() {
     const X = istatistik();
-    kok.innerHTML = `${geriBas('İstatistik (ceza / olay)', '<button class="birincil" data-rapor="istatistik">🖨 Yazdır / PDF</button>')}
+    kok.innerHTML = `${geriBas('İstatistik (ceza / olay)', '<button class="birincil" data-rapor="istatistik"><svg class="dg-ik" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:-3.5px;margin-right:6px"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2" fill="currentColor" fill-opacity=".2"/><path d="M7 14.5h10V20H7z"/></svg>Yazdır / PDF</button>')}
       <div class="ds-sayac"><div><b>${X.olay}</b><span>olay</span></div><div><b>${X.toplam}</b><span>öğrenci dosyası</span></div><div><b>${X.yaptirim.reduce((t, x) => t + x[1], 0)}</b><span>kurul kararı</span></div><div><b>${X.uyari}</b><span>yazılı uyarı</span></div></div>
       <div class="ds-ist">${tablo('Yaptırıma göre', X.yaptirim)}${tablo('Seviyeye göre', X.seviye)}${tablo('Aylara göre', X.ay)}${tablo('Şubeye göre', X.sinif)}${tablo('En sık davranışlar', X.madde)}</div>`;
   }
@@ -1144,7 +1144,7 @@ p{margin:2mm 0;text-align:justify;line-height:1.5}.sag{text-align:right}.pus{bor
   }
   function cizCezaAlan() {
     const L = cezaAlanlar();
-    kok.innerHTML = `${geriBas('Ceza alan öğrenciler', '<button class="birincil" data-rapor="ceza">🖨 Yazdır / PDF</button>')}
+    kok.innerHTML = `${geriBas('Ceza alan öğrenciler', '<button class="birincil" data-rapor="ceza"><svg class="dg-ik" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:-3.5px;margin-right:6px"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2" fill="currentColor" fill-opacity=".2"/><path d="M7 14.5h10V20H7z"/></svg>Yazdır / PDF</button>')}
       <div class="ds-cipler" style="margin:12px 0">${[['', 'Tümü'], ...YAPTIRIM.filter(y => y.puan).map(y => [y.ad, y.ad])].map(([v, a]) => `<button class="cip ${(S.suzY || '') === v ? 'secili' : ''}" data-suzy="${esc(v)}">${esc(a)}</button>`).join('')}</div>
       ${L.length ? `<table class="ds-tablo"><tr><th>Sınıf</th><th>No</th><th>Öğrenci</th><th>Karar tarihi / no</th><th>Ceza</th><th>Madde</th><th>Durum</th></tr>${L.map(x => `<tr><td>${esc(x.r.veri.ogr.sinif)}</td><td>${esc(x.r.ogr_no)}</td><td>${esc(C.baslik(x.r.veri.ogr.ad))}</td><td>${tGoster(x.k.tarih)} · ${esc(x.k.karar_no || '—')}</td><td>${esc(x.k.yaptirim)}${x.k.gun ? ` (${x.k.gun} gün)` : ''}</td><td>${esc(x.k.madde || x.r.veri.madde || '')}</td><td>${x.kesin ? (x.r.veri.adim.kesin.kaldirildi ? 'Kaldırıldı' : 'Kesin') : 'Süreçte'}</td></tr>`).join('')}</table>` : '<div class="kart ds-bos">Ceza alan öğrenci yok.</div>'}`;
     kok.querySelectorAll('[data-suzy]').forEach(b_ => b_.onclick = ev => { ev.stopPropagation(); S.suzY = b_.dataset.suzy; ciz(); });
