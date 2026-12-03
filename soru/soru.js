@@ -26,7 +26,7 @@
   const kaydet = () => { try { localStorage.setItem(ayarAnahtar, JSON.stringify(ayar)); } catch (e) {} };
 
   // ------------------------------------------------------------------ Kütüphaneler
-  let pdfjs = null, taban = '', logoUrl = '', sbc = null, eposta = '', yaziliyaCevir = null;   // K-989: Sınav Hazırla köprüsü
+  let pdfjs = null, taban = '', logoUrl = '', sbc = null, eposta = '', yaziliyaCevir = null, okuldaYazdir = null;   // K-989: Sınav Hazırla köprüsü   // K-1101: okulda yazdır
   async function yukle() {
     if (!pdfjs) { pdfjs = await import(taban + 'pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = taban + 'pdf.worker.min.mjs'; }
     if (!window.PDFLib) await new Promise((ok, red) => { const s = document.createElement('script'); s.src = taban + 'pdf-lib.min.js'; s.onload = ok; s.onerror = () => red(new Error('pdf-lib yüklenemedi')); document.head.appendChild(s); });
@@ -42,7 +42,7 @@
 
   async function ac(el, o) {
     ac.son = o;   // K-1101: Yeni test aynı ayarlarla yeniden açar
-    kok = el; taban = o.taban; logoUrl = o.logo; sbc = o.sb || null; eposta = o.eposta || ''; yaziliyaCevir = o.yaziliyaCevir || null;
+    kok = el; taban = o.taban; logoUrl = o.logo; sbc = o.sb || null; eposta = o.eposta || ''; yaziliyaCevir = o.yaziliyaCevir || null; okuldaYazdir = o.okuldaYazdir || null;
     el.innerHTML = '<div class="soluk">Yükleniyor…</div>';
     await yukle();
     el.innerHTML = `<div class="sh-ana">
@@ -415,6 +415,13 @@ body.rol-ogretmen .saat-kutu { display: none; }
       d.onclick = async () => { if (!S.secim.length) { bilgi('Önce soru seçin.'); return; } d.disabled = true; bilgi('Sorular yazılıya aktarılıyor…');
         try { const L = await secimResimleri(); await yaziliyaCevir(L, { ders: ayar.baslik || '', sinif: ayar.sinif || '' }); } catch (e) { bilgi('Aktarılamadı: ' + (e.message || e)); }
         d.disabled = false; };
+    }
+    if (okuldaYazdir && !q('#shOkul')) {   // K-1101: seçilen sorular okul düzeninde PDF → Atlas'ın okulda yazdır penceresi (A/B varsa A kitapçığı)
+      const d = document.createElement('button'); d.className = 'ikincil'; d.id = 'shOkul'; d.textContent = 'Okulda yazdır'; d.title = 'Seçilen sorulardan PDF hazırlanır ve okulun yazıcısına gönderilir';
+      q('#shIndir').parentNode.appendChild(d);
+      d.onclick = () => { taslakEkle(true); if (!S.secim.length) { bilgi('Önce soru seçin.'); return; }
+        const kt = ayar.kitapcik ? 'A' : '', ad = (`${ayar.baslik || 'Sorular'} ${ayar.alt || ''}`).trim();
+        okuldaYazdir({ ad: ad + (kt ? ' (A kitapçığı)' : ''), uret: async () => new Blob([await belge(S.secim.map((k, i) => i), kt)], { type: 'application/pdf' }) }); };
     }
   }
   async function secimResimleri() {   // K-989: her seçimin resmi (soru numarası maskelenmiş) ve cevabı

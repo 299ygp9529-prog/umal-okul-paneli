@@ -6813,7 +6813,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     table { width: 100%; border-collapse: collapse; font-size: 10.5px; } th, td { border: 1px solid #c4cedb; padding: 3.5px 6px; text-align: left; } th { background: #eef2f7; } td:first-child { font-weight: 700; width: 40px; text-align: center; } td:last-child { width: 90px; }`;
   // ------------------------------------------------------------------ K-498: Soru Hazırla (ayrı dosya; ilk açılışta yüklenir)
   async function soruYukle() {
-    if (!window.UmalSoru) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'soru/soru.js?v=202611260600'; sc.onload = ok; sc.onerror = () => red(new Error('Test Hazırla yüklenemedi')); document.head.appendChild(sc); });
+    if (!window.UmalSoru) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'soru/soru.js?v=202612032030'; sc.onload = ok; sc.onerror = () => red(new Error('Test Hazırla yüklenemedi')); document.head.appendChild(sc); });
     window.UmalSoru.ayarla({ taban: new URL('soru/', location.href).href });
   }
   // ------------------------------------------------------------------ K-510: Testler (havuzdaki testler)
@@ -7206,7 +7206,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     await soruYukle();
     // K-989: "Yazılıya çevir" — seçilen sorular Yazılı Hazırla'da düzenlenebilir kâğıt olur
     const yaziliyaCevir = async (L, bilgi) => { await yaziliYukle(); await window.UmalYaziliHazirla.testtenYazili(L, bilgi, yaziliCtx(true)); };
-    window.UmalSoru.ac(el || $('#icerik'), { logo: new URL('okul-logo.png', location.href).href, taban: new URL('soru/', location.href).href, sb, eposta: D.eposta, yaziliyaCevir });
+    window.UmalSoru.ac(el || $('#icerik'), { logo: new URL('okul-logo.png', location.href).href, taban: new URL('soru/', location.href).href, sb, eposta: D.eposta, yaziliyaCevir, okuldaYazdir });
   }
   // K-989: Sınav Hazırla — Yazılı Hazırla ile Test Hazırla tek bölümde (iki sekme)
   async function sinavHazirla() {
