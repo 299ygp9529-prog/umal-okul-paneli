@@ -114,7 +114,7 @@
 .sh-yan { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; padding-right: 8px; scrollbar-gutter: stable; }
 .sh-yan .kart { padding: 14px; }
 .sh-et { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--soluk); margin-bottom: 8px; }
-.sh-ik { flex: none; vertical-align: -4px; margin-right: 7px; } .sh-ana button, .sh-ana .sh-dosya, .sh-pd button { display: inline-flex; align-items: center; justify-content: center; }
+.sh-ik { flex: none; vertical-align: -4px; margin-right: 7px; } .sh-dugmeler button, .sh-arac button, .sh-arac .sh-dosya, .sh-pd button { display: inline-flex; align-items: center; justify-content: center; }   /* K-1104: yalnız simgeli düğmeler (tema kutuları hariç) */
 .sh-et-yeni { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .sh-yeni { font-size: 12px; letter-spacing: 0; padding: 5px 12px; } .sh-yeni.emin { background: transparent; color: #ff6b78; border-color: #ff4d5e; }
 .sh-liste { display: flex; flex-direction: column; gap: 6px; }
 .sh-s { display: flex; align-items: center; gap: 8px; background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 10px; padding: 6px 8px; cursor: grab; }
@@ -134,6 +134,8 @@
 .sh-eylem { position: sticky; top: 0; z-index: 3; background: var(--zemin); padding-bottom: 6px; display: flex; flex-direction: column; gap: 6px; }
 .sh-dugmeler { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; } .sh-dugmeler button { padding: 13px; font-size: 15px; }
 .sh-dugmeler { grid-template-columns: 1fr; gap: 7px; } .sh-dugmeler button { width: 100%; min-height: 44px; padding: 9px 14px; font-size: 14.5px; white-space: nowrap; }   /* K-1103: eşit boy, tek sütun, hepsi çerçeveli */
+.sh-dugmeler { gap: 6px; } .sh-dugmeler button { min-height: 38px; padding: 6px 14px; font-size: 14px; } .sh-eylem { box-shadow: 0 10px 12px -10px rgba(0,0,0,.7); border-bottom: 1px solid var(--cizgi); padding-bottom: 8px; }   /* K-1104: sabit alan daha kısa, altı ayrık */
+#shHepsi.isaretli { color: #3ef08a; border-color: #3ef08a; box-shadow: inset 0 0 0 1px #3ef08a; } #shHepsi.bos { color: #ffb547; border-color: #ffb547; }
 .sh-pust { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-right: 44px; } .sh-pdler { margin-left: auto; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .sh-pd { display: flex; gap: 8px; align-items: center; } .sh-pd button { text-transform: none; padding: 9px 14px; }
 .sh-onizle { display: flex; flex-direction: column; gap: 14px; align-items: center; max-height: 78vh; overflow: auto; background: #0a1220; padding: 14px; border-radius: 12px; } .sh-onizle canvas { max-width: 100%; box-shadow: 0 4px 20px rgba(0,0,0,.5); background: #fff; }
@@ -169,6 +171,7 @@ body.rol-ogretmen .saat-kutu { display: none; }
     const D_ = S.dosyalar[S.aktif]; if (!D_) return;
     if (S.taslak.length && S.taslak.some(k => k.d !== S.aktif || k.s !== S.sayfa)) { const n = taslakEkle(true); if (n) bilgi(n + ' işaretli soru listeye eklendi.'); }
     hazir = false; const kat0 = kok.querySelector('#shKat'); if (kat0) kat0.innerHTML = '';
+    const hb0 = kok.querySelector('#shHepsi'); if (hb0) hb0.classList.remove('isaretli', 'bos');   // K-1104: yeni sayfada düğme eski rengine döner
     const istek = sayfaCiz.n = (sayfaCiz.n || 0) + 1;
     kok.querySelector('#shBos').classList.add('gizli'); kok.querySelector('#shSahne').classList.remove('gizli');
     S.sayfa = Math.max(1, Math.min(D_.doc.numPages, S.sayfa));
@@ -350,7 +353,7 @@ body.rol-ogretmen .saat-kutu { display: none; }
       if (/INPUT|TEXTAREA|SELECT/.test((ev.target || {}).tagName || '')) return;
       if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { S.sayfa++; sayfaCiz(); } else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { S.sayfa--; sayfaCiz(); }
     });
-    q('#shHepsi').onclick = () => { if (!hazir) { bilgi('Sayfa yükleniyor, bir saniye…'); return; } const M = (S.dosyalar[S.aktif] || { metin: {} }).metin[S.sayfa]; if (!M) return; let n = 0; M.oner.forEach(o => { if (secimEkle(o, o.n)) n++; }); katCiz(); bilgi(n ? n + ' soru işaretlendi; "Soru ekle" ile listeye alın.' : 'Bu sayfada önerilen soru yok; soruya tıklayın ya da kutu çizin.'); };
+    q('#shHepsi').onclick = () => { if (!hazir) { bilgi('Sayfa yükleniyor, bir saniye…'); return; } const M = (S.dosyalar[S.aktif] || { metin: {} }).metin[S.sayfa]; if (!M) return; let n = 0; M.oner.forEach(o => { if (secimEkle(o, o.n)) n++; }); katCiz(); const hb = q('#shHepsi'); hb.classList.remove('isaretli', 'bos'); hb.classList.add(n || S.taslak.length ? 'isaretli' : 'bos');   /* K-1104: basınca renk */ bilgi(n ? n + ' soru işaretlendi; "Soru ekle" ile listeye alın.' : 'Bu sayfada önerilen soru yok; soruya tıklayın ya da kutu çizin.'); };
     q('#shEkle').onclick = () => taslakEkle();
     // K-1101: Yeni test — seçilen sorular ve açık PDF'ler temizlenir (ikinci dokunuşla onay); tema, renk, başlık ayarları kalır
     q('#shYeni').onclick = ev => {
