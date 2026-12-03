@@ -66,9 +66,9 @@
           <button class="ikincil" id="shHepsi" title="Bu sayfada bulunan bütün soruları işaretle">Sayfadakileri işaretle</button><button class="birincil" id="shEkle" disabled>${ik('arti')}Soru ekle</button></div>
         <div class="sh-gorunum" id="shGorunum"><div class="sh-bos" id="shBos"><b>Kitap ya da deneme PDF'ini buraya sürükleyin</b><span>ya da "PDF aç". Dosya bilgisayarınızdan çıkmaz.</span><span class="kucuk">Soruya tıklayın (Atlas soruyu kendisi bulur) ya da fareyle kutu çizin; sonra "Soru ekle". Sayfa boşalır, sonraki sayfaya geçebilirsiniz.</span></div><div class="sh-sahne gizli" id="shSahne"><canvas id="shTuval"></canvas><div class="sh-kat" id="shKat"></div></div></div></div>
       <div class="sh-yan">
-        <div class="sh-eylem"><div class="sh-dugmeler"><button class="ikincil" id="shOnizle">${ik('goz')}Önizle</button><button class="birincil" id="shIndir">${ik('pdf')}Seçilenleri PDF yap</button></div>
+        <div class="sh-eylem"><div class="sh-dugmeler"><button class="ikincil sh-yeni" id="shYeni" title="Listeyi boşaltır, açık PDF'leri kapatır; ayarlarınız kalır">${ik('yeni')}Yeni test</button><button class="ikincil" id="shOnizle">${ik('goz')}Önizle</button><button class="ikincil" id="shIndir">${ik('pdf')}Seçilenleri PDF yap</button></div>
           <div class="kucuk soluk" id="shBilgi" style="text-align:center">Soru seçin, sonra "Seçilenleri PDF yap". PDF bilgisayarınızda hazırlanır.</div></div>
-        <div class="kart"><div class="sh-et sh-et-yeni"><span>SEÇİLEN SORULAR · <span id="shSay">0</span></span><button class="ikincil sh-yeni" id="shYeni" title="Listeyi boşaltır, açık PDF'leri kapatır; ayarlarınız kalır">${ik('yeni')}Yeni test</button></div><div id="shListe" class="sh-liste"></div><div class="kucuk soluk" style="margin-top:6px">Sürükleyerek ya da ▲▼ ile sırayı değiştirin. Cevabı seçerseniz cevap anahtarı çıkar.</div></div>
+        <div class="kart"><div class="sh-et sh-et-yeni"><span>SEÇİLEN SORULAR · <span id="shSay">0</span></span></div><div id="shListe" class="sh-liste"></div><div class="kucuk soluk" style="margin-top:6px">Sürükleyerek ya da ▲▼ ile sırayı değiştirin. Cevabı seçerseniz cevap anahtarı çıkar.</div></div>
         <div class="kart"><div class="sh-et">TEMA</div><div class="sh-temalar" id="shTemalar"></div>
           <div class="sh-et" style="margin-top:12px">RENK</div><div class="sh-renkler" id="shRenkler"></div>
           <div class="sh-et" style="margin-top:12px">DÜZEN</div><div class="sh-cip" data-g="duzen"><span data-v="yan">Yanında çözüm</span><span data-v="alt1">Tek sütun</span><span data-v="alt2">İki sütun</span></div>
@@ -115,7 +115,7 @@
 .sh-yan .kart { padding: 14px; }
 .sh-et { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--soluk); margin-bottom: 8px; }
 .sh-ik { flex: none; vertical-align: -4px; margin-right: 7px; } .sh-ana button, .sh-ana .sh-dosya, .sh-pd button { display: inline-flex; align-items: center; justify-content: center; }
-.sh-et-yeni { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .sh-yeni { font-size: 12px; letter-spacing: 0; padding: 5px 12px; } .sh-yeni.emin { background: #ff4d5e; color: #fff; border-color: #ff4d5e; }
+.sh-et-yeni { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .sh-yeni { font-size: 12px; letter-spacing: 0; padding: 5px 12px; } .sh-yeni.emin { background: transparent; color: #ff6b78; border-color: #ff4d5e; }
 .sh-liste { display: flex; flex-direction: column; gap: 6px; }
 .sh-s { display: flex; align-items: center; gap: 8px; background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 10px; padding: 6px 8px; cursor: grab; }
 .sh-s.ustte { border-color: var(--neon); } .sh-s b { background: var(--neon); color: #06202a; border-radius: 6px; padding: 0 7px; font-size: 12px; min-width: 26px; text-align: center; }
@@ -133,6 +133,7 @@
 .sh-yan button, .sh-arac button, .sh-arac label { text-transform: none; }
 .sh-eylem { position: sticky; top: 0; z-index: 3; background: var(--zemin); padding-bottom: 6px; display: flex; flex-direction: column; gap: 6px; }
 .sh-dugmeler { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; } .sh-dugmeler button { padding: 13px; font-size: 15px; }
+.sh-dugmeler { grid-template-columns: 1fr; gap: 7px; } .sh-dugmeler button { width: 100%; min-height: 44px; padding: 9px 14px; font-size: 14.5px; white-space: nowrap; }   /* K-1103: eşit boy, tek sütun, hepsi çerçeveli */
 .sh-pust { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-right: 44px; } .sh-pdler { margin-left: auto; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .sh-pd { display: flex; gap: 8px; align-items: center; } .sh-pd button { text-transform: none; padding: 9px 14px; }
 .sh-onizle { display: flex; flex-direction: column; gap: 14px; align-items: center; max-height: 78vh; overflow: auto; background: #0a1220; padding: 14px; border-radius: 12px; } .sh-onizle canvas { max-width: 100%; box-shadow: 0 4px 20px rgba(0,0,0,.5); background: #fff; }
@@ -505,7 +506,7 @@ body.rol-ogretmen .saat-kutu { display: none; }
     if (p.parentElement !== document.body) document.body.appendChild(p);
     p.querySelector('.pencere-ic').classList.add('genis');
     const paylasVar = !!(navigator.canShare && navigator.canShare({ files: [sonuc[0].dosya] }));
-    const dugmeler = r => `<span class="sh-pd">${r.kt ? `<b class="neon">${r.kt} kitapçığı</b>` : ''}${sbc ? `<button class="birincil" data-pd="havuz" data-k="${r.kt}">${ik('tahta')}Havuza gönder</button>` : ''}${paylasVar ? `<button class="birincil" data-pd="paylas" data-k="${r.kt}">${ik('paylas')}Paylaş</button>` : ''}<button class="${paylasVar ? 'ikincil' : 'birincil'}" data-pd="kaydet" data-k="${r.kt}">${ik('kaydet')}Kaydet</button><button class="ikincil" data-pd="yazdir" data-k="${r.kt}">${ik('yazdir')}Yazdır</button></span>`;
+    const dugmeler = r => `<span class="sh-pd">${r.kt ? `<b class="neon">${r.kt} kitapçığı</b>` : ''}${sbc ? `<button class="ikincil" data-pd="havuz" data-k="${r.kt}">${ik('tahta')}Havuza gönder</button>` : ''}${paylasVar ? `<button class="ikincil" data-pd="paylas" data-k="${r.kt}">${ik('paylas')}Paylaş</button>` : ''}<button class="ikincil" data-pd="kaydet" data-k="${r.kt}">${ik('kaydet')}Kaydet</button><button class="ikincil" data-pd="yazdir" data-k="${r.kt}">${ik('yazdir')}Yazdır</button></span>`;
     ic.innerHTML = `<div class="sh-pust"><h1 style="margin:0">Önizleme</h1><div class="sh-pdler">${sonuc.map(dugmeler).join('')}</div></div><div class="kucuk soluk" id="shPdBilgi" style="margin:4px 0 8px">${esc(sonuc.map(r => r.ad).join(' · '))}</div><div class="sh-onizle" id="shOnizleIc"></div>`;
     p.classList.remove('gizli');
     ic.querySelector('.sh-pdler').onclick = async ev => {
