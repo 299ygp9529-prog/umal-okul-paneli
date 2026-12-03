@@ -3350,3 +3350,6 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
   .tm-idare .tm-esit .tm-gk:not(.tm-genis) > .tm-gad { grid-column: 2; grid-row: 1; align-self: end; }
   .tm-idare .tm-esit .tm-gk:not(.tm-genis) > small { grid-column: 2; grid-row: 2; align-self: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* 3 Aralık 2026: telefonun üst çubuğu "Atlas" başlığına binmesin. Değer yalnız sayfayı çubukların altına uzatan Android telefonlarda gelir; ötekilerde 0 (görünüm aynı). */
+@media (max-width: 760px) { .yan { padding-top: calc(10px + env(safe-area-inset-top)); } }
