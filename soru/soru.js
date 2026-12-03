@@ -41,6 +41,7 @@
   let kok = null;
 
   async function ac(el, o) {
+    ac.son = o;   // K-1101: Yeni test aynı ayarlarla yeniden açar
     kok = el; taban = o.taban; logoUrl = o.logo; sbc = o.sb || null; eposta = o.eposta || ''; yaziliyaCevir = o.yaziliyaCevir || null;
     el.innerHTML = '<div class="soluk">Yükleniyor…</div>';
     await yukle();
@@ -52,7 +53,7 @@
       <div class="sh-yan">
         <div class="sh-eylem"><div class="sh-dugmeler"><button class="ikincil" id="shOnizle">👁 Önizle</button><button class="birincil" id="shIndir">📄 Seçilenleri PDF yap</button></div>
           <div class="kucuk soluk" id="shBilgi" style="text-align:center">Soru seçin, sonra "Seçilenleri PDF yap". PDF bilgisayarınızda hazırlanır.</div></div>
-        <div class="kart"><div class="sh-et">SEÇİLEN SORULAR · <span id="shSay">0</span></div><div id="shListe" class="sh-liste"></div><div class="kucuk soluk" style="margin-top:6px">Sürükleyerek ya da ▲▼ ile sırayı değiştirin. Cevabı seçerseniz cevap anahtarı çıkar.</div></div>
+        <div class="kart"><div class="sh-et sh-et-yeni"><span>SEÇİLEN SORULAR · <span id="shSay">0</span></span><button class="ikincil sh-yeni" id="shYeni" title="Listeyi boşaltır, açık PDF'leri kapatır; ayarlarınız kalır">＋ Yeni test</button></div><div id="shListe" class="sh-liste"></div><div class="kucuk soluk" style="margin-top:6px">Sürükleyerek ya da ▲▼ ile sırayı değiştirin. Cevabı seçerseniz cevap anahtarı çıkar.</div></div>
         <div class="kart"><div class="sh-et">TEMA</div><div class="sh-temalar" id="shTemalar"></div>
           <div class="sh-et" style="margin-top:12px">RENK</div><div class="sh-renkler" id="shRenkler"></div>
           <div class="sh-et" style="margin-top:12px">DÜZEN</div><div class="sh-cip" data-g="duzen"><span data-v="yan">Yanında çözüm</span><span data-v="alt1">Tek sütun</span><span data-v="alt2">İki sütun</span></div>
@@ -98,6 +99,7 @@
 .sh-yan { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; padding-right: 8px; scrollbar-gutter: stable; }
 .sh-yan .kart { padding: 14px; }
 .sh-et { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--soluk); margin-bottom: 8px; }
+.sh-et-yeni { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .sh-yeni { font-size: 12px; letter-spacing: 0; padding: 5px 12px; } .sh-yeni.emin { background: #ff4d5e; color: #fff; border-color: #ff4d5e; }
 .sh-liste { display: flex; flex-direction: column; gap: 6px; }
 .sh-s { display: flex; align-items: center; gap: 8px; background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 10px; padding: 6px 8px; cursor: grab; }
 .sh-s.ustte { border-color: var(--neon); } .sh-s b { background: var(--neon); color: #06202a; border-radius: 6px; padding: 0 7px; font-size: 12px; min-width: 26px; text-align: center; }
@@ -327,6 +329,17 @@ body.rol-ogretmen .saat-kutu { display: none; }
     });
     q('#shHepsi').onclick = () => { if (!hazir) { bilgi('Sayfa yükleniyor, bir saniye…'); return; } const M = (S.dosyalar[S.aktif] || { metin: {} }).metin[S.sayfa]; if (!M) return; let n = 0; M.oner.forEach(o => { if (secimEkle(o, o.n)) n++; }); katCiz(); bilgi(n ? n + ' soru işaretlendi; "➕ Soru ekle" ile listeye alın.' : 'Bu sayfada önerilen soru yok; soruya tıklayın ya da kutu çizin.'); };
     q('#shEkle').onclick = () => taslakEkle();
+    // K-1101: Yeni test — seçilen sorular ve açık PDF'ler temizlenir (ikinci dokunuşla onay); tema, renk, başlık ayarları kalır
+    q('#shYeni').onclick = ev => {
+      const b = ev.currentTarget, n = S.secim.length + S.taslak.length;
+      if ((n || S.dosyalar.length) && !b.classList.contains('emin')) {
+        b.classList.add('emin'); b.textContent = n ? `${n} soru silinsin mi? Evet` : 'PDF kapatılsın mı? Evet';
+        clearTimeout(b._z); b._z = setTimeout(() => { b.classList.remove('emin'); b.textContent = '＋ Yeni test'; }, 4000); return;
+      }
+      S.dosyalar.forEach(d => { try { d.doc && d.doc.destroy && d.doc.destroy(); } catch (e) {} });
+      Object.assign(S, { dosyalar: [], aktif: -1, sayfa: 1, secim: [], taslak: [], kutu: null }); sayfaCiz.n = (sayfaCiz.n || 0) + 1;
+      ac(kok, ac.son).then(() => bilgi('Yeni test: PDF açıp soru seçin.'));
+    };
     let window_ = window;
     window_.addEventListener('resize', () => { clearTimeout(baglan.z); baglan.z = setTimeout(() => { if (kok.isConnected && S.aktif >= 0) sayfaCiz(); }, 200); });
     // çizim / taşıma / boyutlandırma
