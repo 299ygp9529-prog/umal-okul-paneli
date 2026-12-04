@@ -947,8 +947,21 @@
     const h = yap(i); if (!h || !h.konu.length) return null;
     return { P: { meb: true }, h, sonraki: yap(i + 1) };
   }
-  const ypKisa = h => h.tema ? String((h.konu || [])[0] || '') : ypTitle(String((h.konu || [])[0] || '').split(/\s+-\s+/).slice(0, 2).join(' · '));   // K-1097: MEB planı olduğu gibi
+  const ypKisa = h => h.rehb ? (h.konu || []).join(' · ') : h.tema ? String((h.konu || [])[0] || '') : ypTitle(String((h.konu || [])[0] || '').split(/\s+-\s+/).slice(0, 2).join(' · '));   // K-1097: MEB planı olduğu gibi
+  // 4 Aralık 2026: sınıf rehberlik planı (okul rehberlik servisi) — Rehberlik dersine o haftanın etkinliği; dokununca açılır
+  const RPLAN = { dosya: 'rehberlik-plan/2026-2027.json?v=202612040800', veri: null };
+  async function rpYukle() { if (!RPLAN.veri) { try { RPLAN.veri = await (await fetch(RPLAN.dosya)).json(); } catch (e) { RPLAN.veri = { sinif: {} }; } } return RPLAN.veri; }
+  function ypReh(V, x, tarih) {
+    if (!V || !x || x.bos || ypNk(x.ders) !== 'rehberlik') return null;
+    const sv = (String(x.sinif || '').match(/^(\d+)/) || [])[1] || '', W = (V.sinif || {})[sv] || [], i = W.findIndex(w => w.bas <= tarih && tarih <= w.bit); if (i < 0) return null;
+    const yap = w => w ? { rehb: true, hafta: w.no, ay: w.ay, bas: w.bas, bit: w.bit, konu: w.e.map(e => e.ad), amac: w.e.map(e => e.amac).filter(Boolean) } : null;
+    return { P: { reh: true }, h: yap(W[i]), sonraki: yap(W[i + 1]) };
+  }
   function ypAc(Y, x) {
+    if (Y.P.reh) { const t = d => new Date(d + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' }), bl = (ad, L) => L && L.length ? `<div class="yp-b"><b>${ad}</b><ul>${L.map(v => `<li>${esc(v)}</li>`).join('')}</ul></div>` : '';
+      pencereAc(`<div class="yp"><div class="yp-ust">REHBERLİK PLANI · ${esc(Y.h.ay.toLocaleUpperCase(tr))} ${Y.h.hafta}. HAFTA</div><div class="yp-tarih">${esc(t(Y.h.bas) + ' – ' + t(Y.h.bit))}</div>
+        <h2>Rehberlik · ${esc(x.sinif.replace('-', '/'))}</h2>${bl(Y.h.konu.length > 1 ? 'Bu haftanın etkinlikleri' : 'Bu haftanın etkinliği', Y.h.konu)}${bl('Amaç', Y.h.amac)}
+        ${Y.sonraki ? `<div class="yp-sonra"><small>Gelecek hafta</small><span>${esc(ypKisa(Y.sonraki))}</span></div>` : ''}</div>`); return; }
     const t = d => new Date(d + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' }), li = L => L.map(v => `<li>${esc(ypTitle(v).replace(/(\d)-(\d)/g, '$1\u2011$2').replace(/ - /g, ' – '))}</li>`).join('');
     const blok = (ad, L, c) => L && L.length ? `<div class="yp-b ${c || ''}"><b>${ad}</b><ul>${li(L)}</ul></div>` : '';
     pencereAc(`<div class="yp"><div class="yp-ust">YILLIK PLAN · ${Y.h.hafta}. HAFTA</div><div class="yp-tarih">${esc(t(Y.h.bas) + ' – ' + t(Y.h.bit))}${Y.P.meb ? ' · MEB çerçeve yıllık planı' : ''}</div>
@@ -967,7 +980,7 @@
     I.querySelectorAll('[data-opk]').forEach(b => b.onclick = () => kay(+b.dataset.opk));
     const { ben, L, zil } = await ogtDersleriGun(OP.tarih); const E = $('#opListe'); if (!E) return;
     const YPh = await ypHafta(ben, OP.tarih).catch(() => null);   // K-1080
-    const YMv = await ypMebYukle().catch(() => null), ypOf = x => ypUygun(YPh, x) ? YPh : ypMeb(YMv, x, OP.tarih);   // K-1097
+    const YMv = await ypMebYukle().catch(() => null), RPv = await rpYukle().catch(() => null), ypOf = x => ypUygun(YPh, x) ? YPh : (ypReh(RPv, x, OP.tarih) || ypMeb(YMv, x, OP.tarih));   // K-1097; 4 Aralık 2026: rehberlik planı
     if (!ben) { E.innerHTML = '<div class="kart soluk">Adınız ders programında bulunamadı. İdare, Öğretmenler sayfasındaki «Ders programında bulunamayan hesaplar» kartından sizi programdaki adınızla eşleyebilir.</div>'; return; }
     const nb = await ogtNobetGun(OP.tarih, ben), bas_ = a => String(a || '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toLocaleUpperCase(tr);
     const nbCip = (et, ad, my) => `<span class="nb-cip ${my ? 'my' : ''}"><i>${esc(bas_(ad))}</i><span><small>${et}</small><b>${esc(baslik(ad))}</b></span></span>`;
