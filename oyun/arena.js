@@ -132,10 +132,21 @@
   function listeCiz() {
     zamanSil(); ekran = 'liste';
     const t = simdi(), L = liste.slice().sort((a, b) => new Date(a.plan) - new Date(b.plan));
-    if (!L.length) { kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Şu an planlanmış bir yarışma yok.<br>Öğretmenin yarışma planlayınca burada görünür; yarışma günü bildirim de gelir.</div>${nasil()}</div>`; bagla(); return; }
-    kok.innerHTML = `<div class="ar">${ust()}${L.map(a => kart(a, t)).join('')}${nasil()}</div>`;
+    if (!L.length) { kok.innerHTML = `<div class="ar">${ust()}${bilgiKart()}<div class="ar-bos">Şu an planlanmış bir yarışma yok.<br>Öğretmenin yarışma planlayınca burada görünür; yarışma günü bildirim de gelir.</div>${nasil()}</div>`; bagla(); return; }
+    kok.innerHTML = `<div class="ar">${ust()}${bilgiKart()}${L.map(a => kart(a, t)).join('')}${nasil()}</div>`;
     bagla(); sayZ = setInterval(sayacGuncelle, 1000); sayacGuncelle();
     z = setTimeout(listeYukle, 30000);
+  }
+  // 5 Aralık 2026: bilgi yarışması — telefonda tek başına ya da sınıf arkadaşına meydan okuma (oyun/bilgi.js, açılınca yüklenir)
+  const bilgiKart = () => `<button class="ar-cam ar-kart" data-bilgi style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-color:#a35cff88;background:linear-gradient(120deg,#22e8ff1f,#a35cff26)">
+    <i style="width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,#ff5f6d,#a35cff);box-shadow:inset 0 2px 0 #ffffff55,0 6px 16px #0006"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 3h5l9 9-2 2-9-9z" fill="#fff"/><path d="M21 3h-5l-9 9 2 2 9-9z" fill="#ffffffaa"/><path d="m5 16 3 3-2.5 2.5-3-3zM19 16l-3 3 2.5 2.5 3-3z" fill="#fff"/></svg></i>
+    <span style="flex:1;min-width:0"><b style="font-size:16px;font-weight:800;display:block">Bilgi yarışması</b><small style="color:#cfe0f5;font-size:12.5px;font-weight:600">Tek başına oyna ya da bir arkadaşına meydan oku</small></span>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfe0f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>`;
+  async function bilgiAc() {
+    if (mesgul) return; zamanSil(); ekran = 'bilgi';
+    if (!window.UmalBilgi) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/bilgi.js?v=202612052300'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
+    if (ekran !== 'bilgi') return;
+    window.UmalBilgi.ac({ sb: C.sb, kok, no: C.no, kod: C.kod, uyar: C.uyar, onayla: C.onayla, geri: () => { ekran = 'liste'; kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Yükleniyor…</div></div>`; bagla(); listeYukle(); } });
   }
   const nasil = () => `<div class="ar-cam" style="padding:14px 16px"><div style="font-weight:800;font-size:14px">Nasıl oynanır?</div><div class="ar-not">Sorular telefonuna gelir. Doğru ve hızlı cevap daha çok puan kazandırır; yanlış cevap puan götürmez. Üst üste doğrular ek puan getirir. İlk üç kürsüye çıkar.</div></div>`;
   function kart(a, t) {
@@ -163,6 +174,7 @@
   function bagla() {
     const s = kok.querySelector('[data-ses]'); if (s) s.onclick = () => { if (!SES()) return; SES().ac(); const v = SES().sessiz(!SES().sessizMi()); s.innerHTML = SES_IK(v); s.setAttribute('aria-label', v ? 'Sesi aç' : 'Sesi kapat'); if (!v && ekran === 'oyun') sesKey = ''; if (v) SES().dur(); else if (ekran === 'oyun' && D) muzik(D); };
     kok.querySelectorAll('[data-katil]').forEach(b => b.onclick = () => katil(b.dataset.katil, b));
+    kok.querySelectorAll('[data-bilgi]').forEach(b => b.onclick = () => bilgiAc());
     kok.querySelectorAll('[data-gir]').forEach(b => b.onclick = () => { const a = liste.find(x => x.id === b.dataset.gir); if (a) gir(a); });
   }
   async function katil(id, b) {
@@ -273,6 +285,6 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && C && kok && kok.isConnected && ekran === 'oyun' && A) durumAl(); });
 
   function ac(c) { C = c; kok = c.kok; stil(); ekran = 'liste'; A = null; D = null; kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Yükleniyor…</div></div>`; bagla(); listeYukle(); }
-  function kapat() { zamanSil(); SES() && SES().dur(); ekran = 'kapali'; A = null; D = null; }
+  function kapat() { zamanSil(); SES() && SES().dur(); ekran = 'kapali'; A = null; D = null; if (window.UmalBilgi) window.UmalBilgi.kapat(); }
   window.UmalArena = { ac, kapat };
 })();
