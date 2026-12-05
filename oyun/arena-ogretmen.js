@@ -74,7 +74,7 @@
   }
   async function bilgiAc() {
     clearInterval(izZ); izZ = 0;
-    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612052350'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
+    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612052155'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
     if (!kok.isConnected) return;
     window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: () => '', kod: () => '', uyar: C.uyar, onayla: C.onayla, ogretmen: true, kokYol: 'oyun/', geri: () => liste() });
   }
