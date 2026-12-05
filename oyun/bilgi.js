@@ -243,5 +243,5 @@
 
   function ac(c) { C = c; kok = c.kok; stil(); O = null; G = null; anaYukle(); }
   function kapat() { zamanSil(); ekran = 'kapali'; G = null; }
-  window.UmalBilgi = { ac, kapat };
+  window.UmalBilgiOyun = { ac, kapat };
 })();

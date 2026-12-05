@@ -4727,9 +4727,9 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   }
   async function bilgiOyunBolumu() {   // 5 Aralık 2026: öğretmen kimliği panel oturumundan; no/kod boş gider
     D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
-    if (!window.UmalBilgi) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612052300'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
+    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612052350'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
     I.innerHTML = '<div id="bilgiKok"></div>';
-    window.UmalBilgi.ac({ sb, kok: $('#bilgiKok'), no: () => '', kod: () => '', uyar, onayla, ogretmen: true, kokYol: 'oyun/' });
+    window.UmalBilgiOyun.ac({ sb, kok: $('#bilgiKok'), no: () => '', kod: () => '', uyar, onayla, ogretmen: true, kokYol: 'oyun/' });
   }
   async function atlasdasBolumu() {
     D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
