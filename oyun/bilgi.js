@@ -105,12 +105,12 @@
 .bq-btn{display:block;width:100%;text-align:center;border-radius:18px;padding:15px;font:inherit;font-weight:800;font-size:16px;margin-top:14px;color:#071020;border:0;cursor:pointer;
  background:linear-gradient(90deg,#22e8ff,#5aa8ff 50%,#a35cff);box-shadow:0 10px 26px #22e8ff44,inset 0 2px 0 #ffffff88,inset 0 -4px 0 #0003}
 .bq-btn.ik{background:#ffffff12;color:#fff;box-shadow:none;border:1px solid #ffffff26;font-size:15px;padding:13px}
-.bq-kok{display:inline-flex;align-items:flex-start;white-space:nowrap}.bq-kok-i{font-size:1.05em;line-height:1;margin-right:-.06em;transform:translateY(.02em)}
-.bq-kok-a{border-top:.09em solid currentColor;padding:.04em .08em 0 .1em;line-height:1.05;margin-top:.1em}
+.bq-kok{white-space:nowrap}.bq-kok-i{margin-right:-.04em}
+.bq-kok-a{display:inline-block;line-height:.86;border-top:.08em solid currentColor;padding:.06em .06em 0 .08em}
 .bq-kes{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.82em;line-height:1.1;margin:0 .12em}
 .bq-kes>span:first-child{border-bottom:.1em solid currentColor;padding:0 .2em .06em}.bq-kes>span:last-child{padding:.06em .2em 0}
 .bq-sik sup,.bq-soru sup{font-size:.62em;line-height:0}
-.bq-sik .bq-kes{font-size:1.12em}.bq-sik .bq-kok{font-size:1.15em}
+.bq-sik .bq-kes{font-size:1.12em}.bq-sik .bq-kok{font-size:1.1em}
 .bq-gir{animation:bqGir .35s ease-out both}@keyframes bqGir{from{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bq *{animation:none!important;transition:none!important}}
 `;
