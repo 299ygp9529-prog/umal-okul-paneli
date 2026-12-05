@@ -53,6 +53,7 @@
     clearInterval(izZ); izZ = 0;
     kok.innerHTML = `<div class="ao"><div class="ao-ust"><h1>${AMB}Atlas Arena</h1><button class="birincil" data-yeni>Yeni yarışma</button></div><div class="ao-bos">Yükleniyor…</div></div>`;
     kok.querySelector('[data-yeni]').onclick = () => form();
+    bilgiKart();
     const r = await rpc('umal_arena_ogretmen'); const yer = kok.querySelector('.ao-bos'); if (!yer) return;
     if (!r.ok) { yer.textContent = r.hata; return; }
     const t = new Date(r.simdi).getTime(), L = r.liste || [];
@@ -61,6 +62,21 @@
     kok.querySelectorAll('[data-iz]').forEach(b => b.onclick = () => izle(b.dataset.iz));
     kok.querySelectorAll('[data-bas]').forEach(b => b.onclick = async () => { if (!(await C.onayla('Yarışma 5 saniye sonra başlasın mı? Bekleme salonundaki öğrencilere ilk soru gelir.'))) return; const q = await rpc('umal_arena_yonet', { p_id: b.dataset.bas, p_islem: 'baslat' }); if (!q.ok) uyar(q.hata); else izle(b.dataset.bas); });
     kok.querySelectorAll('[data-iptal]').forEach(b => b.onclick = async () => { if (!(await C.onayla('Bu yarışma iptal edilsin mi? Öğrenciler artık katılamaz.'))) return; const q = await rpc('umal_arena_yonet', { p_id: b.dataset.iptal, p_islem: 'iptal' }); if (!q.ok) uyar(q.hata); liste(); });
+  }
+  // 5 Aralık 2026: öğretmenler arası bilgi yarışması (tek başına ya da düello) Arena'nın içinden açılır (oyun/bilgi.js, açılınca yüklenir)
+  function bilgiKart() {
+    const ust = kok.querySelector('.ao-ust'); if (!ust) return;
+    ust.insertAdjacentHTML('afterend', `<button data-bilgioyun style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 14px;padding:14px 16px;border-radius:20px;cursor:pointer;color:#fff;font:inherit;border:1px solid #a35cff88;background:linear-gradient(120deg,#22e8ff1f,#a35cff26),linear-gradient(160deg,#0f1b36,#0a1328)">
+      <i style="width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,#ff5f6d,#a35cff);box-shadow:inset 0 2px 0 #ffffff55,0 6px 16px #0006"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 3h5l9 9-2 2-9-9z" fill="#fff"/><path d="M21 3h-5l-9 9 2 2 9-9z" fill="#ffffffaa"/><path d="m5 16 3 3-2.5 2.5-3-3zM19 16l-3 3 2.5 2.5 3-3z" fill="#fff"/></svg></i>
+      <span style="flex:1;min-width:0"><b style="font-size:16px;font-weight:800;display:block">Bilgi yarışması</b><small style="color:#cfe0f5;font-size:13px;font-weight:600">Tek başınıza oynayın ya da bir öğretmen arkadaşınıza meydan okuyun</small></span>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfe0f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>`);
+    kok.querySelector('[data-bilgioyun]').onclick = bilgiAc;
+  }
+  async function bilgiAc() {
+    clearInterval(izZ); izZ = 0;
+    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612052350'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
+    if (!kok.isConnected) return;
+    window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: () => '', kod: () => '', uyar: C.uyar, onayla: C.onayla, ogretmen: true, kokYol: 'oyun/', geri: () => liste() });
   }
   const bitisOf = a => a.mod === 'sureli' ? new Date(a.bitis).getTime() : new Date(a.basladi || a.plan).getTime() + (3 + a.n * (a.sure + a.ara)) * 1000;
   function kart(a, t) {
@@ -146,6 +162,6 @@
   }
 
   function ac(c) { C = c; kok = c.kok; stil(); F = null; liste(); }
-  function kapat() { clearInterval(izZ); izZ = 0; }
+  function kapat() { clearInterval(izZ); izZ = 0; if (window.UmalBilgiOyun) window.UmalBilgiOyun.kapat(); }
   window.UmalArenaOgretmen = { ac, kapat };
 })();
