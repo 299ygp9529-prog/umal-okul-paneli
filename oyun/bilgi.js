@@ -10,7 +10,7 @@
   // Matematik yazımı: √ üstü çizgili kök, sayısal kesirler alt alta, ^ üs olarak (birimler ve metin olduğu gibi kalır)
   const KOK = '(?:√(?:\\d+(?:,\\d+)?|[a-zπ]|\\([^)]*\\)))';
   const TERIM = `(?:[−-]?\\d*(?:${KOK}|\\d+(?:,\\d+)?|π)π?)`;
-  const kokYaz = h => h.replace(/√(\([^)]*\)|\d+(?:,\d+)?|[a-zπ])/g, (m, a) => `<span class="bq-kok"><span class="bq-kok-i">√</span><span class="bq-kok-a">${a.replace(/^\((.*)\)$/, '$1')}</span></span>`);
+  const kokYaz = h => h.replace(/√(\([^)]*\)|\d+(?:,\d+)?|[a-zπ])/g, (m, a) => `<span class="bq-kok"><span class="bq-kok-a"><svg class="bq-kok-s" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 60 L16 51 L31 99 L60 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square" vector-effect="non-scaling-stroke"/></svg>${a.replace(/^\((.*)\)$/, '$1')}</span></span>`);
   function mat(t) {
     let h = esc(t);
     h = h.replace(new RegExp(`(^|[\\s(=+·×])(${TERIM})/(${TERIM})(?=$|[\\s)=+·×.,?])`, 'g'), (m, on, a, b) => `${on}<span class="bq-kes"><span>${kokYaz(a)}</span><span>${kokYaz(b)}</span></span>`);
@@ -105,12 +105,13 @@
 .bq-btn{display:block;width:100%;text-align:center;border-radius:18px;padding:15px;font:inherit;font-weight:800;font-size:16px;margin-top:14px;color:#071020;border:0;cursor:pointer;
  background:linear-gradient(90deg,#22e8ff,#5aa8ff 50%,#a35cff);box-shadow:0 10px 26px #22e8ff44,inset 0 2px 0 #ffffff88,inset 0 -4px 0 #0003}
 .bq-btn.ik{background:#ffffff12;color:#fff;box-shadow:none;border:1px solid #ffffff26;font-size:15px;padding:13px}
-.bq-kok{white-space:nowrap}.bq-kok-i{margin-right:-.04em}
-.bq-kok-a{display:inline-block;line-height:.86;border-top:.08em solid currentColor;padding:.06em .06em 0 .08em}
+.bq-kok{white-space:nowrap;display:inline-block}
+.bq-kok-a{position:relative;display:inline-block;line-height:.9;border-top:2px solid currentColor;padding:.1em .07em 0 .05em;margin-left:.62em}
+.bq-kok-s{position:absolute;left:-.62em;top:-1px;width:.62em;height:calc(100% + 1px);overflow:visible}
 .bq-kes{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.82em;line-height:1.1;margin:0 .12em}
 .bq-kes>span:first-child{border-bottom:.1em solid currentColor;padding:0 .2em .06em}.bq-kes>span:last-child{padding:.06em .2em 0}
 .bq-sik sup,.bq-soru sup{font-size:.62em;line-height:0}
-.bq-sik .bq-kes{font-size:1.12em}.bq-sik .bq-kok{font-size:1.1em}
+.bq-sik .bq-kes{font-size:1.12em}.bq-sik .bq-kok{font-size:1.08em}
 .bq-gir{animation:bqGir .35s ease-out both}@keyframes bqGir{from{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bq *{animation:none!important;transition:none!important}}
 `;
