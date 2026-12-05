@@ -7,6 +7,17 @@
   let C = null, kok = null, ekran = 'kapali', O = null, G = null, S = null, z = 0, mesgul = false, secilen = null, konuSec = null;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tr = 'tr-TR', SURE = 15000;
+  // Matematik yazımı: √ üstü çizgili kök, sayısal kesirler alt alta, ^ üs olarak (birimler ve metin olduğu gibi kalır)
+  const KOK = '(?:√(?:\\d+(?:,\\d+)?|[a-zπ]|\\([^)]*\\)))';
+  const TERIM = `(?:[−-]?\\d*(?:${KOK}|\\d+(?:,\\d+)?|π)π?)`;
+  const kokYaz = h => h.replace(/√(\([^)]*\)|\d+(?:,\d+)?|[a-zπ])/g, (m, a) => `<span class="bq-kok"><span class="bq-kok-i">√</span><span class="bq-kok-a">${a.replace(/^\((.*)\)$/, '$1')}</span></span>`);
+  function mat(t) {
+    let h = esc(t);
+    h = h.replace(new RegExp(`(^|[\\s(=+·×])(${TERIM})/(${TERIM})(?=$|[\\s)=+·×.,?])`, 'g'), (m, on, a, b) => `${on}<span class="bq-kes"><span>${kokYaz(a)}</span><span>${kokYaz(b)}</span></span>`);
+    h = kokYaz(h);
+    h = h.replace(/(\d|\))\^([−-]?\d+)/g, '$1<sup>$2</sup>');
+    return h;
+  }
   const bas = a => String(a || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toLocaleUpperCase(tr);
   const AV = [['#ff6b9a', '#a3124a'], ['#4f8cff', '#1f3aa8'], ['#ffc94a', '#b86b00'], ['#34d399', '#0b6b4a'], ['#a35cff', '#4b1fa8'], ['#22e8ff', '#0b5c7a'], ['#ff8a3d', '#a3430b'], ['#5aa8ff', '#1b3c8a']];
   const av = ad => { const r = AV[[...String(ad || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length]; return `<i class="bq-av" style="--a:${r[0]};--b:${r[1]}">${esc(bas(ad))}</i>`; };
@@ -94,6 +105,12 @@
 .bq-btn{display:block;width:100%;text-align:center;border-radius:18px;padding:15px;font:inherit;font-weight:800;font-size:16px;margin-top:14px;color:#071020;border:0;cursor:pointer;
  background:linear-gradient(90deg,#22e8ff,#5aa8ff 50%,#a35cff);box-shadow:0 10px 26px #22e8ff44,inset 0 2px 0 #ffffff88,inset 0 -4px 0 #0003}
 .bq-btn.ik{background:#ffffff12;color:#fff;box-shadow:none;border:1px solid #ffffff26;font-size:15px;padding:13px}
+.bq-kok{display:inline-flex;align-items:flex-start;white-space:nowrap}.bq-kok-i{font-size:1.05em;line-height:1;margin-right:-.06em;transform:translateY(.02em)}
+.bq-kok-a{border-top:.09em solid currentColor;padding:.04em .08em 0 .1em;line-height:1.05;margin-top:.1em}
+.bq-kes{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.82em;line-height:1.1;margin:0 .12em}
+.bq-kes>span:first-child{border-bottom:.1em solid currentColor;padding:0 .2em .06em}.bq-kes>span:last-child{padding:.06em .2em 0}
+.bq-sik sup,.bq-soru sup{font-size:.62em;line-height:0}
+.bq-sik .bq-kes{font-size:1.12em}.bq-sik .bq-kok{font-size:1.15em}
 .bq-gir{animation:bqGir .35s ease-out both}@keyframes bqGir{from{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bq *{animation:none!important;transition:none!important}}
 `;
@@ -191,12 +208,12 @@
     const il = Array.from({ length: s.n }, (_, i) => `<i class="${G.sonuclar[i] === true ? 'd' : G.sonuclar[i] === false ? 'y' : i === s.i ? 's' : ''}"></i>`).join('');
     const kilit = !!sonuc, sk = s.soru.siklar.map((t, i) => {
       const n = i + 1, dg = kilit && sonuc.dogru_sik === n, yn = kilit && secilen === n && !sonuc.dogru;
-      return `<button class="bq-sik bq-s${n}${dg ? ' dg' : ''}${yn ? ' yn' : ''}" data-sik="${n}"><span class="s">${SEKIL[i]}</span><span>${esc(t)}</span>${dg ? `<span class="rz">${IK.tik}</span>` : yn ? `<span class="rz">${IK.carpi}</span>` : ''}</button>`; }).join('');
+      return `<button class="bq-sik bq-s${n}${dg ? ' dg' : ''}${yn ? ' yn' : ''}" data-sik="${n}"><span class="s">${SEKIL[i]}</span><span>${mat(t)}</span>${dg ? `<span class="rz">${IK.tik}</span>` : yn ? `<span class="rz">${IK.carpi}</span>` : ''}</button>`; }).join('');
     const halka = kilit ? '' : `<div class="bq-halka"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="40" fill="none" stroke="#ffffff18" stroke-width="7"/><circle class="on" cx="44" cy="44" r="40" fill="none" stroke="#ffc43d" stroke-width="7" stroke-linecap="round" style="animation-duration:${kalan}ms;stroke-dashoffset:${251.3 * (1 - kalan / SURE)}"/></svg><b data-sn>${Math.ceil(kalan / 1000)}</b></div>`;
     const kaz = kilit ? (sonuc.dogru ? `<div class="bq-kazanc e">Doğru · +${sonuc.puan}${sonuc.seri > 1 ? ' · ' + sonuc.seri + ' seri' : ''}</div>` : `<div class="bq-kazanc h">${secilen ? 'Yanlış' : 'Süre doldu'}</div>`) : '<div class="bq-kazanc"></div>';
     kok.innerHTML = `<div class="bq">${ust(G.konu || 'Bilgi yarışması', 'Çık')}<div class="bq-ilerle">${il}</div>
       <div class="bq-bilgi"><span>Soru <b>${s.i + 1}</b> / ${s.n}</span><span>Puan <b>${kilit ? sonuc.toplam : s.puan}</b></span></div>${halka}
-      <div class="bq-soru">${esc(s.soru.metin)}</div>${s.soru.resim ? `<img class="bq-resim" src="${esc(resimYol(s.soru.resim))}" alt="">` : ''}
+      <div class="bq-soru">${mat(s.soru.metin)}</div>${s.soru.resim ? `<img class="bq-resim" src="${esc(resimYol(s.soru.resim))}" alt="">` : ''}
       <div class="bq-siklar${kilit ? ' kilit' : ''}">${sk}</div>${kaz}</div>`;
     bagla({ geri: () => cik() });
     if (!kilit) {
