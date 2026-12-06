@@ -4438,7 +4438,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     }
     return { gorevler: gorevler.slice(0, 150), gunler, sira, not: notlar.join(' · ').slice(0, 400) };
   };
-  const rpAlt = x => [x.konu, x.soru ? x.soru + ' soru' : '', x.kaynak, rpSure(+x.dk || 0)].filter(Boolean).map(esc).join(' · ');   // K-584
+  const rpAlt = x => [window.UmalHaftaOdev ? UmalHaftaOdev.sayfaDuzelt(x.konu) : x.konu, x.soru ? x.soru + ' soru' : '', x.kaynak, rpSure(+x.dk || 0)].filter(Boolean).map(esc).join(' · ');   // K-584
   const rpSqlYok = e => /umal_rehberlik_(ogrenci|plan|mesaj)|function/.test((e && e.message) || '') ? "Supabase'de <b>20261114150000_umal_rehberlik_plan_mesaj.sql</b> çalıştırılmalı." : esc(hataYaz(e));
   // K-588: öğrencinin haftalık uyarlaması (taşı/kısalt/çıkar, durum, yoğun hafta, değerlendirme) ve uyum
   const RP_NEDEN = ['Zaman yetmedi', 'Konuyu anlamadım', 'Sınav / ödev yoğunluğu', 'Hastaydım', 'Odaklanamadım', 'Diğer'];   // öğrenci ekranıyla aynı
@@ -4596,7 +4596,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       } catch (e) { $('#pencere').classList.add('gizli'); uyar('Program okunamadı: ' + (e && e.atlas ? e.message : /Failed to send|not found|404/i.test(String(e && e.message)) ? 'atlas-plan sunucu işlevi henüz kurulmamış.' : hataYaz(e))); return; }
       if (!r || !r.ok || !(r.gorevler || []).length) { $('#pencere').classList.add('gizli'); uyar((r && r.hata) || 'Programda görev bulunamadı.'); return; }
       const esle = d => RP_DERS.find(x => x.toLocaleLowerCase(tr) === String(d).toLocaleLowerCase(tr)) || d;
-      const L = r.gorevler.map(x => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), g: +x.g, ders: esle(x.ders), konu: x.konu || '', soru: +x.soru || 0, kaynak: x.kaynak || '', dk: +x.dk || 45 }));
+      const L = r.gorevler.map(x => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), g: +x.g, ders: esle(x.ders), konu: window.UmalHaftaOdev ? UmalHaftaOdev.sayfaDuzelt(x.konu || '') : (x.konu || ''), soru: +x.soru || 0, kaynak: x.kaynak || '', dk: +x.dk || 45 }));
       const top = L.reduce((t, x) => t + x.dk, 0);
       pencereAc(`<h2 style="margin-top:0">Programdan ${L.length} görev bulundu</h2><p class="soluk kucuk">Toplam ${rpSure(top)}. Kontrol edin; eklendikten sonra her görevi tek tek düzeltebilir ya da silebilirsiniz.</p>
         ${r.sira ? '<p class="kucuk" style="margin:0 0 8px">Görevler programdaki tarihlere göre günlerine yerleşti.</p>' : ''}<div class="rp-onizle">${(r.sira || [0, 1, 2, 3, 4, 5, 6]).map(gi => { const gn = RP_GUN[gi], G = L.filter(x => x.g === gi), gb = (r.gunler || {})[gi] || {}, tl = gb.tarih ? ' · ' + gb.tarih.getDate() + ' ' + AYLAR[gb.tarih.getMonth()] : ''; return G.length ? `<div><b>${gn}${tl} <small>${rpSure(G.reduce((t, x) => t + x.dk, 0))}</small></b>${G.map(x => `<span><em>${esc(x.ders)}</em>${rpAlt(x)}</span>`).join('')}</div>` : gb.dinlenme ? `<div><b>${gn}${tl}</b><span>Dinlenme · görev yok</span></div>` : ''; }).join('')}</div>

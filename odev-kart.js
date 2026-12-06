@@ -16,7 +16,7 @@
   const sayfaParca = t => /^(s\.|sayfa|sf\.?)\s*\d|^\d+\s*[–-]\s*\d+$|^\d+$/i.test(String(t).trim());
   // görev → { kitap, ayrinti }
   function kitapBul(x) {
-    const k = String(x.kaynak || '').trim(), d = String(x.ders || '').trim(), konu = String(x.konu || '').trim();
+    const k = String(x.kaynak || '').trim(), d = String(x.ders || '').trim(), konu = sayfaDuzelt(String(x.konu || '').trim());
     if (k) return { kitap: k, ayrinti: konu || d };
     if (d && !GENEL.includes(kucuk(d))) return { kitap: d, ayrinti: konu };
     const P = konu.split(/\s+·\s+/);
@@ -35,9 +35,19 @@
   };
   const ikon = (k, d) => { const t = (k + ' ' + d).toLocaleLowerCase('tr');
     return /deneme/.test(t) ? IK.den : /geometri/.test(t) ? IK.geo : /paragraf|türkçe/.test(t) ? IK.par : IK.kitap; };
+  // 6 Aralık 2026: PDF'ten aktarımda tire kaybolunca sayfa aralığı "s. 124 · 27", "S. 123 · 126" gibi kaydolmuştu (124–127, 123–126 olmalı).
+  // Gösterirken onarılır: "s. A · B" (B sayı, arkasında tire yok) → "s. A–B"; B kısaysa A'nın baş haneleri eklenir (124 · 27 → 124–127).
+  // "s. 122–125 · 25–32" gibi iki ayrı aralığa dokunmaz.
+  function sayfaDuzelt(t) {
+    return String(t == null ? '' : t).replace(/\b[sS]\.\s*(\d{1,4})\s*·\s*(\d{1,4})(?!\s*[–-]\s*\d)(?!\d)/g, (m, a, b) => {
+      let A = +a, B = +b;
+      if (b.length < a.length && B <= A) { B = +(a.slice(0, a.length - b.length) + b); if (B < A) B += Math.pow(10, b.length); }
+      return B > A && B - A <= 80 ? `s. ${A}–${B}` : m;
+    });
+  }
   // "s. 122–125", "122-128", "s. 199" → sayfa sayısı (sayfa yazılmamışsa 0)
   function sayfa(konu) {
-    let n = 0; const t = String(konu || '');
+    let n = 0; const t = sayfaDuzelt(konu || '');
     if (!/(^|\b)(s\.|sayfa|sf\.?)\s*\d/i.test(t) && !/^\s*\d+\s*[–-]\s*\d+\s*$/.test(t)) return 0;
     t.replace(/(\d+)\s*[–-]\s*(\d+)|(\d+)/g, (m, a, b, c) => { if (a) { const x = +a, y = +b; if (y >= x && y - x < 200) n += y - x + 1; } else if (c) n += 1; return m; });
     return n;
@@ -99,5 +109,5 @@
       ${opt.ilerleme === false ? '' : `<div class="ho-ilr"><i><em style="width:${yuzde}%"></em></i><b>%${yuzde} tamamlandı</b></div>`}
       <div class="ho-ks">${[...G.values()].map(kutu).join('')}</div></div>`;
   }
-  window.UmalHaftaOdev = { html, sayfa };
+  window.UmalHaftaOdev = { html, sayfa, sayfaDuzelt };
 })();

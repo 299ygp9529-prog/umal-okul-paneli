@@ -1539,7 +1539,7 @@
     b.disabled = false; if (!d || !d.ok) { if (bl) bl.textContent = (d && d.hata) || 'Gönderilemedi; internetini kontrol et.'; return; }
     y.value = ''; await rhYukle(); ozMesajCiz(); rhMesajCiz(); const k2 = document.querySelectorAll('.rh-sohbet [data-rhb]'); k2.forEach(e => { e.textContent = '✓ Gönderildi'; }); });
   const rpCiz = () => { if (PL.veri && !$('#s-plan').classList.contains('gizli')) plCiz(); };
-  const gAlt = x => [x.konu, x.soru ? x.soru + ' soru' : '', x.kaynak, sure(+x.dk || 0)].filter(Boolean).map(esc).join(' · ');   // K-584
+  const gAlt = x => [window.UmalHaftaOdev ? UmalHaftaOdev.sayfaDuzelt(x.konu) : x.konu, x.soru ? x.soru + ' soru' : '', x.kaynak, sure(+x.dk || 0)].filter(Boolean).map(esc).join(' · ');   // K-584
   const rpBugun = () => { const hk = iso(pzt(simdi())), G = rhGorevler(hk).filter(x => !x.sil && x.g === gunIdx(simdi())); return G.length ? { n: G.length, ok: G.filter(x => puan(x) > 0).length } : null; };
 
   // ---- K-597: acil mesaj (panelden "Öğrenci web paneli" seçilirse ekranı kaplar; "Okudum" bu cihazda kapatır)
