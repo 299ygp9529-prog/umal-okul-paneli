@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitap oyunları · Atlas tahta</title>
+<!-- 6 Aralık 2026: PREPOSITIONS kitap oyunlarının sınıf modu. Atlas tahta kitaptaki QR'a dokunulunca bu sayfayı açar (#u=<ünite>).
+     Giriş yok, sunucuya bağlanılmaz, puan saklanmaz; öğrenci puanları yalnız öğrenci girişiyle (/ogrenci/#git=pp&u=N) saklanır. -->
+<style>
+:root{--zemin:#0d1726;--kart:#13233a;--cizgi:#2a4468;--neon:#22e8ff;--soluk:#9fb3cc;color-scheme:dark}
+html,body{margin:0;background:var(--zemin);color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100%}
+#k{padding:28px 36px}
+</style></head>
+<body><div id="k"></div>
+<script src="prep.js?v=202612061530"></script>
+<script>
+(function () {
+  var u = (new URLSearchParams(location.hash.slice(1))).get('u');
+  var kok = document.getElementById('k');
+  window.UmalPrep.ac({ sinif: true, kok: kok, no: function () { return ''; }, kod: function () { return ''; }, uyar: function (m) { alert(m); } }, u);
+  addEventListener('hashchange', function () { window.UmalPrep.ac({ sinif: true, kok: kok, no: function () { return ''; }, kod: function () { return ''; }, uyar: function (m) { alert(m); } }, (new URLSearchParams(location.hash.slice(1))).get('u')); });
+})();
+</script>
+</body></html>

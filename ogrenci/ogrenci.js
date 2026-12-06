@@ -467,7 +467,7 @@
   // 27 Kasım 2026: Oyunlar (satranç, mangala) — kod yalnız ilk açılışta yüklenir
   // 6 Aralık 2026: kitap tekrar oyunları (PREPOSITIONS) — kitaptaki QR: /ogrenci/#git=pp&u=<ünite>
   async function ppAc(u) {
-    if (!window.UmalPrep) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/prep.js?v=202612061500'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalPrep) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/prep.js?v=202612061530'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     if (window.UmalOyun) window.UmalOyun.kapat();
     goster('s-pp'); window.scrollTo(0, 0);
     const g = $('#s-pp [data-ana]'); if (g && !g.dataset.pp) { g.dataset.pp = '1'; g.addEventListener('click', () => window.UmalPrep && window.UmalPrep.kapat(), true); }
