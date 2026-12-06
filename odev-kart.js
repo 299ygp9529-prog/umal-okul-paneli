@@ -71,7 +71,8 @@
     document.head.appendChild(s);
   }
   function html(L, opt) {
-    opt = opt || {}; L = (L || []).filter(x => x && !x.sil);
+    // 6 Aralık 2026: kartta yalnız kitap ödevleri — sayfası ya da soru sayısı olan görevler. Deneme, "Haftalık hedef" gibi satırlar ve sayfasız/sorusuz görevler gösterilmez (günlük planda durur).
+    opt = opt || {}; L = (L || []).filter(x => x && !x.sil && !/hedef|deneme/i.test((x.ders || '') + ' ' + (x.konu || '') + ' ' + (x.kaynak || '')) && (sayfa(kitapBul(x).ayrinti) > 0 || +x.soru > 0));
     if (!L.length) return '';
     stil();
     const G = new Map();
