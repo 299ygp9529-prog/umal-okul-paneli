@@ -86,7 +86,7 @@
   // ---------------------------------------------------------------- veri
   async function veri() {
     if (window.UMAL_PREP) return window.UMAL_PREP;
-    await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/prep-veri.js?v=202612061500'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
+    await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/prep-veri.js?v=202612070100'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
     return window.UMAL_PREP;
   }
   const benimY = (u, o) => { const x = ((durum && durum.ben) || []).find(z => z.u === u && z.o === o); return x ? x.y : 0; };
