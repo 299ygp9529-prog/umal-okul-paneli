@@ -1430,7 +1430,8 @@
     $('#plSinav').innerHTML = SV.length ? `<div class="hafta">YAKLAŞAN SINAVLAR · plana eklemek için dokun</div><div class="pl-sinav">${SV.map((x, k) => { const g = Math.max(0, Math.ceil((new Date(x.tarih + 'T00:00') - new Date(iso(simdi()) + 'T00:00')) / 864e5)); return `<button data-psv="${k}">${esc(x.ad)}<small>${g === 0 ? 'bugün' : g === 1 ? 'yarın' : g + ' gün sonra'} · ${GUN[gunIdx(x.d)]}</small></button>`; }).join('')}</div>` : '';
     PL.sv = SV;
     const bugunIso = iso(simdi());
-    $('#plGunler').innerHTML = (T.length ? '' : `<div class="kart soluk" style="text-align:center">Bu hafta için plan yok. Günlerin yanındaki Ekle düğmesiyle görev ekle.${Object.keys(PL.veri.haftalar || {}).some(k => k < hk && PL.veri.haftalar[k].length) ? '<br><button class="ikincil" data-pkopya="1" style="margin-top:10px">Önceki haftanın planını kopyala</button>' : ''}</div>`)
+    $('#plGunler').innerHTML = (ozel() && window.UmalHaftaOdev ? UmalHaftaOdev.html(T.map(x => Object.assign({}, x, { d: durumOf(x) })), { hafta: PL.hafta }) : '')   // 6 Aralık 2026: özel ders — bu haftanın ödevleri (../odev-kart.js)
+      + (T.length ? '' : `<div class="kart soluk" style="text-align:center">Bu hafta için plan yok. Günlerin yanındaki Ekle düğmesiyle görev ekle.${Object.keys(PL.veri.haftalar || {}).some(k => k < hk && PL.veri.haftalar[k].length) ? '<br><button class="ikincil" data-pkopya="1" style="margin-top:10px">Önceki haftanın planını kopyala</button>' : ''}</div>`)
       + GUN.map((g, gi) => {
         const d = new Date(PL.hafta); d.setDate(d.getDate() + gi); const di = iso(d), G = gunGorevleri(hk, gi), C = R.filter(x => x.sil && x.g === gi);
         const fd = PL.form && PL.form.g === gi;
