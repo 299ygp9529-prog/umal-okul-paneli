@@ -33,7 +33,7 @@
   document.addEventListener('umal-ek-yuklendi', () => { try { if (!$('#s-sinav').classList.contains('gizli')) { sinavCiz(); haritaCiz(); } if (!$('#s-gezi').classList.contains('gizli')) gzCiz(); } catch (e) {} });   // 28 Kasım 2026 (hız): sonradan yüklenen senaryo / bilet ekranı açıksa yeniden çizilir
   const S = { no: '', kod: '', ad: '', sinif: '', formlar: [], form: null, c: [], hatirla: true };   // K-797: öğrenci kolayca çıkmasın (girişte varsayılan açık)
   // K-716cy: Geri daima bir önceki ekrana — ekran yığını
-  const EKRANLAR = ['s-gbl', 'giris', 'liste', 'form', 'bitti', 's-sinav', 's-program', 's-anket', 's-reh', 's-duy', 's-plan', 's-soru', 's-notlar', 's-gezi', 's-dd', 's-bsk', 's-gbil', 's-ilan', 's-bld', 's-msj', 's-bild', 's-ayar', 's-telsiz', 's-oyun', 's-arena', 's-atlasdas', 's-gist'], YIGIN = []; let geriDonus = false;
+  const EKRANLAR = ['s-gbl', 'giris', 'liste', 'form', 'bitti', 's-sinav', 's-program', 's-anket', 's-reh', 's-duy', 's-plan', 's-soru', 's-notlar', 's-gezi', 's-dd', 's-bsk', 's-gbil', 's-ilan', 's-bld', 's-msj', 's-bild', 's-ayar', 's-telsiz', 's-oyun', 's-arena', 's-atlasdas', 's-gist', 's-pp'], YIGIN = []; let geriDonus = false;
   const aktifEkran = () => EKRANLAR.find(x => { const e = $('#' + x); return e && !e.classList.contains('gizli'); });
   const goster = id => { const o = aktifEkran();
     if (id === 'liste' || id === 'giris') YIGIN.length = 0;
@@ -465,11 +465,19 @@
     t.classList.remove('tikli', 'gor'); void t.offsetWidth; t.classList.add('gor', 'tikli'); clearTimeout(atlasOnay.z); atlasOnay.z = setTimeout(() => t.classList.remove('gor'), 2400); }
   const ANA = { son: '', anim: false };
   // 27 Kasım 2026: Oyunlar (satranç, mangala) — kod yalnız ilk açılışta yüklenir
+  // 6 Aralık 2026: kitap tekrar oyunları (PREPOSITIONS) — kitaptaki QR: /ogrenci/#git=pp&u=<ünite>
+  async function ppAc(u) {
+    if (!window.UmalPrep) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/prep.js?v=202612061500'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (window.UmalOyun) window.UmalOyun.kapat();
+    goster('s-pp'); window.scrollTo(0, 0);
+    const g = $('#s-pp [data-ana]'); if (g && !g.dataset.pp) { g.dataset.pp = '1'; g.addEventListener('click', () => window.UmalPrep && window.UmalPrep.kapat(), true); }
+    window.UmalPrep.ac({ sb, kok: $('#ppKok'), no: () => S.no, kod: () => S.kod, uyar }, u);
+  }
   async function oyunAc() {
-    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202611272150'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612061500'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-oyun'); window.scrollTo(0, 0);
     const g = $('#s-oyun [data-ana]'); if (g && !g.dataset.oy) { g.dataset.oy = '1'; g.addEventListener('click', () => window.UmalOyun && window.UmalOyun.kapat(), true); }
-    window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla });
+    window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla, prep: () => ppAc() });
   }
   // K-1098: Atlas Arena — canlı bilgi yarışması (kod ve müzik yalnız ilk açılışta yüklenir)
   async function arenaAc() {
@@ -2019,6 +2027,7 @@
     if (git === 'gb') { tuAc(); return true; }
     if (git === 'bld') { bdAc('benim'); return true; }
     if (git === 'bild') { blAc(); return true; }
+    if (git === 'pp') { ppAc(p.get('u')); return true; }
     const b = document.createElement('button'); b.dataset.git = git; if (git === 'ilan') b.dataset.il = '0'; if (git === 'gezi') b.dataset.gz = '0';
     try { $('#kutular').onclick({ target: b }); return true; } catch (e) { return false; }
   }

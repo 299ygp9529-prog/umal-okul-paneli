@@ -128,6 +128,7 @@
     const ayar = d.ayar || { davet: 'herkes', engel: [] };
     kok.innerHTML = `<div class="oy"><div class="oy-alt">Okulumuzun öğrencileriyle satranç ve mangala</div>
       ${d.kapali ? '<div class="oy-kart" style="border-color:rgba(255,212,59,.5)">Oyunlar okul idaresi tarafından şu an kapatıldı.</div>' : ''}
+      ${C.prep ? '<button class="oy-btn" data-x="prep"><i style="background:#c8323a;color:#fff;font-size:13px">PP</i><div><b>Kitap oyunları · PREPOSITIONS</b><small>Ünite ünite preposition tekrarı</small></div></button>' : ''}
       ${trnKart()}
       <div class="oy-sek">${Object.keys(AD).map(k => `<button class="${tur === k ? 's' : ''}" data-tur="${k}">${k === 'satranc' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h9M9 20c0-4 1-6 3-8-2 0-4-1-4-4 0-2 2-4 5-4 2 0 4 2 4 5 0 2-1 3-1 5 0 2 1 4 1 6"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="7.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="16.5" cy="12" r="1.6"/></svg>'}${AD[k]}</button>`).join('')}</div>
       <button class="oy-btn ana" data-x="bul"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22e8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><span><b>Rakip bul</b><small>Şu an ${AD[tur].toLocaleLowerCase('tr')} oynamak isteyen biriyle eşleş</small></span></button>
@@ -262,6 +263,7 @@
   async function tik(ev) {
     const b = ev.target && ev.target.closest ? ev.target.closest('button') : null; if (!b || b.disabled) return; const d = b.dataset;
     if (d.tur) { tur = d.tur; return lobiCiz(); }
+    if (d.x === 'prep') { kapat(); return C.prep(); }
     if (d.x === 'lobi') { clearInterval(aramaZ); aramaZ = 0; oyunKanalKapat(); ekran = 'lobi'; lobiCiz(); lobiYukle(); return; }
     if (d.x === 'bul') return rakipBul();
     if (d.x === 'aramaiptal') { ekran = 'lobi'; clearInterval(aramaZ); aramaZ = 0; const id = rakipBul.id && rakipBul.id(); if (id) rpc('umal_oyun_iptal', { p_id: id }); lobiCiz(); return; }
