@@ -1,12 +1,30 @@
 /* 6 Aralık 2026: Özel ders planı — "BU HAFTANIN ÖDEVLERİ" (neon kart).
    Aynı kitaptaki (görevin "kaynak" alanı) ödevler tek kutuda, gün sırasıyla; kutu başında kitabın toplamı. Kaynağı boş olanlar "Kaynak belirtilmemiş".
    Günlük plan aynen kalır; bu kart yalnız özettir. Öğretmen ekranı (uygulama.js › rehPlanDuzenle) ve öğrenci ekranı (ogrenci.js › plCiz) kullanır.
-   L: [{ ders, konu, soru, kaynak, g (0 = Pazartesi), d ('tam' | 'yarim' | 'kisa' | 'yok' | '') }] */
+   L: [{ ders, konu, soru, kaynak, g (0 = Pazartesi), d ('tam' | 'yarim' | 'kisa' | 'yok' | '') }]
+   6 Aralık 2026 (gerçek plan): kitap adı çoğu zaman "kaynak"ta değil "ders" alanında ("Eyüp b ayt") ya da konunun başında
+   ("Orijinal Ayt · Trigonometri · s. 114–119"). Kitap: kaynak → ders (genel ders adı değilse) → konunun ilk parçası; yoksa dersin adı.
+   Büyük/küçük harf farkı aynı kitap sayılır. Kutu başlığı kitap, altında sayfalar. */
 (function () {
   'use strict';
   const GUN = ['PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT', 'PAZ'];
   const RENK = ['#22e8ff', '#ffd166', '#f08ab4', '#7be3a4', '#a68bff', '#ff9f5a'];
   const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const GENEL = ['türkçe', 'paragraf', 'matematik', 'problemler', 'geometri', 'fizik', 'kimya', 'biyoloji', 'edebiyat', 'tarih', 'coğrafya', 'felsefe',
+    'din kültürü', 'ingilizce', 'soru çözümü', 'konu tekrarı', 'deneme sınavı', 'kitap okuma', 'ödev', 'deneme'];
+  const kucuk = t => String(t || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
+  const sayfaParca = t => /^(s\.|sayfa|sf\.?)\s*\d|^\d+\s*[–-]\s*\d+$|^\d+$/i.test(String(t).trim());
+  // görev → { kitap, ayrinti }
+  function kitapBul(x) {
+    const k = String(x.kaynak || '').trim(), d = String(x.ders || '').trim(), konu = String(x.konu || '').trim();
+    if (k) return { kitap: k, ayrinti: konu || d };
+    if (d && !GENEL.includes(kucuk(d))) return { kitap: d, ayrinti: konu };
+    const P = konu.split(/\s+·\s+/);
+    if (P.length > 1 && !sayfaParca(P[0]) && !GENEL.includes(kucuk(P[0]))) return { kitap: P[0], ayrinti: P.slice(1).join(' · ') };
+    return { kitap: d || 'Diğer', ayrinti: konu };
+  }
+  // aynı kitabın yazılışları arasından en düzgününü seç ("Eyüp b ayt" / "Eyüp B AYT" → büyük harfi çok olan)
+  const guzelAd = L => L.slice().sort((a, b) => (b.match(/[A-ZÇĞİÖŞÜ]/g) || []).length - (a.match(/[A-ZÇĞİÖŞÜ]/g) || []).length)[0];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // simgeler: ders türüne göre (kitap · geometri · paragraf · deneme · genel)
   const IK = {
@@ -57,8 +75,11 @@
     if (!L.length) return '';
     stil();
     const G = new Map();
-    L.slice().sort((a, b) => (+a.g || 0) - (+b.g || 0)).forEach(x => { const k = String(x.kaynak || '').trim(), key = k ? k.toLocaleLowerCase('tr') : '—';
-      if (!G.has(key)) G.set(key, { ad: k || 'Kaynak belirtilmemiş', L: [] }); G.get(key).L.push(x); });
+    L.slice().sort((a, b) => (+a.g || 0) - (+b.g || 0)).forEach(x => { const b = kitapBul(x), key = kucuk(b.kitap);
+      if (!G.has(key)) G.set(key, { adlar: [], L: [] }); const g = G.get(key); g.adlar.push(b.kitap); g.L.push(Object.assign({}, x, { _a: b.ayrinti })); });
+    // kitap adı düzgün yazılır: AYT, TYT, 3D gibi kısaltmalar büyük, öteki sözcüklerin ilk harfi büyük ("3d tyt" → "3D TYT", "Üçdörtbeş geometri" → "Üçdörtbeş Geometri")
+    const duzgun = t => t.split(/\s+/).map(w => /\d/.test(w) || /^(ayt|tyt|yks|lgs|ydt|kpss|ab|b|a)$/i.test(w) ? w.toLocaleUpperCase('tr') : w.charAt(0).toLocaleUpperCase('tr') + w.slice(1)).join(' ');
+    G.forEach(g => { g.ad = duzgun(guzelAd(g.adlar)); });
     const puan = d => ({ tam: 1, yarim: .5, kisa: .5 }[d] || 0);
     const topSoru = L.reduce((t, x) => t + (+x.soru || 0), 0), topSayfa = L.reduce((t, x) => t + sayfa(x.konu), 0);
     const yuzde = Math.round(L.reduce((t, x) => t + puan(x.d), 0) * 100 / L.length);
@@ -66,11 +87,11 @@
     if (opt.hafta instanceof Date) { const a = opt.hafta, b = new Date(a); b.setDate(b.getDate() + 6); tarih = `${a.getDate()}${a.getMonth() !== b.getMonth() ? ' ' + AY[a.getMonth()] : ''}–${b.getDate()} ${AY[b.getMonth()]}`; }
     let i = 0;
     const kutu = k => {
-      const r = RENK[i++ % RENK.length], dersler = [...new Set(k.L.map(x => x.ders).filter(Boolean))];
-      const so = k.L.reduce((t, x) => t + (+x.soru || 0), 0), sa = k.L.reduce((t, x) => t + sayfa(x.konu), 0), gun = new Set(k.L.map(x => +x.g)).size;
+      const r = RENK[i++ % RENK.length], dersler = [...new Set(k.L.map(x => x.ders).filter(d => d && GENEL.includes(kucuk(d)) && kucuk(d) !== kucuk(k.ad)))];
+      const so = k.L.reduce((t, x) => t + (+x.soru || 0), 0), sa = k.L.reduce((t, x) => t + sayfa(x._a), 0), gun = new Set(k.L.map(x => +x.g)).size;
       return `<div class="ho-k" style="--r:${r}"><div class="ho-kb"><span class="ho-ik"><svg viewBox="0 0 24 24">${ikon(k.ad, dersler.join(' '))}</svg></span><div><b>${esc(k.ad)}</b><small>${esc(dersler.join(' · '))}</small></div>
         <div class="ho-top"><b>${sa ? sa + ' sayfa' : so ? so + ' soru' : k.L.length + ' ödev'}</b>${gun} gün${sa && so ? ' · ' + so + ' soru' : ''}</div></div>
-        ${k.L.map(x => `<div class="ho-o"><span class="ho-g">${GUN[+x.g] || ''}</span><span class="ho-x">${esc(x.konu || x.ders)}${x.konu && k.ad === 'Kaynak belirtilmemiş' ? `<small>${esc(x.ders)}</small>` : ''}${+x.soru ? `<small>${+x.soru} soru</small>` : ''}</span><span class="ho-d ${x.d || ''}" title="${esc({ tam: 'Yaptı', yarim: 'Yarısını yaptı', kisa: 'Kısa hâlini yaptı', yok: 'Yapamadı' }[x.d] || 'İşaretlenmedi')}">${{ tam: '✓', yarim: '½', kisa: '½', yok: '✕' }[x.d] || ''}</span></div>`).join('')}</div>`;
+        ${k.L.map(x => `<div class="ho-o"><span class="ho-g">${GUN[+x.g] || ''}</span><span class="ho-x">${esc(x._a || (+x.soru ? +x.soru + ' soru' : k.ad))}${x._a && +x.soru ? `<small>${+x.soru} soru</small>` : ''}</span><span class="ho-d ${x.d || ''}" title="${esc({ tam: 'Yaptı', yarim: 'Yarısını yaptı', kisa: 'Kısa hâlini yaptı', yok: 'Yapamadı' }[x.d] || 'İşaretlenmedi')}">${{ tam: '✓', yarim: '½', kisa: '½', yok: '✕' }[x.d] || ''}</span></div>`).join('')}</div>`;
     };
     return `<div class="ho"><div class="ho-bas"><h3>BU HAFTANIN ÖDEVLERİ</h3>${tarih ? `<span class="ho-t">${tarih}</span>` : ''}
       <div class="ho-oz"><span><b>${G.size}</b>kitap</span><span><b>${L.length}</b>ödev</span>${topSayfa ? `<span><b>${topSayfa}</b>sayfa</span>` : ''}${topSoru ? `<span><b>${topSoru}</b>soru</span>` : ''}</div></div>
