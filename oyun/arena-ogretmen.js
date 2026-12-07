@@ -56,7 +56,7 @@
     bilgiKart();
     const r = await rpc('umal_arena_ogretmen'); const yer = kok.querySelector('.ao-bos'); if (!yer) return;
     if (!r.ok) { yer.textContent = r.hata; return; }
-    const t = new Date(r.simdi).getTime(), L = r.liste || [];
+    const t = new Date(r.simdi).getTime(), L = (r.liste || []).filter(a => a.durum !== 'iptal');   // 7 Aralık 2026: iptal edilenler listede gösterilmez
     if (!L.length) { yer.innerHTML = 'Henüz yarışma planlamadınız.<br>"Yeni yarışma" ile sınıflarınız için canlı ya da süreli bir bilgi yarışması açın.'; return; }
     yer.outerHTML = L.map(a => kart(a, t)).join('');
     kok.querySelectorAll('[data-iz]').forEach(b => b.onclick = () => izle(b.dataset.iz));
