@@ -1469,6 +1469,7 @@
     { id: 'soru', ad: 'Test Hazırla', roller: ['bas', 'yonetici', 'ogretmen'], ciz: () => soruHazirla(), ust: 'sinavhaz' },   // K-498: kitaptan soru seç → okul mizanpajında PDF (K-989: Sınav Hazırla'nın içinde)
     { id: 'yazili', ad: 'Yazılı Hazırla', roller: ['bas', 'yonetici', 'ogretmen'], ciz: () => yaziliHazirla(), ust: 'sinavhaz' },   // K-988: yazılı kâğıdı editörü (K-989: Sınav Hazırla'nın içinde)
     { id: 'testler', ad: 'Testler', roller: ['bas', 'yonetici', 'ogretmen'], ciz: testlerBolumu },   // K-510: havuzdaki testler
+    { id: 'pdfhavuz', ad: 'PDF Havuzu', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: pdfHavuzBolumu },   // K-1109: tahtaların Drive havuzu
     { id: 'ogretmenler', ad: 'Öğretmenler', roller: ['bas', 'yonetici'], ciz: ogretmenlerBolumu },
     { id: 'telkur', ad: 'Telefona Atlas Kur', roller: ['bas'], ciz: telKurBolumu },   // K-855   // K-716y: idareye tam yetki   // K-498: yalnız Soru Hazırla'yı gören öğretmenler
     { id: 'cikti', ad: 'Çıktı Al', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: ciktiBolumu },   // K-716bn: okul yazıcısına doğrudan çıktı
@@ -1503,6 +1504,7 @@
     yazili: '<path d="M6.500 3.500h8l4 4V19a1.500 1.500 0 0 1-1.500 1.500h-10.500A1.500 1.500 0 0 1 5 19V5a1.500 1.500 0 0 1 1.500-1.500Z" fill="currentColor" fill-opacity=".18"/><path d="M14.500 3.500v4h4M8 11h6M8 14.500h4"/><path d="M13.500 19.500l.8-2.600 4.300-4.300a1.200 1.200 0 0 1 1.700 1.700l-4.300 4.300z"/>',
     sinavhaz: '<path d="M6.500 3.500h8l4 4V19a1.500 1.500 0 0 1-1.500 1.500h-10.500A1.500 1.500 0 0 1 5 19V5a1.500 1.500 0 0 1 1.500-1.500Z" fill="currentColor" fill-opacity=".18"/><path d="M14.500 3.500v4h4M8 11h6M8 14.500h4"/><path d="M13.500 19.500l.8-2.600 4.300-4.300a1.200 1.200 0 0 1 1.700 1.700l-4.300 4.300z"/>',
     testler: '<path d="M12 3.500l8.500 4.300L12 12 3.500 7.800 12 3.500Z"/><path d="M3.500 12l8.500 4.200 8.500-4.200M3.500 16.200l8.500 4.300 8.500-4.300"/>',
+    pdfhavuz: '<path d="M3.500 7a2 2 0 0 1 2-2h4l2 2.200h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z"/><path d="M12 16.500v-5.500M9.500 13.500 12 11l2.500 2.500"/>',
     ogretmenler: '<circle cx="9" cy="8.500" r="3.200"/><path d="M3 19.500c.5-3.300 2.800-5.300 6-5.300s5.500 2 6 5.300"/><path d="M15.500 5.600a3.200 3.200 0 0 1 0 5.800M17.500 14.600c2 .7 3.200 2.400 3.500 4.900"/>',
     cikti: '<path d="M7 9V4h10v5"/><rect x="3.500" y="9" width="17" height="8" rx="2"/><path d="M7 14.500h10V20H7v-5.500Z"/><path d="M17 12h.01"/>',
     telkur: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path d="M10.500 18.500h3"/><path d="M9.500 10.500l2 2 3.500-4"/>',
@@ -1536,7 +1538,7 @@
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'konu']],
-    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
+    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'pdfhavuz', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
   const menuSay = () => { try { return JSON.parse(localStorage.getItem(menuSayAnahtar()) || '{}') || {}; } catch (e) { return {}; } };
@@ -1582,10 +1584,10 @@
       : `<button class="tm-oge ${id === sec ? 'secili' : ''} ${id === 'acil' ? 'acil' : ''}" style="--g:${rk}" data-tb="${id}">${menuIk(id)}<span>${ad(id)}</span></button>`;
     const G = grup && gruplar.find(x => grupKod(x[0]) === grup);
     let d = document.querySelector('.tumu-menu'); if (!d) { d = document.createElement('div'); d.className = 'tumu-menu'; document.body.appendChild(d); }
-    const KISA = { obil: 'bildirim', gb: 'tebrik · uyarı', veli: 'veli kodları', dersyoklama: 'yoklama', gorev: 'görevlendirme', dersprog: 'ders programı', dpistek: 'program isteği', cikti: 'Çıktı al', sinav: 'Sınav merkezi', takvim: 'takvim', kelebek: 'kelebek', konu: 'konular', giriskod: 'Giriş kodları', duyuru: 'duyuru', anket: 'anket', gezikayit: 'gezi kaydı', gezi: 'gezi', harita: 'Kim nerede', kontrol: 'tahtalar', ogretmenler: 'öğretmenler', print: 'yazıcılar', notlar: 'Not', soru: 'test hazırla', yazili: 'yazılı hazırla', sinavhaz: 'sınav hazırla', testler: 'testler', yonlendir: 'yönlendirme' };
+    const KISA = { obil: 'bildirim', gb: 'tebrik · uyarı', veli: 'veli kodları', dersyoklama: 'yoklama', gorev: 'görevlendirme', dersprog: 'ders programı', dpistek: 'program isteği', cikti: 'Çıktı al', sinav: 'Sınav merkezi', takvim: 'takvim', kelebek: 'kelebek', konu: 'konular', giriskod: 'Giriş kodları', duyuru: 'duyuru', anket: 'anket', gezikayit: 'gezi kaydı', gezi: 'gezi', harita: 'Kim nerede', kontrol: 'tahtalar', ogretmenler: 'öğretmenler', print: 'yazıcılar', notlar: 'Not', soru: 'test hazırla', yazili: 'yazılı hazırla', sinavhaz: 'sınav hazırla', testler: 'testler', pdfhavuz: 'PDF havuzu', yonlendir: 'yönlendirme' };
     const grupAck = L => { const t = L.map(id => KISA[id] || '').filter(Boolean).join(', '); return t ? t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) : ''; };   // K-716ai
     const OG_ACK = { otahta: 'Dersinizdeki tahtayı kilitle, aç, kapat', oprogram: 'Günlük ders programınız', obil: D.rol === 'ogretmen' ? 'İdareden gelen bildirimler' : 'Veliye, öğrenciye, öğretmene bildirim', gb: 'Öğrenciye ve veliye tebrik, uyarı', veli: 'Veli giriş kodları ve kartları', dersyoklama: 'Tahtada alınan yoklamalar', gorev: 'Gelmeyen öğretmenin derslerine görevli', dersprog: 'Dersleri dağıt, taslak, yayın', dpistek: 'Boş gün, uygun olmadığın saatler', cikti: 'PDF seç, okul yazıcısına gönder', takvim: 'Hangi sınav, hangi gün', konu: 'Sınav konusu ve senaryo seç', giriskod: 'Öğrenci giriş kodlarını yazdır', duyuru: 'Sınıfa duyuru, kim okudu',
-      atlasdas: 'Kitap paylaş, ödünç al', notlar: 'e-Okul notlarını öğrenciye aç', disiplin: 'Kurullar, telafi, veli toplantısı', rehberlik: 'Öğrenci formları ve anketler', randevu: 'Öğrenci randevu istekleri', yonlendirme: 'Öğretmenlerin bildirdikleri', sorutakip: 'Öğrencilerin soru ve netleri', calismaplan: 'Öğrenciye çalışma planı', mektup: 'Öğrencilerden gelen mektuplar', anket: 'Öğrenci anketleri ve sonuçlar', gezikayit: 'İlan, başvuru, ödeme, veli izni', gezi: 'Gezi otobüsleri ve biletler', harita: 'Sınıf, ders ve öğretmen haritası', kontrol: 'Tahtaları kilitle ya da aç', ogretmenler: 'Öğretmen ekle, rol ver, zümreler', print: 'Okul yazıcılarından çıktı', nobet: 'Nöbet çizelgesi', acil: 'Bütün tahtalara acil duyuru', soru: 'Sorulardan PDF test hazırla', testler: 'Hazırlanan testleri indir', yonlendir: 'Öğrenciyi rehberliğe bildir' };
+      atlasdas: 'Kitap paylaş, ödünç al', notlar: 'e-Okul notlarını öğrenciye aç', disiplin: 'Kurullar, telafi, veli toplantısı', rehberlik: 'Öğrenci formları ve anketler', randevu: 'Öğrenci randevu istekleri', yonlendirme: 'Öğretmenlerin bildirdikleri', sorutakip: 'Öğrencilerin soru ve netleri', calismaplan: 'Öğrenciye çalışma planı', mektup: 'Öğrencilerden gelen mektuplar', anket: 'Öğrenci anketleri ve sonuçlar', gezikayit: 'İlan, başvuru, ödeme, veli izni', gezi: 'Gezi otobüsleri ve biletler', harita: 'Sınıf, ders ve öğretmen haritası', kontrol: 'Tahtaları kilitle ya da aç', ogretmenler: 'Öğretmen ekle, rol ver, zümreler', print: 'Okul yazıcılarından çıktı', nobet: 'Nöbet çizelgesi', acil: 'Bütün tahtalara acil duyuru', soru: 'Sorulardan PDF test hazırla', testler: 'Hazırlanan testleri indir', pdfhavuz: 'Tahtalara PDF gönder, havuzu gör', yonlendir: 'Öğrenciyi rehberliğe bildir' };
     if (!G && D.rol === 'ogretmen') {   // K-716m: öğretmende bütün bölümler doğrudan kutu: Ders Dosyaları tam satır, diğerleri ikişer
       const VS = MENU_GRUP.flatMap(g => g[2]).concat(['rehberlik', 'randevu', 'yonlendirme', 'sorutakip', 'calismaplan']), vs = id => { const i = VS.indexOf(id); return i < 0 ? 999 : i; };   // varsayılan sıra
       const L = (t => gruplar.flatMap(([g, rk, I]) => I.map(id => [id, rk, g])).concat(izin.has('dosyalar') ? [['dosyalar', '#7fb2ff', '']] : []).concat(izin.has('cikti') ? [['cikti', '#22e8ff', '']] : []).sort((a, b) => (t[b[0]] || 0) - (t[a[0]] || 0) || vs(a[0]) - vs(b[0])))(menuSon());   // K-716da
@@ -1655,7 +1657,7 @@
     randevu: 'randevu görüşme rehberlik', sorutakip: 'soru takibi net deneme', mesajlar: 'mesaj sohbet yazış', mesajsikayet: 'şikayet mesaj', bildirim: 'öğrenci bildirimleri', gezikayit: 'gezi kayıt izin belgesi gezi raporu gezi dosyası anket veli izni',
     gezi: 'otobüs koltuk bilet gezi', telsiz: 'gezi telsizi konuşma otobüs', ozelders: 'özel ders', calismaplan: 'çalışma planı program öğrenci', yonlendirme: 'yönlendirme rehberlik öğretmen', sinifform: 'sınıf formları sınıf rehber öğretmen form',
     yonlendir: 'rehberliğe yönlendir öğrenci', giriskod: 'öğrenci girişi kod şifre', sinavhaz: 'sınav hazırla yazılı test soru kâğıdı word pdf kitap', soru: 'test hazırla kitaptan soru pdf deneme', yazili: 'yazılı hazırla sınav kâğıdı word editör',
-    testler: 'testler pdf havuzu test listesi', ogretmenler: 'öğretmen listesi branş kişiler', telkur: 'telefona kur uygulama yükle', cikti: 'çıktı al yazdır print', print: 'yazıcı umal print kurulum', acil: 'acil mesaj alarm duyuru'
+    testler: 'testler pdf havuzu test listesi', pdfhavuz: 'pdf havuzu drive tahtaya pdf gönder kitap klasör', ogretmenler: 'öğretmen listesi branş kişiler', telkur: 'telefona kur uygulama yükle', cikti: 'çıktı al yazdır print', print: 'yazıcı umal print kurulum', acil: 'acil mesaj alarm duyuru'
   };
   const araNorm = s => String(s || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   function araSonuc(q) {
@@ -6879,6 +6881,79 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         await sb.storage.from('umal-testler').remove([r.yol]); const { error } = await sb.from('umal_testler').delete().eq('id', r.id); if (error) { uyar('Silinemedi: ' + hataYaz(error)); return; } L = L.filter(x => x.id !== r.id); ciz(); }
     };
     ciz(); yenile(async () => { if (document.activeElement && document.activeElement.id === 'tsAra') return; L = await yukle(); ciz(); }, 60);
+  }
+  // ------------------------------------------------------------------ K-1109: PDF Havuzu (tahtaların Drive havuzu; bütün öğretmenler görür ve PDF gönderir)
+  async function pdfHavuzBolumu() {
+    const PH = { s: '12', L: {}, zaman: null, bek: [] };
+    const yukle = async () => {
+      const [a, b] = await Promise.all([sb.from('umal_havuz_liste').select('veri,zaman').eq('id', 1).maybeSingle(),
+        sb.from('umal_havuz_yukle').select('id,ad,sinif,klasor,hazirlayan,olusturma,havuzda').order('olusturma', { ascending: false }).limit(40)]);
+      if (a.error) throw a.error; if (b.error) throw b.error;
+      PH.L = (a.data && a.data.veri) || {}; PH.zaman = a.data && a.data.zaman; PH.bek = (b.data || []).filter(r => !r.havuzda);
+    };
+    const mb = n => n >= 1048576 ? (n / 1048576).toLocaleString(tr, { maximumFractionDigits: n >= 104857600 ? 0 : 1 }) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    const PDF_I = '<svg width="22" height="22" viewBox="0 0 24 24" style="flex:none"><rect x="4" y="2" width="16" height="20" rx="3" fill="#e5398d"/><text x="12" y="15.5" font-size="6" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter,sans-serif">PDF</text></svg>';
+    const KL_I = '<svg width="18" height="18" viewBox="0 0 24 24" style="flex:none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#22e8ff"/></svg>';
+    const klasorler = s_ => { const v = PH.L[s_] || {}; return [...new Set([...(v.klasorler || []).filter(k => !k.includes('/')), ...Object.keys(v.dosyalar || {}).filter(y => y.includes('/')).map(y => y.split('/')[0])])].sort((a, b) => a.localeCompare(b, tr)); };
+    const ciz = () => {
+      const v = PH.L[PH.s] || {}, D_ = v.dosyalar || {}, ad = y => y.split('/').pop().replace(/\.pdf$/i, '');
+      const kok = Object.keys(D_).filter(y => !y.includes('/')).sort((a, b) => a.localeCompare(b, tr));
+      const sat = y => `<div class="ph-d">${PDF_I}<span>${esc(ad(y))}</span><em>${mb(D_[y] || 0)}</em></div>`;
+      const gruplar = klasorler(PH.s).map(k => { const L_ = Object.keys(D_).filter(y => y.startsWith(k + '/')).sort((a, b) => a.localeCompare(b, tr));
+        return `<div class="ph-k">${KL_I}${esc(k)}</div>${L_.length ? L_.map(sat).join('') : '<div class="soluk ph-bos">Bu klasör henüz boş.</div>'}`; }).join('');
+      const bek = PH.bek.filter(r => r.sinif === PH.s);
+      const n = Object.keys(D_).length;
+      $('#icerik').innerHTML = `<div class="ust" style="align-items:center"><h1>PDF Havuzu</h1><span class="soluk">Tahtalardaki PDF Havuzu · bütün öğretmenler görür</span></div>
+        <div class="ph-yukle"><b>Tahtalara PDF gönder</b><small>Seçtiğiniz sınıf ve klasöre gider; birkaç dakika içinde o sınıfların bütün tahtalarında görünür. En çok 40 MB.</small>
+          <button class="birincil ph-btn" data-phsec>${'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>'}PDF seç ve gönder</button><input type="file" accept="application/pdf,.pdf" id="phDosya" hidden></div>
+        <div class="ph-sin">${['9', '10', '11', '12'].map(x => `<button class="ph-s ${PH.s === x ? 'secili' : ''}" data-phs="${x}" style="--c:${SEVIYE_RENK[x]}">${x}</button>`).join('')}</div>
+        <div class="soluk ph-not">${PH.s}. Sınıflar · ${n} PDF${PH.zaman ? ' · son eşitleme ' + new Date(PH.zaman).toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' }) : ''}</div>
+        ${bek.length ? `<div class="ph-k" style="color:#ffe14d">Tahtalara gidiyor</div>${bek.map(r => `<div class="ph-d">${PDF_I}<span>${esc(r.ad)}</span><em>${esc(r.klasor || 'klasörsüz')}</em></div>`).join('')}` : ''}
+        ${kok.map(sat).join('')}${gruplar}
+        ${!n && !bek.length && !klasorler(PH.s).length ? `<div class="kart soluk">${PH.zaman ? 'Bu sınıfın havuzunda henüz PDF yok.' : 'Havuz listesi henüz gelmedi. Öğretmenler odası tahtası açıkken birkaç dakika içinde görünür.'}</div>` : ''}`;
+    };
+    const gonder = async f => {
+      if (!f) return;
+      if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { uyar('Yalnız PDF dosyası gönderilebilir.'); return; }
+      if (f.size > 40 * 1048576) { uyar('Dosya 40 MB\'tan büyük (' + mb(f.size) + '). Daha küçük bir PDF seçin.'); return; }
+      const kl = klasorler(PH.s);
+      const sec = await new Promise(ok => {
+        const k = document.createElement('div'); k.className = 'ph-ortu';
+        let s_ = PH.s, kls = '';
+        const ic = () => { const L_ = klasorler(s_); return `<div class="ph-kutu" role="dialog" aria-label="PDF gönder"><button class="x-kapat" data-x aria-label="Kapat" title="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2>PDF gönder</h2>
+          <div class="ph-dosya">${PDF_I}<span>${esc(f.name)} · ${mb(f.size)}</span></div>
+          <label>Sınıf</label><div class="ph-cips">${['9', '10', '11', '12'].map(x => `<button class="cip ${s_ === x ? 'secili' : ''}" data-ks="${x}">${x}. Sınıflar</button>`).join('')}</div>
+          <label>Klasör</label><div class="ph-cips"><button class="cip ${!kls ? 'secili' : ''}" data-kk="">Klasörsüz</button>${L_.map(x => `<button class="cip ${kls === x ? 'secili' : ''}" data-kk="${esc(x)}">${esc(x)}</button>`).join('')}${kls && !L_.includes(kls) ? `<button class="cip secili" data-kk="${esc(kls)}">${esc(kls)}</button>` : ''}<button class="cip" data-yeni>+ Yeni klasör</button></div>
+          <button class="birincil ph-btn" data-ok>Gönder</button></div>`; };
+        const yaz = () => { k.innerHTML = ic(); };
+        k.onclick = async ev => {
+          if (ev.target === k || ev.target.closest('[data-x]')) { k.remove(); ok(null); return; }
+          const a = ev.target.closest('[data-ks]'); if (a) { s_ = a.dataset.ks; kls = ''; yaz(); return; }
+          const b = ev.target.closest('[data-kk]'); if (b) { kls = b.dataset.kk; yaz(); return; }
+          if (ev.target.closest('[data-yeni]')) { const v = ((await girdiAl('Yeni klasörün adı (ör. Matematik):', '')) || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/^\.+/, '').trim().slice(0, 60); if (v) { kls = v.charAt(0).toLocaleUpperCase(tr) + v.slice(1); yaz(); } return; }
+          if (ev.target.closest('[data-ok]')) { k.remove(); ok({ s: s_, k: kls }); }
+        };
+        yaz(); document.body.appendChild(k);
+      });
+      if (!sec) return;
+      const b = $('[data-phsec]'); if (b) { b.disabled = true; b.lastChild.textContent = 'Gönderiliyor…'; }
+      try {
+        const id = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2), yol = 'havuz/' + id + '.pdf';
+        const { error: e1 } = await sb.storage.from('umal-testler').upload(yol, f, { contentType: 'application/pdf', upsert: false }); if (e1) throw e1;
+        const ad = f.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 150) || 'Belge';
+        const { error: e2 } = await sb.from('umal_havuz_yukle').insert({ ad, sinif: sec.s, klasor: sec.k, hazirlayan: D.eposta, boyut: f.size, yol });
+        if (e2) { await sb.storage.from('umal-testler').remove([yol]); throw e2; }
+        PH.s = sec.s; await yukle(); ciz();
+        uyar(`“${ad}” gönderildi. Öğretmenler odası tahtası birkaç dakika içinde ${sec.s}. Sınıflar${sec.k ? ' › ' + sec.k : ''} klasörüne koyacak.`);
+      } catch (e) { uyar('Gönderilemedi: ' + hataYaz(e)); ciz(); }
+    };
+    $('#icerik').onclick = ev => {
+      if (D.bolum !== 'pdfhavuz') { $('#icerik').onclick = null; return; }
+      const t = ev.target.closest('[data-phs]'); if (t) { PH.s = t.dataset.phs; ciz(); return; }
+      if (ev.target.closest('[data-phsec]')) { const i = $('#phDosya'); i.value = ''; i.onchange = () => gonder(i.files[0]); i.click(); }
+    };
+    try { await yukle(); } catch (e) { $('#icerik').innerHTML = `<div class="ust"><h1>PDF Havuzu</h1></div><div class="kart soluk">PDF Havuzu henüz hazır değil (${esc(hataYaz(e))}).</div>`; return; }
+    ciz(); yenile(async () => { if (document.querySelector('.ph-ortu')) return; await yukle(); ciz(); }, 60);
   }
   // ------------------------------------------------------------------ K-543: Rehberliğe mektuplar
   const MK = { L: [], suz: 'yeni', sec: null };
