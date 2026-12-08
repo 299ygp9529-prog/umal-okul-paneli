@@ -3419,3 +3419,7 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
   .tm-gk[data-tb="testler"] { --g: #34b6bf !important; } .tm-gk[data-tb="dpistek"] { --g: #e5b93c !important; } .tm-gk[data-tb="sinavhaz"] { --g: #8b6cff !important; }
   .tm-gk .mi, .tm-oge .mi, .tm-kr .mi, .menu-oge .mi { background: linear-gradient(150deg, color-mix(in srgb, var(--g, #22e8ff) 70%, #0b1626), color-mix(in srgb, var(--g, #22e8ff) 38%, #0b1626)) !important; color: color-mix(in srgb, var(--g, #22e8ff) 32%, #fff) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 4px 10px rgba(0,0,0,.3); }
 }
+/* K-1113: nöbet öğretmen listesinde Muaf düğmesi */
+.nb-mf { margin-left: 8px; padding: 1px 8px; border-radius: 7px; border: 1px dashed var(--cizgi); background: none; color: #6f819c; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; vertical-align: 1px; }
+.nb-mf.on { border: 1px solid #ffd23a; background: rgba(255,210,58,.16); color: #ffd23a; }
+.nb-ls-muaf > span { opacity: .45; text-decoration: line-through; }
