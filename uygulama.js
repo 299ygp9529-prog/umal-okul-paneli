@@ -4722,7 +4722,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   // K-1098: Atlas Arena — öğretmen yarışma planlar, başlatır, canlı izler (kod yalnız açılınca yüklenir)
   async function arenaBolumu() {
     D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
-    if (!window.UmalArenaOgretmen) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/arena-ogretmen.js?v=202612082000'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlas Arena yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
+    if (!window.UmalArenaOgretmen) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/arena-ogretmen.js?v=202612082215'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlas Arena yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
     await programYukle().catch(() => {});
     const sin = Object.keys((D.program || {}).siniflar || {}).sort((a, b) => a.localeCompare(b, tr, { numeric: true }));
     I.innerHTML = '<div id="arenaKok"></div>';
