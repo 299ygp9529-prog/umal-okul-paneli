@@ -3381,3 +3381,14 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .td-ka-alan input[type=date] { width: 160px; } .td-ka-saat .cip { padding: 5px 9px; font-size: 12.5px; }
 .td-ka-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 8px; }
 .td-ka-k { background: var(--koyu); border-left: 3px solid var(--sv); border-radius: 10px; padding: 7px 10px; font-size: 13px; line-height: 1.45; } .td-ka-k b { color: var(--sv); }
+
+/* K-1111: Kuşa Gönder — tahtadaki kuş (kus.svg) altın düğmede */
+.kus-btn { display: flex; align-items: center; gap: 14px; flex: none; padding: 10px 18px 10px 10px; border-radius: 16px; border: 1.5px solid #ffe7a0; cursor: pointer; text-align: left;
+  background: linear-gradient(135deg, #ffe9a8 0%, #f2c14e 40%, #c8922a 80%, #9c6a14 100%); color: #3a2604; font: inherit; font-size: 18px; font-weight: 800; box-shadow: 0 0 18px rgba(242, 193, 78, .35); }
+.kus-btn small { display: block; font-size: 12px; font-weight: 600; opacity: .82; }
+.kus-btn:active { transform: scale(.98); }
+.kus-kz { display: flex; align-items: center; justify-content: center; width: 70px; height: 46px; border-radius: 12px; background: #0d1726; flex: none; }
+.kus-img { width: 60px; height: 40px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
+.sr-kart .kus-btn { margin-left: 4px; }
+.kus-sayfa .kus-btn { width: 100%; max-width: 460px; margin-bottom: 10px; }
+@media (max-width: 760px) { .sr-kart .kus-btn { flex: 1 0 100%; order: 4; margin-left: 0; } }
