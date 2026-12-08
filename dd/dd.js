@@ -40,6 +40,23 @@
     const ham = atob(j.veri), u = new Uint8Array(ham.length); for (let i = 0; i < ham.length; i++) u[i] = ham.charCodeAt(i);
     return new Blob([u], { type: j.mime || 'application/octet-stream' });
   }
+  // K-1101: paylaşımdaki PDF'ler sınıf tahtasına (umal-pdf/tahta/dd/ + umal_dd_tahtaya). Paylaşım bundan bağımsız kaydedilir; olmazsa yalnız uyarılır.
+  async function tahtayaGonder(ddId, L) {
+    let hata = 0, son = '';
+    for (const x of L) {
+      try {
+        const blob = x.blob || await driveOku(x.id);
+        if (blob.size > 40 * 1024 * 1024) throw new Error('40 MB\'tan büyük');
+        const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
+        const yol = 'tahta/dd/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '.pdf';
+        const up = await C.sb.storage.from('umal-pdf').upload(yol, blob, { contentType: 'application/pdf', upsert: false }); if (up.error) throw up.error;
+        const ad = String(x.ad || 'belge.pdf'); const { data: r, error } = await C.sb.rpc('umal_dd_tahtaya', { p_dd: String(ddId), p_pdf: { yol, ad: /\.pdf$/i.test(ad) ? ad : ad + '.pdf', sha256: sha, boyut: blob.size } });
+        if (error) throw error; if (!r || !r.ok) throw new Error((r && r.hata) || 'gönderilemedi');
+      } catch (e) { hata++; son = C.hataYaz(e); }
+    }
+    if (!hata) return '';
+    return (/umal_dd_tahtaya/.test(son) ? 'Paylaşım yapıldı; tahtaya göndermek için Supabase\'de 20261203100000_umal_dd_tahta.sql çalıştırılmalı.' : `Paylaşım yapıldı, ancak ${hata} PDF sınıf tahtasına gönderilemedi: ${son}`);
+  }
   async function dosyaAc(f) {
     const w = window.open('', '_blank'); if (w) w.document.write('<p style="font:16px system-ui;padding:20px">Dosya açılıyor…</p>');
     try { const blob = f.url ? await (await fetch(f.url)).blob() : await driveOku(f.id); const u = URL.createObjectURL(blob); if (w) w.location.href = u; else window.open(u, '_blank'); }
@@ -200,7 +217,7 @@
               ${isaret('soru', 'Bana soru sorabilsin', 'Yalnız siz görürsünüz; bir cevabı adsız olarak sınıfa açabilirsiniz')}
               ${isaret('tepki', 'Anladım / Tekrar anlatılsın düğmeleri')}
               ${isaret('calistim', 'Çalıştım işareti', 'Çalışma haritasına ve rehberliğe yansır')}
-              ${isaret('tahta', 'Sınıf tahtasında da göster', 'Derste tahtada tek dokunuşla açılır (tahta güncellemesiyle gelir)')}
+              ${isaret('tahta', 'Sınıf tahtasında da göster', 'PDF sınıfın tahtasında Belge olarak çıkar, tek dokunuşla açılır')}
               ${isaret('zumre', 'Zümreyle paylaş', 'Zümredeki öğretmenler kendi sınıflarına gönderebilir')}</div>
             <button class="bag" id="ddVars">Bu seçenekleri varsayılanım yap</button>
           </details>
@@ -301,12 +318,13 @@
     if (T.kayit) return hata('Önce ses kaydını durdurun.');
     const b = $('#ddGonder'); b.disabled = true;
     try {
-      const dosyalar = T.mevcut.slice();
+      const dosyalar = T.mevcut.slice(), tahtaPdf = [];   // K-1101: tahtaya da gidecek PDF'ler (küçültülmüş hâli)
       for (let i = 0; i < T.dosyalar.length; i++) {
         let f = T.dosyalar[i]; durum(`${f.name} hazırlanıyor…`);
         f = f.type === 'application/pdf' ? await pdfKucult(f, durum) : /^video\//.test(f.type) ? f : await resimKucult(f);
         durum(`Yükleniyor ${i + 1}/${T.dosyalar.length} · ${f.name} (${boyutYaz(f.size)})`);
         dosyalar.push(await driveYukle(f, f.name, f.type));
+        if (f.type === 'application/pdf') tahtaPdf.push({ blob: f, ad: f.name || T.dosyalar[i].name });
       }
       let ses = T.ses || null; if (T.sesBlob) { durum('Sesli açıklama yükleniyor…'); const s = await driveYukle(T.sesBlob, 'aciklama.' + (T.sesBlob.type.includes('mp4') ? 'm4a' : 'webm'), T.sesBlob.type); ses = { id: s.id, mime: s.mime, sure: Math.round(T.sesSure || 0) }; }
       let cevap = null;
@@ -317,7 +335,13 @@
       const kayit = { yukleyen_ad: S.ad || null, ders: T.ders, baslik: T.baslik, aciklama: T.aciklama.trim() || null, tur: anahtar && dosyalar.length ? 'test' : dosyalar.length ? 'dosya' : T.linkler.length ? 'link' : 'duyuru', dosyalar, link: T.linkler[0] || null, linkler: T.linkler, ses, siniflar: T.siniflar, ogrenciler: T.ogrenciler,
         sinav: T.sinav, gorunme: T.gorunme ? new Date(T.gorunme).toISOString() : null, cevap, test: anahtar ? { anahtar, n: anahtar.length } : null, ayar: T.ayar, zumre: !!T.zumre, kaynak: T.kaynak || null };
       const { data, error } = await C.sb.from('umal_dd').insert(kayit).select().single(); if (error) throw error;
+      let tahtaUyari = '';
+      if (T.ayar.tahta && (T.siniflar || []).length) {   // K-1101: "Sınıf tahtasında da göster" → PDF'ler sınıf tahtasına "Belge" mesajı olarak
+        for (const m of T.mevcut) if (/pdf/i.test(m.mime || '') || /\.pdf$/i.test(m.ad || '')) tahtaPdf.push({ id: m.id, ad: m.ad });   // iPhone kısayolundan / önceki paylaşımdan gelen PDF
+        if (tahtaPdf.length) { durum('Sınıf tahtasına gönderiliyor…'); tahtaUyari = await tahtayaGonder(data.id, tahtaPdf); }
+      }
       S.L.unshift(data); S.T = null; S.sec = data.id; S.ekran = 'takip'; S.sekme = 'ben'; ciz();
+      if (tahtaUyari) C.uyar(tahtaUyari);
     } catch (e) { b.disabled = false; hata('Gönderilemedi: ' + C.hataYaz(e)); }
   }
 
