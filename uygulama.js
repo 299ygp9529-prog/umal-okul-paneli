@@ -7750,7 +7750,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
             <div class="nb-muaf-g"><input id="nbMuafAd" list="nbMuafL" placeholder="Öğretmen adı yazın…" autocomplete="off" data-bicim="yok"><datalist id="nbMuafL">${oner.map(a => `<option value="${esc(a)}">`).join('')}</datalist><button class="birincil" id="nbMuafEkle">Ekle</button></div>
             ${nerede.length ? `<div class="kucuk turuncu" style="margin-top:10px">⚠︎ ${nerede.join(' · ')}. Yeniden dağıtınca çizelgeden çıkar.</div>` : ''}</div>`; })();
         ic = muafKart + `<div class="nb-liste"><div class="nb-lb"><span>Öğretmen</span><span>Gün</span>${[0, 1, 2, 3, 4].map(k => `<span>${esc(ayAd(ayIdx + k).split(' ')[0])}</span>`).join('')}</div>
-          ${T.map(t => `<div class="nb-ls"><b>${yonetir ? `<button class="nb-cins ${nobetCins(cins, t.a) === 'K' ? 'k' : 'e'}" data-cins="${esc(t.a)}" title="Cinsiyet (değiştirmek için dokunun)">${nobetCins(cins, t.a) === 'K' ? 'K' : 'E'}</button>` : ''}${esc(kisa(t.a))}</b><span>${NOBET_GUN[t.g]}</span>${[0, 1, 2, 3, 4].map(k => `<span class="${k ? '' : 'nb-simdi'}">${esc(yerOf(t, ayIdx + k))}</span>`).join('')}</div>`).join('')}</div>`;
+          ${T.map(t => `<div class="nb-ls${yonetir && muafSet().has(nobetAdK(t.a)) ? ' nb-ls-muaf' : ''}"><b>${yonetir ? `<button class="nb-cins ${nobetCins(cins, t.a) === 'K' ? 'k' : 'e'}" data-cins="${esc(t.a)}" title="Cinsiyet (değiştirmek için dokunun)">${nobetCins(cins, t.a) === 'K' ? 'K' : 'E'}</button>` : ''}${esc(kisa(t.a))}${yonetir ? `<button class="nb-mf${muafSet().has(nobetAdK(t.a)) ? ' on' : ''}" data-muafde="${esc(t.a)}" title="Nöbetten muaf (dokunarak açıp kapatın)">Muaf</button>` : ''}</b><span>${NOBET_GUN[t.g]}</span>${[0, 1, 2, 3, 4].map(k => `<span class="${k ? '' : 'nb-simdi'}">${esc(yerOf(t, ayIdx + k))}</span>`).join('')}</div>`).join('')}</div>`;
       }
       $('#nbIc').innerHTML = `<div class="kart"><div class="nb-ust"><div class="cipler"><button class="cip ${sekme === 'cizelge' ? 'secili' : ''}" data-sk="cizelge">Çizelge</button><button class="cip ${sekme === 'ogretmen' ? 'secili' : ''}" data-sk="ogretmen">Öğretmenler</button></div>
           <div class="cipler">${taslak ? '' : cipler}</div><div class="dugmeler" style="margin:0">${taslak
@@ -7778,6 +7778,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       if (!yonetir) return;
       if (t.id === 'nbMuafEkle') { const g = $('#nbMuafAd'), v = String(g.value || '').replace(/\s+/g, ' ').trim(); if (!v) { g.focus(); return; }   // K-1112
         if (!muaf.some(a => nobetAdK(a) === nobetAdK(v))) { muaf.push(v); ciz(); await muafKaydet(); } else { g.value = ''; } return; }
+      if (d('muafde')) { const a = d('muafde').dataset.muafde, k = nobetAdK(a); muaf = muaf.some(x => nobetAdK(x) === k) ? muaf.filter(x => nobetAdK(x) !== k) : [...muaf, a]; ciz(); await muafKaydet(); return; }   // K-1113: listede Muaf düğmesi
       if (d('muafsil')) { const a = d('muafsil').dataset.muafsil; muaf = muaf.filter(x => x !== a); ciz(); await muafKaydet(); return; }
       if (t.id === 'nbDuzenle') { taslak = kopya(nobetDonemGunler(ayIdx)); secAd = null; dagitMod = null; ciz(); return; }
       if (t.id === 'nbVazgec') { taslak = null; secAd = null; dagitMod = null; bekleyen = []; ciz(); return; }
