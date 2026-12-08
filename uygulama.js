@@ -6903,10 +6903,14 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   async function pdfHavuzBolumu() {
     const PH = { s: '12', L: {}, zaman: null, bek: [] };
     const yukle = async () => {
-      const [a, b] = await Promise.all([sb.from('umal_havuz_liste').select('veri,zaman').eq('id', 1).maybeSingle(),
-        sb.from('umal_havuz_yukle').select('id,ad,sinif,klasor,hazirlayan,olusturma,havuzda').order('olusturma', { ascending: false }).limit(40)]);
+      let [a, b] = await Promise.all([sb.from('umal_havuz_liste').select('veri,zaman').eq('id', 1).maybeSingle(),
+        sb.from('umal_havuz_yukle').select('id,ad,sinif,klasor,hazirlayan,olusturma,havuzda,eposta,silinecek,silindi').order('olusturma', { ascending: false }).limit(60)]);
+      PH.silVar = !b.error;   // K-1114: silme SQL'i çalıştırılmadıysa eski sütunlarla (silme düğmesi görünmez)
+      if (b.error) b = await sb.from('umal_havuz_yukle').select('id,ad,sinif,klasor,hazirlayan,olusturma,havuzda').order('olusturma', { ascending: false }).limit(40);
       if (a.error) throw a.error; if (b.error) throw b.error;
-      PH.L = (a.data && a.data.veri) || {}; PH.zaman = a.data && a.data.zaman; PH.bek = (b.data || []).filter(r => !r.havuzda);
+      PH.L = (a.data && a.data.veri) || {}; PH.zaman = a.data && a.data.zaman; PH.bek = (b.data || []).filter(r => !r.havuzda && !r.silinecek);
+      const ben = String(D.eposta || '').toLowerCase();
+      PH.benim = PH.silVar ? (b.data || []).filter(r => String(r.eposta || r.hazirlayan || '').toLowerCase() === ben && !r.silindi && !(r.silinecek && !r.havuzda)) : [];
     };
     const mb = n => n >= 1048576 ? (n / 1048576).toLocaleString(tr, { maximumFractionDigits: n >= 104857600 ? 0 : 1 }) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
     const PDF_I = '<svg width="22" height="22" viewBox="0 0 24 24" style="flex:none"><rect x="4" y="2" width="16" height="20" rx="3" fill="#e5398d"/><text x="12" y="15.5" font-size="6" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter,sans-serif">PDF</text></svg>';
@@ -6927,7 +6931,8 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         <div class="soluk ph-not">${PH.s}. Sınıflar · ${n} PDF${PH.zaman ? ' · son eşitleme ' + new Date(PH.zaman).toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' }) : ''}</div>
         ${bek.length ? `<div class="ph-k" style="color:#ffe14d">Tahtalara gidiyor</div>${bek.map(r => `<div class="ph-d">${PDF_I}<span>${esc(r.ad)}</span><em>${esc(r.klasor || 'klasörsüz')}</em></div>`).join('')}` : ''}
         ${kok.map(sat).join('')}${gruplar}
-        ${!n && !bek.length && !klasorler(PH.s).length ? `<div class="kart soluk">${PH.zaman ? 'Bu sınıfın havuzunda henüz PDF yok.' : 'Havuz listesi henüz gelmedi. Öğretmenler odası tahtası açıkken birkaç dakika içinde görünür.'}</div>` : ''}`;
+        ${!n && !bek.length && !klasorler(PH.s).length ? `<div class="kart soluk">${PH.zaman ? 'Bu sınıfın havuzunda henüz PDF yok.' : 'Havuz listesi henüz gelmedi. Öğretmenler odası tahtası açıkken birkaç dakika içinde görünür.'}</div>` : ''}
+        ${PH.benim && PH.benim.length ? `<div class="ph-k" style="margin-top:18px">Gönderdiklerim</div><div class="soluk ph-not" style="margin-top:-2px">Sildiğiniz PDF birkaç dakika içinde bütün tahtalardan kalkar.</div>${PH.benim.map(r => `<div class="ph-d">${PDF_I}<div class="ph-b"><span>${esc(r.ad)}</span><em>${esc(r.sinif)}. Sınıflar${r.klasor ? ' › ' + esc(r.klasor) : ''} · ${r.silinecek ? 'siliniyor' : r.havuzda ? 'tahtalarda' : 'tahtalara gidiyor'}</em></div>${r.silinecek ? '' : `<button class="ph-sil" data-phsil="${esc(r.id)}" title="Sil">Sil</button>`}</div>`).join('')}` : ''}`;
     };
     const gonder = async f => {
       if (!f) return;
@@ -6967,6 +6972,13 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     $('#icerik').onclick = ev => {
       if (D.bolum !== 'pdfhavuz') { $('#icerik').onclick = null; return; }
       const t = ev.target.closest('[data-phs]'); if (t) { PH.s = t.dataset.phs; ciz(); return; }
+      const sl = ev.target.closest('[data-phsil]');   // K-1114: öğretmen kendi gönderdiğini onaysız siler
+      if (sl) { (async () => { const r = (PH.benim || []).find(x => x.id === sl.dataset.phsil); if (!r) return;
+        if (!await onayla(`“${r.ad}” silinsin mi? ${r.havuzda ? 'Birkaç dakika içinde bütün tahtalardaki PDF Havuzu\'ndan kalkar.' : 'Henüz tahtalara gitmedi; hiçbir tahtaya inmeyecek.'}`)) return;
+        sl.disabled = true; const { data: d, error } = await sb.rpc('umal_havuz_sil', { p_id: r.id });
+        if (error) { uyar('Silinemedi: ' + hataYaz(error)); sl.disabled = false; return; }
+        uyar(d === 'iptal' ? `“${r.ad}” gönderimi iptal edildi.` : `“${r.ad}” siliniyor; birkaç dakika içinde tahtalardan kalkar.`);
+        try { await yukle(); } catch (e) {} ciz(); })(); return; }
       if (ev.target.closest('[data-phsec]')) { const i = $('#phDosya'); i.value = ''; i.onchange = () => gonder(i.files[0]); i.click(); }
     };
     try { await yukle(); } catch (e) { $('#icerik').innerHTML = `<div class="ust"><h1>PDF Havuzu</h1></div><div class="kart soluk">PDF Havuzu henüz hazır değil (${esc(hataYaz(e))}).</div>`; return; }
