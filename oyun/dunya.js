@@ -77,11 +77,13 @@
   function haritaCiz() {
     raf = 0; if (!cv || S.ek !== 'oyun') return; const d = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
-    const g = gorus(); cx.setTransform(d, 0, 0, d, 0, 0); cx.fillStyle = '#0a2540'; cx.fillRect(0, 0, W, H);
+    const g = gorus(); cx.setTransform(d, 0, 0, d, 0, 0); { const gr = cx.createRadialGradient(W / 2, H * .45, 10, W / 2, H * .45, Math.max(W, H) * .75); gr.addColorStop(0, '#16456e'); gr.addColorStop(.6, '#0c2d4f'); gr.addColorStop(1, '#06182d'); cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
+      cx.strokeStyle = 'rgba(120,170,220,.07)'; cx.lineWidth = 1; cx.beginPath(); for (let x = 0; x < W; x += 36) { cx.moveTo(x, 0); cx.lineTo(x, H); } for (let y = 0; y < H; y += 36) { cx.moveTo(0, y); cx.lineTo(W, y); } cx.stroke(); }
     cx.save(); cx.translate(g.ox, g.oy); cx.scale(g.s, -g.s); cx.lineWidth = 1 / g.s; cx.strokeStyle = '#0a2540'; cx.lineJoin = 'round';
     const b = BOLGE[S.bolge], boya = (u, r) => { cx.fillStyle = r; cx.fill(u.path); cx.stroke(u.path); };
     if (b !== 'Tümü') { const [a0, a1, a2, a3] = GORUS[b]; cx.beginPath(); cx.rect(a0, a1, a2 - a0, a3 - a1); cx.clip(); }
-    for (const u of V.U) { if (b !== 'Tümü' && u.kt !== b) continue; cx.fillStyle = '#3c6b93'; cx.fill(u.path); cx.stroke(u.path); } /* bölge seçilince yalnız o bölge çizilir */
+    for (const [oy, al] of [[5, .16], [3, .22]]) { cx.save(); cx.translate(0, -oy / g.s); cx.fillStyle = 'rgba(0,0,0,' + al + ')'; for (const u of V.U) { if (b !== 'Tümü' && u.kt !== b) continue; cx.fill(u.path); } cx.restore(); } /* 8 Aralık 2026: gölge (bulanıklık yok, telefonda hızlı) */
+    cx.strokeStyle = 'rgba(205,228,250,.55)'; cx.fillStyle = '#4f84b2'; for (const u of V.U) { if (b !== 'Tümü' && u.kt !== b) continue; cx.fill(u.path); cx.stroke(u.path); } /* bölge seçilince yalnız o bölge çizilir */
     const h = hedef(), r = S.sonuc;
     if (S.mod === 'tahmin' && h) boya(h, '#ffcc33');
     if (S.mod === 'bul' && r) { if (r.hedef) boya(r.hedef, '#ffcc33'); boya(r.goster, r.ok ? '#2ecc71' : '#ff6b5b'); }
