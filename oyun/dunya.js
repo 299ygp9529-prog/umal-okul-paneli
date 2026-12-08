@@ -25,6 +25,8 @@
     }));
   }
   /* ---- simge çizimi (tahtadaki yol dili: M L H V C Z O, '*' dolgulu) ---- */
+  var FOTO = {fr: 1, af: 1}; // gerçek fotoğrafı olan ülkeler (oyun/foto/KOD.jpg); yenisi eklenince buraya yazılır
+  var BASE_FOTO = BASE + 'foto/';
   function simgeSvg(yollar) {
     const el = [];
     for (let s of yollar) {
@@ -118,7 +120,7 @@
   function bayrakImg(k, cls) { return `<img class="${cls || 'dt-bay'}" src="${BASE}bayraklar/${k}.png" alt="" loading="lazy">`; }
   function ulkeKarti(u) {
     const sm = V.sim[u.k];
-    return `<div class="dt-ulke">${bayrakImg(u.k)}<div><b>${esc(u.ad)}</b><span>Başkent: ${esc(u.bk)}</span><span>${esc(u.kt)}</span></div></div>` + (sm ? `<div class="dt-simk">${simgeSvg(sm.p)}<em>${esc(sm.ad)}</em></div>` : '');
+    return `<div class="dt-ulke">${bayrakImg(u.k)}<div><b>${esc(u.ad)}</b><span>Başkent: ${esc(u.bk)}</span><span>${esc(u.kt)}</span></div></div>` + (sm ? `<div class="dt-simk">${FOTO[u.k] ? `<img class="dt-foto" src="${BASE_FOTO}${u.k}.jpg" alt="">` : simgeSvg(sm.p)}<em>${esc(sm.ad)}</em></div>` : '');
   }
   function sonucKarti() {
     const r = S.sonuc, u = r.goster, son = S.i + 1 >= S.sorular.length || S.can <= 0; let bas;
@@ -158,7 +160,7 @@
 .dt-kart{background:#13233a;border:1px solid #2a4468;border-radius:16px;padding:14px;margin-top:10px}.dt-soru{font-size:28px;font-weight:800;color:#ffcc33;text-align:center}.dt-alt{color:#9fb3cc;text-align:center;font-size:14px;margin:6px 0}.dt-kart h3{text-align:center;margin:0 0 8px;font-size:24px}.ok{color:#2ecc71}.yanlis{color:#ff6b5b}
 .dt-b{display:block;width:100%;background:#1d3150;border:1px solid #2a4468;border-radius:14px;padding:14px;margin-top:8px;color:#fff;font-size:17px;font-weight:700;cursor:pointer}.dt-b.yesil{background:#1f8f55;border-color:#2ecc71;font-size:19px}.dt-b.kucuk{width:auto;margin:0;padding:8px 12px;font-size:14px}
 .dt-ulke{display:flex;gap:12px;align-items:center}.dt-bay{width:96px;border:1px solid #fff;border-radius:3px;flex:none}.dt-bay.k{width:64px}.dt-ulke b{display:block;font-size:22px;color:#ffcc33}.dt-ulke span{display:block;color:#c9d6ea;font-size:14px}
-.dt-simk{margin:12px auto 0;text-align:center}.dt-sim{width:120px;height:120px;background:#0d1726;border:1px solid #2a4468;border-radius:14px;padding:8px}.dt-simk em{display:block;font-style:normal;font-weight:700;margin-top:6px}.dt-puan{text-align:center;color:#2ecc71;font-size:20px;font-weight:800;margin-top:10px}
+.dt-simk{margin:12px auto 0;text-align:center}.dt-sim{width:120px;height:120px;background:#0d1726;border:1px solid #2a4468;border-radius:14px;padding:8px}.dt-foto{width:100%;max-width:260px;aspect-ratio:1;object-fit:cover;border:1px solid #2a4468;border-radius:14px;display:block;margin:0 auto}.dt-simk em{display:block;font-style:normal;font-weight:700;margin-top:6px}.dt-puan{text-align:center;color:#2ecc71;font-size:20px;font-weight:800;margin-top:10px}
 .dt-aranan{display:flex;align-items:center;gap:10px;border:2px solid #ffcc33;border-radius:12px;padding:8px 10px;margin-top:12px;background:#0d1726;flex-wrap:wrap}.dt-aranan small{width:100%;color:#9fb3cc}.dt-aranan b{color:#ffcc33;font-size:20px}.dt-ipucu{text-align:center;margin-top:8px}
 .dt-son{text-align:center;padding-top:20px}.dt-buyuk{font-size:40px;font-weight:800}.dt-rekor{color:#ffcc33;font-weight:800;margin:6px 0}.dt-son p{color:#c9d6ea}`;
   function stil() { if (document.getElementById('dtStil')) return; const s = document.createElement('style'); s.id = 'dtStil'; s.textContent = CSS; document.head.appendChild(s); }
