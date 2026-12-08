@@ -3,7 +3,7 @@
 (function () {
   const BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^/]*$/, '') : 'oyun/';
   const BOLGE = ['Tümü', 'Avrupa', 'Asya', 'Afrika', 'Kuzey Amerika', 'Güney Amerika', 'Okyanusya'];
-  const GORUS = { 'Tümü': [-170, -57, 190, 82], 'Avrupa': [-25, 34, 46, 72], 'Asya': [24, -11, 150, 78], 'Afrika': [-20, -37, 55, 38], 'Kuzey Amerika': [-170, 6, -50, 75], 'Güney Amerika': [-84, -57, -32, 14], 'Okyanusya': [108, -48, 180, 2] };
+  const GORUS = { 'Tümü': [-170, -57, 190, 82], 'Avrupa': [-25, 34, 60, 72], 'Asya': [24, -11, 150, 78], 'Afrika': [-20, -37, 55, 38], 'Kuzey Amerika': [-170, 6, -50, 75], 'Güney Amerika': [-84, -57, -32, 14], 'Okyanusya': [108, -48, 180, 2] };
   const ZORLUK = ['Kolay', 'Orta', 'Zor'];
   const MODLAR = { bul: ['Ülke Bul', 'Ülke adı söylenir, haritada dokunup bulursun.', '#22d3d3'], tahmin: ['Ülke Tahmin Et', 'Sarı ülkenin adını 4 seçenekten bul.', '#d96bff'], calis: ['Çalışma Modu', 'Ülkelere dokun: bayrak, başkent ve simge açılır.', '#ffcc33'] };
   let V = null, yukleniyor = null, K = {}, S = null, cv = null, cx = null, raf = 0;
@@ -49,7 +49,8 @@
   /* ---- durum ---- */
   function yeniDurum() { const k = kayit.oku(); return Object.assign({ ek: 'menu', mod: null, bolge: 0, adet: 10, zorluk: 1, ses: true, zm: 1, zc: null, sorular: [], i: 0, puan: 0, can: 3, dogru: 0, sonuc: null, secenek: [], sec: null, mesaj: '' }, k.ayar || {}, { ek: 'menu', zm: 1, zc: null }); }
   function ayarKaydet() { const k = kayit.oku(); k.ayar = { bolge: S.bolge, adet: S.adet, zorluk: S.zorluk, ses: S.ses }; kayit.yaz(k); }
-  const bolgeUlkeleri = () => V.U.filter(u => BOLGE[S.bolge] === 'Tümü' || u.kt === BOLGE[S.bolge]);
+  const bolgede = (u, b) => b === 'Tümü' || u.kt === b || (b === 'Avrupa' && u.k === 'tr'); /* Türkiye Avrupa'da da */
+  const bolgeUlkeleri = () => V.U.filter(u => bolgede(u, BOLGE[S.bolge]));
   function havuz() { const L = bolgeUlkeleri().sort((a, b) => b.a - a.a); const n = Math.max(Math.min(L.length, S.adet), Math.floor(L.length * [.4, .72, 1][S.zorluk])); return L.slice(0, n); }
   function karistir(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function basla(mod) {
@@ -82,8 +83,8 @@
     cx.save(); cx.translate(g.ox, g.oy); cx.scale(g.s, -g.s); cx.lineWidth = 1 / g.s; cx.strokeStyle = '#0a2540'; cx.lineJoin = 'round';
     const b = BOLGE[S.bolge], boya = (u, r) => { cx.fillStyle = r; cx.fill(u.path); cx.stroke(u.path); };
     if (b !== 'Tümü') { const [a0, a1, a2, a3] = GORUS[b]; cx.beginPath(); cx.rect(a0, a1, a2 - a0, a3 - a1); cx.clip(); }
-    for (const [oy, al] of [[5, .16], [3, .22]]) { cx.save(); cx.translate(0, -oy / g.s); cx.fillStyle = 'rgba(0,0,0,' + al + ')'; for (const u of V.U) { if (b !== 'Tümü' && u.kt !== b) continue; cx.fill(u.path); } cx.restore(); } /* 8 Aralık 2026: gölge (bulanıklık yok, telefonda hızlı) */
-    cx.strokeStyle = 'rgba(205,228,250,.55)'; cx.fillStyle = '#4f84b2'; for (const u of V.U) { if (b !== 'Tümü' && u.kt !== b) continue; cx.fill(u.path); cx.stroke(u.path); } /* bölge seçilince yalnız o bölge çizilir */
+    for (const [oy, al] of [[5, .16], [3, .22]]) { cx.save(); cx.translate(0, -oy / g.s); cx.fillStyle = 'rgba(0,0,0,' + al + ')'; for (const u of V.U) { if (!bolgede(u, b)) continue; cx.fill(u.path); } cx.restore(); } /* 8 Aralık 2026: gölge (bulanıklık yok, telefonda hızlı) */
+    cx.strokeStyle = 'rgba(205,228,250,.55)'; cx.fillStyle = '#4f84b2'; for (const u of V.U) { if (!bolgede(u, b)) continue; cx.fill(u.path); cx.stroke(u.path); } /* bölge seçilince yalnız o bölge çizilir */
     const h = hedef(), r = S.sonuc;
     if (S.mod === 'tahmin' && h) boya(h, '#ffcc33');
     if (S.mod === 'bul' && r) { if (r.hedef) boya(r.hedef, '#ffcc33'); boya(r.goster, r.ok ? '#2ecc71' : '#ff6b5b'); }
@@ -94,7 +95,7 @@
   }
   const harita = () => { if (!raf) raf = requestAnimationFrame(haritaCiz); };
   function vur(px, py) {
-    const g = gorus(), lon = (px - g.ox) / g.s, lat = (g.oy - py) / g.s, b = BOLGE[S.bolge], L = V.U.filter(u => b === 'Tümü' || u.kt === b).sort((a, c) => a.a - c.a);
+    const g = gorus(), lon = (px - g.ox) / g.s, lat = (g.oy - py) / g.s, b = BOLGE[S.bolge], L = V.U.filter(u => bolgede(u, b)).sort((a, c) => a.a - c.a);
     for (const u of L) for (let i = 0; i < u.polys.length; i++) { const q = u.bb[i]; if (lon < q[0] || lon > q[2] || lat < q[1] || lat > q[3]) continue; if (icinde(u.polys[i], lon, lat)) return u; }
     let en = null, ed = 30; for (const u of L) { const d = Math.hypot(u.mx - lon, u.my - lat) * g.s; if (d < ed) { ed = d; en = u; } } return en;
   }

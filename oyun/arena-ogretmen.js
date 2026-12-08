@@ -77,7 +77,7 @@
   }
   async function dunyaAc() {
     clearInterval(izZ); izZ = 0;
-    if (!window.UmalDunya) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/dunya.js?v=202612081930'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Dünya Turu yüklenemedi; bağlantınızı kontrol edin.'); return; } }
+    if (!window.UmalDunya) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/dunya.js?v=202612082000'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Dünya Turu yüklenemedi; bağlantınızı kontrol edin.'); return; } }
     if (!kok.isConnected) return;
     window.UmalDunya.ac({ kok, geri: () => liste() });
   }
