@@ -80,7 +80,7 @@
     const g = gorus(); cx.setTransform(d, 0, 0, d, 0, 0); cx.fillStyle = '#0a2540'; cx.fillRect(0, 0, W, H);
     cx.save(); cx.translate(g.ox, g.oy); cx.scale(g.s, -g.s); cx.lineWidth = 1 / g.s; cx.strokeStyle = '#0a2540'; cx.lineJoin = 'round';
     const b = BOLGE[S.bolge], boya = (u, r) => { cx.fillStyle = r; cx.fill(u.path); cx.stroke(u.path); };
-    for (const u of V.U) { cx.fillStyle = (b === 'Tümü' || u.kt === b) ? '#3c6b93' : '#27445f'; cx.fill(u.path); cx.stroke(u.path); }
+    for (const u of V.U) { if (b !== 'Tümü' && u.kt !== b) continue; cx.fillStyle = '#3c6b93'; cx.fill(u.path); cx.stroke(u.path); } /* bölge seçilince yalnız o bölge çizilir */
     const h = hedef(), r = S.sonuc;
     if (S.mod === 'tahmin' && h) boya(h, '#ffcc33');
     if (S.mod === 'bul' && r) { if (r.hedef) boya(r.hedef, '#ffcc33'); boya(r.goster, r.ok ? '#2ecc71' : '#ff6b5b'); }
