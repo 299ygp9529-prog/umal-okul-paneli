@@ -1457,6 +1457,7 @@
     { id: 'gezi', ad: 'Gezi Otobüsleri', roller: ['bas', 'yonetici'], ciz: () => geziBolumu(), ust: 'gezikayit' },   // K-702: otobüs koltuk yerleşimi + biletler
     { id: 'telsiz', ad: 'Gezi Telsizi', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => telsizBolumu(), kosul: () => TZ.L.length > 0 || TZ.kurucu, get ust() { return ['bas', 'yonetici'].includes(D.rol) ? 'gezikayit' : undefined; } },   // K-808: gezi günü canlı yazılı grup (yalnız açıkken ve gezideyken)
     { id: 'atlasdas', ad: 'Atlasdaş', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => atlasdasBolumu() },   // 27 Kasım 2026: okulun ortak kitaplığı (atlasdas/atlasdas.js)
+    { id: 'dunya', ad: 'Dünya Turu', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => dunyaBolumu() },   // 8 Aralık 2026: harita oyunu (oyun/dunya.js)
     { id: 'arena', ad: 'Atlas Arena', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => arenaBolumu() },   // K-1098: canlı bilgi yarışması planla ve izle (oyun/arena-ogretmen.js)
     { id: 'ozelders', ad: 'Özel Ders', roller: ['bas'], ciz: ozelDersBolumu },   // K-591: okul dışı özel ders öğrencileri (yalnız baş yönetici)
     { id: 'calismaplan', ad: 'Çalışma planları', roller: ['bas', 'rehberlik'], ciz: calismaPlanlariBolumu, ust: 'rehberlik' },   // K-579
@@ -1481,6 +1482,7 @@
   const MENU_IK = {
     album: '<rect x="3.500" y="4.500" width="17" height="15" rx="2.500" fill="currentColor" fill-opacity=".18"/><circle cx="9" cy="10.500" r="2.200"/><path d="M5.500 18c.7-2.300 1.900-3.300 3.500-3.300s2.800 1 3.500 3.300"/><path d="M14.500 9.500h3.500M14.500 12.500h3.500M14.500 15.500h2"/>',
     atlasSor: '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" fill-opacity=".25"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    dunya: '<circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5z" fill="currentColor" fill-opacity=".18"/><path d="m15.500 8.500-2 5-5 2 2-5z"/>',   // 8 Aralık 2026: Dünya Turu
     arena: '<path d="M12 2.800 20 7.400v9.200l-8 4.600-8-4.600V7.400z" fill="currentColor" fill-opacity=".18"/><path d="M12 2.800 20 7.400v9.200l-8 4.600-8-4.600V7.400z"/><path d="m8.600 16 3.400-8 3.400 8M9.800 13.300h4.400"/>',   // K-1098
     atlasdas: '<path d="M3.500 5.500c2.800-1 5.700-.8 8.500 1 2.800-1.800 5.700-2 8.500-1V19c-2.800-1-5.700-.8-8.500 1-2.800-1.800-5.700-2-8.500-1Z" fill="currentColor" fill-opacity=".18"/><path d="M3.500 5.500c2.800-1 5.700-.8 8.500 1 2.800-1.800 5.700-2 8.500-1V19c-2.800-1-5.700-.8-8.500 1-2.800-1.800-5.700-2-8.500-1Z"/><path d="M12 6.500V20"/>',
     otahta: '<rect x="2.800" y="4" width="18.400" height="12.500" rx="2.200" fill="currentColor" fill-opacity=".18"/><rect x="2.800" y="4" width="18.400" height="12.500" rx="2.200"/><path d="M8.500 20.200h7M12 16.500v3.700"/><rect x="9.300" y="9.300" width="5.400" height="4.200" rx="1"/><path d="M10.300 9.300V8.200a1.700 1.700 0 0 1 3.400 0v1.100"/>',
@@ -1540,7 +1542,7 @@
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'konu']],
-    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
+    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena', 'dunya']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
   const menuSay = () => { try { return JSON.parse(localStorage.getItem(menuSayAnahtar()) || '{}') || {}; } catch (e) { return {}; } };
@@ -1576,7 +1578,7 @@
     const ALT = { rehberlik: ['rehberlik', 'randevu', 'yonlendirme', 'sorutakip', 'calismaplan'].filter(altVar) };
     const ALT_AD = { rehberlik: 'Formlar & Anketler' }, ALT_IK = { rehberlik: 'rehform' };
     const sayi = id => id === 'randevu' ? (MK.nr || 0) : id === 'yonlendirme' ? (MK.ny || 0) : id === 'rehberlik' && ALT.rehberlik.length > 1 ? Math.max(0, msayi(id) - (MK.nr || 0) - (MK.ny || 0)) : msayi(id);
-    const gruplar = MENU_GRUP.map(([g, rk, L]) => [g, rk, L.filter(id => izin.has(id) && !(D.rol === 'yonetici' && g === 'Öğretmen' && id !== 'dersyoklama' && id !== 'album' && id !== 'gb' && id !== 'obil' && id !== 'arena')).flatMap(id => ALT[id] && ALT[id].length > 1 ? ALT[id] : [id])]).filter(x => x[2].length);   // K-716s: idarede Öğretmen grubu yok
+    const gruplar = MENU_GRUP.map(([g, rk, L]) => [g, rk, L.filter(id => izin.has(id) && !(D.rol === 'yonetici' && g === 'Öğretmen' && id !== 'dersyoklama' && id !== 'album' && id !== 'gb' && id !== 'obil' && id !== 'arena' && id !== 'dunya')).flatMap(id => ALT[id] && ALT[id].length > 1 ? ALT[id] : [id])]).filter(x => x[2].length);   // K-716s: idarede Öğretmen grubu yok
     const kalan = [...izin].filter(id => id !== 'ozelders' && id !== 'dosyalar' && id !== 'cikti' && id !== 'pdfhavuz' && !MENU_GRUP.some(g => g[2].includes(id))); if (kalan.length) gruplar.push(['Diğer', '#9fb3cf', kalan]);
     { const t = menuSon(), z = id => t[id] || 0, gz = L => Math.max(0, ...L.map(z));   // K-716da: son kullanılan önce (sıralama kararlı: hiç açılmayanlar eski sırasında)
       gruplar.forEach(g => { g[2] = g[2].map((id, i) => [id, i]).sort((a, b) => z(b[0]) - z(a[0]) || a[1] - b[1]).map(x => x[0]); });
@@ -4720,6 +4722,12 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   // ------------------------------------------------------------------ K-591: Özel Ders (okul dışı öğrenciler; yalnız baş yönetici)
   // 27 Kasım 2026: Atlasdaş — öğretmenler de rafına kitap koyar, ödünç alır; uygunsuz kitabı kaldırır (öğrenci tarafıyla aynı ekran)
   // K-1098: Atlas Arena — öğretmen yarışma planlar, başlatır, canlı izler (kod yalnız açılınca yüklenir)
+  async function dunyaBolumu() {   // 8 Aralık 2026: Dünya Turu (puanlar yalnız bu cihazda)
+    D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
+    if (!window.UmalDunya) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/dunya.js?v=202612081500'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Dünya Turu yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
+    I.innerHTML = '<div id="dunyaKok"></div>';
+    window.UmalDunya.ac({ kok: $('#dunyaKok') });
+  }
   async function arenaBolumu() {
     D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
     if (!window.UmalArenaOgretmen) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/arena-ogretmen.js?v=202612070630'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlas Arena yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
