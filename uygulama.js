@@ -7272,7 +7272,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   }
   async function dersDosyalariBolumu() {   // K-716
     // K-1078: dd.js ve kişi adları arka planda yüklenirken iPhone'dan gelen dosyanın sorusu hemen çıkar (beklemeden)
-    const ddY = window.UmalDD ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dd/dd.js?v=202612081000'; sc.onload = ok; sc.onerror = () => red(new Error('Ders Dosyaları yüklenemedi')); document.head.appendChild(sc); });
+    const ddY = window.UmalDD ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dd/dd.js?v=202612081630'; sc.onload = ok; sc.onerror = () => red(new Error('Ders Dosyaları yüklenemedi')); document.head.appendChild(sc); });
     const kaY = kisiAdlariYukle(); ddY.catch(() => {}); kaY.catch(() => {});
     let gelen = null; try { gelen = JSON.parse(sessionStorage.getItem('atlasGelen') || 'null'); sessionStorage.removeItem('atlasGelen'); } catch (e) {}
     // K-716br: "Atlas'a gönder" kısayoluyla PDF geldiyse önce sor: okulda yazdır mı, Atlas Sınıf'ta paylaş mı
