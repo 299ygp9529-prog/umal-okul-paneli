@@ -7420,14 +7420,14 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   const nobetCins = (cins, a) => (cins && (cins[a] === 'K' || cins[a] === 'E')) ? cins[a] : nobetCinsTahmin(a);
   // 27 Kasım 2026: gunlerDe === 2 → her öğretmen haftada en az dersi olan güne (Ortaöğretim Kurumları Yönetmeliği: nöbet, dersin az olduğu gün dikkate alınarak verilir).
   // dersSay0: öğretmen (küçük harf) → [Pzt..Cum ders saati sayısı]. Gün kapasiteleri çizelgedekiyle aynı kalır; kapasite dolarsa bir sonraki en az dersli gün.
-  function nobetDagit(Y, gunlerDe, dersGun0, cins0, tohum, karma = true, dersSay0 = {}) {
+  function nobetDagit(Y, gunlerDe, dersGun0, cins0, tohum, karma = true, dersSay0 = {}, haric = null) {   // K-1112: haric — muaf öğretmenler (küçük harf adlar) dağıtıma girmez
     const cins = new Proxy({}, { get: (_, a) => nobetCins(cins0, a) });
     const dersGun = new Proxy({}, { get: (_, a) => dersGun0[nobetAdK(a)] });
     let s = (tohum >>> 0) || 1; const R = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e9) / 1e9; };
     const karis = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const kap = Y.map(L => NOBET_DONGU.map(y => L[y].length)), eski = new Set();
     Y.forEach(L => NOBET_DONGU.forEach(y => { for (let i = 0; i < L[y].length; i++) for (let j = i + 1; j < L[y].length; j++) eski.add([L[y][i], L[y][j]].sort().join('|')); }));
-    const simdiki = {}; Y.forEach((L, g) => NOBET_DONGU.forEach(y => L[y].forEach(a => { simdiki[a] = g; })));
+    const simdiki = {}; Y.forEach((L, g) => NOBET_DONGU.forEach(y => L[y].forEach(a => { if (haric && haric.has(nobetAdK(a))) return; simdiki[a] = g; })));
     let enIyi = null, enPuan = Infinity, gun2 = null;
     for (let d = 0; d < 400; d++) {
       // 1) günler
@@ -7547,7 +7547,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   }
   async function nobet() {
     await programYukle();
-    const { data: ay } = await sb.from('umal_ayarlar').select('anahtar,deger').in('anahtar', ['nobet', 'nobet_cinsiyet']);
+    const { data: ay } = await sb.from('umal_ayarlar').select('anahtar,deger').in('anahtar', ['nobet', 'nobet_cinsiyet', 'nobet_muaf']);
     const ayar = k => { const r = (ay || []).find(x => x.anahtar === k); try { return r && r.deger ? JSON.parse(r.deger) : null; } catch (e) { return null; } };
     const N = ayar('nobet') || {}, R = nobetResmi(N), simdi = new Date(), cins = ayar('nobet_cinsiyet') || {};
     nobetKayitliAl(N);
@@ -7557,6 +7557,37 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const dersSay = {}; { const S = {}; for (const h of Object.values((D.program || {}).siniflar || {})) for (const [k, c] of Object.entries(h)) { const g = +k.split('-')[0]; if (g > 4) continue; for (const o of c.ogretmen || []) { const a = nobetAdK(o); (S[a] = S[a] || new Set()).add(k); } }
       for (const [a, K] of Object.entries(S)) { const d = [0, 0, 0, 0, 0]; K.forEach(k => { d[+k.split('-')[0]]++; }); dersSay[a] = d; } }   // 27 Kasım 2026: öğretmen → günlük ders saati
     let taslak = null, secAd = null, tohum = 0, dagitMod = null, karma = true;   // taslak: düzenlenen çizelge (kaydedilene kadar yalnız ekranda)
+    // K-1112: nöbetten muaf öğretmenler (umal_ayarlar 'nobet_muaf', ad listesi) — hiçbir dağıtıma katılmaz; çizelge kendiliğinden değişmez
+    let muaf = ayar('nobet_muaf'); if (!Array.isArray(muaf)) muaf = [];
+    const muafSet = () => new Set(muaf.map(nobetAdK));
+    const muafKaydet = async () => { const { error } = await israrla(() => sb.from('umal_ayarlar').upsert({ anahtar: 'nobet_muaf', deger: JSON.stringify(muaf) }, { onConflict: 'anahtar' })); if (error) uyar('Kaydedilemedi: ' + hataYaz(error)); };
+    // K-1112: "o gün KD.min–KD.max saat dersi olan güne ver". Uygun günü olmayan öğretmen dağıtılmaz, bekleyen listesine düşer (elle yerleştirilir);
+    // ders programında bulunamayan öğretmen kendi gününde kalır; gün dolduğu için aralık dışı güne düşen taslakta listelenir.
+    const KD = { min: 2, max: 4 }; let bekleyen = [], kdDis = [], kdBilinmeyen = 0;
+    const kdDagit = () => { const H = muafSet(), dg = {}; bekleyen = []; kdBilinmeyen = 0;
+      const Y0 = nobetDonemGunler(ayIdx), adlar = [...new Set(Y0.flatMap(L => NOBET_DONGU.flatMap(y => L[y])))];
+      for (const a of adlar) { const k = nobetAdK(a); if (H.has(k)) continue; const d = dersSay[k]; if (!d || !d.some(x => x > 0)) { kdBilinmeyen++; continue; }
+        const G = [0, 1, 2, 3, 4].filter(g => d[g] >= KD.min && d[g] <= KD.max); if (G.length) dg[k] = new Set(G); else { bekleyen.push(a); H.add(k); } }
+      // günler: en çok öğretmeni uygun gününe koyan eşleştirme (dolu günde oturanı kendi başka uygun gününe kaydırarak); yerler ve kadın-erkek dengesi nobetDagit ile
+      let t_ = (tohum >>> 0) || 1; const R_ = () => { t_ ^= t_ << 13; t_ ^= t_ >>> 17; t_ ^= t_ << 5; return (t_ >>> 0) / 4294967296; };
+      const kap = Y0.map(L => NOBET_DONGU.reduce((t, y) => t + L[y].length, 0)), sahip = Y0.map(() => []), eskiGun = {};
+      Y0.forEach((L, g) => NOBET_DONGU.forEach(y => L[y].forEach(a => { eskiGun[a] = g; })));
+      for (const a of adlar) { const k = nobetAdK(a); if (!H.has(k) && !dg[k]) sahip[eskiGun[a]].push(a); }   // programda olmayan: kendi gününde
+      const dene = (a, gor) => { for (const g of [...dg[nobetAdK(a)]].sort(() => R_() - .5)) { if (gor.has(g)) continue; gor.add(g);
+          if (sahip[g].length < kap[g]) { sahip[g].push(a); return true; }
+          for (const b of sahip[g]) { if (!dg[nobetAdK(b)]) continue; const i = sahip[g].indexOf(b); sahip[g].splice(i, 1); if (dene(b, gor)) { sahip[g].push(a); return true; } sahip[g].splice(i, 0, b); } }
+        return false; };
+      const sira = adlar.filter(a => dg[nobetAdK(a)]).sort(() => R_() - .5).sort((x, y) => dg[nobetAdK(x)].size - dg[nobetAdK(y)].size), tasan = [];
+      for (const a of sira) if (!dene(a, new Set())) tasan.push(a);
+      if (karma) for (let tur = 0, iyi = true; iyi && tur < 200; tur++) { iyi = false;   // her güne mümkün olduğunca eşit kadın-erkek: iki gün arasında uygun günlü bir K ile bir E takas edilir
+        const fazlaK = g => sahip[g].filter(a => nobetCins(cins, a) === 'K').length * 2 - sahip[g].length;
+        for (let g1 = 0; g1 < 5 && !iyi; g1++) for (let g2 = 0; g2 < 5 && !iyi; g2++) { if (g1 === g2 || fazlaK(g1) <= 0 || fazlaK(g2) >= 0) continue;
+          const a = sahip[g1].find(a => nobetCins(cins, a) === 'K' && dg[nobetAdK(a)] && dg[nobetAdK(a)].has(g2)), b = a && sahip[g2].find(b => nobetCins(cins, b) !== 'K' && dg[nobetAdK(b)] && dg[nobetAdK(b)].has(g1));
+          if (a && b) { sahip[g1][sahip[g1].indexOf(a)] = b; sahip[g2][sahip[g2].indexOf(b)] = a; iyi = true; } } }
+      for (const a of tasan) { const g = [0, 1, 2, 3, 4].filter(g => sahip[g].length < kap[g]).sort((x, y) => (kap[y] - sahip[y].length) - (kap[x] - sahip[x].length))[0]; sahip[g != null ? g : eskiGun[a]].push(a); }
+      const Y1 = Y0.map((L, g) => { const O = Object.fromEntries(NOBET_DONGU.map(y => [y, []])), T = sahip[g].slice(); for (let n = 0; T.length && NOBET_DONGU.some(y => L[y].length > n); n++) NOBET_DONGU.forEach(y => { if (L[y].length > n && T.length) O[y].push(T.shift()); }); O['Bahçe'].push(...T); O.my = L.my || ''; return O; });
+      taslak = nobetDagit(Y1, false, dg, cins, tohum, karma, dersSay, H);
+      kdDis = []; taslak.forEach((L, g) => NOBET_DONGU.forEach(y => L[y].forEach(a => { const S = dg[nobetAdK(a)]; if (S && !S.has(g)) kdDis.push(a + ' (' + NOBET_GUN[g] + ')'); }))); };
     const kopya = Y => Y.map(L => Object.fromEntries(Object.entries(L).map(([k, v]) => [k, Array.isArray(v) ? v.slice() : v])));
     const ayBas = n => n === 0 ? R.baslangic : (() => { const d = new Date(bas.getFullYear(), bas.getMonth() + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; })();
     const kaydet = async donemler => {
@@ -7587,7 +7618,14 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         T.sort((x, y) => x.a.localeCompare(y.a, tr));
         const aylar = [0, 1, 2, 3, 4].map(k => nobetDonemGunler(ayIdx + k));
         const yerOf = (t, n) => { for (const L of aylar[n - ayIdx]) { const y = NOBET_DONGU.find(y => L[y].includes(t.a)); if (y) return y; } return '—'; };
-        ic = `<div class="nb-liste"><div class="nb-lb"><span>Öğretmen</span><span>Gün</span>${[0, 1, 2, 3, 4].map(k => `<span>${esc(ayAd(ayIdx + k).split(' ')[0])}</span>`).join('')}</div>
+        const muafKart = (() => { if (!yonetir) return ''; const H = muafSet(), simdiY = nobetDonemGunler(ayIdx), nerede = [];
+          simdiY.forEach((L, g) => NOBET_DONGU.forEach(y => L[y].forEach(a => { if (H.has(nobetAdK(a))) nerede.push(`${esc(kisa(a))} şu anki çizelgede ${NOBET_GUN[g]} · ${esc(y)}`); })));
+          const oner = [...new Set([...T.map(t => t.a), ...Object.values((D.program || {}).siniflar || {}).flatMap(h => Object.values(h).flatMap(c => (c && c.ogretmen) || []))])].filter(a => !H.has(nobetAdK(a))).sort((x, y) => x.localeCompare(y, tr));
+          return `<div class="kart nb-muaf"><b style="font-size:15px">Nöbetten muaf öğretmenler</b><div class="soluk kucuk">Buradaki öğretmenler nöbet dağıtımına hiç katılmaz (yaş, sağlık, görev vb.). Yazmaya başlayınca öğretmen listesinden önerir.</div>
+            <div class="nb-muaf-l">${muaf.length ? muaf.map(a => `<span>${esc(kisa(a))}<button data-muafsil="${esc(a)}" title="Muaflıktan çıkar">✕</button></span>`).join('') : '<span class="soluk kucuk" style="border:0;padding:0">Henüz muaf öğretmen yok.</span>'}</div>
+            <div class="nb-muaf-g"><input id="nbMuafAd" list="nbMuafL" placeholder="Öğretmen adı yazın…" autocomplete="off" data-bicim="yok"><datalist id="nbMuafL">${oner.map(a => `<option value="${esc(a)}">`).join('')}</datalist><button class="birincil" id="nbMuafEkle">Ekle</button></div>
+            ${nerede.length ? `<div class="kucuk turuncu" style="margin-top:10px">⚠︎ ${nerede.join(' · ')}. Yeniden dağıtınca çizelgeden çıkar.</div>` : ''}</div>`; })();
+        ic = muafKart + `<div class="nb-liste"><div class="nb-lb"><span>Öğretmen</span><span>Gün</span>${[0, 1, 2, 3, 4].map(k => `<span>${esc(ayAd(ayIdx + k).split(' ')[0])}</span>`).join('')}</div>
           ${T.map(t => `<div class="nb-ls"><b>${yonetir ? `<button class="nb-cins ${nobetCins(cins, t.a) === 'K' ? 'k' : 'e'}" data-cins="${esc(t.a)}" title="Cinsiyet (değiştirmek için dokunun)">${nobetCins(cins, t.a) === 'K' ? 'K' : 'E'}</button>` : ''}${esc(kisa(t.a))}</b><span>${NOBET_GUN[t.g]}</span>${[0, 1, 2, 3, 4].map(k => `<span class="${k ? '' : 'nb-simdi'}">${esc(yerOf(t, ayIdx + k))}</span>`).join('')}</div>`).join('')}</div>`;
       }
       $('#nbIc').innerHTML = `<div class="kart"><div class="nb-ust"><div class="cipler"><button class="cip ${sekme === 'cizelge' ? 'secili' : ''}" data-sk="cizelge">Çizelge</button><button class="cip ${sekme === 'ogretmen' ? 'secili' : ''}" data-sk="ogretmen">Öğretmenler</button></div>
@@ -7597,6 +7635,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         <div class="kucuk" style="margin:6px 0 10px"><b class="turuncu">${esc(ayAd(ayIdx))}</b> · ${taslak ? '<span class="turuncu">Taslak (kaydedilmedi).</span> Bir öğretmene, sonra yer değiştireceği öğretmene ya da taşınacağı kutuya dokunun. Kaydedince bu aydan itibaren geçerli olur; sonraki aylar buna göre döner.' : esc(degisim) + (NOBET_KAYITLI.length ? ' · <span class="turuncu">panelden düzenlendi</span>' : '')}</div>${ic}</div>`;
       if (sekme === 'cizelge' && yonetir && Object.keys(dersSay).length) {   // 27 Kasım 2026: kaç öğretmen en az dersi olan gününde
         const u = nobetUygunluk(Y, dersSay), k = $('#nbIc .kart'); if (k && u.top) k.insertAdjacentHTML('beforeend', `<div class="kucuk" style="margin-top:8px">Ders programına göre <b class="${u.n === u.top ? 'yesil' : 'turuncu'}">${u.n} / ${u.top}</b> öğretmen haftada en az dersi olan gününde nöbetçi.${u.n < u.top && !taslak ? ' Hepsini uygun güne almak için <b>Ders programına göre dağıt</b>\'a basın.' : ''}<br><span class="soluk">Kullanılan ders programı: ${esc((D.program && D.program.kaynak) || 'Atlas ders programı')} · ${Object.keys(dersSay).length} öğretmen</span></div>`); }
+      if (sekme === 'cizelge' && taslak && dagitMod === 3) { const k = $('#nbIc .kart'); if (k) k.insertAdjacentHTML('beforeend', `<div class="kart nb-kd">
+        <b>O gün ${KD.min}–${KD.max} saat dersi olan güne dağıtıldı.</b>${muaf.length ? ` <span class="soluk">Muaf ${muaf.length} öğretmen dağıtıma katılmadı.</span>` : ''}${kdBilinmeyen ? ` <span class="soluk">Ders programında bulunamayan ${kdBilinmeyen} öğretmen kendi gününde kaldı.</span>` : ''}
+        ${bekleyen.length ? `<div class="kucuk turuncu" style="margin-top:8px">Hiçbir günü ${KD.min}–${KD.max} saat olmayan, çizelgeye konmayan öğretmenler (${bekleyen.length}) — birine, sonra bir kutuya dokunarak yerleştirin:</div><div class="nb-bek">${bekleyen.map(a => `<button class="nb-ad ${secAd === a ? 'secili' : ''}" data-nbad="${esc(a)}">${esc(kisa(a))}</button>`).join('')}</div>` : '<div class="kucuk yesil" style="margin-top:6px">Herkesin uygun bir günü var.</div>'}
+        ${kdDis.length ? `<div class="kucuk turuncu" style="margin-top:8px">Uygun günü dolu olduğu için aralık dışı bir güne düşenler: ${kdDis.map(esc).join(', ')}. Yeniden karıştırın ya da elle düzeltin.</div>` : ''}</div>`); }
     };
     $('#icerik').innerHTML = `<div class="ust"><h1>Nöbet</h1><span class="soluk kucuk" style="align-self:center">Resmî çizelge · gün sabit · yer her ay bir üst kata</span></div><div id="nbIc"></div>`;
     $('#nbIc').onclick = async ev => {
@@ -7610,8 +7652,11 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         return; }
       if (t.id === 'nbYazdir') { nobetYazdir(ayIdx, ayAd(ayIdx)); return; }
       if (!yonetir) return;
+      if (t.id === 'nbMuafEkle') { const g = $('#nbMuafAd'), v = String(g.value || '').replace(/\s+/g, ' ').trim(); if (!v) { g.focus(); return; }   // K-1112
+        if (!muaf.some(a => nobetAdK(a) === nobetAdK(v))) { muaf.push(v); ciz(); await muafKaydet(); } else { g.value = ''; } return; }
+      if (d('muafsil')) { const a = d('muafsil').dataset.muafsil; muaf = muaf.filter(x => x !== a); ciz(); await muafKaydet(); return; }
       if (t.id === 'nbDuzenle') { taslak = kopya(nobetDonemGunler(ayIdx)); secAd = null; dagitMod = null; ciz(); return; }
-      if (t.id === 'nbVazgec') { taslak = null; secAd = null; dagitMod = null; ciz(); return; }
+      if (t.id === 'nbVazgec') { taslak = null; secAd = null; dagitMod = null; bekleyen = []; ciz(); return; }
       if (t.id === 'nbDagit') {
         pencereAc(`<h2 style="margin-top:0">Nöbeti baştan dağıt · ${esc(ayAd(ayIdx))}</h2>
           <div class="soluk" style="margin-bottom:12px">Sonuç önce taslak olarak gelir; beğenmezseniz yeniden karıştırır ya da elle düzeltirsiniz. Kaydetmeden hiçbir şey değişmez.</div>
@@ -7619,10 +7664,17 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
             <label class="ac" style="margin:0 0 4px"><input type="checkbox" id="nbKarma" ${karma ? 'checked' : ''}><span class="tik ${karma ? '' : 'k'}"></span><b>Her yerde bir kadın bir erkek</b> <small class="soluk">(cinsiyetler Öğretmenler sekmesinde)</small></label>
             <button class="birincil" id="nbD0">Yalnız yerleri ve nöbet arkadaşlarını karıştır<br><small style="font-weight:400">Herkes kendi nöbet gününde kalır</small></button>
             <button class="ikincil" id="nbD1">Günleri de yeniden dağıt<br><small style="font-weight:400">Öğretmen yalnız dersi olan günlere verilir</small></button>
-            <button class="ikincil" id="nbD2" style="border-color:var(--neon)">Her öğretmeni en az dersi olan güne ver<br><small style="font-weight:400">Ders programından; gün dolarsa bir sonraki en az dersli gün (yönetmelik: nöbet, dersin az olduğu gün dikkate alınarak verilir)</small></button></div>`);
+            <button class="ikincil" id="nbD2" style="border-color:var(--neon)">Her öğretmeni en az dersi olan güne ver<br><small style="font-weight:400">Ders programından; gün dolarsa bir sonraki en az dersli gün (yönetmelik: nöbet, dersin az olduğu gün dikkate alınarak verilir)</small></button>
+            <div class="kart nb-kd" style="margin:6px 0 0"><b>Seçtiğim ders saatindeki güne ver</b><div class="soluk kucuk">Öğretmene, o gün kaç saat dersi olduğuna bakılarak bu aralıktaki bir günde nöbet verilir. Hiçbir günü bu aralıkta olmayan öğretmen dağıtılmaz; taslağın altında listelenir, elle yerleştirirsiniz.</div>
+              <div class="nb-kd-s"><label>En az<select id="nbKdMin">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option ${n === KD.min ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>En çok<select id="nbKdMax">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option ${n === KD.max ? 'selected' : ''}>${n}</option>`).join('')}</select></label><span class="soluk kucuk">saat dersi olan gün</span></div>
+              <button class="birincil" id="nbD3" style="margin-top:8px">Bu kurala göre dağıt</button></div>
+            ${muaf.length ? `<div class="kucuk" style="color:#ffd23a">Muaf öğretmenler (${muaf.length}) hiçbir dağıtıma katılmaz.</div>` : ''}</div>`);
         $('#nbKarma').onchange = e => { karma = e.target.checked; e.target.nextElementSibling.classList.toggle('k', !karma); };
-        const baslat = m => { $('#pencere').classList.add('gizli'); if (m === 2 && !Object.keys(dersSay).length) { uyar('Ders programı bulunamadı. Önce ders programını yükleyin.'); return; } dagitMod = m; tohum = (Date.now() % 100000) + 1; taslak = nobetDagit(nobetDonemGunler(ayIdx), m === 2 ? 2 : !!m, dersGun, cins, tohum, karma, dersSay); secAd = null; ciz(); };
-        $('#nbD0').onclick = () => baslat(0); $('#nbD1').onclick = () => baslat(1); $('#nbD2').onclick = () => baslat(2); return; }
+        const baslat = m => { $('#pencere').classList.add('gizli'); if (m === 2 && !Object.keys(dersSay).length) { uyar('Ders programı bulunamadı. Önce ders programını yükleyin.'); return; } dagitMod = m; tohum = (Date.now() % 100000) + 1; taslak = nobetDagit(nobetDonemGunler(ayIdx), m === 2 ? 2 : !!m, dersGun, cins, tohum, karma, dersSay, muafSet()); secAd = null; ciz(); };
+        $('#nbD0').onclick = () => baslat(0); $('#nbD1').onclick = () => baslat(1); $('#nbD2').onclick = () => baslat(2);
+        $('#nbD3').onclick = () => { const a = +$('#nbKdMin').value, b = +$('#nbKdMax').value; if (a > b) { uyar('"En az" saat "en çok"tan büyük olamaz.'); return; }   // K-1112
+          if (!Object.keys(dersSay).length) { $('#pencere').classList.add('gizli'); uyar('Ders programı bulunamadı. Önce ders programını yükleyin.'); return; }
+          $('#pencere').classList.add('gizli'); KD.min = a; KD.max = b; dagitMod = 3; tohum = (Date.now() % 100000) + 1; kdDagit(); secAd = null; ciz(); }; return; }
       if (t.id === 'nbIce') {   // 30 Kasım 2026: dışarıdan çizelge → taslak (Kaydet'e basılmadan hiçbir şey değişmez)
         const bilinen = new Set(); [ayIdx - 1, ayIdx, ayIdx + 1].filter(n => n >= 0).forEach(n => nobetDonemGunler(n).forEach(L => { NOBET_DONGU.forEach(y => L[y].forEach(a => bilinen.add(a))); if (L.my) bilinen.add(L.my); }));
         for (const h of Object.values((D.program || {}).siniflar || {})) for (const c of Object.values(h)) for (const o of (c && c.ogretmen) || []) bilinen.add(o);
@@ -7652,9 +7704,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       if (t.id === 'nbDPEkle') { window.UMAL_DP_ICE = true; ac('dersprog'); return; }   // Ders Programı Hazırla › Taslak ve yayın › Dışarıdan program yükle
       if (t.id === 'nbDP') {   // 27 Kasım 2026: tek dokunuşla ders programına göre (her öğretmen en az dersi olan güne)
         if (!Object.keys(dersSay).length) { uyar('Atlas\'ta ders programı bulunamadı. Ders programını gönderin, yükleyelim.'); return; }
-        dagitMod = 2; tohum = (Date.now() % 100000) + 1; taslak = nobetDagit(nobetDonemGunler(ayIdx), 2, dersGun, cins, tohum, karma, dersSay); secAd = null; ciz(); return; }
-      if (t.id === 'nbKaris' && dagitMod !== null) { tohum += 7919; taslak = nobetDagit(nobetDonemGunler(ayIdx), dagitMod === 2 ? 2 : !!dagitMod, dersGun, cins, tohum, karma, dersSay); secAd = null; ciz(); return; }
+        dagitMod = 2; tohum = (Date.now() % 100000) + 1; taslak = nobetDagit(nobetDonemGunler(ayIdx), 2, dersGun, cins, tohum, karma, dersSay, muafSet()); secAd = null; ciz(); return; }
+      if (t.id === 'nbKaris' && dagitMod !== null) { tohum += 7919; if (dagitMod === 3) kdDagit(); else taslak = nobetDagit(nobetDonemGunler(ayIdx), dagitMod === 2 ? 2 : !!dagitMod, dersGun, cins, tohum, karma, dersSay, muafSet()); secAd = null; ciz(); return; }
       if (t.id === 'nbKaydet' && taslak) {
+        if (bekleyen.length && !await onayla(`${bekleyen.length} öğretmen çizelgeye yerleştirilmedi (${bekleyen.map(kisa).join(', ')}). Böyle kaydedilirse nöbet almazlar. Devam edilsin mi?`)) return;   // K-1112
         if (!await onayla(`${ayAd(ayIdx)} ayından itibaren nöbet çizelgesi bu hâliyle geçerli olacak. Kaydedilsin mi?`)) return;
         const b = ayBas(ayIdx), once = NOBET_KAYITLI.filter(x => x.baslangic < b && ayKod(new Date(x.baslangic + 'T12:00:00')) < ayKod(new Date(b + 'T12:00:00')));
         if (await kaydet([...once, { baslangic: b, gunler: taslak }])) { taslak = null; secAd = null; dagitMod = null; ciz(); }
@@ -7665,9 +7718,12 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         const bul = a => { for (let g = 0; g < 5; g++) for (const y of NOBET_DONGU) { const i = taslak[g][y].indexOf(a); if (i >= 0) return [g, y, i]; } return null; };
         if (ad) { const a = ad.dataset.nbad;
           if (!secAd) secAd = a; else if (secAd === a) secAd = null;
-          else { const x = bul(secAd), z = bul(a); if (x && z) { taslak[x[0]][x[1]][x[2]] = a; taslak[z[0]][z[1]][z[2]] = secAd; } secAd = null; }
+          else { const x = bul(secAd), z = bul(a); if (x && z) { taslak[x[0]][x[1]][x[2]] = a; taslak[z[0]][z[1]][z[2]] = secAd; }
+            else if (z && !x && bekleyen.includes(secAd)) { taslak[z[0]][z[1]][z[2]] = secAd; bekleyen = bekleyen.map(b => b === secAd ? a : b); }   // K-1112: listedeki öğretmen kutudakiyle yer değiştirir
+            else if (x && !z && bekleyen.includes(a)) { taslak[x[0]][x[1]][x[2]] = a; bekleyen = bekleyen.map(b => b === a ? secAd : b); }
+            secAd = null; }
           ciz(); return; }
-        if (hc && secAd) { const [g, y] = hc.dataset.hucre.split('|'), x = bul(secAd); if (x && !(x[0] === +g && x[1] === y)) { taslak[x[0]][x[1]].splice(x[2], 1); taslak[+g][y].push(secAd); } secAd = null; ciz(); }
+        if (hc && secAd) { const [g, y] = hc.dataset.hucre.split('|'), x = bul(secAd); if (x && !(x[0] === +g && x[1] === y)) { taslak[x[0]][x[1]].splice(x[2], 1); taslak[+g][y].push(secAd); } else if (!x && bekleyen.includes(secAd)) { taslak[+g][y].push(secAd); bekleyen = bekleyen.filter(a => a !== secAd); } secAd = null; ciz(); }
       }
     };
     ciz();
