@@ -71,6 +71,15 @@
       <span style="flex:1;min-width:0"><b style="font-size:16px;font-weight:800;display:block">Bilgi yarışması</b><small style="color:#cfe0f5;font-size:13px;font-weight:600">Tek başınıza oynayın ya da bir öğretmen arkadaşınıza meydan okuyun</small></span>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfe0f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>`);
     kok.querySelector('[data-bilgioyun]').onclick = bilgiAc;
+    // 8 Aralık 2026: Dünya Turu (oyun/dunya.js)
+    kok.querySelector('[data-bilgioyun]').insertAdjacentHTML('afterend', `<button data-dunyaoyun style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;cursor:pointer;color:#fff;font:inherit;text-align:left;width:100%;margin:0 0 14px;border:1px solid #ffcc3388;background:linear-gradient(120deg,#ffcc3322,#22e8ff1a)"><i style="width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,#ffcc33,#e8710a);box-shadow:inset 0 2px 0 #ffffff55,0 6px 16px #0006"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="#fff" fill-opacity=".35"/></svg></i><span style="flex:1;min-width:0"><b style="font-size:16px;font-weight:800;display:block">Dünya Turu</b><small style="color:#cfe0f5;font-size:13px;font-weight:600">Haritada ülkeleri bul, bayrağını ve simgesini öğren</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfe0f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>`);
+    kok.querySelector('[data-dunyaoyun]').onclick = dunyaAc;
+  }
+  async function dunyaAc() {
+    clearInterval(izZ); izZ = 0;
+    if (!window.UmalDunya) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/dunya.js?v=202612081800'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Dünya Turu yüklenemedi; bağlantınızı kontrol edin.'); return; } }
+    if (!kok.isConnected) return;
+    window.UmalDunya.ac({ kok, geri: () => liste() });
   }
   async function bilgiAc() {
     clearInterval(izZ); izZ = 0;
@@ -162,6 +171,6 @@
   }
 
   function ac(c) { C = c; kok = c.kok; stil(); F = null; liste(); }
-  function kapat() { clearInterval(izZ); izZ = 0; if (window.UmalBilgiOyun) window.UmalBilgiOyun.kapat(); }
+  function kapat() { clearInterval(izZ); izZ = 0; if (window.UmalDunya) window.UmalDunya.kapat(); if (window.UmalBilgiOyun) window.UmalBilgiOyun.kapat(); }
   window.UmalArenaOgretmen = { ac, kapat };
 })();

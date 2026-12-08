@@ -136,7 +136,7 @@
     if (!K.kok) return; const k = kayit.oku();
     if (S.ek === 'menu') {
       const en = k.en || {}; const enler = Object.entries(en).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, p]) => { const [m, b, n] = a.split('|'); return `<div><span>${esc(MODLAR[m][0])} · ${esc(b)} · ${n} soru</span><b>${p}</b></div>`; }).join('');
-      K.kok.innerHTML = `<div class="dt"><div class="dt-bas">${PUSULA}<h2>Dünya Turu</h2><p>Haritada ülkeleri bul, bayrağını ve simgesini öğren</p></div>`
+      K.kok.innerHTML = `<div class="dt">${K.geri ? '<button class="dt-b kucuk" data-a="geri" style="margin-bottom:6px">‹ Arena</button>' : ''}<div class="dt-bas">${PUSULA}<h2>Dünya Turu</h2><p>Haritada ülkeleri bul, bayrağını ve simgesini öğren</p></div>`
         + Object.entries(MODLAR).map(([m, [ad, ac, r]]) => `<button class="dt-mod" style="--r:${r}" data-a="basla" data-m="${m}"><i>${IKON[m]}</i><span><b>${ad}</b><small>${ac}</small></span><u>›</u></button>`).join('')
         + `<div class="dt-ayar">${[['Bölge', BOLGE[S.bolge], 'bolge'], ['Soru', S.adet, 'adet'], ['Zorluk', ZORLUK[S.zorluk], 'zorluk'], ['Ses', S.ses ? 'Açık' : 'Kapalı', 'ses']].map(([a, v, t]) => `<button data-a="ayar" data-t="${t}"><small>${a}</small><b>${v} ›</b></button>`).join('')}</div>`
         + `<div class="dt-en"><h4>En iyi puanlarım</h4>${enler || '<small>Henüz tur oynanmadı.</small>'}<small>Puanlar yalnız bu telefonda saklanır. Bir tur: 3 hak, her doğru 10 puan.</small></div></div>`;
@@ -164,17 +164,17 @@
   function stil() { if (document.getElementById('dtStil')) return; const s = document.createElement('style'); s.id = 'dtStil'; s.textContent = CSS; document.head.appendChild(s); }
   function tik(e) {
     const b = e.target.closest('[data-a]'); if (!b || !K.kok.contains(b)) return; const a = b.dataset.a;
-    if (a === 'basla') basla(b.dataset.m); else if (a === 'menu') { S.ek = 'menu'; ciz(); }
+    if (a === 'geri') { const g = K.geri; window.UmalDunya.kapat(); g && g(); return; } if (a === 'basla') basla(b.dataset.m); else if (a === 'menu') { S.ek = 'menu'; ciz(); }
     else if (a === 'ayar') { const t = b.dataset.t; if (t === 'bolge') S.bolge = (S.bolge + 1) % BOLGE.length; else if (t === 'adet') S.adet = { 5: 10, 10: 15, 15: 20, 20: 5 }[S.adet]; else if (t === 'zorluk') S.zorluk = (S.zorluk + 1) % 3; else S.ses = !S.ses; ayarKaydet(); ciz(); }
     else if (a === 'sec') cevapla(S.secenek[+b.dataset.i]); else if (a === 'sonraki') sonraki();
     else if (a === 'z') { const k = +b.dataset.k; if (!k) { S.zm = 1; S.zc = null; harita(); } else { const g = gorus(); yakin(k, g.w / 2, g.h / 2); } }
   }
   window.UmalDunya = {
     async ac(o) {
-      K.kok = o.kok; stil(); K.kok.innerHTML = '<div class="dt"><div class="dt-alt">Yükleniyor…</div></div>';
+      K.kok = o.kok; K.geri = o.geri || null; stil(); K.kok.innerHTML = '<div class="dt"><div class="dt-alt">Yükleniyor…</div></div>';
       try { await yukle(); } catch (e) { K.kok.innerHTML = '<div class="kart">Dünya Turu yüklenemedi; bağlantınızı kontrol edin.</div>'; return; }
       S = yeniDurum(); K.kok.onclick = tik; ciz();
     },
-    kapat() { if (K.kok) { K.kok.onclick = null; K.kok.innerHTML = ''; } cv = cx = null; }
+    kapat() { if (K.kok) { K.kok.onclick = null; if (!K.sakla) K.kok.innerHTML = ''; } cv = cx = null; }
   };
 })();

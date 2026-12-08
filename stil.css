@@ -3413,7 +3413,7 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 
 /* 8 Aralık 2026: menü ikonları: renkli yumuşak kare zemin, açık tonlu çizgi simge (yalnız telefon; yazılar ve yerleşim aynı) */
 @media (max-width: 760px) {
-  .tm-gk[data-tb="kus"] { --g: #2fb5b5 !important; } .tm-gk[data-tb="arena"] { --g: #8b6cff !important; } .tm-gk[data-tb="dunya"] { --g: #ffcc33 !important; } .tm-gk[data-tb="atlasdas"] { --g: #e5b93c !important; }
+  .tm-gk[data-tb="kus"] { --g: #2fb5b5 !important; } .tm-gk[data-tb="arena"] { --g: #8b6cff !important; } .tm-gk[data-tb="atlasdas"] { --g: #e5b93c !important; }
   .tm-gk[data-tb="otahta"] { --g: #34b6bf !important; } .tm-gk[data-tb="obil"] { --g: #f06aa8 !important; } .tm-gk[data-tb="giriskod"] { --g: #4fcf8a !important; }
   .tm-gk[data-tb="notlar"] { --g: #5b8def !important; } .tm-gk[data-tb="gb"] { --g: #e5b93c !important; } .tm-gk[data-tb="album"] { --g: #5b8def !important; }
   .tm-gk[data-tb="testler"] { --g: #34b6bf !important; } .tm-gk[data-tb="dpistek"] { --g: #e5b93c !important; } .tm-gk[data-tb="sinavhaz"] { --g: #8b6cff !important; }
