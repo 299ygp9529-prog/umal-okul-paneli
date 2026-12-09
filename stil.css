@@ -3422,6 +3422,8 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 
 /* 9 Aralık 2026: Senaryo seçim haftası */
 .snk { margin: 0 24px 12px; display: grid; gap: 10px; } @media (max-width: 760px) { .snk { margin: 0 16px 10px; } }
+/* Senaryo kartı telefonda iç ekranda: Menü (Geri) düğmesinin altına insin, üst üste binmesin; içeriğin üst boşluğu aynı kalsın */
+@media (max-width: 760px) { body.icg:not(.icg-ic) .ic-geri-sat:not(.gizli) + .snk { margin-top: 62px; } body.icg:not(.icg-ic) .ic-geri-sat:not(.gizli) + .snk + main { padding-top: 16px !important; } }
 .snk-og { background: linear-gradient(135deg, #ff8a1e, #f05a0a); color: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: 0 6px 22px rgba(255,120,20,.3); }
 .snk-og.tamam { background: linear-gradient(135deg, #15803d, #166534); box-shadow: none; }
 .snk-bas b { font-size: 18px; display: block; } .snk-bas small { opacity: .92; display: block; margin: 3px 0 4px; }
