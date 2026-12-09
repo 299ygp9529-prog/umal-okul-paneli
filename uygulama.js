@@ -9184,7 +9184,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     const gunSonu = () => { const d = new Date(); d.setHours(23, 59, 0, 0); return Math.floor(d.getTime() / 1000); };
     // K-545: tahtanın sınıfı yalnız buradan değiştirilir (tahtada ilk seçimden sonra kilitli). Komut yalnız o cihaza gider; kapalıysa açılınca uygulanır.
     const SUBELER = { 9: 'ABCD', 10: 'ABCDEFGH', 11: 'ABCDEFGHI', 12: 'ABCDEFGHI' };
-    const sinifKomutu = s => { const v = String(((tahtalar[s] || {}).durum || {}).surum || ''), m = v.match(/ultra\s*(\d+)/i); return !!(m && +m[1] >= 3); };   // tahtadaki Atlas Ultra 3 ve sonrası bu komutu tanır
+    const sinifKomutu = s => { const v = String(((tahtalar[s] || {}).durum || {}).surum || ''), m = v.match(/ultra\s*(\d+)/i); return !!(m && +m[1] >= 3) || /mega\s*\d+/i.test(v) || +(v.match(/^(\d+)-/) || [])[1] >= 5; };   // 9 Aralık 2026: ultra'dan sonraki 5-megaN sürümleri de tanır   // tahtadaki Atlas Ultra 3 ve sonrası bu komutu tanır
     const sinifDegistir = s => {
       const t = tahtalar[s];
       if (!t || !t.cihaz) { pencereAc(`<h2 style="margin-top:0">${esc(s)}</h2><div class="soluk">Bu tahta panele hiç bağlanmamış; sınıfı tahtanın ilk açılışında seçilir.</div>`); return; }
