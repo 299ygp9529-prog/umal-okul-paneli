@@ -1164,6 +1164,76 @@
     $('#icerik').querySelectorAll('[data-mskd]').forEach(b => b.onclick = async () => { await sb.rpc('umal_sohbet_sikayet_durum', { p_id: b.dataset.mskd, p_durum: b.dataset.v }); mesajSikayetBolumu(); });
   }
   // K-720: "Sıradaki dersiniz" — teneffüste paneli açan öğretmene kocaman; ders başlayınca "Yoklamayı al" düğmesine döner
+  // 9 Aralık 2026: Senaryo seçim haftası — öğretmen ekranında turuncu "Senaryonu seç" kartı (seçim idareye anında yazılır),
+  // idarede özet şerit + tam ekran liste + yeni seçim bildirimi. Tarih aralığı dışında hiçbir şey görünmez.
+  const SN_KAMPANYA = { bas: '2026-12-09', bit: '2026-12-16', donem: '1', no: '2' };
+  async function senaryoKampanya() {
+    const bugun = bugunISO(); if (bugun < SN_KAMPANYA.bas || bugun > SN_KAMPANYA.bit) return;
+    if (!['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol) || senaryoKampanya.oldu) return; senaryoKampanya.oldu = true;
+    const SEN = window.UmalSenaryo; if (!SEN) return;
+    const idare = D.rol === 'bas' || D.rol === 'yonetici', yil = knYil(), H = { yil, donem: SN_KAMPANYA.donem, no: SN_KAMPANYA.no };
+    const [ad] = await Promise.all([sb.from('umal_ogretmenler').select('ad').eq('eposta', D.eposta).maybeSingle(), programYukle()]);
+    const benimAd = (ad && ad.data && ad.data.ad) || '', bA = s_ => String(s_ || '').toLocaleUpperCase('tr').replace(/\s+/g, ' ').trim(), ben = bA(benimAd);
+    const DR = new Map();   // sinavKonulari ile aynı: ders programı → seviye × ders (sınavsız dersler hariç)
+    for (const [sinif, gun] of Object.entries((D.program || {}).siniflar || {})) { const sv = sinif.split('-')[0];
+      for (const h of Object.values(gun || {})) { if (!h || !h.ders) continue;
+        for (const parca of String(h.ders).split(/\s*\/\s*/)) { const adx = /[a-zçğıöşü]/.test(parca) ? parca.replace(/\s+/g, ' ').trim() : baslik(parca), k = dersAnahtar(adx);
+          if (!k || KN_SINAVSIZ.test(k)) continue; const id = sv + '|' + k;
+          if (!DR.has(id)) DR.set(id, { id, sv, k, ad: adx, og: new Set() }); (h.ogretmen || []).forEach(o => DR.get(id).og.add(o)); } } }
+    let V = { tablo: new Map(), secim: new Map() };
+    const yukle = async () => { try { V = await SEN.veri(sb, H); } catch (e) {} };
+    await yukle();
+    const senaryolu = [...DR.values()].filter(r => { const t = V.tablo.get(r.id); return t && t.n > 0 && !t.ulke; }).sort((a, b) => (+a.sv) - (+b.sv) || a.ad.localeCompare(b.ad, tr));
+    const benim = senaryolu.filter(r => !!ben && [...r.og].some(o => bA(o) === ben));
+    if (!benim.length && !idare) return;
+    const el = document.createElement('section'); el.id = 'snKampanya'; el.className = 'snk';
+    const yerles = () => {   // telefonda ana ekran (tümü menüsü) en üstünde, masaüstünde içeriğin üstünde (tfgKartlar ile aynı yer)
+      const m = document.querySelector('.tumu-menu'), ic = $('#icerik');
+      if (m && !location.hash.startsWith('#bolumler-')) { if (m.firstElementChild !== el) m.prepend(el); }
+      else if (ic && ic.previousElementSibling !== el) ic.parentNode.insertBefore(el, ic); };
+    yerles(); new MutationObserver(yerles).observe(document.body, { childList: true }); setInterval(() => { if (!document.hidden) yerles(); }, 1000);
+    const bitis = new Date(SN_KAMPANYA.bit + 'T12:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' });
+    const secimCiz = () => {
+      let h = '';
+      if (benim.length) {
+        const eksik = benim.filter(r => !V.secim.get(r.id)).length;
+        h += `<div class="snk-og ${eksik ? '' : 'tamam'}"><div class="snk-bas"><b>${eksik ? 'Senaryonu seç' : 'Senaryolar seçildi'} · ${SN_KAMPANYA.donem}. Dönem ${SN_KAMPANYA.no}. Yazılı</b>
+          <small>${eksik ? `Seçimin idareye anında gider. Son gün: ${bitis}` : 'Seçimin idareye gitti. Değiştirmek için başka senaryoya dokunun.'}</small></div>
+          ${benim.map(r => { const t = V.tablo.get(r.id), sc = V.secim.get(r.id), s_ = sc ? +sc.s : 0;
+            return `<div class="snk-d"><div class="snk-ad">${esc(r.sv)}. sınıf ${esc(r.ad)}</div><div class="snk-sn">${Array.from({ length: t.n }, (_, i) => `<button type="button" class="${s_ === i + 1 ? 'sec' : ''}" data-snk="${esc(r.id)}" data-s="${i + 1}" title="${t.top ? t.top[i] + ' soru' : ''}">S${i + 1}</button>`).join('')}</div>
+              ${sc ? `<div class="snk-ok">✓ ${s_}. senaryo seçildi${sc.ekleyen_ad ? ' · ' + esc(baslik(sc.ekleyen_ad)) : ''} · idareye gitti</div>` : ''}</div>`; }).join('')}</div>`;
+      }
+      if (idare) { const n = senaryolu.length, sec = senaryolu.filter(r => V.secim.get(r.id)).length;
+        h += `<div class="snk-id"><b>Senaryo seçimleri · ${SN_KAMPANYA.donem}. Dönem ${SN_KAMPANYA.no}. Yazılı</b><span>${sec} / ${n} zümre seçti</span><i class="snk-bar"><i style="width:${n ? Math.round(100 * sec / n) : 0}%"></i></i><button type="button" data-snk-tam>Tam ekran</button></div>`; }
+      el.innerHTML = h;
+    };
+    const tamCiz = () => { let o = document.getElementById('snkTam'); if (!o) return;
+      const n = senaryolu.length, sec = senaryolu.filter(r => V.secim.get(r.id)).length;
+      o.querySelector('.snkt-ic').innerHTML = `<div class="snkt-ust"><div><h2>Senaryo seçimleri · ${SN_KAMPANYA.donem}. Dönem ${SN_KAMPANYA.no}. Yazılı</h2><div class="soluk">${sec} / ${n} zümre seçti · son gün ${bitis}</div></div><button type="button" class="ikincil" data-snk-kapat>Kapat</button></div>
+        <i class="snk-bar buyuk"><i style="width:${n ? Math.round(100 * sec / n) : 0}%"></i></i>
+        <table class="snkt-t"><tr><th>Sınıf · Ders</th><th>Seçilen</th><th>Seçen</th><th>Zaman</th></tr>${senaryolu.map(r => { const sc = V.secim.get(r.id);
+          return `<tr><td>${esc(r.sv)} · ${esc(r.ad)}</td><td class="${sc ? 'e' : 'y'}">${sc ? sc.s + '. senaryo' : 'seçilmedi'}</td><td>${sc && sc.ekleyen_ad ? esc(baslik(sc.ekleyen_ad)) : '—'}</td><td>${sc && sc.guncel ? new Date(sc.guncel).toLocaleString(tr, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</td></tr>`; }).join('')}</table>`; };
+    const bildir = t => { const b = document.createElement('div'); b.className = 'snk-bildirim'; b.textContent = t; document.body.appendChild(b); setTimeout(() => b.remove(), 9000); };
+    el.addEventListener('click', async ev => { const b = ev.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-snk-tam')) { let o = document.getElementById('snkTam'); if (!o) { o = document.createElement('div'); o.id = 'snkTam'; o.innerHTML = '<div class="snkt-ic"></div>'; document.body.appendChild(o);
+          o.addEventListener('click', e => { if (e.target.closest('[data-snk-kapat]')) o.remove(); }); } tamCiz(); return; }
+      if (!b.dataset.snk) return; const r = DR.get(b.dataset.snk), tab = V.tablo.get(b.dataset.snk), s_ = +b.dataset.s; if (!r || !tab) return;
+      const oto = SEN.konuMetni(tab, s_), onceki = (V.secim.get(r.id) || {}).oto || ''; b.disabled = true;
+      const { error } = await israrla(() => sb.from('umal_senaryo').upsert({ anahtar: SEN.anahtar('S', H, r.sv, r.k), veri: { s: s_, oto, ders: r.ad }, ekleyen: D.eposta, ekleyen_ad: benimAd || null, guncel: new Date().toISOString() }));
+      if (error) { b.disabled = false; uyar('Kaydedilemedi: ' + hataYaz(error)); return; }
+      V.secim.set(r.id, { s: s_, oto, ekleyen_ad: benimAd, guncel: new Date().toISOString() });
+      try {   // Sınav Konuları'ndaki gibi: konu alanı boşsa ya da önceki senaryodan geldiyse yeni senaryonun konuları yazılır
+        const ka = ['D', yil, H.donem, H.no, r.sv, r.k].join('|'), { data: kk } = await sb.from('umal_sinav_konu').select('konular').eq('anahtar', ka).maybeSingle();
+        if (!kk || !kk.konular || kk.konular === onceki) await israrla(() => sb.from('umal_sinav_konu').upsert({ anahtar: ka, tarih: H.donem === '1' ? `${yil}-09-01` : `${yil + 1}-02-01`, ders: `${H.donem}. Dönem ${H.no}. Sınav`, seviye: r.sv, ad: r.ad, konular: oto, ekleyen: D.eposta, ekleyen_ad: benimAd || null, guncel: new Date().toISOString() }));
+      } catch (e) { console.warn('senaryo konuları', e); }
+      secimCiz(); });
+    secimCiz();
+    let bilinen = new Map([...V.secim].map(([k, v]) => [k, v.s + '|' + (v.guncel || '')]));
+    setInterval(async () => { if (document.hidden) return; await yukle();
+      if (idare) for (const r of senaryolu) { const v = V.secim.get(r.id); if (!v) continue; const im = v.s + '|' + (v.guncel || '');
+        if (bilinen.get(r.id) !== im) { bilinen.set(r.id, im); bildir(`${r.sv}. sınıf ${r.ad} zümresi ${v.s}. senaryoyu seçti${v.ekleyen_ad ? ' · ' + baslik(v.ekleyen_ad) : ''}`); } }
+      secimCiz(); tamCiz(); }, 30000);
+  }
   async function siradakiBaslat() {
     if (!['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol) || siradakiBaslat.oldu) return; siradakiBaslat.oldu = true;
     let V = null, vZ = 0, alinan = new Set(), aZ = 0;
@@ -1229,6 +1299,7 @@
     sb.rpc('umal_sinif_ogretmeni_siniflarim').then(({ data }) => { if (Array.isArray(data) && data.length) { D.sinifOgrt = data; menuYaz(); if (location.hash === '#sinifform') ac('sinifform'); } }, () => {});   // K-951
     panelSelam().catch(e => console.warn('karşılama', e));
     setTimeout(() => siradakiBaslat().catch(e => console.warn('sıradaki', e)), 1500);
+    setTimeout(() => senaryoKampanya().catch(e => console.warn('senaryo kampanyası', e)), 2200);   // 9 Aralık 2026
     if (ALT_SEKME[rol]) ogtAltKur();   // K-741 · K-756: idare ve Kurucu da
     kurulumSonrasi();   // K-850: karekodla kurulduysa: ana ekrana ekleme
     cihazBildir();   // K-856: ana ekran / bildirim durumu Kurucuya
