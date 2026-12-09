@@ -4137,7 +4137,10 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
           $('#snBil').textContent = `✓ ${satirlar.length} ders kaydedildi.`; await snYukle(); ciz(); };
       };
       const oku = async f => { if (!f) return; $('#snOn').innerHTML = '<div class="soluk" style="margin:12px 0">Tablo okunuyor…</div>';
-        try { P = (await SEN.ayristir(f)).map(x => Object.assign(x, { sv: x.sv || KN.sv || '', al: true })); if (!P.length) { $('#snOn').innerHTML = '<div class="kart turuncu" style="margin-top:10px">Bu dosyada senaryo tablosu bulunamadı. MEB\'in konu-soru dağılım tablosu (öğrenme çıktısı kodları ve senaryo sütunları olan) olmalı.</div>'; return; } onCiz(); }
+        try { P = (await SEN.ayristir(f)).map(x => Object.assign(x, { sv: x.sv || KN.sv || '', al: true }));
+          const tum_ = P.length; P = P.filter(x => !x.etiketli || (x.no === KN.no && (!x.donem || x.donem === KN.donem)));   // 9 Aralık 2026: dosyada 1. ve 2. yazılı sütunları birlikteyse yalnız seçili yazılının senaryoları alınır
+          if (tum_ && !P.length) { $('#snOn').innerHTML = `<div class="kart turuncu" style="margin-top:10px">Bu dosyada ${KN.donem}. dönem ${KN.no}. yazılı senaryoları yok (başka yazılının sütunları var). Üstten doğru yazılıyı seçin.</div>`; return; }
+          if (!P.length) { $('#snOn').innerHTML = '<div class="kart turuncu" style="margin-top:10px">Bu dosyada senaryo tablosu bulunamadı. MEB\'in konu-soru dağılım tablosu (öğrenme çıktısı kodları ve senaryo sütunları olan) olmalı.</div>'; return; } onCiz(); }
         catch (e) { $('#snOn').innerHTML = '<div class="kart kirmizi" style="margin-top:10px">Okunamadı: ' + esc(e.message || e) + '</div>'; } };
       $('#snDosya').onchange = e => oku(e.target.files[0]);
       const bk = $('#snBirak'); bk.ondragover = e => { e.preventDefault(); bk.classList.add('ust'); }; bk.ondragleave = () => bk.classList.remove('ust'); bk.ondrop = e => { e.preventDefault(); bk.classList.remove('ust'); oku(e.dataTransfer.files[0]); };

@@ -125,7 +125,7 @@
   // ------------------------------------------------------------------ İdare: MEB PDF / Excel tablosunu ayrıştır
   const _js = {};
   const betik = src => _js[src] || (_js[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Kitaplık yüklenemedi: ' + src)); document.head.appendChild(s); }));
-  const KOD = /(?:^|\s)((?:MAT|F[İI]Z|K[İI]M|B[İI]Y|TAR|CO[ĞG]|DKAB|FEL|ENG)\.\d{1,2}\.\d{1,2}\.(?:\d{1,2}|[A-Z]\d)|TDE\d\.\d{1,2}|(?:9|10|11|12)\.\d{1,2}\.\d{1,2})\.?(?=\s|$|[“"«'’A-ZÇĞİÖŞÜa-zçğıöşü])/;
+  const KOD = /(?:^|\s)((?:MAT|F[İI]Z|K[İI]M|B[İI]Y|TAR|CO[ĞG]|DKAB|FEL|ENG)\.\d{1,2}\.\d{1,2}\.(?:\d{1,2}|[A-Z]\d)|TDE\d\.\d{1,2}|(?:9|10|11|12)\.\d{1,2}\.\d{1,2}(?:\.\d{1,2})?)\.?(?=\s|$|[“"«'’A-ZÇĞİÖŞÜa-zçğıöşü])/;
   const SAYI = /^\s*(\d{1,2}|[-–—]|x|X)?\s*$/;
   const SEVIYE = /\b(9|10|11|12)\s*\.?\s*(SINIF|sınıf|Sınıf)/;
   function dersBul(metin, kod) {
@@ -140,16 +140,24 @@
   const sinavBul = metin => { const a = String(metin || '').toLocaleLowerCase(tr), d = a.match(/(\d)\.\s*dönem/), n = a.match(/(\d)\.\s*(ortak\s*)?(yazılı|sınav)/); return { donem: d ? d[1] : '', no: n ? n[1] : '' }; };
   // satırlar (hücre dizileri) → tablolar
   function satirlardan(R, ust) {
-    const T = []; let cur = null, tema = '', konu = '', bag = ust || '';
+    const T = []; let cur = null, tema = '', konu = '', bag = ust || ''; let hucreOnce = null;
     const yeniT = () => { cur = { baglam: bag, t: [], kol: null }; T.push(cur); };
     for (const row of R) {
       const cells = row.map(c => String(c ?? '').replace(/\s+/g, ' ').trim()), dolu = cells.filter(Boolean);
       if (!dolu.length) continue;
-      const hepsi = dolu.join(' ');
+      const hepsi = dolu.join(' '); const once_ = hucreOnce; hucreOnce = cells;
       // senaryo başlık satırı → sütun konumları
       const sk = cells.map((c, i) => /senaryo/i.test(c) && /\d/.test(c) ? i : -1).filter(i => i >= 0);
-      if (sk.length >= 2) { yeniT(); cur.kol = sk; cur.baglam = bag; continue; }
-      if (!/\d\.\d/.test(hepsi) && (SEVIYE.test(hepsi) || /dönem|ortak yazılı|konu.?soru/i.test(hepsi))) { bag = (bag + ' ' + hepsi).slice(-300); if (cur && cur.t.length) cur = null; continue; }
+      if (sk.length >= 2) { yeniT(); cur.kol = sk; cur.baglam = bag;
+        // 9 Aralık 2026: aynı tabloda 1. ve 2. yazılı senaryoları yan yana (Senaryo 1…5 | Senaryo 1…5): numara yeniden 1'e dönünce yeni grup;
+        // grubun sınavı üstteki başlık hücresinden ("1. Dönem 2. Ortak Yazılı Sınav") okunur
+        const nu = sk.map(i => +((cells[i].match(/\d+/) || [0])[0])), G = [];
+        sk.forEach((c, j) => { if (!G.length || nu[j] <= nu[j - 1]) G.push({ kol: [] }); G[G.length - 1].kol.push(j); });
+        G.forEach((g, gi) => { const et = once_ ? String(once_[sk[g.kol[0]]] || '') : '', sn_ = /ortak|yazılı|sınav/i.test(et) ? sinavBul(et) : { donem: '', no: '' };
+          g.donem = sn_.donem; g.no = sn_.no || (G.length > 1 ? String(gi + 1) : ''); });
+        if (G.length > 1 || G[0].no) cur.gruplar = G;
+        continue; }
+      if (!/\d\.\d/.test(hepsi) && (SEVIYE.test(hepsi) || /dönem|ortak yazılı|konu.?soru/i.test(hepsi))) { bag = (bag + ' ' + [...new Set(dolu)].join(' ')).slice(-300); if (cur && cur.t.length) cur = null; continue; }
       let ki = -1, kod = ''; for (let i = 0; i < cells.length; i++) { const m = cells[i].match(KOD); if (m) { ki = i; kod = m[1]; break; } }
       if (ki < 0) { // kodsuz satır: tema ya da konu (birleşik hücre → ilk hücre)
         if (/^toplam|^genel toplam/i.test(dolu[0])) continue;
@@ -166,12 +174,16 @@
       else { s = []; for (; j < cells.length; j++) { if (SAYI.test(cells[j])) s.push(/^\d+$/.test(cells[j]) ? +cells[j] : 0); else if (s.length) break; } while (s.length && !/\d/.test(cells[cells.length - 1]) && false) s.pop(); }
       cur.t.push([tema || 'TEMA', konu, kod, cikti.replace(/^[\s.:–-]+/, ''), s]);
     }
-    return T.filter(x => x.t.length).map(x => {
+    const B_ = []; for (const x of T.filter(y => y.t.length)) {   // 9 Aralık 2026: gruplu başlık → her sınav için ayrı tablo
+      if (!x.gruplar) { B_.push(x); continue; }
+      for (const g of x.gruplar) B_.push({ baglam: x.baglam, kol: x.kol, grup: g, t: x.t.map(r => [r[0], r[1], r[2], r[3], g.kol.map(j => +(r[4] || [])[j] || 0)]) });
+    }
+    return B_.map(x => {
       const n = Math.max(...x.t.map(r => r[4].length)); x.t.forEach(r => { while (r[4].length < n) r[4].push(0); r[4].length = n; });
       // toplam sütunu yanlışlıkla senaryo sanıldıysa (son sütun = diğerlerinin toplamı) at
       if (!x.kol && n > 2 && x.t.every(r => r[4][n - 1] === r[4].slice(0, -1).reduce((a, b) => a + b, 0))) x.t.forEach(r => r[4].pop());
-      const kod0 = x.t[0][2], sn = sinavBul(x.baglam);
-      return { sv: svBul(x.baglam, kod0), ders: dersBul(x.baglam, kod0), donem: sn.donem, no: sn.no, t: x.t, n: x.t[0][4].length };
+      const kod0 = x.t[0][2], sn = x.grup ? { donem: x.grup.donem || sinavBul(x.baglam).donem, no: x.grup.no } : sinavBul(x.baglam);
+      return { sv: svBul(x.baglam, kod0), ders: dersBul(x.baglam, kod0), donem: sn.donem, no: sn.no, t: x.t, n: x.t[0][4].length, etiketli: !!x.grup };
     }).filter(x => x.n >= 1);
   }
   async function excelSatirlari(dosya) {
