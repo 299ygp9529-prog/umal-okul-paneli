@@ -1042,14 +1042,14 @@
     document.addEventListener('focusin', ev => { if (yaziMi(ev.target)) document.body.classList.add('klavye-acik'); });
     document.addEventListener('focusout', () => setTimeout(() => { if (!yaziMi(document.activeElement)) document.body.classList.remove('klavye-acik'); }, 120));
     // iPhone: klavye kapanınca sayfa alanı eski yerine dönmezse alt menü ekranın ortasında kalıyordu; çubuk görünen alanın altına hizalanır, sayfa bir kez yeniden hizalanır
-    const vv = window.visualViewport; let altZ = 0;
+    const vv = window.visualViewport; let altZ = 0, altK = 0;
     const altHizala = () => { altZ = 0; try { if (!vv || !n.offsetWidth || yaziMi(document.activeElement) || document.body.classList.contains('ogt-sakin')) { if (n.style.translate) n.style.translate = ''; return; }
       const r = n.getBoundingClientRect(), es = parseFloat(n.style.translate.split(' ')[1]) || 0, alt = innerHeight - (parseFloat(getComputedStyle(n).bottom) || 0), hedef = vv.offsetTop + vv.height - (innerHeight - alt), dy = Math.round(hedef - (r.bottom - es));
-      const y = Math.abs(dy) > 2 ? '0px ' + dy + 'px' : ''; if (n.style.translate !== y) n.style.translate = y; } catch (e) {} };
+      const y = dy > 2 && scrollY >= 0 && vv.offsetTop >= 0 && (Date.now() - altK < 5000 || n.style.translate) ? '0px ' + dy + 'px' : ''; /* yalnız klavye kapandıktan sonra ve yalnız aşağı: sayfa yukarıdan çekilip esnerken (iOS) çubuk yukarı kaçmasın */ if (n.style.translate !== y) n.style.translate = y; } catch (e) {} };
     const altIste = () => { if (!altZ) altZ = requestAnimationFrame(altHizala); };
     if (vv) { vv.addEventListener('resize', altIste); vv.addEventListener('scroll', altIste); }
     addEventListener('scroll', altIste, { passive: true });
-    document.addEventListener('focusout', () => [150, 450, 900].forEach(t => setTimeout(() => { if (!yaziMi(document.activeElement)) { if (t === 450 && vv && vv.offsetTop > 0) window.scrollTo(window.scrollX, window.scrollY); altIste(); } }, t)));
+    document.addEventListener('focusout', () => { altK = Date.now(); }); document.addEventListener('focusout', () => [150, 450, 900].forEach(t => setTimeout(() => { if (!yaziMi(document.activeElement)) { if (t === 450 && vv && vv.offsetTop > 0) window.scrollTo(window.scrollX, window.scrollY); altIste(); } }, t)));
     setInterval(() => { if (!document.hidden) guncelle(); }, 1000); n.addEventListener('click', () => setTimeout(guncelle, 50)); new MutationObserver(() => { clearTimeout(guncelle.z); guncelle.z = setTimeout(guncelle, 60); }).observe($('#icerik'), { childList: true }); say(); setInterval(() => { if (!document.hidden) say(); }, 60000); window.addEventListener('hashchange', guncelle);
   }
   async function dyDerslerim() {   // ders programından öğretmenin bugünkü dersleri ve şu anki ders
