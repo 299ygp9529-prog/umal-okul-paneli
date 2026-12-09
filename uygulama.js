@@ -3103,7 +3103,35 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     let bek = null; try { bek = JSON.parse(sessionStorage.getItem('atlasYazdir') || 'null'); sessionStorage.removeItem('atlasYazdir'); } catch (e) {}
     if (bek && /^yazdir\/kisayol\//.test(bek.yol || '')) okuldaYazdir({ ad: bek.ad, yol: bek.yol });
   }
-  async function pdfUret(belge, yatay, kenar, resim) {   // K-944: resim = true → aynı görüntü PNG olarak   // K-716bn: önizlemedeki belgeden gerçek A4 PDF (paylaşma ve okulda yazdırma ortak)
+  // Giriş kartları gibi hazır A4 sayfalı (.sayfa) belgeler: her sayfa tarayıcının kendi çizimiyle (SVG foreignObject, K-935 yöntemi) resme çevrilir, PDF'e eklenir.
+  // html2canvas'ın bütün belgeyi tek dev tuvale çizmesinden çok daha hızlı; iPhone'da tuval sınırına da yaklaşmaz. Hata olursa eski yol kullanılır.
+  async function sayfaPdfUret(belge) {
+    await betikYukle('html2pdf.bundle.min.js?v=0101');
+    const d = new DOMParser().parseFromString(belge, 'text/html');
+    const veri = u => fetch(u).then(r => r.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); }));
+    const imler = [...d.querySelectorAll('img')], onbel = {};
+    for (const im of imler) { const u = im.getAttribute('src') || ''; if (u && !u.startsWith('data:')) { onbel[u] = onbel[u] || await veri(new URL(u, location.href).href); im.setAttribute('src', onbel[u]); } }
+    const css = [...d.querySelectorAll('style')].map(x => x.textContent).join('\n').replace(/@page[^}]*}/g, '').replace(/html, body \{[^}]*}/, '').replace(/(^|[\s}])body \{/, '$1.sp-kok {').replace(/\* \{/, '.sp-kok * {');
+    const S = [...d.querySelectorAll('.sayfa')]; if (!S.length) throw new Error('sayfa yok');
+    const W = 794, H = 1123, K = 2.5;
+    const kc = document.createElement('canvas'); kc.width = kc.height = 2; const kg = kc.getContext('2d'); kg.fillStyle = '#fff'; kg.fillRect(0, 0, 2, 2);
+    const doc = await window.html2pdf().set({ margin: 0, image: { type: 'jpeg', quality: 0.9 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true } }).from(kc, 'canvas').toPdf().get('pdf');
+    for (let i = 0; i < S.length; i++) {
+      const k = document.createElement('div'); k.className = 'sp-kok'; k.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+      k.setAttribute('style', `width:${W}px;height:${H}px;background:#fff;transform:scale(${K});transform-origin:0 0`); k.innerHTML = '<style>' + css + '</style>' + S[i].outerHTML;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * K}" height="${H * K}"><foreignObject x="0" y="0" width="${W * K}" height="${H * K}">${new XMLSerializer().serializeToString(k)}</foreignObject></svg>`;
+      const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      await new Promise((ok, red) => { im.onload = ok; im.onerror = () => red(new Error('Sayfa çizilemedi')); });
+      if (im.decode) { try { await im.decode(); } catch (e) {} }
+      const c = document.createElement('canvas'); c.width = W * K; c.height = H * K; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      if (i) doc.addPage('a4', 'portrait');
+      doc.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+      c.width = c.height = 1;
+    }
+    return doc.output('blob');
+  }
+  async function pdfUret(belge, yatay, kenar, resim) {
+    if (!resim && !yatay && /<body[^>]*data-sayfa-pdf/.test(belge)) { try { return await sayfaPdfUret(belge); } catch (e) { console.warn('Hızlı PDF olmadı, eski yol:', e); } }   // K-944: resim = true → aynı görüntü PNG olarak   // K-716bn: önizlemedeki belgeden gerçek A4 PDF (paylaşma ve okulda yazdırma ortak)
     const G = yatay ? 1123 : 794;   // A4 genişliği (px)
     const kat = document.createElement('div');   // dış kap: ekranda görünmez; PDF'e içteki #pdfKatman çekilir
     kat.style.cssText = `position:absolute;left:0;top:0;width:${G}px;height:0;overflow:hidden;pointer-events:none`;
@@ -5178,7 +5206,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       ol { margin: 0; padding-left: 3.6mm; font-size: 6.6pt; line-height: 1.3; } ol b { color: #0f7f90; }
       .n { padding: 0 3.5mm 1.6mm; font-size: 6pt; color: #5d6f88; flex: none; }`;
     const etiket = String(sinif || '').startsWith('*') ? sinif.slice(1) + '. sınıflar' : sinif;
-    raporBelge(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Öğrenci giriş kartları${etiket ? ' · ' + esc(etiket) : ''}</title><style>${css}</style></head><body>${sayfalar.join('')}</body></html>`, `Öğrenci giriş kartları${etiket ? ' · ' + etiket : ''}`);
+    raporBelge(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Öğrenci giriş kartları${etiket ? ' · ' + esc(etiket) : ''}</title><style>${css}</style></head><body data-sayfa-pdf>${sayfalar.join('')}</body></html>`, `Öğrenci giriş kartları${etiket ? ' · ' + etiket : ''}`);
   }
   function raporBelge(belge, ad) {   // hazır (kendi CSS'li) belgeyi panelin önizleme penceresinde aç
     belgeOnizle(belge.replace('</style>', '.sayfa{box-shadow:0 0 0 1px #d0d8e4}@media print{.sayfa{box-shadow:none}}</style>'), ad, false, { gonder: true, kenar: [0, 0, 0, 0] });
