@@ -32,6 +32,7 @@
     video: 'M3.5 6h17v12h-17zM10 9.5v5l4.5-2.5z',
     evde: 'M3.5 11.5 12 4l8.5 7.5M6 10v9.5h12V10M10 19.5v-5h4v5',
     sosyal: 'M12 3.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8zM4 21h16',
+    sorumluOgr: 'M9 4.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM3.5 20c0-3.4 2.4-6 5.5-6 1.6 0 3 .7 4 1.8M17.5 12l1.3 2.6 2.7.4-2 1.9.5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-1.9 2.7-.4z',
     turnuva: 'M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M9.5 17h5v3.5h-5z',
     tahliye: 'M12 3.5 21 19.5H3zM12 9.5v4.5M12 16.8v.2',
     ariza: 'M14.5 5.5a4 4 0 0 0-5.3 5.3L4 16l4 4 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z',
@@ -45,7 +46,7 @@
   };
   const ikon = (k, b = 22) => `<svg viewBox="0 0 24 24" width="${b}" height="${b}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${IK[k] || ''}"/></svg>`;
   const MODULLER = [['sorumluluk', 'Sorumluluk ve Beceri Sınavı', 'öğrenci ve ders, dağıtım, raporlar'], ['telafi', 'Telafi Sınavı', 'takvimden aktar, gün gün düzenle'], ['kurul', 'Kurul ve Komisyonlar', 'branşa göre öneri, yazdırma'],
-    ['sinifOlustur', 'Sınıf Oluşturma', 'dengeli şube dağılımı'], ['veli', 'Veli Toplantısı', 'davet, katılım, tutanak'], ['sok', 'Şube Öğretmenler Kurulu', 'ŞÖK dosyası: tutanak, imza, değerlendirme'], ['evrak', 'Evraklar', 'sınıf rehberlik listesi, izin belgesi, faaliyetli öğrenci belgesi, geç kalan çizelgesi, dönem sonu iş ve işlemleri, öğrenci kayıt dosyası, ders zaman çizelgesi'], ['zumre', 'Zümre Tutanakları', 'eylül, şubat, haziran toplantıları · MEB yazısından gündem'], ['devam', 'Devamsızlık', 'e-Okul listesinden uyarılar, veli bildirimi (md. 36)'], ['dyk', 'DYK Programı', 'okul dersleri sonrası kurs programı, öğretmen programları'], ['dilek', 'Dilek ve Şikâyetler', 'okul sitesinden gelen mesajlar'], ['site', 'Okul İnternet Sitesi', 'duyuru, etkinlik takvimi, videolar, müdür mesajı, kadro, kulüpler'], ['evde', 'Evde Eğitim Alan Öğrenciler', 'resmî yazıdan öğrenci, dersler ve öğretmenler'], ['sosyal', 'Sosyal Etkinlikler', 'kulüpler, etkinlikler, fotoğraf, belgeler'], ['turnuva', 'Okul Turnuvası', 'satranç / mangala: kayıt, lig, eleme, belgeler'], ['tahliye', 'Tahliye Yoklaması', 'tatbikat ve acil durumda sınıf sınıf sayım'], ['ariza', 'Arıza ve Bakım', 'fotoğraflı bildirim, yapıldı takibi'], ['kutuphane', 'Kütüphane', 'kitaplar, ödünç, geciken'], ['ziyaretci', 'Ziyaretçi Kaydı', 'giriş-çıkış, kimi görmeye geldi'], ['demirbas', 'Demirbaş', 'yer yer liste, sayım'], ['mezun', 'Mezunlar', 'yerleşme, yıllara göre başarı']];
+    ['sinifOlustur', 'Sınıf Oluşturma', 'dengeli şube dağılımı'], ['veli', 'Veli Toplantısı', 'davet, katılım, tutanak'], ['sok', 'Şube Öğretmenler Kurulu', 'ŞÖK dosyası: tutanak, imza, değerlendirme'], ['evrak', 'Evraklar', 'sınıf rehberlik listesi, izin belgesi, faaliyetli öğrenci belgesi, geç kalan çizelgesi, dönem sonu iş ve işlemleri, öğrenci kayıt dosyası, ders zaman çizelgesi'], ['zumre', 'Zümre Tutanakları', 'eylül, şubat, haziran toplantıları · MEB yazısından gündem'], ['devam', 'Devamsızlık', 'e-Okul listesinden uyarılar, veli bildirimi (md. 36)'], ['dyk', 'DYK Programı', 'okul dersleri sonrası kurs programı, öğretmen programları'], ['dilek', 'Dilek ve Şikâyetler', 'okul sitesinden gelen mesajlar'], ['site', 'Okul İnternet Sitesi', 'duyuru, etkinlik takvimi, videolar, müdür mesajı, kadro, kulüpler'], ['evde', 'Evde Eğitim Alan Öğrenciler', 'resmî yazıdan öğrenci, dersler ve öğretmenler'], ['sosyal', 'Sosyal Etkinlikler', 'kulüpler, etkinlikler, fotoğraf, belgeler'], ['turnuva', 'Okul Turnuvası', 'satranç / mangala: kayıt, lig, eleme, belgeler'], ['sorumluOgr', 'Öğrenci Sorumluları', 'turnuva / yarışma düzenleyen öğrencilere tahta şifresi'], ['tahliye', 'Tahliye Yoklaması', 'tatbikat ve acil durumda sınıf sınıf sayım'], ['ariza', 'Arıza ve Bakım', 'fotoğraflı bildirim, yapıldı takibi'], ['kutuphane', 'Kütüphane', 'kitaplar, ödünç, geciken'], ['ziyaretci', 'Ziyaretçi Kaydı', 'giriş-çıkış, kimi görmeye geldi'], ['demirbas', 'Demirbaş', 'yer yer liste, sayım'], ['mezun', 'Mezunlar', 'yerleşme, yıllara göre başarı']];
 
   // ---------------------------------------------------------------- veri
   async function oku(anahtar) {
@@ -3424,6 +3425,63 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
   // ---------------------------------------------------------------- yönlendirme
   let aktif = null;
   const degisti = () => ({ sorumluluk: SB.degisti, telafi: TF.degisti, kurul: KR.degisti, sinifOlustur: SO.degisti, veli: VT.degisti, sok: SK.degisti, evrak: EV.degisti, zumre: ZM.degisti, devam: DV.degisti, dyk: DY.degisti, dilek: DL.degisti, video: false, site: SI.degisti, evde: EE.degisti, sosyal: SE.degisti, turnuva: false, tahliye: false, ariza: LM.degisti, kutuphane: LM.degisti, ziyaretci: LM.degisti, demirbas: LM.degisti, mezun: LM.degisti }[aktif]);
+  // ---------------------------------------------------------------- 10 Aralık 2026: Öğrenci sorumluları
+  // Turnuva / yarışma düzenleyen öğrencilere tahta şifresi: tahtada Okul › Öğrenci Sorumlu'dan oyuncu kaydeder, "Kayıt bitti · Eşleştir" ile takvim çıkar.
+  // Atlas yalnız eşleştirir (maç sonuçları tutulmaz). Veri sunucuda (SQL 20261210140000_umal_sorumlu_ogrenci.sql).
+  const SR = { L: null, ac: {}, yeni: null };
+  const srRpc = async (ad, p) => { const { data, error } = await C.sb.rpc(ad, p || {}); if (error) throw error; return data; };
+  const srGun = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const srTarih = s => { const d = new Date(s + 'T12:00'); return `${d.getDate()} ${d.toLocaleDateString(tr, { month: 'long' })} ${srGun[d.getDay()]}`; };
+  async function sorumluOgr() {
+    try { SR.L = await srRpc('umal_sorumlu_liste'); }
+    catch (e) { kok.innerHTML = bas('Öğrenci Sorumluları') + `<div class="kart"><b>Sistem henüz kurulmamış.</b><div class="soluk" style="margin-top:6px">Supabase → SQL Editor'de <code>20261210140000_umal_sorumlu_ogrenci.sql</code> çalıştırılmalı. (${esc(e.message || e)})</div></div>`; return; }
+    const o_ = p => `${esc(p.ad)}${p.sinif ? ` <span class="soluk">(${esc(p.sinif)})</span>` : ''}`;
+    kok.innerHTML = bas('Öğrenci Sorumluları', 'turnuva ve yarışma düzenleyen öğrenciler · tahtada Okul › Öğrenci Sorumlu', '<button class="ikincil" data-srx="yenile">Yenile</button>') +
+      (SR.yeni ? `<div class="kart" style="border-color:#ffc526"><b>${esc(SR.yeni.ad)} için erişim şifresi</b><div style="font-size:34px;font-weight:800;letter-spacing:.3em;margin:8px 0;color:#ffc526">${esc(SR.yeni.sifre)}</div><div class="soluk kucuk">Bu şifreyi öğrenciye verin. Bir daha gösterilmez; unutulursa "Şifre yenile".</div><div class="dugmeler" style="justify-content:flex-start;margin:10px 0 0"><button class="ikincil" data-srx="sifreKapat">Tamam, not ettim</button></div></div>` : '') +
+      `<div class="kart"><b style="font-size:15px">Sorumlu öğrenci ekle</b><div class="soluk kucuk" style="margin:4px 0 10px">Öğrenci tahtada şifresiyle oyuncu kaydeder; kayıt bitince Atlas maç takvimini çıkarır (7 tur, rakip tekrarı yok, 4.–7. dersler).</div>
+        <div class="id-form"><label>Okul no<input id="srNo" inputmode="numeric" placeholder="ör. 1234"></label><label>Ad soyad (no listede yoksa)<input id="srAd"></label><label>Görev<input id="srGorev" value="Satranç Turnuvası"></label></div>
+        <div class="dugmeler" style="justify-content:flex-start;margin:12px 0 0"><button class="birincil" data-srx="ekle">Ekle ve şifre ver</button></div><div id="idBilgi" class="id-bilgi"></div></div>` +
+      (SR.L.length ? SR.L.map(s => { const E = s.esles, n = (s.oyuncular || []).length, acik = SR.ac[s.id];
+        return `<div class="kart"${s.aktif ? '' : ' style="opacity:.6"'}><div class="id-satir"><b style="flex:1;font-size:15px">${esc(s.ad)} <span class="soluk">${esc(s.sinif)}${s.no ? ' · ' + esc(s.no) : ''}</span> · ${esc(s.gorev)}</b>
+          <span class="soluk kucuk">${s.aktif ? 'açık' : 'kapalı'} · ${n} oyuncu${E ? ' · eşleştirme yapıldı' : ''}</span></div>
+          <div class="dugmeler" style="justify-content:flex-start;margin:10px 0 0;flex-wrap:wrap">
+            <button class="ikincil" data-srx="oyuncu" data-id="${s.id}">${acik ? 'Oyuncuları gizle' : 'Oyuncular (' + n + ')'}</button>
+            ${E ? `<button class="birincil" data-srx="takvim" data-id="${s.id}">Takvim · PDF / yazdır</button><button class="bag" data-srx="sifirla" data-id="${s.id}">Eşleştirmeyi sıfırla</button>` : ''}
+            <button class="ikincil" data-srx="sifre" data-id="${s.id}">Şifre yenile</button>
+            <button class="bag" style="${s.aktif ? 'color:var(--kirmizi)' : ''}" data-srx="durum" data-id="${s.id}">${s.aktif ? 'Erişimi kapat' : 'Erişimi aç'}</button></div>
+          ${acik ? `<div style="margin-top:10px;columns:2 260px;font-size:13.5px">${(s.oyuncular || []).map((p, i) => `<div>${i + 1}. ${o_(p)} <span class="soluk">${esc(p.no)}</span></div>`).join('') || '<span class="soluk">Henüz oyuncu yok.</span>'}</div>` : ''}</div>`; }).join('')
+        : '<div class="kart soluk">Henüz sorumlu öğrenci yok.</div>');
+  }
+  function srTakvimBelge(s) {
+    const E = s.esles || {}, T = E.takvim || [], B = E.bay || [], ay = E.ayar || {}, yer = ay.yer || 'Kütüphane';
+    const o_ = p => `${esc(p.ad)}${p.sinif ? ` <span class="k">(${esc(p.sinif)})</span>` : ''}`;
+    const gunler = [...new Set([...T.map(x => x.gun), ...B.map(x => x.gun)])].sort();
+    const govde = `<p class="k">Yer: ${esc(yer)} · ${E.oyuncu_sayisi || 0} oyuncu · ${E.tur || 7} tur · ${T.length} maç. Puanlama: galibiyet 1, beraberlik ½, mağlubiyet 0. Bay geçen oyuncu 1 puan alır. Puan eşitliğinde averaja bakılır. Hiçbir oyuncu aynı rakiple ikinci kez eşleşmez. Lig sonunda ilk iki oyuncu finalde karşılaşır.<br>Final: ${E.final ? srTarih(E.final) : ''} · ${(ay.dersler || [4])[0]}. ders · ${esc(yer)}. Sorumlu öğrenci: ${esc(s.ad)} (${esc(s.sinif)}).</p>` +
+      gunler.map(g => { const M = T.filter(x => x.gun === g), Bg = B.filter(x => x.gun === g), tr_ = [...new Set([...M, ...Bg].map(x => x.tur))].sort((a, b) => a - b);
+        return `<h2>${srTarih(g)} · ${tr_.map(t => t + '. tur').join(', ')}</h2><table><tr><th style="width:12%">Ders</th><th style="width:8%">Masa</th><th>Beyaz</th><th>Siyah</th><th style="width:18%">Sonuç</th></tr>${M.map(x => `<tr><td>${x.ders}. ders</td><td>${x.masa}</td><td>${o_(x.beyaz)}</td><td>${o_(x.siyah)}</td><td></td></tr>`).join('')}</table>${Bg.map(x => `<p class="k">Bay (bu tur maçı yok, 1 puan): ${o_(x.oyuncu)}</p>`).join('')}`; }).join('');
+    return belgeKabuk(`${s.gorev} · Maç Takvimi`, govde, false, esc(`${s.gorev} · ${yer}`));
+  }
+  async function srTik(ev) {
+    const b = ev.target.closest('button'); if (!b) return false; const d = b.dataset; if (!d.srx) return false;
+    const s = (SR.L || []).find(x => String(x.id) === d.id);
+    try {
+      if (d.srx === 'yenile') { await sorumluOgr(); return true; }
+      if (d.srx === 'sifreKapat') { SR.yeni = null; await sorumluOgr(); return true; }
+      if (d.srx === 'ekle') {
+        const no = kok.querySelector('#srNo').value.trim(), ad = kok.querySelector('#srAd').value.trim(), gorev = kok.querySelector('#srGorev').value.trim();
+        if (!no && !ad) { bilgi('Okul numarasını yazın.', 'kirmizi'); return true; }
+        const ogr = (OGR || []).find(o => String(o.no) === no);
+        const r = await srRpc('umal_sorumlu_ekle', { p_no: no, p_ad: ad || (ogr ? ogr.ad : ''), p_sinif: ogr ? ogr.sinif : '', p_gorev: gorev });
+        SR.yeni = r; await sorumluOgr(); return true; }
+      if (!s) return true;
+      if (d.srx === 'oyuncu') { SR.ac[s.id] = !SR.ac[s.id]; await sorumluOgr(); return true; }
+      if (d.srx === 'takvim') { belgeGoster(srTakvimBelge(s), `${s.gorev} Takvim`, false); return true; }
+      if (d.srx === 'sifre') { if (!await onayla(`${s.ad} için yeni şifre verilsin mi? Eski şifre çalışmaz.`)) return true; SR.yeni = { ad: s.ad, sifre: await srRpc('umal_sorumlu_sifre_yenile', { p_id: s.id }) }; await sorumluOgr(); return true; }
+      if (d.srx === 'durum') { await srRpc('umal_sorumlu_durum', { p_id: s.id, p_aktif: !s.aktif }); await sorumluOgr(); return true; }
+      if (d.srx === 'sifirla') { if (!await onayla(`${s.gorev} eşleştirmesi silinsin mi? Kayıt yeniden açılır, takvim yeniden çıkarılmalıdır.`)) return true; await srRpc('umal_sorumlu_esles_sifirla', { p_id: s.id }); await sorumluOgr(); return true; }
+    } catch (e) { bilgi(C.hataYaz ? C.hataYaz(e) : (e.message || String(e)), 'kirmizi'); if (!kok.querySelector('#idBilgi')) uyar(e.message || String(e)); }
+    return true;
+  }
   async function ac(id, el, ctx, geriBilgi) {
     C = ctx; kok = el; geri = geriBilgi; aktif = id; stil();
     kok.innerHTML = '<div class="soluk">Yükleniyor…</div>';
@@ -3431,13 +3489,13 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     OGR = (OGR || []).filter(o => /^\d+-/.test(o.sinif || ''));
     kok.onclick = async ev => {
       if (ev.target.closest('[data-id-geri]')) { if (degisti() && !await onayla('Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?')) return; aktif = null; kok.onclick = kok.oninput = kok.onkeydown = kok.onchange = null; geri.fn(); return; }
-      ({ sorumluluk: sbTik, telafi: tfTik, kurul: krTik, sinifOlustur: soTik, veli: vtTik, sok: skTik, evrak: evTik, zumre: zmTik, devam: dvTik, dyk: dyTik, dilek: dlTik, video: vdTik, site: siTik, evde: eeTik, sosyal: seTik, turnuva: trTik, tahliye: thTik, ariza: lmTik, kutuphane: lmTik, ziyaretci: lmTik, demirbas: lmTik, mezun: lmTik }[aktif])(ev);
+      ({ sorumluluk: sbTik, telafi: tfTik, kurul: krTik, sinifOlustur: soTik, veli: vtTik, sok: skTik, evrak: evTik, zumre: zmTik, devam: dvTik, dyk: dyTik, dilek: dlTik, video: vdTik, site: siTik, evde: eeTik, sosyal: seTik, turnuva: trTik, sorumluOgr: srTik, tahliye: thTik, ariza: lmTik, kutuphane: lmTik, ziyaretci: lmTik, demirbas: lmTik, mezun: lmTik }[aktif])(ev);
     };
     kok.onchange = async ev => { const t = ev.target; if (aktif === 'sorumluluk' && t.dataset && 'sbliste' in t.dataset) return sbDosya(ev); if (aktif === 'dyk') return dyDosya(ev); if (aktif === 'evde') return eeDosya(ev); if (aktif === 'sosyal') return seDosya(ev); if (LMC[aktif]) { const t_ = ev.target; if (t_.dataset && (t_.dataset.lmfoto || t_.dataset.lmexcel)) return lmDosya(ev); return lmGirdi(ev); } if (aktif === 'evrak' && t.dataset && t.dataset.egdosya) return egDosya(ev); if (aktif === 'evrak') return evDosya(ev); if (aktif === 'zumre' && t.dataset && t.dataset.zssec != null) { ZS.A = ZS.A || {}; ZS.A[t.dataset.zssec] = t.value; ZS.degisti = true; zsCiz(); return; } if (aktif === 'zumre') return zmDosya(ev); if (aktif === 'devam') return dvDosya(ev); if (aktif !== 'veli' || !t.dataset || !t.dataset.vtdosya || !t.files.length) return; const M = VT.M; let top = 0, hata = '';
       for (const f of t.files) { try { const sat = /\.xlsx$/i.test(f.name) ? await C.xlsxSatirlar(f) : /\.(xls|html?|xml)$/i.test(f.name) ? await C.xlsSatirlar(f) : (await f.text()).split(/\r?\n/).map(x => x.split(x.includes('\t') ? '\t' : x.includes(';') ? ';' : ',').map(z => z.replace(/^"|"$/g, '')));
           const r = vtDevamOku(sat); if (r.n) { M.devam = Object.assign(M.devam || {}, r.R); top += r.n; } else hata = `${f.name}: ${r.hata}`; } catch (e) { hata = `${f.name}: okunamadı (${e.message || e})`; } }
       VT.degisti = true; vtCiz(); if (top) bilgi(`${top} öğrencinin devamsızlığı yüklendi. Kaydet'e basmayı unutmayın.`, 'yesil'); if (hata) uyar(hata); };
-    kok.oninput = ev => ({ sorumluluk: sbGirdi, telafi: tfGirdi, kurul: krGirdi, sinifOlustur: soGirdi, veli: vtGirdi, sok: skGirdi, evrak: evGirdi, zumre: zmGirdi, devam: dvGirdi, dyk: dyGirdi, dilek: dlGirdi, video: vdGirdi, site: siGirdi, evde: eeGirdi, sosyal: seGirdi, turnuva: () => {}, tahliye: () => {}, ariza: lmGirdi, kutuphane: lmGirdi, ziyaretci: lmGirdi, demirbas: lmGirdi, mezun: lmGirdi }[aktif])(ev);
+    kok.oninput = ev => ({ sorumluluk: sbGirdi, telafi: tfGirdi, kurul: krGirdi, sinifOlustur: soGirdi, veli: vtGirdi, sok: skGirdi, evrak: evGirdi, zumre: zmGirdi, devam: dvGirdi, dyk: dyGirdi, dilek: dlGirdi, video: vdGirdi, site: siGirdi, evde: eeGirdi, sosyal: seGirdi, turnuva: () => {}, sorumluOgr: () => {}, tahliye: () => {}, ariza: lmGirdi, kutuphane: lmGirdi, ziyaretci: lmGirdi, demirbas: lmGirdi, mezun: lmGirdi }[aktif])(ev);
     kok.onkeydown = ev => { if (aktif === 'kurul') krEnter(ev); };
     if (id === 'sorumluluk') return sorumluluk();
     if (id === 'telafi') return telafi();
@@ -3455,6 +3513,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     if (id === 'evde') return evde();
     if (id === 'sosyal') return sosyal();
     if (id === 'turnuva') return turnuva();
+    if (id === 'sorumluOgr') return sorumluOgr();
     if (id === 'tahliye') return tahliye();
     if (LMC[id]) return lmAc(id);
   }
