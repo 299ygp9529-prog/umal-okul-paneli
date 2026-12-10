@@ -1175,7 +1175,8 @@
   // K-720: "Sıradaki dersiniz" — teneffüste paneli açan öğretmene kocaman; ders başlayınca "Yoklamayı al" düğmesine döner
   // 9 Aralık 2026: Senaryo seçim haftası — öğretmen ekranında turuncu "Senaryonu seç" kartı (seçim idareye anında yazılır),
   // idarede özet şerit + tam ekran liste + yeni seçim bildirimi. Tarih aralığı dışında hiçbir şey görünmez.
-  const SN_KAMPANYA = { bas: '2026-12-09', bit: '2026-12-16', donem: '1', no: '2' };
+  const SN_KAMPANYA = { bas: '2026-12-09', bit: '2026-12-09',   // 10 Aralık 2026: Ahmet Fehmi Çam isteğiyle erken kapatıldı (önce 16 Aralık)
+                        donem: '1', no: '2' };
   async function senaryoKampanya() {
     const bugun = bugunISO(); if (bugun < SN_KAMPANYA.bas || bugun > SN_KAMPANYA.bit) return;
     if (!['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol) || senaryoKampanya.oldu) return; senaryoKampanya.oldu = true;
