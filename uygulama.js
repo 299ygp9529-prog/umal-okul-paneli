@@ -9168,14 +9168,14 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       if (!on) return { sinif: 'kp', yazi: 'tahta kapalı' };
       const k = karar(s);
       if (e && e.kod) {
-        const ad = { ders: 'ders · açık', teneffus: 'kilitli (teneffüs)', bosders: 'kilitli · boş ders', yonetim: 'kilitli · ' + (e.kim || 'idare'), izin: 'açık · ' + (e.kim || 'izin'), ertele: 'açık · kapanış ertelendi', okul_disi: 'kilitli (okul saati dışı)', tatil: 'kilitli (tatil)' }[e.kod] || e.kod;
+        const ad = { ders: 'ders · açık', teneffus: 'kilitli (teneffüs)', bosders: 'kilitli · boş ders', yonetim: 'kilitli · ' + (e.kim || 'idare'), izin: 'açık · ' + (e.kim || 'izin'), ertele: 'açık · kapanış ertelendi', okul_disi: 'kilitli (okul saati dışı)', tatil: 'kilitli (tatil)', oyun: 'teneffüs · yalnız oyunlar' }[e.kod] || e.kod;
         return { sinif: e.durum === 'kilitli' ? (e.kod === 'bosders' ? 'bs' : 'kl') : (e.kod === 'ders' ? 'ok' : 'ac'), yazi: ad, k };
       }
       return { sinif: 'ok', yazi: 'açık (eski sürüm)', k };
     };
     const gonderKarar = async (islem, hedef, bitis) => {
       const simdi = Math.floor(Date.now() / 1000), id = new Date().toISOString().replace(/\D/g, '').slice(2, 14) + '-' + Math.random().toString(16).slice(2, 6);
-      const ISLEM_AD = { ac: 'Tahta açıldı', kilitle: 'Tahta kilitlendi', bosders: 'Boş ders: tahta kilitli', normal: 'Tahta normale döndü', kapat: 'Tahta kapatılıyor' };
+      const ISLEM_AD = { ac: 'Tahta açıldı', kilitle: 'Tahta kilitlendi', bosders: 'Boş ders: tahta kilitli', normal: 'Tahta normale döndü', kapat: 'Tahta kapatılıyor', oyun: 'Teneffüslerde yalnız oyunlar' };
       const veri = { id, tur: 'erisim', islem, hedef, zaman: simdi, bitis, kim: ROL_AD[D.rol] || 'İdare', eposta: D.eposta || '',
         baslik: 'Tahta Kontrol', metin: `${ISLEM_AD[islem] || islem} · ${hedef.includes('*') ? 'tüm tahtalar' : hedef.join(', ')}` };   // DersMap UmalMesaj baslik/metin/bitis bekler
       const { error } = await sb.from('umal_mesajlar').insert({ id, tur: 'erisim', veri, bitis: new Date(bitis * 1000).toISOString() });
@@ -9254,11 +9254,12 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     if (D.bolum !== 'kontrol') return;
     $('#icerik').classList.add('k-ekran'); $('#icerik').innerHTML = `<h1>Tahta Kontrol</h1><div class="soluk">Teneffüste ve öğle arasında sınıf tahtalarında yalnız Atlas açık (oyunlar, Günün soruları, Atlas). Ders saatinde açık; dersi boş sınıf buradan kilitlenir. Öğretmenler Odası kilitlenmez.</div>
       <div class="kart" style="margin-top:12px"><div id="kUst"></div><div class="dugmeler" style="justify-content:flex-start">
-        <button class="birincil" id="kAcTen">Tüm tahtaları aç · bu teneffüs</button><button class="ikincil" id="kAcGun">Tüm tahtaları aç · bugün</button>
+        <button class="birincil" id="kAcTen">Tüm tahtaları aç · bu teneffüs</button><button class="ikincil" id="kAcGun">Tüm tahtaları aç · bugün</button><button class="ikincil k-oyun-d" id="kOyun" title="Bugün her teneffüste ve öğle arasında tahtalarda yalnız Oyunlar köşesi açık; ders başlayınca normal ders düzeni. Normale döndür ile biter.">Teneffüslerde yalnız oyunlar · bugün</button>
         <button class="tehlike" id="kKilit">Tümünü kilitle · bugün</button><button class="ikincil" id="kNormal">Hepsini normale döndür</button><button class="tehlike" id="kKapatHepsi">⏻ Açık tüm tahtaları kapat</button></div><div class="kucuk" id="kBilgi"></div></div>
       <div class="kart"><h2 style="margin-top:0">Sınıflar <span class="soluk kucuk">· tahtaya dokunun: Aç / Kilitle / Boş ders</span></h2><div id="kSiniflar"></div></div><div id="kTakvim"></div>`;
     $('#kAcTen').onclick = () => { const zd = zilDurumu(); gonderKarar('ac', ['*'], zd.tur === 'teneffus' ? zd.bitis : Math.floor(Date.now() / 1000) + 15 * 60); };
     $('#kAcGun').onclick = () => gonderKarar('ac', ['*'], gunSonu());
+    $('#kOyun').onclick = () => gonderKarar('oyun', ['*'], gunSonu());   // 11 Aralık 2026: tahta 5-mega15 ve sonrası tanır
     $('#kKilit').onclick = async () => { if (await onayla('Bütün sınıf tahtaları bugün ders saatinde de kilitlenecek (yalnız Atlas). Emin misiniz?')) gonderKarar('kilitle', ['*'], gunSonu()); };
     $('#kNormal').onclick = () => gonderKarar('normal', ['*'], gunSonu());
     const kapatGonder = hedef => gonderKarar('kapat', hedef, Math.floor(Date.now() / 1000) + 600);   // K-378: tahta 2 dk uyarıyla kapanır ("30 dk ertele" var)
@@ -9269,7 +9270,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
         <div class="dugmeler" style="justify-content:flex-start;margin-top:14px"><button class="tehlike" data-i="kapat">⏻ Tahtayı kapat</button>${(D.rol === 'bas' || D.rol === 'yonetici') && sinifKomutu(s) ? '<button class="ikincil" data-i="sinif">Sınıfı değiştir</button>' : ''}</div>`);
       else pencereAc(`<h2 style="margin-top:0">${esc(s)} tahtası</h2><div class="soluk">Şu an: ${esc(zd.ad)} ${esc(zd.saat || zd.sonraki || '')}</div>
         <div class="dugmeler" style="flex-wrap:wrap;justify-content:flex-start;margin-top:14px">
-        <button class="birincil" data-i="ac-ten">Aç · bu teneffüs</button><button class="ikincil" data-i="ac-gun">Aç · bugün</button>
+        <button class="birincil" data-i="ac-ten">Aç · bu teneffüs</button><button class="ikincil" data-i="ac-gun">Aç · bugün</button><button class="ikincil k-oyun-d" data-i="oyun">Teneffüste yalnız oyunlar · bugün</button>
         ${zd.tur === 'ders' ? '<button class="tehlike" data-i="bos">Boş ders: kilitle (ders bitene kadar)</button>' : ''}<button class="tehlike" data-i="kil">Kilitle · bugün</button>
         <button class="ikincil" data-i="normal">Normale döndür</button><button class="tehlike" data-i="kapat">⏻ Tahtayı kapat</button>${(D.rol === 'bas' || D.rol === 'yonetici') && sinifKomutu(s) ? '<button class="ikincil" data-i="sinif">Sınıfı değiştir</button>' : ''}</div>
         <div class="soluk kucuk" style="margin-top:10px">Kapat: tahta 2 dakika uyarı verir, sınıftaki "30 dk ertele" diyebilir. 16.30–07.00 arası açık kalan sınıf tahtası zaten kendiliğinden kapanır.</div>`);
@@ -9283,6 +9284,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
         else if (i === 'bos') gonderKarar('bosders', [s], zd2.bitis || Math.floor(Date.now() / 1000) + 40 * 60);
         else if (i === 'kil') gonderKarar('kilitle', [s], gunSonu());
         else if (i === 'kapat') kapatGonder([s]);
+        else if (i === 'oyun') gonderKarar('oyun', [s], gunSonu());
         else gonderKarar('normal', [s], gunSonu());
       };
     };
