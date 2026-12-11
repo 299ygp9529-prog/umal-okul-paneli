@@ -328,12 +328,12 @@ function Yazdir($is) {
   }
 }
 
-# Bilgisayarin acilis/kapanis plani (hafta ici 07:00 acilis, 17:00 kapanis). ayar.json'da "guc": false yazilirsa kurulmaz ve kaldirilir.
-# Varsayilan: 17:00'de hazirda bekletir (5 dk once uyari); ayar.json'da "guc_tur": "kapat" yazilirsa tam kapatir (iptal: "shutdown /a"). Acilis gorevi uyku/hazirda bekletmeden uyandirir;
+# Bilgisayarin acilis/kapanis plani (hafta ici 07:00 acilis, 15:00 kapanis). ayar.json'da "guc": false yazilirsa kurulmaz ve kaldirilir.
+# Varsayilan: 15:00'te hazirda bekletir (5 dk once uyari); ayar.json'da "guc_tur": "kapat" yazilirsa tam kapatir (iptal: "shutdown /a"). Acilis gorevi uyku/hazirda bekletmeden uyandirir;
 # tam kapali bilgisayari acmak BIOS ayaridir (RTC Alarm / Power On by Alarm) ve yazilimla yapilamaz.
 function GucPlani {
   try {
-    $ac = '07:00'; $kapat = '17:00'; $acik = $true; $a = $null
+    $ac = '07:00'; $kapat = '15:00'; $acik = $true; $a = $null
     try {
       $a = Get-Content (Join-Path $Klasor 'ayar.json') -Raw -Encoding UTF8 | ConvertFrom-Json
       if ($a.guc -eq $false) { $acik = $false }
