@@ -2144,7 +2144,7 @@ table.yh-punnett th{background:#ededed;font-weight:700}table.yh-punnett th.k{bac
       g += `<text x="${x}" y="${ust ? yl - 38 : yl + 50}" font-size="13" font-weight="700" text-anchor="middle">${TAM(o.bosTarih ? '……' : a[0])}</text>`;
       const ol = o.bos ? '……………' : a[1]; if (ol) { const pr = ol.length > 22 ? [ol.slice(0, ol.lastIndexOf(' ', 22) > 0 ? ol.lastIndexOf(' ', 22) : 22), ol.slice(ol.lastIndexOf(' ', 22) > 0 ? ol.lastIndexOf(' ', 22) + 1 : 22)] : [ol];
         pr.forEach((p, k) => { g += `<text x="${x}" y="${ust ? yl - 56 - (pr.length - 1 - k) * 14 : yl + 66 + k * 14}" font-size="11.5" text-anchor="middle">${TAM(p)}</text>`; }); } });
-    void yt; return g + '</svg>';
+    return g + '</svg>';
   }
   function zamanDiyalog(fig) {
     let o = fig ? figVeri(fig) : { olay: '1071 - Malazgirt Savaşı\n1176 - Miryokefalon Savaşı\n1243 - Kösedağ Savaşı\n1299 - Osmanlı Devleti kuruldu', bos: false, bosTarih: false };
