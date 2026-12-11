@@ -329,11 +329,11 @@ function Yazdir($is) {
 }
 
 # Bilgisayarin acilis/kapanis plani (hafta ici 07:00 acilis, 17:00 kapanis). ayar.json'da "guc": false yazilirsa kurulmaz ve kaldirilir.
-# Kapanis 5 dk onceden uyari verir (iptal: komut satirinda "shutdown /a"). Acilis gorevi uyku/hazirda bekletmeden uyandirir;
+# Varsayilan: 17:00'de hazirda bekletir (5 dk once uyari); ayar.json'da "guc_tur": "kapat" yazilirsa tam kapatir (iptal: "shutdown /a"). Acilis gorevi uyku/hazirda bekletmeden uyandirir;
 # tam kapali bilgisayari acmak BIOS ayaridir (RTC Alarm / Power On by Alarm) ve yazilimla yapilamaz.
 function GucPlani {
   try {
-    $ac = '07:00'; $kapat = '17:00'; $acik = $true
+    $ac = '07:00'; $kapat = '17:00'; $acik = $true; $a = $null
     try {
       $a = Get-Content (Join-Path $Klasor 'ayar.json') -Raw -Encoding UTF8 | ConvertFrom-Json
       if ($a.guc -eq $false) { $acik = $false }
@@ -346,7 +346,16 @@ function GucPlani {
     }
     $gunler = @('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')
     $kim = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
-    $e1 = New-ScheduledTaskAction -Execute 'shutdown.exe' -Argument '/s /t 300 /c "UMAL: bilgisayar 5 dakika sonra kapanacak. Iptal icin: shutdown /a"'
+    $tur = 'bekle'
+    try { if ([string]$a.guc_tur -eq 'kapat') { $tur = 'kapat' } } catch {}
+    if ($tur -eq 'kapat') {
+      $e1 = New-ScheduledTaskAction -Execute 'shutdown.exe' -Argument '/s /t 300 /c "UMAL: bilgisayar 5 dakika sonra kapanacak. Iptal icin: shutdown /a"'
+    } else {
+      # Hazirda bekletme: kapali gibi durur, uyandirma gorevi sabah kendiliginden acar. Hazirda bekletme ve uyandirma zamanlayicilari acilir.
+      try { & powercfg.exe /hibernate on 2>$null | Out-Null } catch {}
+      try { & powercfg.exe /setacvalueindex SCHEME_CURRENT SUB_SLEEP RTCWAKE 1 2>$null | Out-Null; & powercfg.exe /setactive SCHEME_CURRENT 2>$null | Out-Null } catch {}
+      $e1 = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c msg * /time:240 "UMAL: bilgisayar 5 dakika sonra hazirda bekletilecek." & timeout /t 300 /nobreak >nul & shutdown.exe /h'
+    }
     $t1 = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $gunler -At $kapat
     $a1 = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
     Register-ScheduledTask -TaskName 'UMAL Print Kapanis' -Action $e1 -Trigger $t1 -Principal $kim -Settings $a1 -Force | Out-Null
@@ -354,7 +363,7 @@ function GucPlani {
     $t2 = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $gunler -At $ac
     $a2 = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -WakeToRun -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
     Register-ScheduledTask -TaskName 'UMAL Print Acilis' -Action $e2 -Trigger $t2 -Principal $kim -Settings $a2 -Force | Out-Null
-    Gunluk ('Guc plani: hafta ici acilis ' + $ac + ', kapanis ' + $kapat)
+    Gunluk ('Guc plani (' + $tur + '): hafta ici acilis ' + $ac + ', kapanis ' + $kapat)
   } catch { Gunluk ('Guc plani: ' + $_.Exception.Message) }
 }
 # Imzali guncelleme: yeni surum varsa indirir, imzayi dogrular, dosyayi degistirir ve cikar (bekci gorevi yeniden baslatir)
