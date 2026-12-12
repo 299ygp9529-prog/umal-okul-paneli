@@ -3447,3 +3447,17 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .nb-mf { margin-left: 8px; padding: 1px 8px; border-radius: 7px; border: 1px dashed var(--cizgi); background: none; color: #6f819c; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; vertical-align: 1px; }
 .nb-mf.on { border: 1px solid #ffd23a; background: rgba(255,210,58,.16); color: #ffd23a; }
 .nb-ls-muaf > span { opacity: .45; text-decoration: line-through; }
+/* K-1121: sınav takvimi üst düğmeleri tek sırada, Yazdır seçimi, Takvimi sil, yerleşemeyen dersler yanıp söner */
+.stb2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } .stb2 .stb-s { flex: 1; } .stb2 .stb-ad { flex-basis: 100%; order: 3; margin-top: 0; }
+.stb-dz { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .stb-dz .stb-pdf { order: 9; }
+.stb-k { flex: none; text-transform: none; padding: 8px 14px; min-height: 0; font-size: 13.5px; margin: 0; }
+.stb-sil { border-color: rgba(255,90,100,.6) !important; color: #ff6b72 !important; background: rgba(255,90,100,.08) !important; }
+@media (max-width: 760px) { .stb-dz { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 6px; } .stb-dz .stb-pdf { order: 0; } .stb-dz .stb-pdf, .stb-k { margin: 0 !important; justify-content: center; padding: 8px 4px; font-size: 13px; white-space: nowrap; min-width: 0; width: 100%; } .stb-uz { display: none; } }
+.tk-ysec { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } .tk-ysec button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px; text-align: left; text-transform: none; }
+.tk-ysec b { font-size: 17px; } .tk-ysec small { font-weight: 500; font-size: 12.5px; opacity: .85; }
+@media (max-width: 520px) { .tk-ysec { grid-template-columns: 1fr; } }
+@keyframes tdYanson { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.td-yerlesmedi { border: 1.5px solid #ff5a64 !important; background: rgba(255,90,100,.12) !important; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; animation: tdYanson 1.1s ease-in-out infinite; }
+.td-yerlesmedi b { color: #ff6b72; font-size: 15px; } .td-yerlesmedi span { display: flex; flex-wrap: wrap; gap: 6px; } .td-yerlesmedi i { font-style: normal; font-weight: 700; font-size: 13px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--sv); }
+.td-yerlesmedi small { flex-basis: 100%; color: var(--soluk); } .td-yanson { animation: tdYanson 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .td-yerlesmedi, .td-yanson { animation: none; } }

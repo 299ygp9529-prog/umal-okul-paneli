@@ -2947,13 +2947,14 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
 .liste tr.sube span { color:#5b6b82; font-weight:600; font-size:8.5pt }
 .liste td.s { color:#5b6b82; width:7mm } .liste td.ad { font-weight:700; white-space: nowrap; } .liste .mono { font-variant-numeric: tabular-nums; }
 .imza { display:flex; justify-content:flex-end; gap:30mm; margin: 12mm 24mm 0; font-size:9pt; color:#334155; page-break-inside: avoid; } .imza div { text-align:center; border-top:.3mm solid #94a3b8; padding-top:1.5mm; width:50mm }`;
-  function raporYazdir(govde, baslikAdi, yatay, sec) {
+  function raporYazdir(govde, baslikAdi, yatay, sec) { belgeOnizle(raporBelgesi(govde, baslikAdi, yatay), baslikAdi, yatay, sec); }
+  function raporBelgesi(govde, baslikAdi, yatay) {   // K-1121: raporYazdir'in belgesi (önizlemesiz resim için de)
     const logo = new URL('okul-logo.png', location.href).href;
     const tarih = new Date().toLocaleDateString(tr, { day: 'numeric', month: 'long', year: 'numeric' });
     const belge = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${esc(baslikAdi)}</title><style>${RAPOR_CSS}${yatay ? '@page { size: A4 landscape; margin: 0; }' : ''}</style></head><body class="${yatay ? 'yatay' : ''}">
       <table class="duzen"><thead><tr><td><div class="ust-bosluk"></div></td></tr></thead><tbody><tr><td>${govde.replace(/__LOGO__/g, logo)}</td></tr></tbody><tfoot><tr><td><div class="alt-bosluk"></div></td></tr></tfoot></table>
       <div class="ayak"><span><img src="${logo}" alt="">Ümraniye Merkez Anadolu Lisesi · Okul Yönetim Paneli</span><span>Hazırlanma: ${esc(tarih)}</span></div></body></html>`;
-    belgeOnizle(belge, baslikAdi, yatay, sec);
+    return belge;
   }
   // K-410: bütün çıktılar aynı yoldan: önizleme penceresi + 🖨 Yazdır / PDF (masaüstü çerçeveyi yazdırır, telefon PDF + Paylaş)
   function belgeOnizle(belge, baslikAdi, yatay, sec) {
@@ -8073,6 +8074,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         <div class="kart"><div class="nt-alan"><span>Takvimin adı</span><input id="tdAd" maxlength="120" value="${esc(E.ad)}" placeholder="Ör. 2026-2027 1. dönem 2. ortak yazılı sınavları" style="width:min(640px,100%)"></div>
           <div class="nt-alan" style="margin-top:10px"><span>Bilgi notu</span><textarea id="tdBilgiNotu" rows="3" maxlength="1500" placeholder="Takvimin altında görünür. Ör. Sınavlar ders saatinde başlar; öğrenciler 10 dakika önce salonda olmalıdır." style="width:min(640px,100%)">${esc(E.bilgi)}</textarea></div>
           <div class="soluk kucuk" style="margin-top:8px">Her sınavda seviye seviye yer seçin: <b class="neon">Kelebek</b> sınavlar Kelebek Sistemi'nde salonlara dağıtılır; <b class="turuncu">Sınıfta</b> sınavlarda öğrenci kendi sınıfında oturur, kelebeğe girmez. Şubesi farklı derse giren sınıfları (ör. 11-I S. Temel Matematik) "Şube farkı" ile ekleyin.</div></div>
+        ${KA.on && KA.on.kalan.length ? `<div class="kart td-yerlesmedi" role="alert"><b>Yerleşemedi · ${KA.on.kalan.reduce((t, g) => t + Object.keys(g).length, 0)} ders</b><span>${KA.on.kalan.map(g => Object.entries(g).map(([v, d]) => `<i style="--sv:${SEVIYE_RENK[v]}">${v}. ${esc(d.ad)}</i>`).join('')).join('')}</span><small>Aralığı uzatın, ders saati ya da günlük sınırı artırıp yeniden önizleyin.</small></div>` : ''}
         ${uyarilar()}${SV.map(v => `<datalist id="tdDers${v}">${dersOneri(v).map(d => `<option value="${esc(d)}">`).join('')}</datalist>`).join('')}
         <div class="td-liste">${E.sinavlar.map(x => { const d = x.tarih ? new Date(x.tarih + 'T12:00:00') : null;
           return `<div class="kart td-sinav" data-tdi="${x.id}"><div class="td-ust"><button class="td-tarih" data-tdtar="${x.id}" title="Takvimden tarih seçin"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b>${d ? esc(d.toLocaleDateString(tr, { day: 'numeric', month: 'long', year: 'numeric' })) : 'Tarih seçin'}</b><span class="soluk">${d ? esc(d.toLocaleDateString(tr, { weekday: 'long' })) : ''}</span></button>
@@ -8190,7 +8192,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         ${on ? `<div class="kucuk" style="margin-top:12px"><b>Önizleme · ${on.yer.reduce((t, p) => t + Object.keys(p.g).length, 0) + on.birles.length} sınav yerleşti</b> <span class="soluk">(${on.gunSay} uygun gün)</span></div>
           ${on.birles.length ? `<div class="kucuk" style="margin-top:8px">Aynı dersin başka seviyelerde olduğu oturuma eklenecekler:</div><div class="td-ka-izgara">${on.birles.map(b => `<div class="td-ka-k" style="--sv:${SEVIYE_RENK[b.v]}"><b>${b.v}</b> · ${esc(gun(b.x.tarih))} ${b.x.n}. ders<br>${esc(b.d.ad)}</div>`).join('')}</div><div class="kucuk" style="margin-top:8px">Aralığa dağıtılacaklar:</div>` : ''}
           ${on.yer.length ? `<div class="td-ka-izgara">${on.yer.map(p => Object.entries(p.g).map(([v, d]) => `<div class="td-ka-k" style="--sv:${SEVIYE_RENK[v]}"><b>${v}</b> · ${esc(gun(p.tarih))} ${p.n}. ders<br>${esc(d.ad)}</div>`).join('')).join('')}</div>` : '<div class="soluk kucuk" style="margin-top:6px">Yerleşecek ders yok ya da aralıkta uygun gün yok.</div>'}
-          ${on.kalan.length ? `<div class="kucuk kirmizi" style="margin-top:8px">Sığmayan dersler (aralığı uzatın, ders saati ya da günlük sınırı artırın): ${on.kalan.map(g => Object.entries(g).map(([v, d]) => `${v}. ${esc(d.ad)}`).join(', ')).join(' · ')}</div>` : ''}
+          ${on.kalan.length ? `<div class="kucuk kirmizi td-yanson" style="margin-top:8px">Sığmayan dersler (aralığı uzatın, ders saati ya da günlük sınırı artırın): ${on.kalan.map(g => Object.entries(g).map(([v, d]) => `${v}. ${esc(d.ad)}`).join(', ')).join(' · ')}</div>` : ''}
           ${on.yer.length || on.birles.length ? `<div class="dugmeler" style="margin-top:10px"><button class="birincil" data-tdka="ekle">Takvime ekle</button></div>` : ''}` : ''}</div>`;
     }
     const dinMi = a => /din kültürü|peygamberimizin hayatı|kur.?an.?ı kerim|temel dini bilgiler|seçmeli din/.test(String(a).toLocaleLowerCase(tr));
@@ -8634,7 +8636,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     $('#rpSonuc').addEventListener('click', ev => { const b = ev.target.closest('[data-rptur]'); if (!b) return; const k = b.dataset.rptur; if (k === 'yarim') yarimAl = !yarimAl; else secTur.has(k) ? secTur.delete(k) : secTur.add(k); karsilastir(); });
   }
   // K-627: sınav takviminin şık PDF'i (yatay A4): gün gün, seviye sütunları, kelebek / sınıfta, şube farkları, senaryo
-  function takvimRapor(tk, saat, dersYaz) {
+  function takvimRapor(tk, saat, dersYaz, tur) {
     const S = (tk.sinavlar || []).slice().sort((a, b) => (a.tarih + a.ders).localeCompare(b.tarih + b.ders, tr, { numeric: true }));
     const SV = ['9', '10', '11', '12'].filter(v => S.some(x => (x.siniflar || {})[v]));
     const sbOf = x => ((tk.subeler || []).find(y => y.tarih === x.tarih && y.ders === x.ders) || {}).subeler || {};
@@ -8645,23 +8647,34 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const tum = Object.keys((D.program || {}).siniflar || {}).filter(s => seviye(s) === v).length;
       const fark = L.filter(([, d]) => d !== ad).sort((a, b) => sinifSira(a[0], b[0])), giren = L.map(z => z[0]).sort(sinifSira);
       const sinifta = (x.yer || {})[v] === 'sinif', sen = (x.senaryo || {})[v];
-      return `<td><div class="tk-d">${esc(ad)}</div><div class="tk-e">${sinifta ? '<span class="tk-y s">Sınıfta</span>' : '<span class="tk-y k">Kelebek</span>'}${sen ? `<span class="tk-y">${esc(sen)}</span>` : ''}${L.length && tum && giren.length < tum ? `<span class="tk-sb">Şube: ${giren.map(z => esc(z.split("-")[1])).join(", ")}</span>` : ''}</div>${Object.entries(fark.reduce((m, [s, d]) => ((m[d] = m[d] || []).push(s.split('-')[1]), m), {})).map(([d, Ls]) => `<div class="tk-f">${esc(v)}-${esc(Ls.join(', '))}: ${esc(d)}</div>`).join('')}</td>`; };
+      const sbL = (giren.length ? giren : Object.keys((D.program || {}).siniflar || {}).filter(s => seviye(s) === v).sort(sinifSira)).map(z => esc(z.split("-")[1]));   // K-1121: şubeler dersin altında, küçük
+      return `<td><div class="tk-d">${esc(ad)}</div><div class="tk-e">${sbL.length ? `<span class="tk-sb">Şubeler: ${sbL.join(", ")}</span>` : ''}${sen ? `<span class="tk-y sn">Senaryo: ${esc(sen)}</span>` : ''}</div>${Object.entries(fark.reduce((m, [s, d]) => ((m[d] = m[d] || []).push(s.split('-')[1]), m), {})).map(([d, Ls]) => `<div class="tk-f">${esc(v)}-${esc(Ls.join(', '))}: ${esc(d)}</div>`).join('')}</td>`; };
+    const durum = x => {   // K-1121: satırın sonunda Kelebek durumu (seviye seviye kelebek / sınıfta)
+      const V = SV.filter(v => (x.siniflar || {})[v]), S_ = V.filter(v => (x.yer || {})[v] === 'sinif'), K_ = V.filter(v => (x.yer || {})[v] !== 'sinif');
+      if (!K_.length) return '<td class="kd"><span class="tk-kd yok">Kelebek sisteme dahil değil</span></td>';
+      return `<td class="kd"><span class="tk-kd var">Kelebek sisteme dahil</span>${S_.length ? `<small class="tk-kd-n">${S_.map(v => v + '.').join(', ')} sınıflar sınıfta · dahil değil</small>` : ''}</td>`; };
     const css = `<style>.tk-t{width:calc(100% - 28mm);margin:5mm 14mm 0;border-collapse:separate;border-spacing:0;font-size:11pt;border:.4mm solid #c9d6e6;border-radius:2mm;overflow:hidden}
 .tk-t th{background:#13305a;color:#fff;padding:2.2mm 3mm;text-align:left;font-size:11pt}.tk-t th.sv{border-top:1.4mm solid var(--c)}.tk-t th.sv b{display:inline-block;min-width:7mm;font-size:11pt;padding:0 1.5mm;border-radius:1.2mm;background:var(--c);color:#0d1726;text-align:center;margin-right:2mm}
 .tk-t td{padding:1.7mm 3mm;border-bottom:.35mm solid #c9d6e6;vertical-align:top}.tk-t td+td{border-left:.25mm solid #e3e9f1}.tk-t tr{page-break-inside:avoid}
 .tk-t td.g{background:#e6f7fb;color:#0b4a66;font-weight:900;font-size:13pt;width:32mm;border-right:.8mm solid #22b8d6}.tk-t td.g span{display:block;font-weight:700;color:#41566f;font-size:10pt;margin-top:.6mm}
 .tk-t td.n{width:24mm;font-weight:800;color:#13305a;font-size:11.5pt}.tk-t td.n small{display:block;font-weight:600;color:#41566f;font-size:9.5pt}
-.tk-d{font-weight:800;color:#0b1730;font-size:12.5pt;line-height:1.25}.tk-e{margin-top:.5mm;display:flex;gap:1.2mm;flex-wrap:wrap;align-items:center}.tk-y{font-size:8.6pt;border-radius:1mm;padding:.2mm 1.4mm;background:#eef3f8;color:#334155;font-weight:700}
-.tk-y.k{background:#dff8fd;color:#0e7490}.tk-y.s{background:#fff1e0;color:#c2410c}.tk-sb{font-size:8.6pt;color:#41566f}.tk-f{font-size:9.2pt;color:#6d28d9;font-weight:600;margin-top:.8mm}.tk-bos{color:#cbd5e1;text-align:center}
+.tk-d{font-weight:900;color:#0b1730;font-size:14pt;line-height:1.2;letter-spacing:-.1pt}.tk-e{margin-top:.5mm;display:flex;gap:1.2mm;flex-wrap:wrap;align-items:center}.tk-y{font-size:8.6pt;border-radius:1mm;padding:.2mm 1.4mm;background:#eef3f8;color:#334155;font-weight:700}
+.tk-y.k{background:#dff8fd;color:#0e7490}.tk-y.s{background:#fff1e0;color:#c2410c}.tk-sb{font-size:9pt;color:#41566f;font-weight:600}.tk-y.sn{background:#efe7ff;color:#5b21b6;border:.3mm solid #c4b0f5;font-size:8.8pt}.tk-t th.kd{width:34mm}.tk-t td.kd{width:34mm;vertical-align:middle}.tk-kd{display:inline-block;font-size:9.6pt;font-weight:800;border-radius:1.4mm;padding:.8mm 2mm;line-height:1.25}.tk-kd.var{background:#dff8fd;color:#0e7490;border:.3mm solid #7fd8ea}.tk-kd.yok{background:#fff1e0;color:#c2410c;border:.3mm solid #f5b67a}.tk-kd-n{display:block;font-size:8.4pt;color:#41566f;margin-top:.8mm}.tk-f{font-size:9.2pt;color:#6d28d9;font-weight:600;margin-top:.8mm}.tk-bos{color:#cbd5e1;text-align:center}
 .tk-not{margin:4mm 14mm 0;font-size:9.5pt;color:#41566f}.tk-bilgi{margin:5mm 14mm 0;padding:4mm 5mm;border:.6mm solid #0e9fb8;border-left:2.4mm solid #0e7490;border-radius:2.4mm;background:#e3f6fa;font-size:12.5pt;font-weight:600;color:#0b1f3a;line-height:1.5;break-inside:avoid}.tk-bilgi b{display:block;color:#0e5a7a;font-size:10.5pt;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.6mm}</style>`;
     const govde = raporBant(esc(tk.ad || 'Ortak Yazılı Sınav Takvimi'), `Sınav Takvimi · ${gunler.length} gün · ${S.length} oturum`) + css
-      + `<table class="tk-t"><thead><tr><th>Tarih</th><th>Oturum</th>${SV.map(v => `<th class="sv" style="--c:${SEVIYE_RENK[v]}"><b>${v}</b>${v}. Sınıflar</th>`).join('')}</tr></thead><tbody>${gunler.map(t => { const G = S.filter(x => x.tarih === t), d = new Date(t + 'T12:00:00');
-        return G.map((x, i) => `<tr>${i ? '' : `<td class="g" rowspan="${G.length}">${esc(d.toLocaleDateString(tr, { day: 'numeric', month: 'long' }))}<span>${esc(d.toLocaleDateString(tr, { weekday: 'long' }))}</span></td>`}<td class="n">${esc(dersYaz(x))}<small>${esc(saat(x))}</small></td>${SV.map(v => hucre(x, v)).join('')}</tr>`).join(''); }).join('') || `<tr><td colspan="${SV.length + 2}">Takvimde sınav yok.</td></tr>`}</tbody></table>
-      <div class="tk-not"><b>Kelebek:</b> öğrenciler Kelebek Sistemi'yle salonlara dağıtılır. <b>Sınıfta:</b> öğrenci kendi sınıfında sınava girer. Mor satırlar şubesi farklı derse giren sınıflardır.</div>`
+      + `<table class="tk-t"><thead><tr><th>Tarih</th><th>Oturum</th>${SV.map(v => `<th class="sv" style="--c:${SEVIYE_RENK[v]}"><b>${v}</b>${v}. Sınıflar</th>`).join('')}<th class="kd">Sınav durumu</th></tr></thead><tbody>${gunler.map(t => { const G = S.filter(x => x.tarih === t), d = new Date(t + 'T12:00:00');
+        return G.map((x, i) => `<tr>${i ? '' : `<td class="g" rowspan="${G.length}">${esc(d.toLocaleDateString(tr, { day: 'numeric', month: 'long' }))}<span>${esc(d.toLocaleDateString(tr, { weekday: 'long' }))}</span></td>`}<td class="n">${esc(dersYaz(x))}<small>${esc(saat(x))}</small></td>${SV.map(v => hucre(x, v)).join('')}${durum(x)}</tr>`).join(''); }).join('') || `<tr><td colspan="${SV.length + 3}">Takvimde sınav yok.</td></tr>`}</tbody></table>
+      <div class="tk-not"><b>Kelebek sisteme dahil:</b> öğrenciler Kelebek Sistemi'yle salonlara dağıtılır. <b>Dahil değil:</b> öğrenci kendi sınıfında sınava girer. Mor satırlar şubesi farklı derse giren sınıflardır.</div>`
       + (tk.bilgi ? `<div class="tk-bilgi"><b>Bilgi notu</b>${esc(tk.bilgi).replace(/\n/g, '<br>')}</div>` : '');
     // K-666: takvim çıktısı tek sayfaya sığar (gerekirse orantılı küçültülür)
     const sig = `<script>(function(){function sig(){var e=document.querySelector('.tk-sig');if(!e)return;e.style.zoom='';var mm=96/25.4,H=210*mm-30*mm,ust=e.getBoundingClientRect().top+(window.scrollY||0),h=e.scrollHeight,k=(H-ust)/h;if(k<1)e.style.zoom=Math.max(.45,k).toFixed(3);}if(document.readyState==='complete')sig();else window.addEventListener('load',sig);window.addEventListener('beforeprint',sig);setTimeout(sig,300);})();<\/script>`;
+    if (tur === 'belge') return raporBelgesi(`<div class="tk-sig">${govde}</div>${sig}`, (tk.ad || 'Sınav takvimi'), true);   // K-1121
     raporYazdir(`<div class="tk-sig">${govde}</div>${sig}`, (tk.ad || 'Sınav takvimi'), true, { resim: true });   // K-944: PDF yanında resim
+  }
+  function takvimYazdirSec(tk, saat, dersYaz) {   // K-1121: Yazdır → PDF ya da Resim (PNG)
+    pencereAc(`<h2 style="margin-top:0">Takvimi yazdır</h2><div class="soluk kucuk">Çıktıyı nasıl almak istersiniz?</div><div class="tk-ysec"><button class="birincil" id="tkyPdf"><b>PDF</b><small>Önizleme açılır; yazdırın ya da PDF kaydedin</small></button><button class="ikincil" id="tkyPng"><b>Resim (PNG)</b><small>WhatsApp'ta paylaşmak için resim dosyası</small></button></div>`);
+    $('#tkyPdf').onclick = () => takvimRapor(tk, saat, dersYaz);
+    $('#tkyPng').onclick = () => resimPaylas(takvimRapor(tk, saat, dersYaz, 'belge'), (tk.ad || 'Sınav takvimi'), true, $('#tkyPng'));
   }
   // K-635: Senaryo tablosu (OYSS): ders × seviye senaryoları sınav takviminden; düzenlenir, takvime yazılır, resmî görünümlü PDF
   function senaryoTablosu(tk, yonetir, yeniden) {
@@ -9018,7 +9031,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
         + (tk.bilgi ? `<div class="kart" style="border-left:4px solid var(--neon,#22b8d6)"><b class="neon kucuk" style="letter-spacing:.04em">BİLGİ NOTU</b><div style="margin-top:6px;white-space:pre-line">${esc(tk.bilgi)}</div></div>` : '');
       tkSigdir();
     };
-    $('#icerik').innerHTML = `<div class="stb"><div class="stb-s"><h1>Sınav takvimi</h1><button class="stb-pdf" id="tkYazdir" title="Takvimi PDF olarak yazdır"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>PDF</span></button></div>${tk.ad ? `<div class="stb-ad">${esc(tk.ad)}</div>` : ''}${yonetir ? '<div class="stb-d"><button class="ikincil" id="tkRapor">Raporlu öğrenciler</button><button class="birincil" id="tkDuzenle">Takvimi düzenle</button></div>' : ''}</div><div class="cipler tk-sekme">${[['takvim', 'Takvim'], ['senaryo', 'Senaryolar'], ...(yonetir ? [['telafi', 'Telafi sınav programı']] : [])].map(([k, a]) => `<button class="cip ${k === 'takvim' ? 'secili' : ''}" data-tksk="${k}">${a}</button>`).join('')}</div><div id="tkIc"></div>`;
+    $('#icerik').innerHTML = `<div class="stb stb2"><div class="stb-s"><h1>Sınav takvimi</h1></div><div class="stb-dz"><button class="stb-pdf" id="tkYazdir" title="Takvimi yazdır: PDF ya da resim (PNG)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Yazdır</span></button>${yonetir ? '<button class="ikincil stb-k" id="tkRapor">Raporlu<span class="stb-uz"> öğrenciler</span></button><button class="birincil stb-k" id="tkDuzenle"><span class="stb-uz">Takvimi </span>düzenle</button>' + ((tk.sinavlar || []).length ? '<button class="ikincil stb-k stb-sil" id="tkSil" title="Bütün sınav takvimini siler (önce arşive kaydedilir)"><span class="stb-uz">Takvimi </span>sil</button>' : '') : ''}</div>${tk.ad ? `<div class="stb-ad">${esc(tk.ad)}</div>` : ''}</div><div class="cipler tk-sekme">${[['takvim', 'Takvim'], ['senaryo', 'Senaryolar'], ...(yonetir ? [['telafi', 'Telafi sınav programı']] : [])].map(([k, a]) => `<button class="cip ${k === 'takvim' ? 'secili' : ''}" data-tksk="${k}">${a}</button>`).join('')}</div><div id="tkIc"></div>`;
     if ($('#tkDuzenle')) $('#tkDuzenle').onclick = () => takvimDuzenle(tk);   // K-624
     let sekme = 'takvim', snDegisti = null;   // K-635: Takvim | Senaryolar | Telafi sınav programı
     document.querySelector('.tk-sekme').onclick = async ev => { const b = ev.target.closest('[data-tksk]'); if (!b) return; const k = b.dataset.tksk;
@@ -9026,7 +9039,16 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       if (k === 'telafi') { await idariAc('telafi', { ad: 'Sınav takvimi', fn: () => takvim(), otoAktar: true }); return; }
       sekme = k; snDegisti = null; document.querySelectorAll('.tk-sekme .cip').forEach(z => z.classList.toggle('secili', z === b));
       if (k === 'senaryo') { $('#tkIc').onclick = null; snDegisti = senaryoTablosu(tk, yonetir); } else { $('#tkIc').oninput = null; $('#tkIc').onclick = tkTik; ciz(); } };
-    $('#tkYazdir').onclick = () => takvimRapor(tk, saat, dersYaz);   // K-627
+    $('#tkYazdir').onclick = () => takvimYazdirSec(tk, saat, dersYaz);   // K-627   // K-1121: önce PDF / Resim (PNG) seçimi
+    if ($('#tkSil')) $('#tkSil').onclick = async () => {   // K-1121: bütün takvim topluca silinir (önce arşive yazılır)
+      const n = (tk.sinavlar || []).length; if (!n) return;
+      if (!await onayla(`Bütün sınav takvimi silinsin mi?\n\n${n} oturum takvimden kaldırılır. Silinmeden önce takvim arşive kaydedilir.`)) return;
+      const b = $('#tkSil'); b.disabled = true; b.textContent = 'Siliniyor…';
+      await tkArsivYaz(tk);
+      const bos = { ad: '', bilgi: '', sinavlar: [], subeler: [], duzenleyen: D.eposta, duzenleme: Math.floor(Date.now() / 1000) };
+      const { error } = await israrla(() => sb.from('umal_ayarlar').upsert({ anahtar: 'sinav_takvimi', deger: JSON.stringify(bos) }, { onConflict: 'anahtar' }));
+      if (error) { b.disabled = false; b.textContent = 'Takvimi sil'; uyar('Takvim silinemedi: ' + hataYaz(error)); return; }
+      takvim(); };
     if ($('#tkRapor')) $('#tkRapor').onclick = () => raporluKarsilastir(tk, saat, dersYaz);   // K-633
     const tkTik = async ev => {
       if (ev.target.closest('[data-tfgir]')) { tfGirmeyenPdf(); return; }
