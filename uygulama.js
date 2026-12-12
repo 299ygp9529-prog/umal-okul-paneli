@@ -7975,6 +7975,52 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     for (const ns of sira) for (const x of ns.slice().reverse()) { if (!fazla) break; if (!cik.has(x)) { cik.add(x); fazla--; } }
     return K.koltuk.filter(x => !cik.has(x));
   }
+  // K-1132: salon içinde yayarak oturt. Aynı sınavı olan öğrenciler birbirinden olabildiğince uzak (uzaklığın karesiyle azalan ceza).
+  // Sıra doluluğu dengeli: öğrenci sıradan fazlaysa her sırada en az bir kişi (bazı sıralar tek, bazıları iki); azsa herkes tek, boş sıralar araya dağılır.
+  function kbYay(ad, kap, L, bep, R) {
+    const K = kbKomsu(ad, kap), koltuk = K.koltuk, N = koltuk.length, n = L.length, bilgi = K.bilgi;
+    const px = koltuk.map(x => bilgi[x].x + bilgi[x].k + .5), py = koltuk.map(x => bilgi[x].y * 1.8);
+    const masaK = {}, masa = koltuk.map(x => { const k = bilgi[x].ns.join(','); masaK[k] = masaK[k] || []; masaK[k].push(koltuk.indexOf(x)); return k; });
+    const M = Object.keys(masaK).length, lo = n >= M ? 1 : 0, hi = k => n >= M ? masaK[k].length : 1;
+    const kom = koltuk.map((x, i) => { const A = []; for (let j = 0; j < N; j++) { if (j === i) continue; const d2 = (px[i] - px[j]) ** 2 + (py[i] - py[j]) ** 2; if (d2 <= 21) A.push([j, d2, masa[j] === masa[i]]); } return A; });
+    // başlangıç: sıralara dengeli doluluk (fazla yer arkadan değil, dama düzeninde)
+    const doluS = {}; Object.keys(masaK).forEach(k => { doluS[k] = lo; });
+    let kalan = n - lo * M; const sirali = Object.keys(masaK).sort((a, b) => { const A = masaK[a][0], B = masaK[b][0]; return ((Math.round(px[A]) + bilgi[koltuk[A]].y) % 2) - ((Math.round(px[B]) + bilgi[koltuk[B]].y) % 2) || A - B; });
+    for (let tur = 0; kalan > 0 && tur < 4; tur++) for (const k of sirali) { if (kalan > 0 && doluS[k] < hi(k)) { doluS[k]++; kalan--; } }
+    const ogr = R ? (a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })(L.slice()) : L.slice();
+    const yer = new Array(N).fill(null); let q = 0; Object.keys(masaK).forEach(k => { for (let t = 0; t < doluS[k]; t++) yer[masaK[k][t]] = ogr[q++]; });
+    const sayM = k => masaK[k].reduce((t, i) => t + (yer[i] ? 1 : 0), 0);
+    const tek = i => { const o = yer[i]; let c = 0;
+      if (!o) { for (const [j, d2] of kom[i]) if (!yer[j] && d2 < 5) c += .3; return c; }
+      for (const [j, d2, ayni] of kom[i]) { const p = yer[j]; if (!p) continue;
+        if (ayni) { c += kbMaliyet(o, p); if (p.sinif === o.sinif) c += 4; }
+        if (o.grup === p.grup) c += 60 / d2; else if (o.dk === p.dk) c += 15 / d2; }
+      const bb = bep[o.no]; if (bb && (bb.on || bb.kapi)) c += 40 * bilgi[koltuk[i]].y;
+      return c; };
+    const olur = (i, j) => { if (masa[i] === masa[j] || (!!yer[i] === !!yer[j])) return true;
+      const ki = masa[i], kj = masa[j], a = yer[i] ? ki : kj, b = yer[i] ? kj : ki;   // a: öğrenci giden sıra (bir azalır), b: öğrenci gelen sıra (bir artar)
+      return sayM(a) - 1 >= lo && sayM(b) + 1 <= hi(b); };
+    const R2 = R || Math.random;
+    for (let it = 0, T = 30; it < 7000; it++, T *= .9992) {
+      const i = Math.floor(R2() * N), j = Math.floor(R2() * N); if (i === j || (!yer[i] && !yer[j]) || !olur(i, j)) continue;
+      const once = tek(i) + tek(j); [yer[i], yer[j]] = [yer[j], yer[i]]; const f = tek(i) + tek(j) - once;
+      if (f > 0 && R2() > Math.exp(-f / Math.max(.05, T))) [yer[i], yer[j]] = [yer[j], yer[i]];
+    }
+    for (let tur = 0; tur < 30; tur++) { let degisti = false;
+      for (let i = 0; i < N; i++) { if (!yer[i]) continue; const ti = tek(i); if (ti < .5) continue; let enj = -1, enf = -1e-6;
+        for (let j = 0; j < N; j++) { if (j === i || !olur(i, j)) continue; const once = ti + tek(j); [yer[i], yer[j]] = [yer[j], yer[i]]; const f = tek(i) + tek(j) - once; [yer[i], yer[j]] = [yer[j], yer[i]]; if (f < enf) { enf = f; enj = j; } }
+        if (enj >= 0) { [yer[i], yer[enj]] = [yer[enj], yer[i]]; degisti = true; } }
+      if (!degisti) break; }
+    const sonuc = [], m = { yan: 0, yanD: 0, arka: 0, capraz: 0, yakin: 0, uzak: 0, tekSira: 0, ciftSira: 0, bosSira: 0 };
+    const ks = new Set(koltuk.filter((x, i) => yer[i])), idx = Object.fromEntries(koltuk.map((x, i) => [x, i]));
+    koltuk.forEach((x, i) => { const o = yer[i]; if (!o) return; sonuc.push({ sira: x, no: o.no, ad: o.ad, sinif: o.sinif, ders: o.ders });
+      for (const y of K.yanK[x]) { if (!ks.has(y)) continue; const p = yer[idx[y]]; if (p.sv === o.sv) m.yan++; else if (p.dk === o.dk) m.yanD++; }
+      m.arka += K.arkaK[x].filter(y => ks.has(y) && yer[idx[y]].grup === o.grup).length; m.capraz += K.caprazK[x].filter(y => ks.has(y) && yer[idx[y]].grup === o.grup).length;
+      for (const [j, d2, ayni] of kom[i]) { const p = yer[j]; if (!p || ayni || p.grup !== o.grup) continue; m.uzak += 60 / d2; if (d2 <= 4.5) m.yakin++; } });
+    Object.keys(masaK).forEach(k => { const c = sayM(k); if (!c) m.bosSira++; else if (c === 1) m.tekSira++; else m.ciftSira++; });
+    ['yan', 'yanD', 'arka', 'capraz', 'yakin', 'uzak'].forEach(k => { m[k] /= 2; });
+    return { L: sonuc, m };
+  }
   function kbSay(plan, kapS) {   // kayıtlı plandaki yan yana / arka arkaya sayıları (tek kişi ekle-çıkar sonrası)
     let yan = 0, yanD = 0, arka = 0, capraz = 0;
     for (const [s, L] of Object.entries(plan.salonlar || {})) {
@@ -7992,13 +8038,17 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const katilan = katilan0.map(o => ({ ...o, sv: seviye(o.sinif), dk: dersAnahtar(o.ders) }));
     const R = kelebekRastgele(tohum), karis = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     // 1) salonlara dağıt: her salonda bir seviyeden en çok yarısı (sıra arkadaşı başka seviyeden olsun); aynı dersten ve aynı şubeden az olan salon seçilir
-    const dolu = opt.dolu !== false;   // K-1131: salonlar tam dolar, gereken kadar salon kullanılır, hiçbir sıra boş kalmaz
+    const yay = !!opt.yay;   // K-1132: yalnız verilen salonlar (o saatte sınavı olan sınıflar), hepsi kullanılır, öğrenciler yayılır
+    const dolu = !yay && opt.dolu !== false;   // K-1131: salonlar tam dolar, gereken kadar salon kullanılır, hiçbir sıra boş kalmaz
     let S = salonlar.map(s => ({ ad: s, kap: kbKap(s, opt.kap), L: [], ders: {}, sube: {}, sv: {} }));
     S.forEach(s => { const K = kbKomsu(s.ad, s.kap), g = new Set(); K.koltuk.forEach(n => g.add(K.bilgi[n].ns)); s.masa = g.size; });   // masa: salonda en az bir kişinin oturacağı sıra sayısı
     const ekle = (s, o) => { s.L.push(o); s.ders[o.grup] = (s.ders[o.grup] || 0) + 1; s.sube[o.sinif] = (s.sube[o.sinif] || 0) + 1; s.sv[o.sv] = (s.sv[o.sv] || 0) + 1; };
     if (dolu) S = kbSalonSec(S, katilan, sabit);
     const top = S.reduce((t, s) => t + s.kap, 0), oran = Math.min(1, katilan.length / top);
     S.forEach(s => { s.hedef = Math.round(s.kap * oran); });
+    if (yay) { if (katilan.length > top) return { hata: 'Salonların toplam yeri yetmiyor.' };   // K-1132: öğrenciler salonlara yer sayısıyla orantılı (en büyük kalan)
+      const ham = S.map(s => s.kap * katilan.length / top); S.forEach((s, i) => { s.hedef = Math.floor(ham[i]); });
+      let art = katilan.length - S.reduce((t, s) => t + s.hedef, 0); S.map((s, i) => [ham[i] - s.hedef, i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (art > 0 && S[i].hedef < S[i].kap) { S[i].hedef++; art--; } }); }
     if (dolu) { let art = top - katilan.length; S.forEach(s => { s.hedef = s.kap; });   // K-1131: artan yer (salonların toplamı öğrenciden fazlaysa) sıralara birer birer dağıtılır; sıra boşalmaz
       const bs = {}; for (const o of katilan) { const sa = sabit[o.no]; if (sa) bs[sa] = (bs[sa] || 0) + 1; }
       for (let tur = 0; art > 0 && tur < 100; tur++) { let az = false; for (const s of S) { if (art <= 0) break; if (s.hedef - 1 >= Math.max(s.masa, bs[s.ad] || 0, 1)) { s.hedef--; art--; az = true; } } if (!az) break; }
@@ -8014,7 +8064,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       let en = null, ep = 1e9;
       for (const s of S) {
         if (s.L.length >= s.hedef) continue;
-        if ((s.sv[o.sv] || 0) + 1 > (dolu ? Math.max(s.masa, Math.ceil(s.hedef / 2)) : Math.ceil(s.hedef / 2))) continue;   // K-1131: bir seviye en çok sıra sayısı kadar (sıra arkadaşı başka seviyeden)
+        if ((s.sv[o.sv] || 0) + 1 > (yay ? Math.min(s.masa, Math.max(1, s.hedef)) : dolu ? Math.max(s.masa, Math.ceil(s.hedef / 2)) : Math.ceil(s.hedef / 2))) continue;   // K-1131: bir seviye en çok sıra sayısı kadar (sıra arkadaşı başka seviyeden)
         const dn = s.ders[o.grup] || 0;
         const p = (s.sv[o.sv] || 0) / Math.max(1, s.hedef) * 6 + dn / Math.max(1, s.hedef) * 10 + (s.sube[o.sinif] || 0) / Math.max(1, s.hedef) * 3 + (s.ad === o.sinif ? .5 : 0) + R() * .01;
         if (p < ep) { ep = p; en = s; }
@@ -8025,6 +8075,9 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     }
     // 2) salon içinde oturt: yerel arama (yer değiştirme) ile maliyeti en aza indir
     const sonuc = {}; let yan = 0, yanD = 0, arka = 0, capraz = 0;
+    if (yay) { const m0 = { yan: 0, yanD: 0, arka: 0, capraz: 0, yakin: 0, uzak: 0, tekSira: 0, ciftSira: 0, bosSira: 0 };   // K-1132
+      for (const s of S) { const r = kbYay(s.ad, s.kap, s.L, bep, R); sonuc[s.ad] = r.L; Object.keys(m0).forEach(k => { m0[k] += r.m[k]; }); }
+      m0.uzak = Math.round(m0.uzak); return Object.assign({ salonlar: sonuc }, m0); }
     for (const s of S) {
       const K = kbKomsu(s.ad, s.kap), koltuk = dolu ? kbDoluKoltuk(K, s.L.length) : K.koltuk.slice(0, s.L.length), ks = new Set(koltuk), bilgi = K.bilgi;
       const yanK = {}, arkaK = {}, caprazK = {}; koltuk.forEach(n => { yanK[n] = K.yanK[n].filter(m => ks.has(m)); arkaK[n] = K.arkaK[n].filter(m => ks.has(m)); caprazK[n] = K.caprazK[n].filter(m => ks.has(m)); });
@@ -8393,8 +8446,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     let sec = sinavlar[0] || null, plan = null, acikSalon = null, kapali = new Set(), tohum = 1, cikar = new Set(), ekleL = {};
     const anahtar = s => `kelebek_${s.tarih}_${parseInt(s.ders, 10)}`;
     // K-1129: o saatte kendi sınıfında sınava giren seviyenin sınıfları dolu — salon olarak seçili gelmez
-    const otoKapali = () => sec ? tumSalon.filter(s => (sec.subeler || {})[s] && tkYer(tk, sec.tarih, sec.ders, seviye(s)) !== 'kelebek') : [];
-    const yukleTaslak = () => { plan = sec ? ayar(anahtar(sec)) : null; kapali = new Set(plan && plan.kapali ? plan.kapali : otoKapali());
+    const otoSinavda = () => sec ? tumSalon.filter(s => (sec.subeler || {})[s] && tkYer(tk, sec.tarih, sec.ders, seviye(s)) !== 'kelebek') : [];
+    // K-1132: salon yalnız o saatte kelebek sınavına giren sınıfın kendi odası; sınavı olmayan sınıf derse devam eder (elle açılabilir)
+    const otoKapali = () => sec ? tumSalon.filter(s => !((sec.subeler || {})[s] && tkYer(tk, sec.tarih, sec.ders, seviye(s)) === 'kelebek')) : [];
+    const yukleTaslak = () => { plan = sec ? ayar(anahtar(sec)) : null; kapali = new Set(plan && plan.kapali && plan.kural === 2 ? plan.kapali : otoKapali());
       cikar = new Set(plan && plan.cikar ? plan.cikar : (ogrBul('944') ? ['944'] : [])); ekleL = Object.assign({}, (plan && plan.ekle) || {}); };
     const ogrBul = no => D.ogrenciler.find(x => String(x.no) === String(no));
     const katilanlar = () => { const L = [], var_ = new Set();
@@ -8431,11 +8486,11 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       return { yeni: kat.filter(o => !pl.has(o.no)), ayr: Object.values(plan.salonlar).flat().filter(r => !ks.has(String(r.no))) }; };
     // K-1130: seçili sınav için plan hesapla (Yerleştir ve Tümünü yerleştir aynı yolu kullanır)
     const planHesapla = () => {
-      const kat = katilanlar(), salonlar = salonListe(kat), opt = { kap: kapS, sabit: bepSabit(kat) };
-      const puan = r => r.yan * 1000 + r.yanD * 50 + r.arka * 2 + (r.capraz || 0);
-      let en = null; for (let d = 0; d < 4; d++) { const r = kelebekYerlestir(kat, salonlar, bep, tohum++, opt); if (r.hata) return r; if (!en || puan(r) < puan(en)) en = r; if (!en.yan && !en.yanD && !en.arka && !en.capraz) break; }
+      const kat = katilanlar(), salonlar = salonListe(kat), opt = { kap: kapS, sabit: bepSabit(kat), yay: true };   // K-1132: verilen salonların hepsi, öğrenciler yayılır
+      const puan = r => r.yan * 1000 + r.yanD * 50 + (r.uzak != null ? r.uzak : r.arka * 2 + (r.capraz || 0));
+      let en = null; for (let d = 0; d < 4; d++) { const r = kelebekYerlestir(kat, salonlar, bep, tohum++, opt); if (r.hata) return r; if (!en || puan(r) < puan(en)) en = r; if (!en.yan && !en.yanD && !en.arka && !en.capraz && !en.yakin) break; }
       const gozcu = {}; Object.keys(en.salonlar).forEach(s => { gozcu[s] = (plan && plan.gozcu && plan.gozcu[s]) || gozcuOner(s); });
-      return { tarih: sec.tarih, ders: sec.ders, salonlar: en.salonlar, yan: en.yan, yanD: en.yanD, arka: en.arka, capraz: en.capraz, gozcu, kapali: [...kapali], cikar: [...cikar], ekle: { ...ekleL } };
+      return { tarih: sec.tarih, ders: sec.ders, salonlar: en.salonlar, yan: en.yan, yanD: en.yanD, arka: en.arka, capraz: en.capraz, gozcu, kapali: [...kapali], cikar: [...cikar], ekle: { ...ekleL }, kural: 2 };
     };
     const ayarYaz = (k, v) => { const r = (ay || []).find(x => x.anahtar === k); if (r) r.deger = v; else (ay || []).push({ anahtar: k, deger: v }); };
     const sinavAd = s => `${new Date(s.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'short' })} · ${/ders/i.test(s.ders) ? s.ders : s.ders + '. Ders'}`;
@@ -8476,7 +8531,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       belgeOnizle(B[0].replace(/<body>[\s\S]*<\/body>/, () => '<body>' + ic + '</body>'), 'Kelebek · ' + tarih + ' · bütün gün', false); };
     const ciz = () => {
       if (D.bolum !== 'kelebek' || !$('#kbIc')) return;
-      const kat = sec ? katilanlar() : [], salonlar = sec ? salonListe(kat) : [], yerSay = salonlar.reduce((t, s) => t + kap(s), 0), oto = new Set(otoKapali());
+      const kat = sec ? katilanlar() : [], salonlar = sec ? salonListe(kat) : [], yerSay = salonlar.reduce((t, s) => t + kap(s), 0), oto = new Set(otoSinavda()), dersde = sec ? otoKapali().filter(s => !oto.has(s)) : [];
       const bepK = kat.filter(o => bep[o.no]).length;
       const dersler = {}; kat.forEach(o => { const k = `${o.ders} (${seviye(o.sinif)})`; dersler[k] = (dersler[k] || 0) + 1; });
       const sal = plan ? plan.salonlar : {};
@@ -8491,8 +8546,9 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
               return `<div class="kb-toplu-s"><button class="bag" data-sn="${sinavlar.indexOf(x.s)}">${esc(sinavAd(x.s))}</button><span class="soluk">${x.durum === 'var' ? 'önceden kayıtlı' : x.durum === 'yeni' ? 'yerleşti, kaydedildi' : ''}${p ? ` · ${Object.keys(p.salonlar).length} salon` : ''}</span><b class="${x.durum === 'hata' ? 'kirmizi' : (p && p.yan) ? 'kirmizi' : sor ? 'turuncu' : 'yeşil'}">${x.durum === 'hata' ? esc(x.hata) : sor ? `yan ${p.yan || 0} · yan ders ${p.yanD || 0} · arka ${p.arka || 0} · çapraz ${p.capraz || 0}` : 'sorun yok'}</b></div>`; }).join('')}
               <div class="dugmeler" style="justify-content:flex-start;margin-top:8px">${[...new Set(topluSonuc.filter(x => x.p).map(x => x.s.tarih))].map(t => `<button class="ikincil" data-gunyaz="${esc(t)}">${esc(new Date(t + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' }))} çıktıları</button>`).join('')}</div></div>` : ''}` : ''}</div>
         ${sec ? `<div class="kart"><div class="kb-adim"><b>2</b> Salonlar <span class="soluk kucuk">· dokunarak çıkarın / ekleyin · ${kat.length} öğrenci, ${yerSay} yer${yerSay < kat.length ? ' · <span class="kirmizi">yer yetmiyor</span>' : ''}</span></div>
-          ${seviyeGrupla(tumSalon, L => `<div class="cipler kb-svcip">${L.map(s => `<button class="cip ${salonlar.includes(s) ? 'secili' : ''}" data-sal="${esc(s)}"${oto.has(s) ? ' title="Bu saatte kendi sınıfında sınavda"' : ''}>${esc(s)}${kap(s) !== 40 ? ` <small class="kb-kap">${kap(s)}</small>` : ''}</button>`).join('')}</div>`)}
+          ${seviyeGrupla(tumSalon, L => `<div class="cipler kb-svcip">${L.map(s => `<button class="cip ${salonlar.includes(s) ? 'secili' : ''}" data-sal="${esc(s)}"${oto.has(s) ? ' title="Bu saatte kendi sınıfında sınavda"' : dersde.includes(s) ? ' title="Bu saatte kelebek sınavı yok, derse devam eder"' : ''}>${esc(s)}${kap(s) !== 40 ? ` <small class="kb-kap">${kap(s)}</small>` : ''}</button>`).join('')}</div>`)}
           ${otoSv.length ? `<div class="kucuk soluk" style="margin-top:6px">${esc(otoSv.join(', '))}. sınıflar bu saatte kendi sınıfında sınavda; o sınıflar salon olarak seçilmedi.</div>` : ''}
+          ${dersde.length ? `<div class="kucuk soluk" style="margin-top:4px">Bu saatte kelebek sınavı olmayan ${dersde.length} sınıf derse devam eder, salon olarak seçilmedi. Salonlar yalnız sınava giren sınıfların odaları; öğrenciler bu odalara yayılır, aynı sınavdan olanlar birbirinden uzak oturur.</div>` : ''}
           ${bepK ? `<div class="kucuk soluk" style="margin-top:4px">◆ BEP ${bepK} öğrenci kendi sınıfında oturur, kelebeğe katılmaz (yalnız bu ekranda görünür).</div>` : ''}
           <div class="kb-kapbas"><button class="bag" id="kbKapAc">${kapAcik ? 'Salon kapasitelerini kapat' : 'Salon kapasiteleri'}</button></div>
           ${kapAcik ? `<div class="kb-kaplar">${tumSalon.map(s => `<label><span>${esc(s)}</span><input type="number" min="1" max="${SALON_DUZEN[s] ? salonDuzeni(s, []).seats.size : 40}" value="${kap(s)}" data-kap="${esc(s)}"></label>`).join('')}</div>
