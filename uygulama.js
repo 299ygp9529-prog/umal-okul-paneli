@@ -3132,7 +3132,66 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     }
     return doc.output('blob');
   }
-  async function pdfUret(belge, yatay, kenar, resim) {
+  // K-1133: Kelebek gibi <section> bölümlü uzun belgeler: her A4 sayfa ayrı, küçük bir tuvale çizilir, hemen PDF'e eklenir ve tuval bırakılır (iPhone'da bellek dolup sayfa çökmez).
+  // Çizim gizli ayrı bir çerçevede yapılır; PDF aracı her seferinde bütün paneli değil yalnız o sayfayı kopyalar. Sayfaya sığmayan tablo satır satır sonraki sayfaya geçer
+  // (salon başlığı ve tablo başlığı tekrarlanır, satır ikiye bölünmez, imza alanı son satırlarla aynı sayfada); sayfayı az aşan bölüm sığacak kadar küçültülür. Her kenarda 10 mm.
+  async function bolumPdfUret(belge, ilerle) {
+    const W = 794, H = 1123, M = 38, IW = W - 2 * M, IH = H - 2 * M, K = 1.8;
+    const d = new DOMParser().parseFromString(belge, 'text/html');
+    d.querySelectorAll('script').forEach(x => x.remove());
+    const css = [...d.querySelectorAll('style')].map(x => x.textContent).join('\n').replace(/@page[^}]*}/g, '');
+    const S = [...d.body.children].filter(e => e.tagName === 'SECTION'); if (!S.length) throw new Error('bölüm yok');
+    const fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = `position:fixed;left:-12000px;top:0;width:${W}px;height:${H}px;border:0;pointer-events:none`;
+    document.body.appendChild(fr);
+    try {
+      const fw = fr.contentWindow, fd = fr.contentDocument;
+      fd.open(); fd.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><base href="${location.href.replace(/[^/]*$/, '')}"><style>${css}
+        html, body { margin: 0; padding: 0; background: #fff; } section { page-break-after: auto !important; page-break-before: auto !important; margin: 0; }
+        .pdf-say { width: ${W}px; height: ${H}px; padding: ${M}px; box-sizing: border-box; background: #fff; overflow: hidden; }</style></head><body><div class="pdf-say" id="pdfSay"></div></body></html>`); fd.close();
+      await new Promise((ok, red) => { const sc = fd.createElement('script'); sc.src = 'html2pdf.bundle.min.js?v=0101'; sc.onload = ok; sc.onerror = () => red(new Error('PDF aracı yüklenemedi')); fd.head.appendChild(sc); });
+      const kap = fd.getElementById('pdfSay');
+      const resimBekle = () => Promise.all([...kap.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+      const olc = el => { kap.innerHTML = ''; kap.appendChild(el); return el.offsetHeight; };
+      const sayfalar = [];
+      for (const sec0 of S) {
+        const sec = fd.importNode(sec0, true); olc(sec); await resimBekle();
+        const h = olc(sec); if (h <= IH) { sayfalar.push(sec.outerHTML); continue; }
+        const tb = sec.querySelector('table.imza'), satir = tb && tb.tBodies[0] ? [...tb.tBodies[0].rows] : [];
+        if (h * 0.85 <= IH || satir.length < 2) { const o = IH / h; sayfalar.push(`<div style="transform:scale(${o});transform-origin:0 0">${sec.outerHTML}</div>`); continue; }
+        const once = [], kuyruk = []; let gecti = false;
+        for (const e of [...sec.children]) { if (e === tb) gecti = true; else (gecti ? kuyruk : once).push(e); }
+        const devam = once.length ? [once[0].cloneNode(true)] : [];
+        if (devam[0]) { const sp = devam[0].querySelector('div span'); if (sp) sp.textContent += ' (devamı)'; }
+        const kur = (ust, a, b, kuy) => { const c = fd.createElement('section'); ust.forEach(e => c.appendChild(e.cloneNode(true)));
+          const t = tb.cloneNode(false); if (tb.tHead) t.appendChild(tb.tHead.cloneNode(true)); const g = fd.createElement('tbody'); satir.slice(a, b).forEach(r => g.appendChild(r.cloneNode(true))); t.appendChild(g); c.appendChild(t);
+          kuy.forEach(e => c.appendChild(e.cloneNode(true))); return c; };
+        const P = []; let i = 0;
+        while (i < satir.length) { const ust = P.length ? devam : once; let j = i + 1; while (j < satir.length && olc(kur(ust, i, j + 1, [])) <= IH) j++; P.push([ust, i, j]); i = j; }
+        const son = P[P.length - 1];
+        if (olc(kur(son[0], son[1], son[2], kuyruk)) > IH) {   // imza alanı sığmadı: son satırlardan gerektiği kadarı imza alanıyla yeni sayfaya
+          const k = son[2] - 1;
+          if (k > son[1] && olc(kur(devam, k, son[2], kuyruk)) <= IH) { P.push([devam, k, son[2], kuyruk]); son[2] = k; } else P.push([devam, son[2], son[2], kuyruk]);
+          son[3] = []; } else son[3] = kuyruk;
+        for (const [ust, a, b, kuy] of P) sayfalar.push(kur(ust, a, b, kuy || []).outerHTML);
+      }
+      const kc = fd.createElement('canvas'); kc.width = kc.height = 2; const kg = kc.getContext('2d'); kg.fillStyle = '#fff'; kg.fillRect(0, 0, 2, 2);
+      const doc = await fw.html2pdf().set({ margin: 0, image: { type: 'jpeg', quality: 0.9 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true } }).from(kc, 'canvas').toPdf().get('pdf');
+      for (let i = 0; i < sayfalar.length; i++) {
+        kap.innerHTML = sayfalar[i]; await resimBekle();
+        const c = await fw.html2pdf().set({ margin: 0, pagebreak: { mode: [] }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          html2canvas: { scale: K, useCORS: true, backgroundColor: '#ffffff', width: W, height: H, windowWidth: W, windowHeight: H, scrollX: 0, scrollY: 0, x: 0, y: 0 } }).from(kap).toCanvas().get('canvas');
+        if (i) doc.addPage('a4', 'portrait');
+        doc.addImage(c.toDataURL('image/jpeg', 0.8), 'JPEG', 0, 0, 210, 297);
+        c.width = c.height = 0;
+        if (ilerle) ilerle(i + 1, sayfalar.length);
+        await new Promise(r => setTimeout(r, 0));
+      }
+      return new Blob([doc.output('arraybuffer')], { type: 'application/pdf' });
+    } finally { fr.remove(); }
+  }
+  async function pdfUret(belge, yatay, kenar, resim, ilerle) {
+    if (!resim && !yatay && /<meta name="pdf-bolum"/.test(belge)) { try { return await bolumPdfUret(belge, ilerle); } catch (e) { console.warn('Sayfa sayfa PDF olmadı, eski yol:', e); } }   // K-1133
     if (!resim && !yatay && /<body[^>]*data-sayfa-pdf/.test(belge)) { try { return await sayfaPdfUret(belge); } catch (e) { console.warn('Hızlı PDF olmadı, eski yol:', e); } }   // K-944: resim = true → aynı görüntü PNG olarak   // K-716bn: önizlemedeki belgeden gerçek A4 PDF (paylaşma ve okulda yazdırma ortak)
     const G = yatay ? 1123 : 794;   // A4 genişliği (px)
     const kat = document.createElement('div');   // dış kap: ekranda görünmez; PDF'e içteki #pdfKatman çekilir
@@ -3187,7 +3246,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = ad; document.body.appendChild(a); a.click(); a.remove(); return;
     }
     const eski = dugme.textContent; dugme.disabled = true; dugme.textContent = 'PDF hazırlanıyor…';
-    try { const blob = await pdfUret(belge, yatay, kenar);
+    try { const blob = await pdfUret(belge, yatay, kenar, false, (i, n) => { dugme.textContent = `PDF hazırlanıyor ${i}/${n}`; });
       dugme._dosya = new File([blob], ad, { type: 'application/pdf' });
       dugme.innerHTML = DG.paylas + 'Paylaş / Kaydet';
     } catch (e) { dugme.textContent = eski; uyar('PDF hazırlanamadı: ' + (e && e.message || e)); }
@@ -8678,12 +8737,15 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const logo = new URL('okul-logo.png', location.href).href;
     const kod = kbKod(plan), ust = (baslik_, alt) => `<div class="b-ust"><img src="${logo}"><div><b>ÜMRANİYE MERKEZ ANADOLU LİSESİ</b><span>${esc(baslik_)}</span></div><div class="b-sag">${esc(tarih)}<br>${esc(dersNo)} ${esc(saat)}${alt ? '<br>' + alt : ''}<br><span style="font-size:8pt">Plan kodu: <b>${esc(kod)}</b></span></div></div>`;
     const sayfalar = [];
+    const kgKutu = L => { const c = {}; L.forEach(r => { const k = r.ders + '|' + seviye(r.sinif); c[k] = (c[k] || 0) + 1; });   // K-1133: salona gelecek sınav kâğıtları (ders + seviye; 9 ve 10'un kâğıdı ayrı)
+      return `<div class="kb-kagit"><b>BU SALONA GELECEK SINAV KÂĞITLARI</b>${Object.keys(c).sort((a, b) => a.localeCompare(b, tr, { numeric: true })).map(k => { const [dd, sv] = k.split('|');
+        return `<div><span>${esc(baslik(dd))}${sv ? ' · ' + esc(sv) + '. sınıf' : ''}</span><span><b>${c[k]}</b> öğrenci</span></div>`; }).join('')}<div class="top"><span>Toplam</span><span><b>${L.length}</b> kâğıt</span></div></div>`; };
     for (const s of adlar) {
       const L = sal[s].slice().sort((a, b) => a.sira - b.sira), goz = (plan.gozcu || {})[s] || '';
-      sayfalar.push(`<section>${ust(`${s} SALONU · SINAV YERLEŞİM VE İMZA LİSTESİ`, `Gözcü: <b>${esc(goz || '—')}</b>`)}
+      sayfalar.push(`<section>${ust(`${s} SALONU · SINAV YERLEŞİM VE İMZA LİSTESİ`, `Gözcü: <b>${esc(goz || '—')}</b>`)}${kgKutu(L)}
         <table class="imza"><thead><tr><th>Sıra</th><th>No</th><th>Adı Soyadı</th><th>Sınıf</th><th>Ders</th><th>İmza</th></tr></thead><tbody>
         ${L.map(r => `<tr><td>${r.sira}</td><td>${esc(r.no)}</td><td>${esc(baslik(r.ad))}</td><td>${esc(r.sinif)}</td><td>${esc(baslik(r.ders))}</td><td></td></tr>`).join('')}</tbody></table>
-        <div class="alt">Salondaki öğrenci: <b>${L.length}</b> · Sınava giren: ______ · Girmeyen: ______<span>Gözcü öğretmen: ${esc(goz || '______________________')} &nbsp; İmza: ____________</span></div><div class="alt" style="justify-content:flex-end;margin-top:6mm"><span style="text-align:center">${esc(KB_MUDUR)}<br>Okul Müdürü<br><br>İmza: ____________</span></div></section>`);
+        <div class="alt"><span>Salondaki öğrenci: <b>${L.length}</b> · Sınava giren: ______ · Girmeyen: ______</span><span>Gözcü öğretmen: ${esc(goz || '______________________')} &nbsp; İmza: ____________</span></div><div class="alt" style="justify-content:flex-end;margin-top:6mm"><span style="text-align:center">${esc(KB_MUDUR)}<br>Okul Müdürü<br><br>İmza: ____________</span></div></section>`);
       const lay = salonDuzeni(s, L), by = Object.fromEntries(L.map(r => [r.sira, r]));
       const ux = 100 / lay.W, uy = 100 / lay.H;
       sayfalar.push(`<section>${ust(`${s} SALONU · OTURMA KROKİSİ`, `Gözcü: <b>${esc(goz || '—')}</b>`)}
@@ -8703,15 +8765,17 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       sayfalar.push(`<section>${ust(`${s} SINIFI · ÖĞRENCİLER NEREDE SINAVA GİRİYOR`)}<table class="imza kapi"><thead><tr><th>No</th><th>Adı Soyadı</th><th>Ders</th><th>Salon</th><th>Sıra</th></tr></thead><tbody>
         ${L.map(r => `<tr><td>${esc(r.no)}</td><td>${esc(baslik(r.ad))}</td><td>${esc(baslik(r.ders))}</td><td><b>${esc(r.salon)}</b></td><td><b>${r.sira}</b></td></tr>`).join('')}</tbody></table></section>`);
     }
-    const belge = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Kelebek · ${esc(sec.tarih)} ${esc(dersNo)}</title><base href="${location.href.replace(/[^/]*$/, '')}"><style>
+    const belge = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="pdf-bolum" content="1"><title>Kelebek · ${esc(sec.tarih)} ${esc(dersNo)}</title><base href="${location.href.replace(/[^/]*$/, '')}"><style>
       @page { size: A4; margin: 10mm; } * { box-sizing: border-box; } body { font: 10pt/1.25 -apple-system, "Segoe UI", Arial, sans-serif; color: #000; margin: 0; }
       section { page-break-after: always; width: 190mm; overflow: hidden; } section:last-child { page-break-after: auto; }
       .b-ust { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 6px; width: 100%; } .b-ust img { width: 34px; }
-      .b-ust div b { display: block; font-size: 11pt; } .b-ust div span { font-size: 10pt; font-weight: 700; } .b-sag { margin-left: auto; text-align: right; font-size: 9pt; flex: none; max-width: 60mm; }
+      .b-ust div b { display: block; font-size: 11pt; } .b-ust div span { font-size: 10pt; font-weight: 700; } .b-sag { margin-left: auto; text-align: right; font-size: 9pt; flex: none; max-width: 60mm; } .b-ust .b-sag b { display: inline; }
       table.imza { width: 100%; border-collapse: collapse; } .imza th, .imza td { border: 1px solid #000; padding: 1.25mm 1.6mm; text-align: left; font-size: 9.5pt; } .imza th { background: #eee; font-size: 9pt; }
       .imza td:first-child { width: 12mm; text-align: center; font-weight: 700; } .imza td:last-child { width: 42mm; } .dag td, .dag th { text-align: center !important; width: auto !important; } .kapi td:last-child { width: 14mm; text-align: center; }
       .imza tr.top td { font-weight: 700; background: #f4f4f4; }
-      .alt { margin-top: 6mm; display: flex; justify-content: space-between; font-size: 10pt; }
+      .kb-kagit { border: 1.5px solid #000; border-radius: 2mm; padding: 1.5mm 3mm; margin: 0 0 3mm; font-size: 10pt; page-break-inside: avoid; } .kb-kagit > b { display: block; font-size: 9pt; margin-bottom: .8mm; }
+      .kb-kagit div { display: flex; justify-content: space-between; padding: .5mm 0; border-bottom: .2mm dotted #888; } .kb-kagit div.top { border-bottom: 0; font-weight: 700; }
+      .alt { margin-top: 6mm; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3mm 6mm; font-size: 10pt; } .alt > span { white-space: nowrap; } .alt > span:last-child { margin-left: auto; }
       .kr-on { display: flex; justify-content: space-between; gap: 6px; margin: 4mm 0; } .kr-on span { border: 1px solid #000; padding: 1.5mm 4mm; font-weight: 700; font-size: 9pt; }
       .kroki { position: relative; height: 220mm; } .kr-masa { position: absolute; display: flex; gap: 1mm; border: 1.2px solid #000; border-radius: 2mm; padding: 1mm; }
       .kr-k { flex: 1; border: 1px dashed #999; border-radius: 1.5mm; padding: 1mm 1.5mm; overflow: hidden; } .kr-k i { font-style: normal; font-weight: 800; font-size: 11pt; } .kr-k b { display: block; font-size: 8.5pt; line-height: 1.15; } .kr-k small { font-size: 7.5pt; }
