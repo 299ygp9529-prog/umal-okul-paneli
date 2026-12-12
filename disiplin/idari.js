@@ -3482,11 +3482,30 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     } catch (e) { bilgi(C.hataYaz ? C.hataYaz(e) : (e.message || String(e)), 'kirmizi'); if (!kok.querySelector('#idBilgi')) uyar(e.message || String(e)); }
     return true;
   }
+  // 12 Aralık 2026: Sorumluluk ve Beceri Sınavı, okul yönetim programındaki ekranın aynısı (disiplin/sorumluluk2.js, React paketi).
+  // Kayıtlar umal_idari'de "sorumluluk2:…" anahtarlarıyla; eski "sorumluluk" kaydı değişmez ve "Eski ekran" düğmesiyle açılır.
+  async function sorumluluk2() {
+    kok.onclick = kok.oninput = kok.onkeydown = kok.onchange = null;
+    kok.innerHTML = bas('Sorumluluk ve Beceri Sınavı', 'Sınav hazırlama · MERLİF işleyişi', '<button class="ikincil kucuk" data-sr2-eski="1">Eski ekran</button>') + '<div id="sr2Kok"><div class="soluk">Yükleniyor…</div></div>';
+    const cik = () => { if (window.UmalSorumluluk2) window.UmalSorumluluk2.kapat(); kok.onclick = null; };
+    kok.onclick = async ev => {
+      if (ev.target.closest('[data-id-geri]')) { if (!await onayla('Sorumluluk ekranından çıkılsın mı? Kaydetmediğiniz değişiklikler kaybolur.')) return; cik(); aktif = null; geri.fn(); return; }
+      if (ev.target.closest('[data-sr2-eski]')) { cik(); window.UMAL_SR_ESKI = true; ac('sorumluluk', kok, C, geri); }
+    };
+    try {
+      if (!document.getElementById('sr2Stil')) { const l = document.createElement('link'); l.id = 'sr2Stil'; l.rel = 'stylesheet'; l.href = 'disiplin/sorumluluk2.css?v=202612121600'; document.head.appendChild(l); }
+      if (!window.UmalSorumluluk2) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/sorumluluk2.js?v=202612121600'; sc.onload = ok; sc.onerror = () => red(new Error('Sorumluluk ekranı yüklenemedi')); document.head.appendChild(sc); });
+      window.UmalSorumluluk2.ac(kok.querySelector('#sr2Kok'), { sb: C.sb, eposta: C.eposta, israrla: C.israrla, programYukle: C.programYukle, xlsxSatirlar: C.xlsxSatirlar, xlsSatirlar: C.xlsSatirlar, egitimYili: egitimYili(),
+        okul: { schoolName: 'Ümraniye Merkez Anadolu Lisesi', schoolCode: '', district: 'Ümraniye', province: 'İstanbul', principal: MUDUR, address: '' } });
+    } catch (e) { kok.querySelector('#sr2Kok').innerHTML = `<div class="kart"><b>Sorumluluk ekranı açılamadı.</b><div class="soluk">${esc(C.hataYaz ? C.hataYaz(e) : (e.message || String(e)))}</div></div>`; }
+  }
   async function ac(id, el, ctx, geriBilgi) {
     C = ctx; kok = el; geri = geriBilgi; aktif = id; stil();
     kok.innerHTML = '<div class="soluk">Yükleniyor…</div>';
     try { [OGR, PRG] = await Promise.all([C.ogrencileriYukle().catch(() => []), C.programYukle().catch(() => null)]); } catch (e) {}
     OGR = (OGR || []).filter(o => /^\d+-/.test(o.sinif || ''));
+    if (id === 'sorumluluk' && !window.UMAL_SR_ESKI) return sorumluluk2();
+    window.UMAL_SR_ESKI = false;
     kok.onclick = async ev => {
       if (ev.target.closest('[data-id-geri]')) { if (degisti() && !await onayla('Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?')) return; aktif = null; kok.onclick = kok.oninput = kok.onkeydown = kok.onchange = null; geri.fn(); return; }
       ({ sorumluluk: sbTik, telafi: tfTik, kurul: krTik, sinifOlustur: soTik, veli: vtTik, sok: skTik, evrak: evTik, zumre: zmTik, devam: dvTik, dyk: dyTik, dilek: dlTik, video: vdTik, site: siTik, evde: eeTik, sosyal: seTik, turnuva: trTik, sorumluOgr: srTik, tahliye: thTik, ariza: lmTik, kutuphane: lmTik, ziyaretci: lmTik, demirbas: lmTik, mezun: lmTik }[aktif])(ev);

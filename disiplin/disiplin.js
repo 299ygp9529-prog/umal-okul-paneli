@@ -18,16 +18,26 @@
     { ad: 'Ceza verilmesine yer olmadığı', puan: 0, onay: null, itiraz: null },
   ];
   const yap = ad => YAPTIRIM.find(y => y.ad === ad) || null;
+  // Yönetmelik sırası: olay/şikâyet → rehberlik servisine intikal (m.192/1) → müdürün kurula sevki → ifadeler ve savunma (m.193–195)
+  // → kurul kararı (m.191–196) → onay (m.163/2; müdür uygun bulmazsa kurula iade, m.197) → tebliğ (m.169/5) → itiraz süresi ve kesinleşme (m.169/3)
   const ADIM = [
-    ['olay', 'Olay kaydı ve yazılı şikâyet'], ['sevk', 'Kurula sevk'], ['savunma', 'Savunma ve ifadeler'], ['kurul', 'Kurul toplantısı ve karar'],
+    ['olay', 'Olay kaydı ve yazılı şikâyet'], ['rehber', 'Rehberlik servisine bildirim'], ['sevk', 'Kurula sevk'], ['savunma', 'İfadeler ve savunma'], ['kurul', 'Kurul toplantısı ve karar'],
     ['onay', 'Onay'], ['teblig', 'Veliye tebliğ'], ['kesin', 'İtiraz süresi ve kesinleşme'],
   ];
   // ---------------------------------------------------------------- tarih / iş günü
   const RESMI = ['01-01', '04-23', '05-01', '05-19', '07-15', '08-30', '10-29'];
+  // Dinî bayramlar (Ramazan ve Kurban; arife yarım gün olduğundan iş günü sayılır). Ek tatiller "Genel Bilgiler"den girilir.
+  const DINI = ['2025-03-30', '2025-03-31', '2025-04-01', '2025-06-06', '2025-06-07', '2025-06-08', '2025-06-09',
+    '2026-03-20', '2026-03-21', '2026-03-22', '2026-05-27', '2026-05-28', '2026-05-29', '2026-05-30',
+    '2027-03-09', '2027-03-10', '2027-03-11', '2027-05-16', '2027-05-17', '2027-05-18', '2027-05-19',
+    '2028-02-26', '2028-02-27', '2028-02-28', '2028-05-05', '2028-05-06', '2028-05-07', '2028-05-08',
+    '2029-02-14', '2029-02-15', '2029-02-16', '2029-04-24', '2029-04-25', '2029-04-26', '2029-04-27',
+    '2030-02-04', '2030-02-05', '2030-02-06', '2030-04-13', '2030-04-14', '2030-04-15', '2030-04-16'];
+  const ekTatil = () => String((S.ayar && S.ayar.tatil) || '').split(/[\s,;]+/).map(x => { const z = /^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(x); return z ? `${z[3]}-${z[2].padStart(2, '0')}-${z[1].padStart(2, '0')}` : x; }).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x));
   const gunISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const bugun = () => gunISO(new Date());
   const tarih = s => s ? new Date(s + 'T12:00:00') : null;
-  const isGunu = d => d.getDay() > 0 && d.getDay() < 6 && !RESMI.includes(gunISO(d).slice(5));
+  const isGunu = d => { const g = gunISO(d); return d.getDay() > 0 && d.getDay() < 6 && !RESMI.includes(g.slice(5)) && !DINI.includes(g) && !ekTatil().includes(g); };
   const isGunuEkle = (s, n) => { const d = tarih(s); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); if (isGunu(d)) k++; } return gunISO(d); };
   function isGunuArasi(a, b) { const d = tarih(a), e = tarih(b); let k = 0; while (d < e) { d.setDate(d.getDate() + 1); if (isGunu(d)) k++; } return k; }
   const tGoster = s => s ? tarih(s).toLocaleDateString(tr, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
@@ -37,18 +47,24 @@
     const y = yap(((v.adim || {}).kurul || {}).yaptirim);
     return ADIM.filter(([k]) => !(y && !y.onay && ['onay', 'teblig'].includes(k)));
   }
+  // rehberlik bildirimi adımı sonradan eklendi: sevki yapılmış eski dosyalarda tamamlanmış sayılır
+  const adimTamam = (v, k) => { const a = v.adim || {}; if (k === 'olay') return !!(v.olay && v.olay.tarih); if (k === 'rehber') return !!((a.rehber && a.rehber.tarih) || (a.sevk && a.sevk.tarih)); return !!(a[k] && a[k].tarih); };
   function siradaki(v) {
-    const a = v.adim || {}; const L = adimlar(v);
-    for (let i = 0; i < L.length; i++) { const k = L[i][0]; if (k === 'olay' ? !v.olay || !v.olay.tarih : !(a[k] && a[k].tarih)) return i; }
+    const L = adimlar(v);
+    for (let i = 0; i < L.length; i++) if (!adimTamam(v, L[i][0])) return i;
     return L.length;
   }
+  // m.192/3: kurul, konunun kurula gelişinden itibaren en geç 10 iş günü içinde karar verir; ara karar ve müdür onayıyla bir kez uzatılabilir
+  const kararSon = a => a && a.sevk && a.sevk.tarih ? isGunuEkle(a.sevk.tarih, a.sevk.uzatma ? 10 + (a.sevk.uzatma.gun || 10) : 10) : null;
+  // m.197: müdür kararı uygun bulmayıp iade eder, kurul ısrar ederse dosya ilçe öğrenci disiplin kuruluna gider
+  const onayMercii = (a, y) => y && y.onay === 'Okul müdürü' && a && a.kurul && a.kurul.israr ? 'İlçe öğrenci disiplin kurulu' : (y ? y.onay : '');
   function sure(v) {   // { yazi, alt, renk } kart sağındaki sayaç
     const a = v.adim || {}, b = bugun(), y = yap((a.kurul || {}).yaptirim);
     if (a.kesin && a.kesin.tarih) return y && y.puan ? { yazi: String(puanDurumu(v.ogr.no)), alt: 'davranış puanı', renk: 'yesil' } : { yazi: 'Kesin', alt: y ? y.ad.toLowerCase() : '', renk: 'yesil' };
     if (a.teblig && a.teblig.tarih) { const son = isGunuEkle(a.teblig.tarih, 5), k = isGunuArasi(b, son); return k > 0 ? { yazi: k + ' iş günü', alt: 'itiraz süresi' } : { yazi: 'Kesinleşti', alt: 'kaydı onaylayın', renk: 'uyari' }; }
-    if (a.kurul && a.kurul.tarih) return { yazi: y && y.onay ? (a.onay && a.onay.tarih ? 'Tebliğ' : 'Onay') : 'Kesinleştir', alt: y && y.onay ? (a.onay && a.onay.tarih ? 'veliye bildirilecek' : y.onay) : '' };
-    if (a.sevk && a.sevk.tarih) { const son = isGunuEkle(a.sevk.tarih, 10), k = isGunuArasi(b, son); return { yazi: k > 0 ? k + ' iş günü' : 'Süre doldu', alt: 'karara kalan', renk: k <= 3 ? 'uyari' : '' }; }
-    return { yazi: 'Sevk', alt: 'kurula sevk edilecek' };
+    if (a.kurul && a.kurul.tarih) return { yazi: y && y.onay ? (a.onay && a.onay.tarih ? 'Tebliğ' : 'Onay') : 'Kesinleştir', alt: y && y.onay ? (a.onay && a.onay.tarih ? 'veliye bildirilecek' : onayMercii(a, y)) : '' };
+    if (a.sevk && a.sevk.tarih) { const son = kararSon(a), k = isGunuArasi(b, son); return { yazi: k > 0 ? k + ' iş günü' : 'Süre doldu', alt: 'karara kalan', renk: k <= 3 ? 'uyari' : '' }; }
+    return a.rehber && a.rehber.tarih ? { yazi: 'Sevk', alt: 'kurula sevk edilecek' } : { yazi: 'Rehberlik', alt: 'rehberlik servisine bildirilecek' };
   }
   function durumKod(v) {
     const a = v.adim || {};
@@ -93,6 +109,7 @@
     if (document.getElementById('dsStil')) return;
     const st = document.createElement('style'); st.id = 'dsStil';
     st.textContent = `
+.ac input[type=checkbox]:not(:has(+ .tik)){position:static;opacity:1;pointer-events:auto;width:17px!important;height:17px;margin:0;accent-color:#1d5fa8;cursor:pointer;flex:none}
 .ds-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ds-ust h1{margin:0}
 .ds-sayac{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.ds-sayac div{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px}
 .ds-sayac b{display:block;font-size:28px;line-height:1.1}.ds-sayac span{color:var(--soluk);font-size:12.5px}.ds-sayac .uyari{border-color:#ff9a3a;box-shadow:0 0 12px rgba(255,154,58,.25)}.ds-sayac .uyari b{color:#ffb867}
@@ -156,7 +173,7 @@
   function cizDosyalar() {
     const b = bugun();
     const acik = DOS().filter(r => durumKod(r.veri) !== 'kesin');
-    const kararYakin = DOS().filter(r => { const a = r.veri.adim || {}; return a.sevk && a.sevk.tarih && !(a.kurul && a.kurul.tarih) && isGunuArasi(b, isGunuEkle(a.sevk.tarih, 10)) <= 3; });
+    const kararYakin = DOS().filter(r => { const a = r.veri.adim || {}; return a.sevk && a.sevk.tarih && !(a.kurul && a.kurul.tarih) && isGunuArasi(b, kararSon(a)) <= 3; });
     const tebligBek = DOS().filter(r => { const a = r.veri.adim || {}, y = yap((a.kurul || {}).yaptirim); return a.kurul && a.kurul.tarih && y && y.onay && !(a.teblig && a.teblig.tarih); });
     const itiraz = DOS().filter(r => { const a = r.veri.adim || {}; return a.teblig && a.teblig.tarih && !(a.kesin && a.kesin.tarih) && isGunuArasi(b, isGunuEkle(a.teblig.tarih, 5)) > 0; });
     const q = S.ara.toLocaleLowerCase(tr);
@@ -164,7 +181,7 @@
     if (S.secili && !S.L.find(r => r.id === S.secili)) S.secili = null;
     if (!S.secili && G.length) S.secili = G[0].id;
     const cip = (v, ad) => `<button class="cip ${S.suz === v ? 'secili' : ''}" data-suz="${v}">${ad}</button>`;
-    kok.innerHTML = `${geriBas('Disiplin dosyaları', '<button class="birincil" data-is="yeni">+ Olay girişi</button>')}
+    kok.innerHTML = `${geriBas('Disiplin dosyaları', '<button class="ikincil" data-is="olayListe">Olaylar ve öğrenciler listesi</button> <button class="birincil" data-is="yeni">+ Olay girişi</button>')}
       <div class="ds-sayac"><div><b>${acik.length}</b><span>açık dosya</span></div><div class="${kararYakin.length ? 'uyari' : ''}"><b>${kararYakin.length}</b><span>karar süresi doluyor (10 iş günü)</span></div>
         <div class="${tebligBek.length ? 'uyari' : ''}"><b>${tebligBek.length}</b><span>tebliğ bekliyor</span></div><div><b>${itiraz.length}</b><span>itiraz süresi sürüyor (5 iş günü)</span></div></div>
       <div class="ds-izgara"><section>
@@ -188,10 +205,11 @@
     const alt = k => {
       const x = a[k] || {};
       if (k === 'olay') return `${tGoster(v.olay.tarih)}${v.olay.saat ? ' ' + esc(v.olay.saat) : ''}${v.olay.yer ? ' · ' + esc(v.olay.yer) : ''}`;
-      if (k === 'sevk') return x.tarih ? `${tGoster(x.tarih)} · kurula sevk edildi${x.tedbir ? ` · tedbir ${x.tedbir} iş günü` : ''}` : 'Okul müdürü dosyayı kurula sevk eder';
-      if (k === 'savunma') return x.tarih ? `${tGoster(x.tarih)} · ${x.vermedi ? 'savunma vermedi (tutanak)' : 'savunma alındı'}` : 'Öğrencinin yazılı savunması, tanık ve öğretmen ifadeleri';
-      if (k === 'kurul') { if (x.tarih) return `${tGoster(x.tarih)} · Karar ${esc(x.karar_no || '—')} · ${esc(x.yaptirim || '')}${x.gun ? ` (${x.gun} gün)` : ''}`; const s_ = a.sevk && a.sevk.tarih ? isGunuEkle(a.sevk.tarih, 10) : null; return s_ ? `Sevkten itibaren en geç 10 iş günü · son gün ${tGoster(s_)}` : 'Sevkten itibaren en geç 10 iş günü'; }
-      if (k === 'onay') return x.tarih ? `${tGoster(x.tarih)} · ${esc(y ? y.onay : '')} onayı` : (y ? `${y.onay} onayı` : 'Kınama ve 1–5 gün uzaklaştırma: okul müdürü');
+      if (k === 'rehber') return x.tarih ? `${tGoster(x.tarih)} · rehberlik servisine bildirildi${x.rapor ? ' · rapor alındı' : ''}` : (a.sevk && a.sevk.tarih ? 'Sevkle birlikte yapılmış sayıldı' : 'Rehberlik servisi öğrencinin kişilik ve sosyal durumu hakkında müdüre rapor verir (m.192/1)');
+      if (k === 'sevk') return x.tarih ? `${tGoster(x.tarih)} · kurula sevk edildi${x.tedbir ? ` · tedbir ${x.tedbir} iş günü` : ''}${x.uzatma ? ' · karar süresi ara kararla uzatıldı' : ''}` : 'Okul müdürü dosyayı kurula sevk eder';
+      if (k === 'savunma') return x.tarih ? `${tGoster(x.tarih)} · ${x.vermedi ? 'savunma vermedi (tutanak)' : 'savunma alındı'}` : 'Önce kurul başkanı öğrenci ve tanıkların yazılı ifadesini alır (m.193); sonra imza karşılığı çağrıyla savunma alınır (m.194)';
+      if (k === 'kurul') { if (x.tarih) return `${tGoster(x.tarih)} · Karar ${esc(x.karar_no || '—')} · ${esc(x.yaptirim || '')}${x.gun ? ` (${x.gun} gün)` : ''}${x.israr ? ' · kurul kararında ısrar etti' : ''}`; const s_ = kararSon(a), iad = (a.iadeler || []).length ? ` · müdür kararı ${a.iadeler.length} kez kurula iade etti (m.197)` : ''; return s_ ? `Sevkten itibaren en geç ${a.sevk.uzatma ? '10 + ' + (a.sevk.uzatma.gun || 10) + ' (uzatıldı)' : '10'} iş günü · son gün ${tGoster(s_)}${iad}` : 'Sevkten itibaren en geç 10 iş günü' + iad; }
+      if (k === 'onay') return x.tarih ? `${tGoster(x.tarih)} · ${esc(onayMercii(a, y))} onayı` : (y ? `${onayMercii(a, y)} onayı${y.onay === 'Okul müdürü' && !a.kurul.israr ? ' · uygun bulmazsa kurula iade eder (m.197)' : ''}` : 'Kınama ve 1–5 gün uzaklaştırma: okul müdürü');
       if (k === 'teblig') return x.tarih ? `${tGoster(x.tarih)} · ${esc(x.kime || 'veliye')} tebliğ edildi` : 'Tebellüğ belgesi dosyada saklanır';
       if (k === 'kesin') { if (x.tarih) return `${tGoster(x.tarih)} · kesinleşti${x.itiraz ? ' · itiraz: ' + esc(x.itiraz) : ''}${y && y.puan ? ` · −${y.puan} puan` : ''}`; const s_ = a.teblig && a.teblig.tarih ? isGunuEkle(a.teblig.tarih, 5) : null; return s_ ? `Tebliğden itibaren 5 iş günü · son gün ${tGoster(s_)}${y && y.itiraz ? ' · itiraz mercii: ' + y.itiraz : ''}` : 'Tebliğden itibaren 5 iş günü içinde itiraz edilebilir'; }
       return '';
@@ -202,36 +220,59 @@
         <span class="durum-etiketi ${i >= L.length ? 'yeşil' : 'turuncu'}">${i >= L.length ? 'Kesinleşti' : esc(L[i][1])}</span></div>
       <ol class="ds-akis">${L.map(([k, ad], n) => `<li class="${n < i ? 'ok' : n === i ? 'su' : ''}"><span class="n">${n + 1}</span><div><b>${ad}</b><small>${alt(k)}</small></div>${dugme(k, n)}</li>`).join('')}</ol>
       ${m ? `<div class="ds-madde"><b>Madde ${esc(m[0])}:</b> ${esc(m[2])}<br><span class="soluk kucuk">Karşılığı: ${esc(m[1])}. Kurul öğrencinin yaşını, üstün yararını ve önceki cezalarını dikkate alarak karar verir.</span></div>` : ''}
-      <div class="ds-belge">${[...EVRAK, ...BELGELER.filter(x => ['tutanak', 'cagri', 'karar', 'dizi'].includes(x[0]))].map(([k, ad, alt_]) => `<button data-belge="${k}" ${['ogrteb', 'veliteb'].includes(k) && !((v.adim || {}).kurul || {}).tarih ? 'disabled title="Önce kurul kararını girin"' : ''}>${ad}<span>${alt_}</span></button>`).join('')}</div>
+      <div class="ds-belge">${BELGE_SIRA().map(([k, ad, alt_]) => `<button data-belge="${k}" ${['ogrteb', 'veliteb'].includes(k) && !((v.adim || {}).kurul || {}).tarih ? 'disabled title="Önce kurul kararını girin"' : ''}>${ad}<span>${alt_}</span></button>`).join('')}</div>
       <div class="dugmeler" style="margin-top:12px"><button class="bag" data-is="olayduz">Olay bilgilerini düzenle</button>${C.rol === 'bas' ? '<button class="bag" style="color:var(--kirmizi)" data-is="sil">Dosyayı sil</button>' : ''}</div>`;
   }
   // ---------------------------------------------------------------- yeni olay
   function maddeSecici(id, sec) {
     return `<input id="${id}Ara" placeholder="Davranışı ya da madde no yazın (ör. kopya, 164/1-ı)"><div class="ds-secim" id="${id}Liste"></div><input type="hidden" id="${id}" value="${esc(sec || '')}"><div class="kucuk neon" id="${id}Sec" style="margin-top:6px">${sec ? esc(sec + ' · ' + ((MADDE().find(x => x[0] === sec) || [])[2] || '')) : ''}</div>`;
   }
-  function maddeBagla(id) {
+  function maddeBagla(id, onEk) {   // onEk: yalnız bu önekle başlayan maddeler (ör. '164/1-' yazılı uyarı)
     const ara = document.getElementById(id + 'Ara'), liste = document.getElementById(id + 'Liste');
-    const ciz_ = () => { const q = ara.value.toLocaleLowerCase(tr).trim(); liste.classList.toggle('gizli', !q); if (!q) { liste.innerHTML = ''; return; } const L = MADDE().filter(x => (x[0] + ' ' + x[2] + ' ' + x[1]).toLocaleLowerCase(tr).includes(q)).slice(0, 40);
+    const ciz_ = () => { const q = ara.value.toLocaleLowerCase(tr).trim(); liste.classList.toggle('gizli', !q); if (!q) { liste.innerHTML = ''; return; } const L = MADDE().filter(x => (!onEk || x[0].startsWith(onEk)) && (x[0] + ' ' + x[2] + ' ' + x[1]).toLocaleLowerCase(tr).includes(q)).slice(0, 40);
       liste.innerHTML = L.map(x => `<button type="button" data-m="${esc(x[0])}"><b>${esc(x[0])}</b>${esc(x[2])}<br><small>${esc(x[1])}</small></button>`).join('') || '<div class="soluk kucuk" style="padding:8px">Bulunamadı.</div>'; };
     ara.oninput = ciz_; ciz_();
     liste.onclick = ev => { const b = ev.target.closest('[data-m]'); if (!b) return; const x = MADDE().find(y => y[0] === b.dataset.m); document.getElementById(id).value = x[0]; document.getElementById(id + 'Sec').textContent = x[0] + ' · ' + x[2]; ara.value = ''; ciz_(); document.getElementById(id).dispatchEvent(new Event('change')); };
   }
-  // K-604: sık görülen davranışlar (tek dokunuş) ve yönetmeliğe göre öneri (163/7 yazılı uyarı · 166 tekrar)
+  // K-604: sık görülen davranışlar (tek dokunuş) ve yönetmeliğe göre öneri (157/7 yazılı uyarı · 166 tekrar)
   const SIK = [['164/1-ç', 'Tütün'], ['164/1-n', 'Derste telefon'], ['164/1-ı', 'Kopya'], ['164/1-c', 'Kılık kıyafet'], ['164/1-ğ', 'Kaba davranış'], ['164/1-h', 'Ders düzenini bozma'], ['164/1-f', 'Derse geç / katılmama'], ['164/2-ı', 'Kavga'], ['164/2-ö', 'Zorbalık'], ['164/2-ğ', 'Sosyal medya']];
   const maddeYap = kod => { const m = MADDE().find(x => x[0] === kod); return m ? YAPTIRIM.find(y => y.puan && m[1].startsWith(y.ad.slice(0, 12))) || null : null; };
-  const kesinCezalar = (no, haric) => S.L.filter(r => !r.veri.tur && r.ogr_no === no && r.id !== haric && r.yil === S.yil && r.veri.adim && r.veri.adim.kesin && r.veri.adim.kesin.tarih && !r.veri.adim.kesin.kaldirildi && (yap((r.veri.adim.kurul || {}).yaptirim) || {}).puan);
+  const kesinCezalar = (no, haric) => S.L.filter(r => !r.veri.tur && r.ogr_no === no && r.id !== haric && r.yil === S.yil && r.veri.adim && r.veri.adim.kesin && r.veri.adim.kesin.tarih && !r.veri.adim.kesin.kaldirildi && !r.veri.adim.kesin.silindi && (yap((r.veri.adim.kurul || {}).yaptirim) || {}).puan);
+  // m.166: bir öğretim yılı içinde AYNI fiilin tekrarı ya da AYNI CEZAYI gerektiren farklı bir fiil → bir derece ağır ceza.
+  // Farklı derecede ceza gerektiren önceki cezalar tekrar sayılmaz (ör. kınamadan sonra kavga: uzaklaştırma kalır).
+  const tekrarlar = (no, kod, haric) => { const y = maddeYap(kod); if (!y) return []; return kesinCezalar(no, haric).filter(r => { const km = r.veri.adim.kurul.madde || r.veri.madde, ky = maddeYap(km); return km === kod || (ky && ky.ad === y.ad); }); };
   const birAgir = y => { const L = YAPTIRIM.filter(x => x.puan), i = L.indexOf(y); return i >= 0 && i < L.length - 1 ? L[i + 1] : y; };
   function olayOneri(ogrL, kod) {   // { html, uyari: yazılı uyarı uygun mu }
     const y = maddeYap(kod); if (!ogrL.length || !y) return { html: '', uyari: false };
-    const S_ = ogrL.map(o => ({ o, ceza: oncekiCezalar(o.no).filter(r => (yap(r.veri.adim.kurul.yaptirim) || {}).puan).length, yil: kesinCezalar(o.no).length, uy: S.L.filter(r => r.veri.tur === 'uyari' && r.ogr_no === o.no).length }));
+    const S_ = ogrL.map(o => ({ o, ceza: oncekiCezalar(o.no).filter(r => (yap(r.veri.adim.kurul.yaptirim) || {}).puan).length, yil: tekrarlar(o.no, kod).length, uy: S.L.filter(r => r.veri.tur === 'uyari' && r.ogr_no === o.no).length }));
     const ad = x => esc(C.baslik(x.o.ad)), L = [];
     const ilk = y.ad === 'Kınama' ? S_.filter(x => !x.ceza && !x.uy) : [], tekrarUy = y.ad === 'Kınama' ? S_.filter(x => !x.ceza && x.uy) : [], tek = S_.filter(x => x.yil);
-    if (ilk.length) L.push(`<div class="ds-oner yesil"><b>Yazılı uyarı yeterli (m. 163/7):</b> ${ilk.map(ad).join(', ')} daha önce disiplin cezası almamış ve kınama gerektiren davranışı ilk kez işliyor. Kurula sevk edilmeden, rehber öğretmen değerlendirmesiyle okul müdürü yazılı uyarı yapar; e-Okul'a işlenmez.</div>`);
-    if (tekrarUy.length) L.push(`<div class="ds-oner"><b>Daha önce yazılı uyarı almış:</b> ${tekrarUy.map(ad).join(', ')}. Davranış sürdüğü için veli görüşmesi yapılır; gerekirse dosya açılıp kurula sevk edilir.</div>`);
-    if (tek.length) L.push(`<div class="ds-oner"><b>Tekrar (m. 166):</b> ${tek.map(ad).join(', ')} bu öğretim yılında kesinleşmiş ceza almış. Aynı yıl ceza gerektiren davranışın tekrarında bir derece ağır ceza verilir: <b>${esc(y.ad)} → ${esc(birAgir(y).ad)}</b>.</div>`);
+    if (ilk.length) L.push(`<div class="ds-oner yesil"><b>Yazılı uyarı yeterli (m. 157/7):</b> ${ilk.map(ad).join(', ')} daha önce disiplin cezası almamış ve kınama gerektiren davranışı ilk kez işliyor. Kurula sevk edilmeden, sınıf rehber öğretmeni ile rehber öğretmenin değerlendirmesiyle okul müdürü yazılı uyarı yapar; e-Okul'a işlenmez.</div>`);
+    if (tekrarUy.length) L.push(`<div class="ds-oner uyari"><b>Daha önce yazılı uyarı almış:</b> ${tekrarUy.map(ad).join(', ')}. Kınama gerektiren ikinci davranışta öğrenci doğrudan okul öğrenci ödül ve disiplin kuruluna gönderilir (m. 157/7-e). Dosya açıp kurula sevk edin.</div>`);
+    if (tek.length) L.push(`<div class="ds-oner"><b>Tekrar (m. 166):</b> ${tek.map(ad).join(', ')} bu öğretim yılında aynı davranıştan ya da aynı cezayı gerektiren başka bir davranıştan kesinleşmiş ceza almış. Bir derece ağır ceza verilir: <b>${esc(y.ad)} → ${esc(birAgir(y).ad)}</b>.</div>`);
+    L.push('<div class="ds-oner"><b>Özel eğitim (m. 168/5):</b> Zihinsel engeli ya da otizmi olan öğrenciye disiplin cezası verilmez; Bireyselleştirilmiş Eğitim Programı Geliştirme Birimi tedbir alır.</div>');
     return { html: L.join(''), uyari: ilk.length === S_.length };
   }
   const hizCip = (hedef, L) => `<div class="ds-hizcip" data-hedef="${hedef}">${L.map(x => `<button type="button" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  // Olay kodu: ders yılı içinde sıra numarası (ör. 2026/03); aynı olaydaki bütün öğrencilerin dosyaları aynı kodu taşır.
+  const yeniOlayKodu = () => { const yil4 = String(S.yil).slice(0, 4), n = S.L.map(r => String(((r.veri || {}).olay || {}).kod || '')).filter(k => k.startsWith(yil4 + '/')).map(k => parseInt(k.split('/')[1], 10) || 0);
+    // kodu olmayan eski olaylar da sayılır ki yeni kod onlarla karışmasın
+    const eski = new Set(S.L.filter(r => !r.veri.tur && r.yil === S.yil && !((r.veri.olay || {}).kod)).map(r => r.veri.olay_id || r.id)).size;
+    return `${yil4}/${String(Math.max(eski, ...n) + 1).padStart(2, '0')}`; };
+  const olayKodu = r => ((r.veri || {}).olay || {}).kod || 'dosya ' + (S.L.find(x => x.id === (r.veri.olay_id || r.id)) || r).dosya_no;
+  const sikAd = v => v.olay.gizli ? 'Kimliği gizli tutulmuştur' : (v.olay.sikayet || '');
+  // DİSİPLİN programındaki "Olaylar ve öğrenciler listesi" çıktısı: ders yılındaki olaylar, olay koduna göre, öğrencileri ve durumlarıyla
+  function olaylarListesi() {
+    const grup = new Map();
+    DOS().filter(r => r.yil === S.yil).forEach(r => { const k = r.veri.olay_id || r.id; grup.set(k, [...(grup.get(k) || []), r]); });
+    const L = [...grup.values()].map(rs => rs.sort((a, b) => String(a.dosya_no).localeCompare(String(b.dosya_no)))).sort((a, b) => String(olayT(a[0])).localeCompare(String(olayT(b[0]))));
+    const durumY = r => { const a = r.veri.adim || {}; return a.kurul && a.kurul.yaptirim ? a.kurul.yaptirim + (a.kurul.gun ? ' (' + a.kurul.gun + ' gün)' : '') + (a.kesin && a.kesin.tarih ? ' · kesinleşti' : '') : (ADIM.find(z => z[0] === durumKod(r.veri)) || ['', 'açık'])[1]; };
+    const satir = L.map((rs, i) => { const v = rs[0].veri; return `<tr><td>${i + 1}</td><td>${esc(olayKodu(rs[0]))}</td><td>${esc(tGoster(v.olay.tarih))}${v.olay.saat ? '<br>' + esc(v.olay.saat) : ''}</td><td>${esc(v.olay.ozet || '')}${v.olay.yer ? ' <i>(' + esc(v.olay.yer) + ')</i>' : ''}${v.madde ? '<br><small>Madde ' + esc(v.madde) + '</small>' : ''}</td>
+      <td>${rs.map(r => `${esc(C.baslik(r.veri.ogr.ad))} · ${esc(r.veri.ogr.sinif)} · ${esc(r.ogr_no)}<br><small>${esc(r.dosya_no)} · ${esc(durumY(r))}</small>`).join('<hr style="border:0;border-top:1px dotted #999;margin:1mm 0">')}</td></tr>`; }).join('');
+    const g = `<p class="kucuk">${esc(S.yil)} eğitim öğretim yılı${S.ayar.kurumKodu ? ' · Kurum kodu: ' + esc(S.ayar.kurumKodu) : ''} · ${L.length} olay, ${L.reduce((s, x) => s + x.length, 0)} öğrenci</p>
+      <table><tr><th style="width:6%">Sıra</th><th style="width:11%">Olay kodu</th><th style="width:13%">Tarih</th><th style="width:34%">Olay</th><th>Öğrenciler ve durumu</th></tr>${satir || '<tr><td colspan="5">Bu yıl olay kaydı yok.</td></tr>'}</table>`;
+    C.belgeOnizle(belgeKabuk('OLAYLAR VE ÖĞRENCİLER LİSTESİ', g).replace('th{width:42%;background:#f2f2f2}', 'th{background:#f2f2f2}'), 'Olaylar ve öğrenciler listesi');
+  }
   async function yeniOlay(duzenlenen, kaynak, ilkOgr) {
     const ogrL = await C.ogrencileriYukle().catch(() => []);
     const v = duzenlenen ? duzenlenen.veri : kaynak ? { olay: Object.assign({}, kaynak.veri.olay), madde: kaynak.veri.madde } : { olay: { tarih: bugun() } };
@@ -243,8 +284,10 @@
       <label>Olayın oluş şekli</label><textarea id="dsOzet" rows="3">${esc(v.olay.ozet || '')}</textarea>
       <div class="ds-iki"><div><label>Şikâyet eden / tutanağı düzenleyen</label><input id="dsSik" value="${esc(v.olay.sikayet || sonSik)}"></div><div><label>Tanıklar</label><input id="dsTanik" value="${esc(v.olay.tanik || '')}"></div></div>
       <label>Deliller / ekler</label><input id="dsDelil" value="${esc(v.olay.delil || '')}">
+      <div class="ds-uc"><div><label>Dilekçe tarihi</label><input type="date" id="dsDilT" value="${esc(v.olay.dilekce_tarih || '')}"></div><div><label>Dilekçe sayısı</label><input id="dsDilS" value="${esc(v.olay.dilekce_sayi || '')}" placeholder="isteğe bağlı"></div><div><label>&nbsp;</label><label class="ac" style="color:var(--yazi)"><input type="checkbox" id="dsGizle" ${v.olay.gizli ? 'checked' : ''}> Dilekçe verenin adını belgelerde gizle</label></div></div>
+      <div class="kucuk soluk">Olay kodu: <b>${esc(v.olay.kod || (kaynak && kaynak.veri.olay.kod) || yeniOlayKodu() + ' (kaydedince verilir)')}</b></div>
       <label>Davranış (yönetmelik maddesi)</label><div class="ds-hizcip" id="dsSikM">${SIK.map(([k, a]) => `<button type="button" data-sm="${k}" title="${esc(k)}">${a}</button>`).join('')}</div>${maddeSecici('dsMadde', v.madde)}<div id="dsOner"></div>
-      <div class="kucuk soluk" style="margin-top:8px">Yönetmelik: isimsiz ve imzasız şikâyetler işleme alınmaz.</div>
+      <div class="kucuk soluk" style="margin-top:8px">Yönetmelik (m.167): şikâyetler okul müdürlüğüne yazılı yapılır. İsimsiz ve imzasız başvurular esas olarak işleme alınmaz; iddialar belgeliyse ya da araştırılmasını gerektirecek önemdeyse işlem yapılır.</div>
       <div class="dugmeler" style="margin-top:14px"><button class="ikincil gizli" id="dsUyariKaydet">Yazılı uyarı olarak kaydet</button><button class="birincil" id="dsKaydet">${duzenlenen ? 'Kaydet' : 'Dosya aç'}</button></div><div class="kucuk" id="dsBilgi"></div></div>`);
     maddeBagla('dsMadde');
     const pen = document.getElementById('dsKaydet').closest('.ds-form');
@@ -271,7 +314,8 @@
     };
     document.getElementById('dsKaydet').onclick = async () => {
       const g = id => document.getElementById(id).value.trim(), bil = document.getElementById('dsBilgi');
-      const olay = { tarih: g('dsT'), saat: g('dsSaat'), yer: g('dsYer'), ozet: g('dsOzet'), sikayet: g('dsSik'), tanik: g('dsTanik'), delil: g('dsDelil') };
+      const olay = { tarih: g('dsT'), saat: g('dsSaat'), yer: g('dsYer'), ozet: g('dsOzet'), sikayet: g('dsSik'), tanik: g('dsTanik'), delil: g('dsDelil'),
+        dilekce_tarih: g('dsDilT'), dilekce_sayi: g('dsDilS'), gizli: document.getElementById('dsGizle').checked, kod: v.olay.kod || (kaynak && kaynak.veri.olay.kod) || yeniOlayKodu() };
       if (!secilen.length) { bil.textContent = 'Öğrenci seçin.'; return; }
       if (!olay.tarih || !olay.ozet) { bil.textContent = 'Olay tarihi ve oluş şekli gerekli.'; return; }
       if (!olay.sikayet) { bil.textContent = 'Şikâyet edeni / tutanağı düzenleyeni yazın.'; return; }
@@ -291,21 +335,33 @@
   }
   // ---------------------------------------------------------------- adım formları
   function adimFormu(r, k) {
-    const v = r.veri, a = (v.adim = v.adim || {}), x = a[k] || {}, b = bugun();
+    const v = r.veri, a = (v.adim = v.adim || {}), x = a[k] || {};
+    // Adımlar yönetmelikteki sırayla ilerler: bir adımın tarihi önceki adımın tarihinden önce olamaz.
+    const sira0 = ADIM.map(z => z[0]), onceT = sira0.slice(0, sira0.indexOf(k)).map(z => z === 'olay' ? (v.olay || {}).tarih : (a[z] || {}).tarih).filter(Boolean).sort().pop() || '';
+    const onceAd = onceT ? (ADIM.find(z => (z[0] === 'olay' ? (v.olay || {}).tarih : (a[z[0]] || {}).tarih) === onceT && sira0.indexOf(z[0]) < sira0.indexOf(k)) || ['', 'önceki adım'])[1] : '';
+    const b = onceT && onceT > bugun() ? onceT : bugun();
     if (k === 'olay') return yeniOlay(r);
     const uyeler = (S.ayar.uyeler || []).filter(Boolean);
     let ic = '';
+    if (k === 'rehber') ic = `<div class="ds-iki"><div><label>Rehberlik servisine bildirim tarihi</label><input type="date" id="f_tarih" value="${esc(x.tarih || b)}"></div><div><label>Rehber öğretmen</label><input id="f_rehberAd" value="${esc(x.rehber || S.ayar.rehber || '')}"></div></div>
+      <label>Rehberlik raporunun özeti (öğrencinin kişilik ve sosyal durumu)</label><textarea id="f_rapor" rows="3">${esc(x.rapor || '')}</textarea>
+      <div class="kucuk soluk" style="margin-top:8px">m.192/1: Disiplin olayı öncelikle rehberlik servisine bildirilir. Rehberlik servisi raporunu okul müdürüne verir; müdür raporu dikkate alarak yönlendirir ve gerekirse kurul başkanını bilgilendirir.</div>`;
     if (k === 'sevk') ic = `<div class="ds-iki"><div><label>Sevk tarihi</label><input type="date" id="f_tarih" value="${esc(x.tarih || b)}"></div><div><label>Geçici tedbir (iş günü, isteğe bağlı)</label><input type="number" min="0" max="10" id="f_tedbir" value="${esc(x.tedbir || '')}" placeholder="en çok 10"></div></div>
-      <div class="kucuk soluk" style="margin-top:8px">Tedbir verilirse disiplin işlemi en geç 3 iş günü içinde başlatılır; kurul sevkten itibaren en geç 10 iş günü içinde karar verir, aksi hâlde tedbir kendiliğinden kalkar.</div>`;
-    if (k === 'savunma') ic = `<div class="ds-iki"><div><label>Savunma tarihi</label><input type="date" id="f_tarih" value="${esc(x.tarih || b)}"></div><div><label>&nbsp;</label><label class="ac" style="color:var(--yazi)"><input type="checkbox" id="f_vermedi" ${x.vermedi ? 'checked' : ''} style="width:auto"> Savunma vermedi / çağrıya gelmedi</label></div></div>
+      <div class="kucuk soluk" style="margin-top:8px">Tedbir verilirse disiplin işlemi en geç 3 iş günü içinde başlatılır; kurul sevkten itibaren en geç 10 iş günü içinde karar verir, aksi hâlde tedbir kendiliğinden kalkar (m.175).</div>
+      <label class="ac" style="color:var(--yazi);margin-top:10px"><input type="checkbox" id="f_uzatma" ${x.uzatma ? 'checked' : ''} style="width:auto"> Karar süresi ara kararla ve müdür onayıyla bir kez uzatıldı (m.192/3)</label>
+      <div class="ds-iki"><div><label>Ara karar tarihi</label><input type="date" id="f_uzT" value="${esc((x.uzatma || {}).tarih || '')}"></div><div><label>Uzatma gerekçesi</label><input id="f_uzG" value="${esc((x.uzatma || {}).gerekce || '')}" placeholder="ör. tanık ifadeleri tamamlanamadı"></div></div>
+      <div class="ds-iki"><div><label>Ek süre (iş günü)</label><input type="number" min="1" max="10" id="f_uzGun" value="${esc((x.uzatma || {}).gun || 10)}"></div><div></div></div>
+      <div class="kucuk soluk">Uzatma bir kez yapılabilir; program uzatılan süreyi 10 iş günü daha olarak hesaplar.</div>`;
+    if (k === 'savunma') ic = `<div class="ds-iki"><div><label>İfadelerin alındığı tarih (kurul başkanı, m.193)</label><input type="date" id="f_ifadeT" value="${esc(x.ifade_tarih || '')}"></div><div><label>Savunma çağrısının imza karşılığı tebliği (m.194)</label><input type="date" id="f_cagriT" value="${esc(x.cagri_tarih || '')}"></div></div>
+      <div class="ds-iki"><div><label>Savunma tarihi</label><input type="date" id="f_tarih" value="${esc(x.tarih || b)}"></div><div><label>&nbsp;</label><label class="ac" style="color:var(--yazi)"><input type="checkbox" id="f_vermedi" ${x.vermedi ? 'checked' : ''} style="width:auto"> Savunma vermedi / çağrıya gelmedi</label></div></div>
       <label>Öğrenci ifadesinin özeti</label><textarea id="f_ozet" rows="3">${esc(x.ozet || '')}</textarea><label>Tanık ifadelerinin özeti</label><textarea id="f_tanik" rows="2">${esc(x.tanik || '')}</textarea>`;
     if (k === 'kurul') {
       const mm = MADDE().find(y => y[0] === v.madde), oner = mm ? (YAPTIRIM.find(y => mm[1].startsWith(y.ad.slice(0, 12))) || {}).ad : '';
-      const tek = kesinCezalar(r.ogr_no, r.id), yM = maddeYap(v.madde), onerT = tek.length && yM ? birAgir(yM).ad : '';
+      const tek = tekrarlar(r.ogr_no, v.madde, r.id), yM = maddeYap(v.madde), onerT = tek.length && yM ? birAgir(yM).ad : '';
       const sec = x.yaptirim || onerT || oner || '';
       const nolar = DOS().map(z => parseInt(String(((z.veri.adim || {}).kurul || {}).karar_no || '').split('/')[1], 10) || 0), kararNo = x.karar_no || `${S.yil.slice(0, 4)}/${String(Math.max(0, ...nolar) + 1).padStart(2, '0')}`;
       // K-974: karar formu — idarenin kullandığı programdaki “Ceza bilgileri ve karar” düzeni (etiket : değer satırları)
-      const mK = MADDE().find(y => y[0] === (x.madde || v.madde)), svA = a.savunma || {}, kart = S.kart[r.ogr_no] || {}, onc = oncekiCezalar(r.ogr_no, r.id);
+      const mK = MADDE().find(y => y[0] === (x.madde || v.madde)), svA = a.savunma || {}, kart = kartAl(r.ogr_no), onc = oncekiCezalar(r.ogr_no, r.id);
       const cesitOn = m_ => m_ ? m_[1].toLocaleUpperCase(tr) + ' CEZASINI GEREKTİREN DAVRANIŞ' : '';
       const sat = (l, h, id) => `<div class="ds-kt-s"${id ? ` id="${id}"` : ''}><div class="ds-kt-l">${l}</div><div class="ds-kt-d">${h}</div></div>`;
       // 28 Kasım 2026: EK-1 satırlarında hızlı seçim çipleri (yazmak da serbest)
@@ -328,7 +384,9 @@
         ${sat('<b>Cezanın dayandığı yönetmelik maddesi</b>', maddeSecici('f_madde', x.madde || v.madde))}
         ${sat('Yönetmelikteki ceza karşılığı', `<span id="f_karsilik">${esc(mK ? mK[1] : '—')}</span>`)}
         ${sat('Yönetmelik madde açıklaması', `<span id="f_aciklama">${esc(mK ? mK[2] : '—')}</span>`)}
-        ${onerT && !x.yaptirim ? sat('Tekrar (m. 166)', `<div class="ds-oner" style="margin:0">Öğrenci bu öğretim yılında kesinleşmiş ceza almış (${tek.map(z => esc(z.veri.adim.kurul.yaptirim)).join(', ')}). Bir derece ağır ceza önerildi: <b>${esc(onerT)}</b>. Kurul, öğrencinin üstün yararını gözeterek bir alt cezayı da verebilir (m. 168).</div>`) : ''}
+        ${(a.iadeler || []).length ? sat('Müdürün iadesi (m. 197)', `<div class="ds-oner uyari" style="margin:0">Okul müdürü kararı uygun bulmayıp kurula geri gönderdi: ${a.iadeler.map(z => `${tGoster(z.tarih)} · ${esc(z.gerekce || '')}`).join('; ')}. Kurul yeniden görüşür; önceki kararında ısrar ederse müdür dosyayı en geç 5 iş günü içinde ilçe öğrenci disiplin kuruluna gönderir.</div><label class="ac" style="color:var(--yazi);margin-top:6px"><input type="checkbox" id="f_israr" ${x.israr ? 'checked' : ''} style="width:auto"> Kurul önceki kararında ısrar ediyor</label>`) : ''}
+        ${sat('Özel eğitim (m. 168/5)', `<label class="ac" style="color:var(--yazi)"><input type="checkbox" id="f_oe" ${x.ozelEgitim ? 'checked' : ''} style="width:auto"> Öğrencinin zihinsel engeli ya da otizmi var (disiplin cezası uygulanmaz)</label>`)}
+        ${onerT && !x.yaptirim ? sat('Tekrar (m. 166)', `<div class="ds-oner" style="margin:0">Öğrenci bu öğretim yılında aynı davranıştan ya da aynı cezayı gerektiren başka bir davranıştan kesinleşmiş ceza almış (${tek.map(z => esc(z.veri.adim.kurul.yaptirim)).join(', ')}). Bir derece ağır ceza önerildi: <b>${esc(onerT)}</b>. Kurul, öğrencinin üstün yararını gözeterek bir alt cezayı da verebilir (m. 168).</div>`) : ''}
         ${sat('<b>Verilen cezanın çeşidi</b>', `<div class="ds-cipler" id="f_yap">${YAPTIRIM.map(y => `<button type="button" class="cip ${sec === y.ad ? 'secili' : ''}" data-y="${esc(y.ad)}">${esc(y.ad)}${y.puan ? ` · −${y.puan}` : ''}</button>`).join('')}</div>`)}
         ${sat('Uzaklaştırma cezasının süresi (1–5 gün)', `<input type="number" min="1" max="5" id="f_gun" value="${esc(x.gun || '')}">`, 'f_gunK')}
         ${sat('Cezanın uygulanacağı tarih', `<input type="date" id="f_uygula" value="${esc(x.uygulama || '')}">`)}
@@ -336,12 +394,14 @@
         ${sat('Kalan davranış puanı', '<span id="f_kalan">—</span>')}
         ${sat('<b>KURUL KARARI</b>', `${yaz_('f_gerekce', x.gerekce, 4)}<div class="dugmeler" style="margin:6px 0 0"><button type="button" class="bag" id="f_gKisa">Kısa karar metni öner</button><button type="button" class="bag" id="f_gOner">Ayrıntılı gerekçe öner</button></div>`)}
         </div>
-        <label>Oylama</label><div class="ds-cipler" id="f_oy">${['Oy birliği', 'Oy çokluğu'].map(o => `<button type="button" class="cip ${(x.oy || 'Oy birliği') === o ? 'secili' : ''}" data-oy="${o}">${o}</button>`).join('')}</div>
-        <label>Toplantıya katılan üyeler</label><div class="ds-cipler" id="f_uye">${uyeler.length ? uyeler.map(u => `<button type="button" class="cip ${!x.katilan || x.katilan.includes(u) ? 'secili' : ''}" data-u="${esc(u)}">${esc(u)}</button>`).join('') : '<span class="soluk kucuk">Kurul üyeleri “Kurul ve okul bilgileri”nden girilir.</span>'}</div>
+        <label>Oylama (çekimser oy kullanılamaz, m.191)</label><div class="ds-cipler" id="f_oy">${['Oy birliği', 'Oy çokluğu'].map(o => `<button type="button" class="cip ${(x.oy || 'Oy birliği') === o ? 'secili' : ''}" data-oy="${o}">${o}</button>`).join('')}</div>
+        <div id="f_karsiK" class="${x.oy === 'Oy çokluğu' ? '' : 'gizli'}"><label>Karşı oy veren üye(ler) ve gerekçesi (m.196/2)</label><textarea id="f_karsi" rows="2" placeholder="ör. Ahmet YILMAZ: Kınama cezasının yeterli olduğu görüşündeyim.">${esc(x.karsi || '')}</textarea></div>
+        <label>Toplantıya katılan üyeler (asıl üyeler seçili gelir; katılamayanın yerine yedeği seçin)</label><div class="ds-cipler" id="f_uye">${kurulKatilimci().length ? kurulKatilimci().map(u => `<button type="button" class="cip ${(x.katilan ? x.katilan.includes(u.ad) : !u.yedek) ? 'secili' : ''}" data-u="${esc(u.ad)}" title="${esc(u.gorev)}">${esc(u.ad)}<small style="opacity:.7"> · ${esc(u.gorev)}</small></button>`).join('') : '<span class="soluk kucuk">Kurul üyeleri “Genel Bilgiler”den girilir.</span>'}</div>
+        <div class="kucuk soluk" style="margin-top:4px">Kurul üyelerin salt çoğunluğuyla (5 üyeden en az 3) toplanır. Şikâyetçi olan ya da olaydan zarar gören üye kurula katılamaz; yerine yedek üye çağrılır (m.191/2).</div>
         ${onc.length ? `<div class="ds-madde" style="margin-top:10px"><b>Önceki dosyalar:</b> ${onc.map(o => `${esc(o.dosya_no)} ${esc(o.veri.adim.kurul.yaptirim)}`).join(' · ')}</div>` : ''}
         <details class="ds-kt-ek" open><summary>Öğrencinin bilgileri (karar belgesi · EK-1) · hepsini doldurun</summary><div class="ds-kt">
-        ${sat('TC kimlik no', gir('f_tc', x.tc, 'isteğe bağlı'))}
-        ${sat('Doğum tarihi ve yeri', gir('f_dogumK', x.dogum !== undefined ? x.dogum : kartDogum(r.ogr_no)))}
+        ${sat('TC kimlik no', gir('f_tc', x.tc || kartAl(r.ogr_no).tc, 'isteğe bağlı'))}
+        ${sat('Doğum tarihi ve yeri', gir('f_dogumK', x.dogum || kartDogum(r.ogr_no)))}
         ${sat('Sınıfı, alanı/dalı ve okul numarası', gir('f_sinifK', x.sinifNo !== undefined ? x.sinifNo : `${v.ogr.sinif} - ${r.ogr_no}`))}
         ${sat('Paralı veya parasız yatılı ya da gündüzlü olduğu', gir('f_yatili', x.yatili !== undefined ? x.yatili : 'Gündüzlü'))}
         ${sat('Başarı durumu', gir('f_basari', x.basari, 'ör. Orta') + hz('f_basari', ['Çok iyi', 'İyi', 'Orta', 'Zayıf']))}
@@ -353,17 +413,20 @@
         ${sat('Ailesinin yanında okuyup okumadığı', gir('f_yaninda', x.yaninda, 'ör. Ailesinin yanında okuyor') + hz('f_yaninda', ['Ailesinin yanında okuyor', 'Ailesinin yanında okumuyor']))}
         ${sat('Büyüyüp yetiştiği çevre', gir('f_cevre', x.cevre, 'ör. İl merkezi') + hz('f_cevre', ['İl merkezi', 'İlçe merkezi', 'Köy']))}
         ${sat('Ailesinin oturduğu yer / ikamet adresi', yaz_('f_ikamet', x.ikamet !== undefined ? x.ikamet : [kart.adres, kart.veliTel ? 'Tel No: ' + kart.veliTel : ''].filter(Boolean).join('\n'), 2))}
-        ${sat('Şimdiye kadar aldığı cezalar ve genel durumu', yaz_('f_gecmis', x.gecmis !== undefined ? x.gecmis : (onc.length ? onc.map(o => `${o.dosya_no} ${o.veri.adim.kurul.yaptirim}`).join('; ') : ''), 2, 'ör. Daha önce ceza almamıştır'))}
+        ${sat('Şimdiye kadar aldığı cezalar ve genel durumu', yaz_('f_gecmis', x.gecmis !== undefined ? x.gecmis : (onc.length ? onc.map(o => `${o.dosya_no} ${o.veri.adim.kurul.yaptirim}`).join('; ') : 'Daha önce disiplin cezası almamıştır.'), 2, 'ör. Daha önce ceza almamıştır'))}
         </div></details>`;
     }
-    if (k === 'onay') { const y = yap((a.kurul || {}).yaptirim); ic = `<div class="kucuk soluk">${esc(y ? y.ad : '')} kararını onaylayan: <b class="neon">${esc(y ? y.onay : '')}</b></div><label>Onay tarihi</label><input type="date" id="f_tarih" value="${esc(x.tarih || b)}">`; }
+    if (k === 'onay') { const y = yap((a.kurul || {}).yaptirim), mudur = y && y.onay === 'Okul müdürü' && !a.kurul.israr;
+      ic = `<div class="kucuk soluk">${esc(y ? y.ad : '')} kararını onaylayan: <b class="neon">${esc(onayMercii(a, y))}</b>${a.kurul && a.kurul.israr ? ' (kurul ısrar etti; müdür dosyayı en geç 5 iş günü içinde gönderir, m.197)' : ''}</div><label>Onay tarihi</label><input type="date" id="f_tarih" value="${esc(x.tarih || b)}">
+      ${mudur && !x.tarih ? `<details style="margin-top:12px"><summary>Müdür kararı uygun bulmadı · kurula geri gönder (m.197)</summary><label>İade gerekçesi</label><textarea id="f_iadeG" rows="2"></textarea><div class="dugmeler" style="margin-top:8px"><button type="button" class="tehlike" id="f_iade">Kurula geri gönder</button></div></details>` : ''}`; }
     if (k === 'teblig') ic = `<div class="ds-iki"><div><label>Tebliğ tarihi</label><input type="date" id="f_tarih" value="${esc(x.tarih || b)}"></div><div><label>Tebliğ edilen</label><input id="f_kime" value="${esc(x.kime || 'Veli')}"></div></div>
-      <label>Tebliğ şekli</label><input id="f_sekil" value="${esc(x.sekil || 'Elden imza karşılığı')}"><div class="ds-iki"><div><label>Öğrencinin doğum tarihi / yeri</label><input id="f_dogum" value="${esc(x.dogum || kartDogum(r.ogr_no))}" placeholder="ör. 01.01.2009 / Ümraniye"></div><div><label>Yazı sayısı (veli bildirimi)</label><input id="f_sayi" value="${esc(x.sayi || '')}" placeholder="isteğe bağlı"></div></div><div class="ds-iki"><div><label>Velinin adı soyadı</label><input id="f_veli" value="${esc(x.veli || (S.kart[r.ogr_no] || {}).veli || '')}"></div><div><label>Velinin adresi (ilçe)</label><input id="f_vadres" value="${esc(x.adres || (S.kart[r.ogr_no] || {}).adres || '')}"></div></div><div class="kucuk soluk" style="margin-top:8px">İtiraz süresi tebliğden itibaren 5 iş günü: son gün ${tGoster(isGunuEkle(x.tarih || b, 5))}.</div>`;
+      <label>Tebliğ şekli</label><input id="f_sekil" value="${esc(x.sekil || 'Elden imza karşılığı')}"><div class="ds-iki"><div><label>Öğrencinin doğum tarihi / yeri</label><input id="f_dogum" value="${esc(x.dogum || kartDogum(r.ogr_no))}" placeholder="ör. 01.01.2009 / Ümraniye"></div><div><label>Yazı sayısı (veli bildirimi)</label><input id="f_sayi" value="${esc(x.sayi || S.ayar.yazismaKodu || '')}" placeholder="isteğe bağlı"></div></div><div class="ds-iki"><div><label>Velinin adı soyadı</label><input id="f_veli" value="${esc(x.veli || kartAl(r.ogr_no).veli || '')}"></div><div><label>Velinin adresi (ilçe)</label><input id="f_vadres" value="${esc(x.adres || kartAl(r.ogr_no).adres || '')}"></div></div><div class="kucuk soluk" id="f_itirazSon" style="margin-top:8px">İtiraz süresi tebliğden itibaren 5 iş günü: son gün ${tGoster(isGunuEkle(x.tarih || b, 5))}.</div>`;
     if (k === 'kesin') { const y = yap((a.kurul || {}).yaptirim), son = a.teblig && a.teblig.tarih ? isGunuEkle(a.teblig.tarih, 5) : null;
-      ic = `${son && b <= son ? `<div class="ds-madde" style="margin-top:0"><b>İtiraz süresi henüz bitmedi</b> (son gün ${tGoster(son)}). İtiraz yapıldıysa sonucunu yazın.</div>` : ''}
-      <div class="ds-iki"><div><label>Kesinleşme tarihi</label><input type="date" id="f_tarih" value="${esc(x.tarih || (son && son > b ? son : b))}"></div><div><label>İtiraz</label><select id="f_itiraz"><option value="">İtiraz edilmedi</option>${['İtiraz reddedildi, karar onandı', 'İtiraz kabul edildi, karar kaldırıldı', 'İtiraz kabul edildi, ceza değiştirildi'].map(o => `<option ${x.itiraz === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div></div>
+      ic = `${son && bugun() <= son ? `<div class="ds-madde" style="margin-top:0"><b>İtiraz süresi henüz bitmedi</b> (son gün ${tGoster(son)}). İtiraz yapıldıysa sonucunu yazın.</div>` : ''}
+      <div class="ds-iki"><div><label>Kesinleşme tarihi</label><input type="date" id="f_tarih" value="${esc(x.tarih || (son && isGunuEkle(a.teblig.tarih, 6) > b ? isGunuEkle(a.teblig.tarih, 6) : b))}"></div><div><label>İtiraz</label><select id="f_itiraz"><option value="">İtiraz edilmedi</option>${['İtiraz reddedildi, karar onandı', 'İtiraz kabul edildi, karar kaldırıldı', 'İtiraz kabul edildi, ceza değiştirildi'].map(o => `<option ${x.itiraz === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div></div>
       ${y && y.puan ? `<div class="kucuk soluk" style="margin-top:8px">Kesinleşince davranış puanından ${y.puan} düşülür (yıl başında 100).</div>` : ''}`; }
     C.pencereAc(`<h2 style="margin-top:0">${esc(ADIM.find(z => z[0] === k)[1])} · ${esc(C.baslik(v.ogr.ad))}</h2><div class="ds-form">${ic}<div class="dugmeler" style="margin-top:14px"><button class="birincil" id="f_kaydet">Kaydet</button>${x.tarih ? '<button class="tehlike" id="f_geri">Bu adımı geri al</button>' : ''}</div></div>`);
+    if (k === 'teblig') { const e_ = document.getElementById('f_tarih'), h_ = document.getElementById('f_itirazSon'); if (e_ && h_) e_.oninput = e_.onchange = () => { h_.textContent = `İtiraz süresi tebliğden itibaren 5 iş günü: son gün ${tGoster(isGunuEkle(e_.value || b, 5))}.`; }; }
     if (k === 'kurul') {
       maddeBagla('f_madde');
       const mK = MADDE().find(y => y[0] === (x.madde || v.madde)), cesitOn = m_ => m_ ? m_[1].toLocaleUpperCase(tr) + ' CEZASINI GEREKTİREN DAVRANIŞ' : '';
@@ -382,11 +445,18 @@
         const sv = a.savunma && a.savunma.tarih ? (a.savunma.vermedi ? 'usulüne uygun çağrıya rağmen savunma vermediği' : 'yazılı savunmasının alındığı') : 'savunmasının istendiği';
         document.getElementById('f_gerekce').value = `${v.ogr.sinif} sınıfı ${r.ogr_no} numaralı öğrenci ${C.baslik(v.ogr.ad)} hakkında; ${tUzun(v.olay.tarih)} tarihinde${v.olay.yer ? ' (' + v.olay.yer + ')' : ''} gerçekleşen olaydaki "${(v.olay.ozet || '').replace(/\.$/, '')}" şeklindeki davranışının, Millî Eğitim Bakanlığı Ortaöğretim Kurumları Yönetmeliğinin ${mk || '…'} bendinde yer alan "${m_ ? m_[2] : '…'}" fiilini oluşturduğu; öğrencinin ${sv}, tanık ifadeleri ve dosyadaki belgeler birlikte değerlendirilerek; öğrencinin yaşı, üstün yararı, olayın oluş şekli ve daha önceki durumu dikkate alınarak ${yy === 'Ceza verilmesine yer olmadığı' ? 'ceza verilmesine yer olmadığına' : yy === 'Yazılı uyarı' ? 'yazılı olarak uyarılmasına' : `"${yy || '…'}${yy === 'Okuldan kısa süreli uzaklaştırma' && gun ? ' (' + gun + ' gün)' : ''}" cezası ile cezalandırılmasına`} karar verilmiştir.`; };
       document.getElementById('f_yap').onclick = ev => { const b_ = ev.target.closest('[data-y]'); if (!b_) return; document.querySelectorAll('#f_yap .cip').forEach(c => c.classList.toggle('secili', c === b_)); document.getElementById('f_gunK').classList.toggle('gizli', b_.dataset.y !== 'Okuldan kısa süreli uzaklaştırma'); kt(); };
-      document.getElementById('f_oy').onclick = ev => { const b_ = ev.target.closest('[data-oy]'); if (!b_) return; document.querySelectorAll('#f_oy .cip').forEach(c => c.classList.toggle('secili', c === b_)); };
+      document.getElementById('f_oy').onclick = ev => { const b_ = ev.target.closest('[data-oy]'); if (!b_) return; document.querySelectorAll('#f_oy .cip').forEach(c => c.classList.toggle('secili', c === b_)); document.getElementById('f_karsiK').classList.toggle('gizli', b_.dataset.oy !== 'Oy çokluğu'); };
       document.querySelectorAll('[data-hz]').forEach(b_ => b_.onclick = () => { const e = document.getElementById(b_.dataset.hz); e.value = b_.dataset.t; e.classList.remove('ds-ek-bos'); e.dispatchEvent(new Event('input')); });
       const uy = document.getElementById('f_uye'); if (uy) uy.onclick = ev => { const b_ = ev.target.closest('[data-u]'); if (b_) b_.classList.toggle('secili'); };
     }
     const g = id => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value.trim()) : ''; };
+    const iadeB = document.getElementById('f_iade');
+    if (iadeB) iadeB.onclick = async () => {   // m.197: müdür kararı bir defa daha görüşülmek üzere kurula iade eder
+      if (!g('f_iadeG')) { window.UmalSor.uyar('İade gerekçesini yazın.'); return; }
+      (a.iadeler = a.iadeler || []).push({ tarih: g('f_tarih') || b, gerekce: g('f_iadeG'), onceki: { tarih: a.kurul.tarih, karar_no: a.kurul.karar_no, yaptirim: a.kurul.yaptirim, gun: a.kurul.gun } });
+      a.kurul = Object.assign({}, a.kurul, { tarih: null }); delete a.onay; delete a.teblig; delete a.kesin;
+      if (await kaydet(r)) { C.pencereKapat(); ciz(); }
+    };
     const geri = document.getElementById('f_geri');
     if (geri) geri.onclick = async () => {
       if (!await window.UmalSor.onayla('Bu adım ve sonraki adımlar geri alınsın mı?')) return;
@@ -395,13 +465,24 @@
     };
     document.getElementById('f_kaydet').onclick = async () => {
       const t = g('f_tarih'); if (!t) { window.UmalSor.uyar('Tarih gerekli.'); return; }
-      if (k === 'sevk') { const td = parseInt(g('f_tedbir'), 10) || 0; if (td > 10) { window.UmalSor.uyar('Tedbir en çok 10 iş günü olabilir.'); return; } a.sevk = { tarih: t, tedbir: td || null }; }
-      if (k === 'savunma') a.savunma = { tarih: t, vermedi: g('f_vermedi'), ozet: g('f_ozet'), tanik: g('f_tanik') };
+      if (onceT && t < onceT && !await window.UmalSor.onayla(`Bu adımın tarihi (${tGoster(t)}), bir önceki adımın (${onceAd}) tarihinden (${tGoster(onceT)}) önce. Disiplin adımları yönetmelikteki sırayla yürür. Yine de kaydedilsin mi?`)) return;
+      if (k === 'kesin' && a.teblig && a.teblig.tarih && !g('f_itiraz')) { const son_ = isGunuEkle(a.teblig.tarih, 5); if (t <= son_ && !await window.UmalSor.onayla(`İtiraz süresi ${tGoster(son_)} günü bitiyor; ceza bu süre dolmadan kesinleşmez (m.169). Şimdi kesinleştirirseniz davranış puanı hemen düşer. Yine de kaydedilsin mi?`)) return; }
+      if (k === 'rehber') a.rehber = { tarih: t, rehber: g('f_rehberAd'), rapor: g('f_rapor') };
+      if (k === 'sevk') { const td = parseInt(g('f_tedbir'), 10) || 0; if (td > 10) { window.UmalSor.uyar('Tedbir en çok 10 iş günü olabilir.'); return; }
+        if (g('f_uzatma') && !g('f_uzT')) { window.UmalSor.uyar('Uzatma için ara karar tarihini yazın.'); return; }
+        a.sevk = { tarih: t, tedbir: td || null, uzatma: g('f_uzatma') ? { tarih: g('f_uzT'), gerekce: g('f_uzG'), gun: Math.min(10, Math.max(1, parseInt(g('f_uzGun'), 10) || 10)) } : null }; }
+      if (k === 'savunma') a.savunma = { tarih: t, vermedi: g('f_vermedi'), ozet: g('f_ozet'), tanik: g('f_tanik'), ifade_tarih: g('f_ifadeT'), cagri_tarih: g('f_cagriT') };
       if (k === 'kurul') {
         const ys = document.querySelector('#f_yap .cip.secili'); if (!ys) { window.UmalSor.uyar('Yaptırımı seçin.'); return; }
         const yaptirim = ys.dataset.y, gun = parseInt(g('f_gun'), 10) || null;
         if (yaptirim === 'Okuldan kısa süreli uzaklaştırma' && !(gun >= 1 && gun <= 5)) { window.UmalSor.uyar('Uzaklaştırma 1–5 gün olmalı.'); return; }
         if (!g('f_gerekce')) { window.UmalSor.uyar('Kararın gerekçesini yazın.'); return; }
+        if (g('f_oe') && yap(yaptirim).puan) { window.UmalSor.uyar('Zihinsel engeli ya da otizmi olan öğrenciye disiplin cezası verilmez (m.168/5). “Ceza verilmesine yer olmadığı” seçin; Bireyselleştirilmiş Eğitim Programı Geliştirme Birimi tedbir alır.'); return; }
+        const katilan_ = [...document.querySelectorAll('#f_uye .cip.secili')].map(c => c.dataset.u), oy_ = (document.querySelector('#f_oy .cip.secili') || { dataset: { oy: 'Oy birliği' } }).dataset.oy;
+        if (kurulKatilimci().length && katilan_.length < 3) { window.UmalSor.uyar(`Kurul üyelerin salt çoğunluğuyla toplanır (5 üyeden en az 3). Seçili katılımcı: ${katilan_.length}.`); return; }
+        if (oy_ === 'Oy çokluğu' && !g('f_karsi')) { window.UmalSor.uyar('Oy çokluğuyla alınan kararda karşı oy veren üyenin adını ve gerekçesini yazın (m.196/2).'); return; }
+        { const sk = String(v.olay.sikayet || '').toLocaleLowerCase(tr), cakis = katilan_.filter(u => u && sk && sk.includes(u.toLocaleLowerCase(tr)));
+          if (cakis.length && !await window.UmalSor.onayla(`${cakis.join(', ')} bu olayda şikâyetçi görünüyor. Şikâyetçi olan ya da zarar gören üye kurula katılamaz; yerine yedek üye çağrılır (m.191/2). Yine de kaydedilsin mi?`)) return; }
         { const EK = [['f_dogumK', 'Doğum tarihi ve yeri'], ['f_sinifK', 'Sınıfı ve okul numarası'], ['f_yatili', 'Yatılı / gündüzlü'], ['f_basari', 'Başarı durumu'], ['f_saglik', 'Sağlık durumu'], ['f_ekonomik', 'Ailesinin ekonomik durumu'], ['f_aile', 'Ailesi ile birlikte oturup oturmadığı'], ['f_sag', 'Anne-babasının sağ olup olmadığı'], ['f_oz', 'Anne-babasının öz olup olmadığı'], ['f_yaninda', 'Ailesinin yanında okuyup okumadığı'], ['f_cevre', 'Büyüyüp yetiştiği çevre'], ['f_ikamet', 'İkamet adresi'], ['f_gecmis', 'Şimdiye kadar aldığı cezalar']];
           const bos = EK.filter(([id]) => !g(id));   // 28 Kasım 2026: karar formunun EK-1 bilgileri boş kalmasın
           if (bos.length) { bos.forEach(([id]) => { const e = document.getElementById(id); if (e) e.classList.add('ds-ek-bos'); });
@@ -409,6 +490,7 @@
         a.kurul = { tarih: t, karar_no: g('f_no'), yer: g('f_yer'), yaptirim, gun: yaptirim === 'Okuldan kısa süreli uzaklaştırma' ? gun : null, madde: g('f_madde'), hafif: g('f_hafif'), agir: g('f_agir'), gerekce: g('f_gerekce'),
           katilan: [...document.querySelectorAll('#f_uye .cip.secili')].map(c => c.dataset.u), oy: (document.querySelector('#f_oy .cip.secili') || {}).dataset ? document.querySelector('#f_oy .cip.secili').dataset.oy : 'Oy birliği',
           // K-974: karar formunun diğer satırları
+          karsi: oy_ === 'Oy çokluğu' ? g('f_karsi') : '', ozelEgitim: !!g('f_oe'), israr: !!g('f_israr'),
           olay_yer: g('f_oyer'), olay_zaman: g('f_ozaman'), cesit: g('f_cesit'), neden: g('f_neden'), ifade: g('f_ifade'), tanik: g('f_tanikK'), delil: g('f_delil'), kanaat: g('f_kanaat'), uygulama: g('f_uygula'),
           tc: g('f_tc'), dogum: g('f_dogumK'), sinifNo: g('f_sinifK'), yatili: g('f_yatili'), basari: g('f_basari'), saglik: g('f_saglik'), ekonomik: g('f_ekonomik'), aile: g('f_aile'), anneBabaSag: g('f_sag'), anneBabaOz: g('f_oz'), yaninda: g('f_yaninda'), cevre: g('f_cevre'), ikamet: g('f_ikamet'), gecmis: g('f_gecmis') };
         if (!yap(yaptirim).onay) { delete a.onay; delete a.teblig; }
@@ -420,17 +502,39 @@
     };
   }
   // ---------------------------------------------------------------- ayarlar ve yönetmelik
+  // m.185–186: kurul = başkan (müdürün görevlendireceği müdür yardımcısı) + 2 öğretmen + onur kurulu ikinci başkanı + 1 veli;
+  // yedekler: oy sırasına göre 3 öğretmen, onur kurulundan 1, okul-aile birliğinden 1
+  const KURUL_GOREV = ['Öğretmen üye', 'Öğretmen üye', 'Onur kurulu ikinci başkanı', 'Veli üye'];
+  function kurulKatilimci() {
+    const a = S.ayar, L = [], yd = a.yedek || {};
+    if (a.baskan) L.push({ ad: a.baskan, gorev: 'Kurul başkanı', yedek: false });
+    (a.uyeler || []).forEach((u, i) => { if (u && u !== a.baskan) L.push({ ad: u, gorev: KURUL_GOREV[i] || 'Üye', yedek: false }); });
+    (yd.ogr || []).forEach((u, i) => { if (u) L.push({ ad: u, gorev: `${i + 1}. yedek öğretmen`, yedek: true }); });
+    if (yd.onur) L.push({ ad: yd.onur, gorev: 'Yedek (onur kurulu)', yedek: true });
+    if (yd.veli) L.push({ ad: yd.veli, gorev: 'Yedek (okul-aile birliği)', yedek: true });
+    return L;
+  }
   function ayarFormu() {
-    const a = S.ayar, u = a.uyeler || ['', '', '', '', ''];
+    const a = S.ayar, u = a.uyeler || [], yd = a.yedek || {}, yo = yd.ogr || [];
     C.pencereAc(`<h2 style="margin-top:0">Kurul ve okul bilgileri</h2><div class="ds-form">
-      <div class="ds-iki"><div><label>Okul müdürü</label><input id="a_mudur" value="${esc(a.mudur || '')}"></div><div><label>Kurul başkanı</label><input id="a_bas" value="${esc(a.baskan || '')}"></div></div>
-      <label>Kurul üyeleri</label>${[0, 1, 2, 3, 4].map(i => `<input data-uye="${i}" value="${esc(u[i] || '')}" placeholder="${i + 1}. üye" style="margin-bottom:6px">`).join('')}
-      <div class="ds-iki"><div><label>Toplantı yeri</label><input id="a_yer" value="${esc(a.yer || 'Müdür odası')}"></div><div><label>Eğitim öğretim yılı</label><input id="a_yil" value="${esc(a.yil || S.yil)}"></div></div>
-      <div class="ds-iki"><div><label>Okul telefonu</label><input id="a_tel" value="${esc(a.tel || '')}"></div><div><label>Okul adresi</label><input id="a_adres" value="${esc(a.adres || '')}"></div></div>
+      <div class="ds-iki"><div><label>Okul müdürü</label><input id="a_mudur" value="${esc(a.mudur || '')}"></div><div><label>Kurul başkanı (müdürün görevlendirdiği müdür yardımcısı)</label><input id="a_bas" value="${esc(a.baskan || '')}"></div></div>
+      <div class="kucuk soluk" style="margin:6px 0">m.185: Öğretmen üyeler her ders yılının ilk ayında öğretmenler kurulunca gizli oyla seçilir; veli üyeyi okul-aile birliği seçer.</div>
+      <div class="ds-iki"><div><label>Öğretmen üye</label><input data-uye="0" value="${esc(u[0] || '')}"></div><div><label>Öğretmen üye</label><input data-uye="1" value="${esc(u[1] || '')}"></div></div>
+      <div class="ds-iki"><div><label>Onur kurulu ikinci başkanı (öğrenci)</label><input data-uye="2" value="${esc(u[2] || '')}"></div><div><label>Veli üye (okul-aile birliği)</label><input data-uye="3" value="${esc(u[3] || '')}"></div></div>
+      ${u[4] ? `<div class="kucuk" style="margin:4px 0;color:var(--turuncu,#f59e0b)">Eski kayıtta 5. üye olarak “${esc(u[4])}” vardı; gerekiyorsa yedek üyelere taşıyın.</div>` : ''}
+      <label>Yedek öğretmen üyeler (oy sırasına göre, m.186)</label><div class="ds-uc">${[0, 1, 2].map(i => `<div><input data-yedek="${i}" value="${esc(yo[i] || '')}" placeholder="${i + 1}. yedek"></div>`).join('')}</div>
+      <div class="ds-iki"><div><label>Yedek üye (onur kurulu)</label><input id="a_yOnur" value="${esc(yd.onur || '')}"></div><div><label>Yedek üye (okul-aile birliği)</label><input id="a_yVeli" value="${esc(yd.veli || '')}"></div></div>
+      <div class="ds-iki"><div><label>Rehber öğretmen</label><input id="a_rehber" value="${esc(a.rehber || '')}"></div><div><label>Toplantı yeri</label><input id="a_yer" value="${esc(a.yer || 'Müdür odası')}"></div></div>
+      <div class="ds-iki"><div><label>Eğitim öğretim yılı</label><input id="a_yil" value="${esc(a.yil || S.yil)}"></div><div><label>Okul telefonu</label><input id="a_tel" value="${esc(a.tel || '')}"></div></div>
+      <label>Okul adresi</label><input id="a_adres" value="${esc(a.adres || '')}">
+      <div class="ds-uc"><div><label>Kurum kodu</label><input id="a_kod" value="${esc(a.kurumKodu || '')}"></div><div><label>Resmî yazışma kodu (sayı ön eki)</label><input id="a_yazkod" value="${esc(a.yazismaKodu || '')}" placeholder="ör. E-12345678-…"></div><div><label>Yazılı uyarı bildirimi EBYS sayısı</label><input id="a_ebys" value="${esc(a.ebys || '')}" placeholder="ör. 1"></div></div>
+      <div class="kucuk soluk">Yazışma kodu tebligat ve çağrı yazılarının "Sayı" satırına, EBYS sayısı yazılı uyarıların sayısına (EBYS sayısı - uyarı no) kendiliğinden yazılır.</div>
+      <label>Ek tatil günleri (iş günü sayılmaz; ör. idari izin: 02.01.2027, 03.01.2027)</label><input id="a_tatil" value="${esc(a.tatil || '')}">
+      <div class="kucuk soluk">Hafta sonları, resmî bayramlar ile Ramazan ve Kurban bayramları süre hesabında zaten iş günü sayılmaz.</div>
       <div class="dugmeler" style="margin-top:14px"><button class="birincil" id="a_kaydet">Kaydet</button></div></div>`);
     document.getElementById('a_kaydet').onclick = async () => {
       const g = id => document.getElementById(id).value.trim();
-      const veri = { mudur: g('a_mudur'), baskan: g('a_bas'), uyeler: [...document.querySelectorAll('[data-uye]')].map(e => e.value.trim()), yer: g('a_yer'), yil: g('a_yil') || S.yil, tel: g('a_tel'), adres: g('a_adres') };
+      const veri = Object.assign({}, S.ayar, { mudur: g('a_mudur'), baskan: g('a_bas'), uyeler: [...document.querySelectorAll('[data-uye]')].map(e => e.value.trim()), yedek: { ogr: [...document.querySelectorAll('[data-yedek]')].map(e => e.value.trim()), onur: g('a_yOnur'), veli: g('a_yVeli') }, rehber: g('a_rehber'), tatil: g('a_tatil'), yer: g('a_yer'), yil: g('a_yil') || S.yil, tel: g('a_tel'), adres: g('a_adres'), kurumKodu: g('a_kod'), yazismaKodu: g('a_yazkod'), ebys: g('a_ebys') });
       const { error } = await C.israrla(() => C.sb.from('umal_disiplin_ayar').upsert({ id: 'okul', veri, guncel: new Date().toISOString() }, { onConflict: 'id' }));
       if (error) { window.UmalSor.uyar('Kaydedilemedi: ' + C.hataYaz(error)); return; }
       S.ayar = veri; S.yil = veri.yil; C.pencereKapat(); ciz();
@@ -447,7 +551,12 @@
   // ---------------------------------------------------------------- belgeler
   const BELGELER = [['tutanak', 'Olay tutanağı', 'olay tespit'], ['savunma', 'Savunma daveti', 'öğrenci / veli'], ['cagri', 'Çağrı pusulası', 'kurul üyeleri'],
     ['karar', 'Karar · EK-1', 'gerekçeli karar'], ['teblig', 'Tebligat', 'tebliğ / tebellüğ'], ['dizi', 'Dizi pusulası', 'dosya içeriği']];
-  const BELGE_AD = { savtut: 'Savunma tutanağı' };
+  // DİSİPLİN programındaki "Tutanak ve Formlar" listesinde olup bizde eksik olan formlar
+  const EK_FORM = [['sikayetF', 'Şikâyet formu', 'yazılı şikâyet'], ['rehberGorus', 'Rehber öğretmen görüş formu', 'rehberlik'], ['veliGorusme', 'Veli görüşme formu', 'veli ile görüşme'], ['eksure', 'Ek süre talep formu', 'karar süresini uzatma']];
+  const BELGE_AD = Object.assign({ savtut: 'Savunma tutanağı', rehber: 'Rehberlik servisine bildirim' }, Object.fromEntries(EK_FORM.map(x => [x[0], x[1]])));
+  // Dosya ekranındaki belgeler, yönetmelikteki işlem sırasıyla: olay → rehberlik → ifadeler ve bilgi toplama → savunma çağrısı → kurul çağrısı → savunma → karar → tebligat → dizi
+  const BELGE_SIRA = () => { const T = Object.fromEntries([...EVRAK, ...BELGELER, ...EK_FORM, ['rehber', 'Rehberlik bildirimi', 'rehberlik servisi']].map(x => [x[0], x]));
+    return ['tutanak', 'sikayetF', 'rehber', 'rehberGorus', 'veliGorusme', 'ifade', 'tanik', 'bt_olay', 'bt_ogretmen', 'bt_rehber', 'bt_veli', 'bt_ogrenci', 'eksure', 'savunma', 'cagri', 'savunma2', 'karar', 'ogrteb', 'veliteb', 'dizi'].map(k => T[k]).filter(Boolean); };
   function belgeKabuk(baslik, govde) {
     const okul = 'ÜMRANİYE MERKEZ ANADOLU LİSESİ MÜDÜRLÜĞÜ';
     return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${esc(baslik)}</title><style>
@@ -468,7 +577,7 @@ p{margin:2mm 0;text-align:justify}.sag{text-align:right}.kucuk{font-size:10pt}@m
     const ogrT = `<table>${sat('Dosya no', esc(r.dosya_no))}${sat('Öğrencinin adı soyadı', esc(ad))}${sat('Sınıfı / okul no', esc(v.ogr.sinif + ' / ' + r.ogr_no))}</table>`;
     let b = '', g = '';
     if (tur === 'tutanak') { b = 'OLAY TESPİT TUTANAĞI'; g = `${ogrT}<table>${sat('Olayın tarihi ve saati', esc(tUzun(v.olay.tarih) + (v.olay.saat ? ' · ' + v.olay.saat : '')))}${sat('Olayın yeri', esc(v.olay.yer))}${sat('Olayın oluş şekli', esc(v.olay.ozet))}${sat('Tanıklar', esc(v.olay.tanik))}${sat('Deliller / ekler', esc(v.olay.delil))}</table>
-      <p>Yukarıda belirtilen olay tarafımızca tespit edilmiş olup işbu tutanak birlikte imza altına alınmıştır.</p>${imzalar([v.olay.sikayet || 'Tutanağı düzenleyen', 'Tutanağı düzenleyen', 'Tanık'])}`; }
+      <p>Yukarıda belirtilen olay tarafımızca tespit edilmiş olup işbu tutanak birlikte imza altına alınmıştır.</p>${imzalar([(v.olay.gizli ? '' : v.olay.sikayet) || 'Tutanağı düzenleyen', 'Tutanağı düzenleyen', 'Tanık'])}`; }
     if (tur === 'savunma') { b = 'SAVUNMA DAVETİ'; g = `${ogrT}<p>Sayın Veli,</p><p>Öğrenciniz ${esc(ad)}, ${esc(tUzun(v.olay.tarih))} tarihinde ${esc(v.olay.yer || 'okulda')} meydana gelen “${esc(v.olay.ozet)}” olayı nedeniyle Okul Öğrenci Ödül ve Disiplin Kuruluna sevk edilmiştir${m ? ` (Madde ${esc(m[0])})` : ''}.</p>
       <p>Öğrencinin yazılı savunmasını vermek ve gerektiğinde sözlü savunmasını yapmak üzere ${k.tarih ? esc(tUzun(k.tarih)) + ' tarihinde ' : '…… / …… / ………… tarihinde saat ………… da '}${esc(k.yer || ay.yer || 'okul müdürlüğünde')} hazır bulunması gerekmektedir. Belirtilen zamanda savunma verilmezse savunma hakkından vazgeçilmiş sayılır ve kurul mevcut belgelere göre karar verir.</p><p>Bilgilerinize rica ederim.</p>
       <div class="sag" style="margin-top:10mm">${esc(ay.baskan || ay.mudur || '')}<br>Kurul Başkanı</div>${imzalar(['Tebellüğ eden veli', 'Tebellüğ eden öğrenci', 'Tebliğ tarihi'])}`; }
@@ -484,14 +593,38 @@ p{margin:2mm 0;text-align:justify}.sag{text-align:right}.kucuk{font-size:10pt}@m
       g = `${ogrT}<table>${sat('Savunma tarihi', esc(sv.tarih ? tUzun(sv.tarih) : '…… / …… / …………'))}${sat('Olay', esc(tUzun(v.olay.tarih) + ' · ' + (v.olay.ozet || '')))}</table>
       <p><b>Soru:</b> Hakkınızdaki iddia size okundu. Bu konuda savunmanız nedir?</p><p><b>Cevap:</b> ${sv.vermedi ? 'Öğrenci savunma vermemiştir.' : esc(sv.ozet || '')}</p><div style="border-bottom:1px dotted #000;height:9mm"></div><div style="border-bottom:1px dotted #000;height:9mm"></div><div style="border-bottom:1px dotted #000;height:9mm"></div>
       <p><b>Soru:</b> Eklemek istediğiniz başka bir şey var mı?</p><div style="border-bottom:1px dotted #000;height:9mm"></div><p>Okundu, söylediklerimin aynen yazıldığını beyan ederim.</p>${imzalar(['Savunması alınan öğrenci', 'Veli', 'Kurul başkanı'])}`; }
+    const satirlar = n => Array.from({ length: n }, () => '<div style="border-bottom:1px dotted #000;height:8mm"></div>').join('');
+    if (tur === 'sikayetF') { b = 'ŞİKÂYET FORMU';
+      g = `<p>OKUL MÜDÜRLÜĞÜNE</p><table>${sat('Şikâyet edenin adı soyadı / görevi', v.olay.gizli ? '' : esc(v.olay.sikayet))}${sat('Dilekçe tarihi ve sayısı', esc([v.olay.dilekce_tarih ? tUzun(v.olay.dilekce_tarih) : '', v.olay.dilekce_sayi].filter(Boolean).join(' · ')))}${sat('Şikâyet edilen öğrenci', esc(ad + ' · ' + v.ogr.sinif + ' · ' + r.ogr_no))}${sat('Olayın tarihi ve saati', esc(tUzun(v.olay.tarih) + (v.olay.saat ? ' · ' + v.olay.saat : '')))}${sat('Olayın yeri', esc(v.olay.yer))}${sat('Şikâyetin konusu', esc(v.olay.ozet))}${sat('Tanıklar', esc(v.olay.tanik))}${sat('Deliller / ekler', esc(v.olay.delil))}</table>
+      <p>Yukarıda belirttiğim olay hakkında gereğinin yapılmasını arz ederim.</p><p class="kucuk">m.167: Şikâyetler okul müdürlüğüne yazılı yapılır; isimsiz ve imzasız başvurular esas olarak işleme alınmaz.</p>${imzalar(['Şikâyet eden', 'Teslim alan', ay.mudur ? ay.mudur + ' · Okul müdürü' : 'Okul müdürü'])}`; }
+    if (tur === 'rehberGorus') { b = 'REHBER ÖĞRETMEN GÖRÜŞ FORMU'; const rh = a.rehber || {};
+      g = `${ogrT}<table>${sat('Olayın tarihi', esc(tUzun(v.olay.tarih)))}${sat('Olayın oluş şekli', esc(v.olay.ozet))}${sat('Rehberlik servisine bildirim tarihi', esc(rh.tarih ? tUzun(rh.tarih) : ''))}</table>
+      <p><b>1. Öğrencinin davranışı yaptığı andaki kişilik ve sosyal durumu:</b> ${esc(rh.rapor || '')}</p>${satirlar(rh.rapor ? 1 : 3)}
+      <p><b>2. Aile ve çevresiyle ilgili bilgiler:</b></p>${satirlar(3)}<p><b>3. Daha önce rehberlik servisince yapılan çalışmalar:</b></p>${satirlar(2)}<p><b>4. Görüş ve öneriler:</b></p>${satirlar(3)}
+      <p class="kucuk">m.192/1: Rehberlik servisi öğrencinin kişilik ve sosyal durumu hakkındaki raporunu okul müdürüne verir.</p>${imzalar([rh.rehber || ay.rehber || 'Rehber öğretmen', '', ay.mudur ? ay.mudur + ' · Okul müdürü' : 'Okul müdürü'])}`; }
+    if (tur === 'veliGorusme') { b = 'VELİ GÖRÜŞME FORMU'; const kr = kartAl(r.ogr_no);
+      g = `${ogrT}<table>${sat('Velinin adı soyadı', esc(kr.veli || ''))}${sat('Yakınlığı', esc(kr.yakinlik || ''))}${sat('Telefonu', esc(kr.veliTel || ''))}${sat('Görüşme tarihi ve saati', '')}${sat('Görüşmeyi yapan', '')}${sat('Görüşmenin konusu', esc(tUzun(v.olay.tarih) + ' tarihli olay: ' + (v.olay.ozet || '')))}</table>
+      <p><b>Görüşmede konuşulanlar:</b></p>${satirlar(5)}<p><b>Alınan kararlar ve öneriler:</b></p>${satirlar(4)}${imzalar(['Veli', 'Görüşmeyi yapan', ay.mudur ? ay.mudur + ' · Okul müdürü' : 'Okul müdürü'])}`; }
+    if (tur === 'eksure') { b = 'EK SÜRE TALEP FORMU'; const sv_ = a.sevk || {}, uz = sv_.uzatma || {}, son10 = sv_.tarih ? isGunuEkle(sv_.tarih, 10) : '';
+      g = `<p>OKUL MÜDÜRLÜĞÜNE</p>${ogrT}<table>${sat('Kurula sevk tarihi', esc(sv_.tarih ? tUzun(sv_.tarih) : ''))}${sat('Karar süresinin son günü (10 iş günü)', esc(son10 ? tUzun(son10) : ''))}${sat('İstenen ek süre', esc((uz.gun || 10) + ' iş günü'))}${sat('Ek süre gerekçesi', esc(uz.gerekce || ''))}${sat('Kurul ara karar tarihi', esc(uz.tarih ? tUzun(uz.tarih) : ''))}</table>
+      <p>Yukarıda bilgileri yazılı öğrenci hakkındaki disiplin işlemi, belirtilen gerekçeyle sevk tarihinden itibaren 10 iş günü içinde sonuçlandırılamamıştır. MEB Ortaöğretim Kurumları Yönetmeliğinin 192/3. maddesi gereğince kurulumuzun ara kararıyla karar süresinin ${esc(String(uz.gun || 10))} iş günü uzatılması hususunu onaylarınıza arz ederim.</p>
+      <div class="sag" style="margin-top:10mm">${esc(ay.baskan || '')}<br>Kurul Başkanı</div><div style="text-align:center;margin-top:14mm"><b>OLUR</b><br>…… / …… / 20……<br><br>${esc(ay.mudur || '')}<br>Okul Müdürü</div>`; }
+    if (tur === 'rehber') { b = 'REHBERLİK SERVİSİNE BİLDİRİM VE RAPOR'; const rh = a.rehber || {};
+      g = `${ogrT}<table>${sat('Olayın tarihi', esc(tUzun(v.olay.tarih)))}${sat('Olayın oluş şekli', esc(v.olay.ozet))}${sat('Bildirim tarihi', esc(rh.tarih ? tUzun(rh.tarih) : ''))}</table>
+      <p>Yukarıda bilgileri yazılı öğrencinin karıştığı disiplin olayı, MEB Ortaöğretim Kurumları Yönetmeliğinin 192/1. maddesi gereğince rehberlik servisine bildirilmiştir. Öğrencinin davranışı yaptığı andaki kişilik ve sosyal durumuna ilişkin raporun okul müdürlüğüne sunulması rica olunur.</p>
+      <p><b>Rehberlik servisinin raporu:</b> ${esc(rh.rapor || '')}</p><div style="border-bottom:1px dotted #000;height:9mm"></div><div style="border-bottom:1px dotted #000;height:9mm"></div><div style="border-bottom:1px dotted #000;height:9mm"></div>
+      ${imzalar([rh.rehber || ay.rehber || 'Rehber öğretmen', 'Kurul başkanı', ay.mudur ? ay.mudur + ' · Okul müdürü' : 'Okul müdürü'])}`; }
     if (tur === 'dizi') { b = 'DİZİ PUSULASI';
-      const L = [['Olay tespit tutanağı', 1], ['Dilekçe / şikâyet yazısı', v.olay.sikayet ? 1 : 0], ['Kurula sevk yazısı', a.sevk ? 1 : 0], ['Savunma daveti ve tebellüğü', 1], ['Öğrenci savunması', a.savunma && !a.savunma.vermedi ? 1 : 0], ['Tanık ifadeleri', (a.savunma || {}).tanik ? 1 : 0], ['Kurul kararı (EK-1)', a.kurul ? 1 : 0], ['Onay yazısı', a.onay ? 1 : 0], ['Tebliğ ve tebellüğ belgesi', a.teblig ? 1 : 0]].filter(x => x[1]);
+      const sv = a.savunma || {}, L = [['Şikâyet dilekçesi / yazısı' + (v.olay.dilekce_tarih || v.olay.dilekce_sayi ? ` (${[v.olay.dilekce_tarih ? tGoster(v.olay.dilekce_tarih) : '', v.olay.dilekce_sayi].filter(Boolean).join(' · ')})` : ''), v.olay.sikayet ? 1 : 0], ['Olay tespit tutanağı', 1], ['Rehberlik servisi raporu', a.rehber && a.rehber.tarih ? 1 : 0], ['Kurula sevk yazısı', a.sevk ? 1 : 0],
+        ['Öğrenci ifade tutanağı', sv.ifade_tarih || sv.tarih ? 1 : 0], ['Tanık ifade tutanakları', sv.tanik || v.olay.tanik ? 1 : 0], ['Bilgi toplama formları (öğretmen, sınıf rehber, veli, öğrenci)', sv.tarih ? 1 : 0],
+        ['Savunma daveti ve tebellüğü', sv.cagri_tarih || sv.tarih ? 1 : 0], ['Kurul çağrı pusulası', a.kurul ? 1 : 0], [sv.vermedi ? 'Savunma vermediğine dair tutanak' : 'Öğrenci savunması / savunma tutanağı', sv.tarih ? 1 : 0],
+        ['Kurul kararı (EK-1)', a.kurul && a.kurul.tarih ? 1 : 0], ['Müdürün iade yazısı (m.197)', (a.iadeler || []).length ? 1 : 0], ['Onay yazısı', a.onay ? 1 : 0], ['Öğrenci tebligat pusulası ve veli ceza bildirimi', a.teblig ? 1 : 0], ['Tebellüğ belgesi', a.teblig ? 1 : 0], ['İtiraz dilekçesi ve itiraz kararı', a.kesin && a.kesin.itiraz ? 1 : 0]].filter(x => x[1]);
       g = `${ogrT}<table><tr><th style="width:10%">Sıra</th><th>Belgenin adı</th><th style="width:16%">Adet</th></tr>${L.map((x, i) => `<tr><td>${i + 1}</td><td>${x[0]}</td><td>1</td></tr>`).join('')}</table>${imzalar(['Düzenleyen', '', 'Okul müdürü'])}`; }
     C.belgeOnizle(belgeKabuk(b, g), (BELGE_AD[tur] || BELGELER.find(x => x[0] === tur)[1]) + ' · ' + ad);
   }
   // K-974: ÖDÜL VE DİSİPLİN KURULU KARARI (EK-1) — idarenin kullandığı programın çıktısıyla aynı satırlar
   function kararBelgesi(r) {
-    const v = r.veri, a = v.adim || {}, k = a.kurul || {}, ay = S.ayar, m = MADDE().find(x => x[0] === (k.madde || v.madde)), sv = a.savunma || {}, kart = S.kart[r.ogr_no] || {};
+    const v = r.veri, a = v.adim || {}, k = a.kurul || {}, ay = S.ayar, m = MADDE().find(x => x[0] === (k.madde || v.madde)), sv = a.savunma || {}, kart = kartAl(r.ogr_no);
     const B = t => String(t || '').toLocaleUpperCase(tr), once = oncekiCezalar(r.ogr_no, r.id), y = yap(k.yaptirim);
     const def = (deger, yedek) => deger !== undefined && deger !== null ? deger : yedek;
     const sat = (l, d, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td class="l">${l}</td><td class="c">:</td><td class="d">${esc(B(d)).replace(/\n/g, '<br>') || '&nbsp;'}</td></tr>`;
@@ -517,7 +650,7 @@ ${sat('Cezayı gerektiren davranışın yapıldığı yer ve tarih', yerT)}${sat
 <tr class="bas"><td colspan="3">&nbsp;&nbsp;&nbsp;&nbsp;Olayla ilgili olarak;</td></tr>
 ${sat('a) Cezalandırılan öğrencinin ifadesinin özeti', def(k.ifade, sv.vermedi ? 'Savunma vermedi.' : sv.ozet), 'alt')}${sat('b) Tanıkların ifadesinin özeti', def(k.tanik, sv.tanik), 'alt')}${sat('c) Varsa cezayı gerektiren davranışın tespitine yarayan diğer deliller', def(k.delil, v.olay.delil), 'alt')}
 ${sat('Cezayı hafifleten veya şiddetlendiren nedenler', nedenler)}${sat('Ödül ve Disiplin Kurulunun kanaati', k.kanaat)}${sat('Verilen cezanın çeşidi ve dayandığı yönetmelik maddesi', ceza)}
-${sat('ÖDÜL VE DİSİPLİN KURULU KARARI', k.gerekce, 'karar')}</table>
+${sat('ÖDÜL VE DİSİPLİN KURULU KARARI', (k.gerekce || '') + (k.oy ? `\n(${k.oy} ile)` : ''), 'karar')}${k.karsi ? sat('Karşı oy ve gerekçesi', k.karsi) : ''}</table>
 <div class="imza">${imz.map(u => `<div>${esc(u[0])}<br>${u[1]}</div>`).join('')}</div>
 ${y && y.onay ? `<div class="onay">${y.onay === 'Okul müdürü' ? 'ONAY<br>…… / …… / 20……<br><br><br>' + esc(ay.mudur || '') + '<br>Okul Müdürü' : 'Karar ' + esc(y.onay) + ' onayına sunulacaktır.'}</div>` : ''}</div></body></html>`;
     C.belgeOnizle(html, 'Karar · EK-1 · ' + C.baslik(v.ogr.ad), false, { kenar: [0, 0, 0, 0] });
@@ -687,10 +820,11 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
       const v = r.veri, a = v.adim || {}, L = adimlar(v), i = siradaki(v); if (i >= L.length) return null;
       const k = L[i][0], y = yap((a.kurul || {}).yaptirim); let son = null, dugme = 'Aç', hizli = false, bekle = false, not = '';
       if (k === 'olay') dugme = 'Olayı doldur';
+      if (k === 'rehber') { dugme = 'Bugün bildirildi'; hizli = true; not = 'Rehberlik servisine bildirim ve rapor (m.192/1)'; }
       if (k === 'sevk') { dugme = 'Bugün sevk et'; hizli = true; not = 'Okul müdürü dosyayı kurula sevk eder'; }
-      if (k === 'savunma') { dugme = 'Savunmayı gir'; not = 'Yazılı savunma ve ifadeler'; if (a.sevk && a.sevk.tarih) son = isGunuEkle(a.sevk.tarih, 10); }
-      if (k === 'kurul') { dugme = 'Kararı gir'; son = a.sevk && a.sevk.tarih ? isGunuEkle(a.sevk.tarih, 10) : null; not = 'Kurul sevkten itibaren 10 iş günü içinde karar verir'; }
-      if (k === 'onay') { dugme = 'Bugün onaylandı'; hizli = true; not = (y ? y.onay : 'Onay mercii') + ' onayı'; }
+      if (k === 'savunma') { dugme = 'Savunmayı gir'; not = 'Yazılı savunma ve ifadeler'; if (a.sevk && a.sevk.tarih) son = kararSon(a); }
+      if (k === 'kurul') { dugme = 'Kararı gir'; son = a.sevk && a.sevk.tarih ? kararSon(a) : null; not = 'Kurul sevkten itibaren 10 iş günü içinde karar verir' + (a.sevk && a.sevk.uzatma ? ' (bir kez uzatıldı)' : '; süre yetmezse ara kararla bir kez uzatılabilir'); }
+      if (k === 'onay') { dugme = 'Bugün onaylandı'; hizli = true; not = (y ? onayMercii(a, y) : 'Onay mercii') + ' onayı'; }
       if (k === 'teblig') { dugme = 'Bugün tebliğ edildi'; hizli = true; not = 'Veliye yazılı tebliğ, tebellüğ belgesi dosyaya'; }
       if (k === 'kesin') { son = a.teblig && a.teblig.tarih ? isGunuEkle(a.teblig.tarih, 5) : null; bekle = !!(son && b <= son); dugme = bekle ? 'İtiraz geldi' : 'Kesinleştir'; hizli = !bekle; not = bekle ? 'İtiraz süresi sürüyor' + (y && y.itiraz ? ' · ' + y.itiraz : '') : 'İtiraz süresi doldu' + (y && y.puan ? ' · −' + y.puan + ' puan' : ''); }
       const kalan = son ? (b > son ? -1 : isGunuArasi(b, son)) : null;
@@ -699,19 +833,20 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
   }
   async function hizliAdim(r, k) {   // tek dokunuş: bugünün tarihiyle, varsayılan değerlerle
     const a = (r.veri.adim = r.veri.adim || {}), b = bugun();
+    if (k === 'rehber') a.rehber = { tarih: b };
     if (k === 'sevk') a.sevk = { tarih: b, tedbir: null };
     if (k === 'onay') a.onay = { tarih: b };
     if (k === 'teblig') a.teblig = { tarih: b, kime: 'Veli', sekil: 'Elden imza karşılığı' };
     if (k === 'kesin') a.kesin = { tarih: b, itiraz: null, kaldirildi: false };
     if (!(await kaydet(r))) { delete a[k]; return; }
-    S.son = { id: r.id, k, yazi: { sevk: 'Kurula sevk edildi', onay: 'Onay kaydedildi', teblig: 'Veliye tebliğ edildi (elden, imza karşılığı)', kesin: 'Karar kesinleşti' }[k] + ' · ' + C.baslik(r.veri.ogr.ad) + ' · ' + tGoster(b) };
+    S.son = { id: r.id, k, yazi: { rehber: 'Rehberlik servisine bildirildi', sevk: 'Kurula sevk edildi', onay: 'Onay kaydedildi', teblig: 'Veliye tebliğ edildi (elden, imza karşılığı)', kesin: 'Karar kesinleşti' }[k] + ' · ' + C.baslik(r.veri.ogr.ad) + ' · ' + tGoster(b) };
     ciz();
   }
   function cizAna() {
     const b = bugun(), D_ = DOS(), I = isler();
     const acik = D_.filter(r => durumKod(r.veri) !== 'kesin').length;
     const kurulBek = D_.filter(r => { const a = r.veri.adim || {}; return a.sevk && a.sevk.tarih && !(a.kurul && a.kurul.tarih); });
-    const kararYakin = kurulBek.filter(r => isGunuArasi(b, isGunuEkle(r.veri.adim.sevk.tarih, 10)) <= 3).length;
+    const kararYakin = kurulBek.filter(r => isGunuArasi(b, kararSon(r.veri.adim)) <= 3).length;
     const tebligBek = D_.filter(r => { const a = r.veri.adim || {}, y = yap((a.kurul || {}).yaptirim); return a.kurul && a.kurul.tarih && y && y.onay && !(a.teblig && a.teblig.tarih); }).length;
     const itiraz = D_.filter(r => { const a = r.veri.adim || {}; return a.teblig && a.teblig.tarih && !(a.kesin && a.kesin.tarih) && isGunuArasi(b, isGunuEkle(a.teblig.tarih, 5)) > 0; }).length;
     const savBek = D_.filter(r => { const a = r.veri.adim || {}; return a.sevk && a.sevk.tarih && !(a.savunma && a.savunma.tarih); }).length;
@@ -750,6 +885,36 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
       S.ekran = 'ogrenciler'; S.ogrSec = o.no; S.ara = ''; ciz(); };
   }
   // ---- Öğrenciler: disiplin geçmişi
+  // DİSİPLİN programındaki "Toplu resim ekleme" ve "Öğrenci sınıf atlatma"
+  function ogrIslemBagla() {
+    const bil = document.getElementById('dsOgrIslem'), dosya = document.getElementById('dsFotoToplu'), atla = document.getElementById('dsSinifAtlat');
+    if (dosya) dosya.onchange = async () => {
+      const L = [...dosya.files]; dosya.value = ''; if (!L.length) return;
+      const okul = new Set((C.ogrenciler ? C.ogrenciler() || [] : []).map(o => String(o.no)));
+      let tamam = 0; const tanimsiz = [], hata = [];
+      for (const f of L) {
+        const m = /^\s*0*(\d+)\s*\.(jpe?g|png|webp)$/i.exec(f.name || ''); if (!m || (okul.size && !okul.has(m[1]))) { tanimsiz.push(f.name); continue; }
+        if (f.size > 3 * 1024 * 1024) { hata.push(f.name + ' (3 MB üstü)'); continue; }
+        bil.textContent = `Yükleniyor… ${tamam + 1} / ${L.length}`;
+        const yol = `ogrenci-foto/${m[1]}.${m[2].toLowerCase().replace('jpeg', 'jpg')}`;
+        const { error } = await C.sb.storage.from('idari').upload(yol, f);
+        if (error) { hata.push(f.name); continue; }
+        if (C.fotoHarita) C.fotoHarita[m[1]] = yol; tamam += 1;
+      }
+      const msg = `<b>${tamam} fotoğraf eklendi.</b>${tanimsiz.length ? ` Okul numarasıyla eşleşmeyen ${tanimsiz.length} dosya atlandı (dosya adı okul no olmalı, ör. 1234.jpg): ${esc(tanimsiz.slice(0, 8).join(', '))}${tanimsiz.length > 8 ? '…' : ''}.` : ''}${hata.length ? ` Yüklenemeyen: ${esc(hata.join(', '))}.` : ''}`;
+      if (tamam) ciz();   // yeni fotoğraflar listede görünsün; mesaj yeniden çizilen ekrana yazılır
+      const bil2 = document.getElementById('dsOgrIslem'); if (bil2) bil2.innerHTML = msg;
+    };
+    if (atla) atla.onclick = async () => {
+      const on = await fetch('/api/students/promote', { credentials: 'same-origin' }).then(x => x.json()).catch(() => null);
+      if (!on || on.total === undefined) { window.UmalSor.uyar('Öğrenci listesi okunamadı.'); return; }
+      if (!await window.UmalSor.onayla(`Yeni ders yılı için öğrenciler bir üst sınıfa geçirilecek:\n\n• ${on.promote} öğrenci bir üst sınıfa geçer (9→10, 10→11, 11→12)\n• ${on.graduate} öğrenci (12. sınıf) mezun sayılıp arşive alınır\n• ${on.unknown} öğrencinin sınıf adı tanınmadı, değişmez\n\nİşlemden önce veritabanının yedeği alınır. Bu işlem her ders yılında yalnız bir kez yapılmalıdır. Devam edilsin mi?`)) return;
+      bil.textContent = 'Öğrenciler üst sınıfa geçiriliyor…';
+      const res = await fetch('/api/students/promote', { method: 'POST', credentials: 'same-origin' }).then(x => x.json()).catch(() => null);
+      if (!res || !res.ok) { bil.textContent = (res && res.message) || 'İşlem yapılamadı.'; return; }
+      bil.innerHTML = `<b>${res.promote} öğrenci üst sınıfa geçirildi, ${res.graduate} öğrenci mezun olarak arşive alındı.</b>${res.backup ? ` Yedek: ${esc(res.backup)}` : ''} Disiplin dosyalarındaki eski sınıf bilgileri olduğu gibi kalır.`;
+    };
+  }
   function cizOgrenciler() {
     const nolar = [...new Set(S.L.map(r => r.ogr_no))];
     const q = S.ara.toLocaleLowerCase(tr);
@@ -759,7 +924,8 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
     if (!S.ogrSec && G.length) S.ogrSec = G[0].no;
     const sec = S.ogrSec && kisi(S.ogrSec);
     const H = sec ? S.L.filter(r => r.ogr_no === S.ogrSec).sort((a, b) => String(olayT(b)).localeCompare(String(olayT(a)))) : [];
-    kok.innerHTML = `${geriBas('Öğrenciler')}<div class="ds-izgara" style="margin-top:14px"><section><div class="ds-ara"><input id="dsAra" placeholder="Öğrenci adı ya da no" value="${esc(S.ara)}"></div>
+    // Atlas'ta öğrenci listesi ve fotoğrafları e-Okul eşitlemesinden gelir; toplu fotoğraf ve sınıf geçirme yalnız okul programında (C.fotoHarita) gösterilir.
+    kok.innerHTML = `${geriBas('Öğrenciler', !C.fotoHarita ? '' : `<span style="display:flex;gap:8px;align-items:center;margin-right:56px"><label class="ikincil" style="cursor:pointer" title="Dosya adı öğrencinin okul numarası olmalı (ör. 1234.jpg)">📷 Toplu fotoğraf ekle<input type="file" id="dsFotoToplu" accept="image/jpeg,image/png,image/webp" multiple hidden></label><button class="ikincil" id="dsSinifAtlat" title="Yeni ders yılında bütün öğrencileri bir üst sınıfa geçirir">Öğrencileri üst sınıfa geçir</button></span>`)}<div id="dsOgrIslem" class="kucuk" style="margin-top:6px"></div><div class="ds-izgara" style="margin-top:14px"><section><div class="ds-ara"><input id="dsAra" placeholder="Öğrenci adı ya da no" value="${esc(S.ara)}"></div>
       ${G.length ? G.map(x => `<button class="ds-dosya ${S.ogrSec === x.no ? 'secili' : ''}" style="--sv:${C.seviyeRenk(x.o.sinif)}" data-ogrsec="${esc(x.no)}">${C.foto(x.no, x.o.ad)}<div><b>${esc(C.baslik(x.o.ad))}</b><small>${esc(x.o.sinif)} · No ${esc(x.no)} · ${x.n} dosya${x.u ? ' · ' + x.u + ' yazılı uyarı' : ''}</small></div><div class="ds-sure ${x.p < 100 ? 'uyari' : 'yesil'}"><b>${x.p}</b><small>davranış puanı</small></div></button>`).join('') : '<div class="kart ds-bos">Disiplin kaydı olan öğrenci yok.</div>'}
       </section><section class="kart">${sec ? `<b style="font-size:18px">${esc(C.baslik(sec.ad))} · ${esc(sec.sinif)}</b><div class="soluk kucuk">No ${esc(S.ogrSec)} · Davranış puanı <b class="neon">${puanDurumu(S.ogrSec)}</b></div>
         <table class="ds-tablo" style="margin-top:10px"><tr><th>Tarih</th><th>Kayıt</th><th>Sonuç</th><th></th></tr>${H.map(r => { const v = r.veri;
@@ -767,6 +933,7 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
           if (v.tur === 'uyari') return `<tr><td>${tGoster(v.uyari.tarih)}</td><td>${esc(v.olay.ozet)}</td><td>Yazılı uyarı</td><td><button class="bag" data-belge="uyari" data-id="${r.id}">Belge</button></td></tr>`;
           const k = (v.adim || {}).kurul || {}, y = yap(k.yaptirim); return `<tr><td>${tGoster(v.olay.tarih)}</td><td>${esc(r.dosya_no)} · ${esc(v.olay.ozet)}</td><td>${y ? esc(y.ad) + (y.puan ? ` (−${y.puan})` : '') : 'Karar bekliyor'}</td><td><button class="bag" data-ekran="dosyalar" onclick="">Aç</button></td></tr>`; }).join('')}</table>` : '<div class="ds-bos">Öğrenci seçin.</div>'}</section></div>`;
     C.fotolariYukle(G.map(x => x.no));
+    ogrIslemBagla();
     kok.querySelectorAll('[data-ekran="dosyalar"]').forEach((b_, i) => { const r = H.filter(x => !x.veri.tur)[i]; if (r) b_.addEventListener('click', () => { S.secili = r.id; S.suz = 'hepsi'; }, true); });
     aramaBagla();
   }
@@ -774,7 +941,9 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
 
   // ---- K-714: Öğrenci bilgi kartları — e-Okul'dan alınan Excel'le toplu yükleme (veli, telefon, adres, doğum bilgisi); tebliğ formu bunlardan dolar
   const KART_ALAN = [['veli', 'Veli adı soyadı'], ['yakinlik', 'Yakınlık'], ['veliTel', 'Veli telefonu'], ['ogrTel', 'Öğrenci telefonu'], ['anne', 'Anne adı'], ['baba', 'Baba adı'], ['dogum', 'Doğum tarihi'], ['dogumYeri', 'Doğum yeri'], ['adres', 'Adres']];
-  const kartDogum = no => { const k = S.kart[no] || {}; return [k.dogum, k.dogumYeri].filter(Boolean).join(' / '); };
+  // Öğrenci bilgi kartı yoksa ana programdaki öğrenci kaydı (doğum tarihi, anne-baba, veli, TC) kullanılır.
+  const kartAl = no => { const o = (C.ogrenciler ? C.ogrenciler() || [] : []).find(z => String(z.no) === String(no)) || {}; const ana = { dogum: o.dogum || '', anne: o.anne || '', baba: o.baba || '', veli: o.veli || '', veliTel: o.veliTel || '', tc: o.tc || '' }; const k = S.kart[no] || {}; const sonuc = Object.assign({}, ana); Object.keys(k).forEach(key => { if (k[key]) sonuc[key] = k[key]; }); return sonuc; };
+  const kartDogum = no => { const k = kartAl(no); return [k.dogum, k.dogumYeri].filter(Boolean).join(' / '); };
   const kartTel = v => { let d = String(v || '').replace(/\D/g, ''); if (!d) return ''; if (d.length === 10 && d[0] === '5') d = '0' + d; if (d.startsWith('90') && d.length === 12) d = '0' + d.slice(2); if (d.length !== 11) return String(v).trim(); return [d.slice(0, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9)].join(' '); };
   const kartTarih = v => { const t = String(v || '').trim(); if (/^\d{5}(\.\d+)?$/.test(t) && +t > 20000 && +t < 60000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+t) * 864e5); return `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${d.getUTCFullYear()}`; }
     let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[3]}.${m[2]}.${m[1]}`; if (/^\d{8}$/.test(t)) return /^(19|20)\d{2}(0[1-9]|1[0-2])/.test(t) ? `${t.slice(6)}.${t.slice(4, 6)}.${t.slice(0, 4)}` : `${t.slice(0, 2)}.${t.slice(2, 4)}.${t.slice(4)}`; m = t.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/); if (m) return `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${m[3]}`; return t; };
@@ -847,17 +1016,27 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
   // ---- Yazılı uyarı (kurula gitmeden; e-Okul'a işlenmez)
   function cizUyari() {
     const L = S.L.filter(r => r.veri.tur === 'uyari');
+    // m.157/7-d: sosyal sorumluluk belgeleri hariç yazılı uyarı belgeleri ders yılı sonunda (ya da nakilden itibaren 5 iş günü içinde) imha edilir
+    const yilSonu = `${String(S.yil).slice(5, 9)}-06-30`, imha = L.filter(r => r.yil !== S.yil || bugun() > yilSonu);
     kok.innerHTML = `${geriBas('Yazılı uyarı', '<button class="birincil" data-is="uyari">+ Yazılı uyarı</button>')}
-      <div class="ds-madde" style="margin:12px 0">Daha önce disiplin cezası almamış öğrenci, kınama gerektiren davranışlardan birini ilk kez işlerse rehber öğretmenin değerlendirmesiyle okul müdürü yazılı uyarı yapar; veli okula çağrılarak görüşülür. Yazılı uyarı ve veli görüşmesi e-Okul'a işlenmez, davranış puanından düşülmez.</div>
-      ${L.length ? `<table class="ds-tablo"><tr><th>Tarih</th><th>Öğrenci</th><th>Davranış</th><th>Veli görüşmesi</th><th></th></tr>${L.map(r => `<tr><td>${tGoster(r.veri.uyari.tarih)}</td><td>${esc(C.baslik(r.veri.ogr.ad))} · ${esc(r.veri.ogr.sinif)}</td><td>${esc(r.veri.olay.ozet)}${r.veri.madde ? ' (' + esc(r.veri.madde) + ')' : ''}</td><td>${esc(r.veri.uyari.gorusme ? tGoster(r.veri.uyari.gorusme) : '—')}</td>
+      <div class="ds-madde" style="margin:12px 0">m.157/7: Daha önce disiplin cezası almamış öğrenci, kınama gerektiren davranışlardan birini ilk kez işlerse sınıf rehber öğretmeni ile rehber öğretmenin değerlendirmesiyle okul müdürü yazılı uyarı yapar; davranış sürerse veli okula çağrılarak görüşülür. Yazılı uyarı ve veli görüşmesi e-Okul'a işlenmez, davranış puanından düşülmez. Kınama gerektiren ikinci davranışta öğrenci doğrudan kurula gönderilir. Belgeler ders yılı sonunda ya da öğrencinin naklinden itibaren 5 iş günü içinde imha edilir.</div>
+      ${imha.length ? `<div class="ds-oner uyari" style="margin:0 0 12px"><b>${imha.length} yazılı uyarının saklama süresi doldu</b> (ders yılı bitti). Yönetmelik gereği imha edilmeleri gerekir; sosyal sorumluluk çalışması Sosyal Etkinlik Modülü'ne işlendiyse orada kalır.<div class="dugmeler" style="margin-top:8px"><button class="tehlike" data-uyariimha="1">Süresi dolan ${imha.length} yazılı uyarıyı imha et</button></div></div>` : ''}
+      ${L.length ? `<table class="ds-tablo"><tr><th>No</th><th>Tarih</th><th>Öğrenci</th><th>Davranış</th><th>Veli görüşmesi</th><th></th></tr>${L.map(r => `<tr><td>${esc(r.veri.uyari.no || '')}${r.veri.uyari.sayi ? `<br><small class="soluk">${esc(r.veri.uyari.sayi)}</small>` : ''}</td><td>${tGoster(r.veri.uyari.tarih)}</td><td>${esc(C.baslik(r.veri.ogr.ad))} · ${esc(r.veri.ogr.sinif)}</td><td>${esc(r.veri.olay.ozet)}${r.veri.madde ? ' (' + esc(r.veri.madde) + ')' : ''}</td><td>${esc(r.veri.uyari.gorusme ? tGoster(r.veri.uyari.gorusme) : '—')}</td>
         <td style="white-space:nowrap"><button class="bag" data-belge="uyari" data-id="${r.id}">Belge</button> <button class="bag" data-is="uyariDuz" data-uid="${r.id}">Düzenle</button> ${C.rol === 'bas' ? `<button class="bag" style="color:var(--kirmizi)" data-satsil="${r.id}">Sil</button>` : ''}</td></tr>`).join('')}</table>` : '<div class="kart ds-bos">Henüz yazılı uyarı yok.</div>'}`;
     kok.querySelectorAll('[data-uid]').forEach(b_ => b_.onclick = ev => { ev.stopPropagation(); uyariFormu(S.L.find(x => x.id === b_.dataset.uid)); });
+    const im = kok.querySelector('[data-uyariimha]');
+    if (im) im.onclick = async ev => { ev.stopPropagation();
+      if (!await window.UmalSor.onayla(`${imha.length} yazılı uyarı kaydı kalıcı olarak silinecek (m.157/7-d). Geri alınamaz. Devam edilsin mi?`)) return;
+      for (const r of imha) { const { error } = await C.sb.from('umal_disiplin').delete().eq('id', r.id); if (error) { window.UmalSor.uyar('Silinemedi: ' + C.hataYaz(error)); break; } S.L = S.L.filter(x => x.id !== r.id); }
+      ciz(); };
   }
   function ogrSecici() {
     return `<label>Öğrenci</label><input id="osAra" placeholder="Ad ya da okul no"><div class="ds-secim" id="osListe" style="max-height:160px"></div><div class="ds-cipler" id="osSec"></div>`;
   }
   async function ogrSeciciBagla(coklu, ilk) {
-    const ogrL = await C.ogrencileriYukle().catch(() => []);
+    const ogrL = (await C.ogrencileriYukle().catch(() => [])).slice();
+    // Listede olmayan (nakil gitmiş, liste yüklenmemiş) ama disiplin kaydı bulunan öğrenciler de seçilebilsin
+    S.L.forEach(r => { const o = r.veri && r.veri.ogr; if (o && o.no && !ogrL.some(x => x.no === o.no)) ogrL.push({ no: o.no, ad: o.ad, sinif: o.sinif }); });
     let secilen = ilk ? [ilk] : [];
     const ara = document.getElementById('osAra'), liste = document.getElementById('osListe'), sec = document.getElementById('osSec');
     const ciz_ = () => { const q = ara.value.trim().toLocaleLowerCase(tr); const L = !q ? [] : ogrL.filter(o => o.no === q || (/^\d+$/.test(q) ? o.no.startsWith(q) : o.ad.toLocaleLowerCase(tr).includes(q))).slice(0, 12);
@@ -883,6 +1062,7 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
   }
   async function uyariFormu(r, ilkOgr) {
     const v = r ? r.veri : { olay: { tarih: bugun() }, uyari: { tarih: bugun() } };
+    const uNo = v.uyari.no || Math.max(0, ...S.L.filter(x => x.veri.tur === 'uyari' && x.yil === S.yil).map(x => parseInt((x.veri.uyari || {}).no, 10) || 0)) + 1;
     C.pencereAc(`<h2 style="margin-top:0">Yazılı uyarı</h2><div class="ds-form">${r ? `<b>${esc(C.baslik(v.ogr.ad))} · ${esc(v.ogr.sinif)}</b>` : ogrSecici()}
       <div class="ds-iki"><div><label>Olay tarihi</label><input type="date" id="u_ot" value="${esc(v.olay.tarih || '')}"></div><div><label>Yer</label><input id="u_yer" value="${esc(v.olay.yer || '')}"></div></div>
       <label>Davranış</label><textarea id="u_ozet" rows="2">${esc(v.olay.ozet || '')}</textarea>
@@ -891,28 +1071,29 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
       <label>Rehberlik değerlendirmesi ve öneri</label><textarea id="u_deger" rows="2">${esc(v.uyari.degerlendirme || '')}</textarea>
       <div class="ds-iki"><div><label>Uyarı tarihi</label><input type="date" id="u_t" value="${esc(v.uyari.tarih || '')}"></div><div><label>Veli görüşme tarihi</label><input type="date" id="u_g" value="${esc(v.uyari.gorusme || '')}"></div></div>
       <label>Sosyal sorumluluk çalışması (isteğe bağlı)</label><input id="u_sos" value="${esc(v.uyari.sosyal || '')}">
-      <div class="ds-iki"><div><label>Doğum tarihi / yeri (belgede)</label><input id="u_dogum" placeholder="28.11.2010 - Ümraniye" value="${esc(v.uyari.dogum || '')}"></div><div><label>Uyarı sayısı</label><input id="u_sayi" placeholder="1 - 29" value="${esc(v.uyari.sayi || '')}"></div></div>
+      <div class="ds-iki"><div><label>Doğum tarihi / yeri (belgede)</label><input id="u_dogum" placeholder="28.11.2010 - Ümraniye" value="${esc(v.uyari.dogum || '')}"></div><div class="ds-iki"><div><label>Uyarı no</label><input id="u_no" type="number" min="1" value="${esc(uNo)}"></div><div><label>Uyarı sayısı</label><input id="u_sayi" placeholder="1 - 29" value="${esc(v.uyari.sayi || (S.ayar.ebys ? S.ayar.ebys + ' - ' + uNo : ''))}"></div></div></div>
       <div class="dugmeler" style="margin-top:14px"><button class="birincil" id="u_kaydet">Kaydet</button></div><div class="kucuk" id="u_bilgi"></div></div>`);
-    maddeBagla('u_madde');
+    maddeBagla('u_madde', '164/1-');
     const sec = r ? null : await ogrSeciciBagla(false, ilkOgr);
     document.getElementById('u_kaydet').onclick = async () => {
       const g = id => document.getElementById(id).value.trim(), bil = document.getElementById('u_bilgi');
       const o = r ? v.ogr : (sec()[0] || null); if (!o) { bil.textContent = 'Öğrenci seçin.'; return; }
       if (!g('u_ozet') || !g('u_t')) { bil.textContent = 'Davranış ve uyarı tarihi gerekli.'; return; }
+      if (g('u_madde') && !g('u_madde').startsWith('164/1-')) { bil.textContent = 'Yazılı uyarı yalnız kınama gerektiren davranışlarda (164/1) yapılır.'; return; }
       if (!r && DOS().some(x => x.ogr_no === o.no && ((x.veri.adim || {}).kurul || {}).yaptirim && yap(x.veri.adim.kurul.yaptirim).puan) && !await window.UmalSor.onayla('Bu öğrencinin önceden disiplin cezası var; yazılı uyarı yalnız ilk kez için uygulanır. Yine de kaydedilsin mi?')) return;
       const veri = { tur: 'uyari', ogr: { no: o.no, ad: o.ad, sinif: o.sinif }, olay: { tarih: g('u_ot'), yer: g('u_yer'), ozet: g('u_ozet') }, madde: g('u_madde'),
-        uyari: { tarih: g('u_t'), gorusme: g('u_g'), rehber: g('u_rehber'), sinif_rehber: g('u_sinifr'), degerlendirme: g('u_deger'), sosyal: g('u_sos'), dogum: g('u_dogum'), sayi: g('u_sayi') }, olusturan: C.eposta };
+        uyari: { tarih: g('u_t'), gorusme: g('u_g'), rehber: g('u_rehber'), sinif_rehber: g('u_sinifr'), degerlendirme: g('u_deger'), sosyal: g('u_sos'), dogum: g('u_dogum'), sayi: g('u_sayi'), no: parseInt(g('u_no'), 10) || uNo }, olusturan: C.eposta };
       if (r) { r.veri = veri; const { error } = await C.israrla(() => C.sb.from('umal_disiplin').update({ veri, guncel: new Date().toISOString() }).eq('id', r.id)); if (error) { bil.textContent = 'Kaydedilemedi: ' + C.hataYaz(error); return; } }
       else if (!(await satirEkle(veri, 'uyari'))) return;
       C.pencereKapat(); S.ekran = 'uyari'; ciz();
     };
   }
   // K-967: Yazılı Uyarı Bildirimi — okulun kullandığı resmî form (tablo, metin, tebliğ çizelgesi, adres) birebir; başta okul amblemi
-  const CEZA_AD = { '163': 'YAZILI UYARI', '164': 'KINAMA CEZASI', '165': 'OKULDAN KISA SÜRELİ UZAKLAŞTIRMA CEZASI', '166': 'OKUL DEĞİŞTİRME CEZASI', '167': 'ÖRGÜN EĞİTİM DIŞINA ÇIKARMA CEZASI' };
+  const CEZA_AD = { '157/7': 'YAZILI UYARI', '164/1': 'KINAMA CEZASI', '164/2': 'OKULDAN KISA SÜRELİ UZAKLAŞTIRMA CEZASI', '164/3': 'OKUL DEĞİŞTİRME CEZASI', '164/4': 'ÖRGÜN EĞİTİM DIŞINA ÇIKARMA CEZASI' };
   function uyariBelge(r) {
     const v = r.veri, u = v.uyari || {}, ay = S.ayar, m = MADDE().find(x => x[0] === v.madde), ad = C.baslik(v.ogr.ad), buyuk = t => String(t || '').toLocaleUpperCase('tr-TR');
     const tNokta = t => { const z = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return z ? `${z[3]}.${z[2]}.${z[1]}` : (t || ''); };
-    const ceza = m ? (CEZA_AD[String(m[0]).split(/[\/.]/)[0]] || '') : '';
+    const ceza = m ? (CEZA_AD[String(m[0]).split('-')[0]] || '') : '';
     const satir = (b, d) => `<tr><th>${b}</th><td>${d || '&nbsp;'}</td></tr>`;
     const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Yazılı Uyarı Bildirimi · ${esc(ad)}</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Verdana,"DejaVu Sans",Arial,sans-serif;color:#000;font-size:9.6pt}
@@ -953,7 +1134,7 @@ ${satir('CEZAYI GEREKTİREN<br>DAVRANIŞIN ÇEŞİDİ VE<br>YÖNETMELİK MADDES�
 .cp-yaz button small{display:block;font-weight:500;opacity:.75;font-size:12px}.cp-tablo input[type=checkbox]{width:18px;height:18px}.cp-ekle{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin:8px 0}
 @media (max-width:760px){.cp-ust,.cp-yaz,.cp-ekle{grid-template-columns:1fr}}`;
   function cpVarsayilan() {
-    return { sayi: '', konu: 'Okul Öğrenci Ödül ve Disiplin Kurulu toplantısı', tarih: bugun(), yer: S.ayar.yer || 'Müdür odası', ttarih: bugun(), saat: '',
+    return { sayi: S.ayar.yazismaKodu || '', konu: 'Okul Öğrenci Ödül ve Disiplin Kurulu toplantısı', tarih: bugun(), yer: S.ayar.yer || 'Müdür odası', ttarih: bugun(), saat: '',
       gundem: ['Açılış ve yoklama', 'Ödül ve Disiplin Kuruluna gelen dosyaların görüşülmesi', 'Dilek ve temenniler', 'Kapanış'], ekler: [], secim: null, suz: 'sanik' };
   }
   function cpOgrenciler() {
@@ -1041,7 +1222,7 @@ p{margin:2mm 0;text-align:justify;line-height:1.5}.sag{text-align:right}.pus{bor
     C.belgeOnizle(kab('ÇAĞRILAN ÖĞRENCİ LİSTESİ', gov), 'Çağrılan öğrenci listesi', false, { kenar: [0, 0, 0, 0] });
   }
   // ---- Belge listeleri (her dosya için ilgili belge düğmeleri)
-  const LISTE_BELGE = { cagri: ['Çağrı pusulaları', [['cagri', 'Çağrı pusulası']]], formlar: ['Tutanak ve formlar', [['tutanak', 'Olay tutanağı'], ['ifade', 'İfade tutanağı'], ['savunma2', 'Savunma tutanağı'], ['evrak', 'Bilgi toplama formları']]],
+  const LISTE_BELGE = { cagri: ['Çağrı pusulaları', [['cagri', 'Çağrı pusulası']]], formlar: ['Tutanak ve formlar', [['tutanak', 'Olay tutanağı'], ['sikayetF', 'Şikâyet formu'], ['rehber', 'Rehberlik bildirimi'], ['rehberGorus', 'Rehber görüş formu'], ['veliGorusme', 'Veli görüşme formu'], ['ifade', 'İfade tutanağı'], ['evrak', 'Bilgi toplama formları'], ['eksure', 'Ek süre talep formu'], ['savunma', 'Savunma daveti'], ['savunma2', 'Savunma tutanağı']]],
     karar: ['Karar', [['karar', 'Karar · EK-1']]], teblig: ['Ceza tebligatı', [['ogrteb', 'Öğrenci tebligat pusulası'], ['veliteb', 'Veli ceza bildirimi']]], dizi: ['Dizi pusulası', [['dizi', 'Dizi pusulası']]] };
   function cizBelgeListe(tur) {
     const [ad, B] = LISTE_BELGE[tur], q = S.ara.toLocaleLowerCase(tr);
@@ -1051,7 +1232,7 @@ p{margin:2mm 0;text-align:justify;line-height:1.5}.sag{text-align:right}.pus{bor
     const durumYazi = r => { const a = r.veri.adim || {}, k = a.kurul || {};
       if (tur === 'karar') return k.tarih ? `${tGoster(k.tarih)} · ${esc(k.yaptirim)}${k.gun ? ` (${k.gun} gün)` : ''}` : `<button class="ikincil" data-adimid="${r.id}" data-k="kurul">Karar gir</button>`;
       if (tur === 'teblig') return a.teblig && a.teblig.tarih ? `${tGoster(a.teblig.tarih)} tebliğ edildi` : `<button class="ikincil" data-adimid="${r.id}" data-k="${a.onay && a.onay.tarih ? 'teblig' : 'onay'}">${a.onay && a.onay.tarih ? 'Tebliğ gir' : 'Onay gir'}</button>`;
-      if (tur === 'cagri') return k.tarih ? 'Toplantı ' + tGoster(k.tarih) : (a.sevk && a.sevk.tarih ? 'Karar son gün ' + tGoster(isGunuEkle(a.sevk.tarih, 10)) : 'Sevk edilmedi');
+      if (tur === 'cagri') return k.tarih ? 'Toplantı ' + tGoster(k.tarih) : (a.sevk && a.sevk.tarih ? 'Karar son gün ' + tGoster(kararSon(a)) : 'Sevk edilmedi');
       return esc(siradaki(r.veri) >= adimlar(r.veri).length ? 'Kesinleşti' : adimlar(r.veri)[siradaki(r.veri)][1]); };
     kok.innerHTML = `${geriBas(ad, tur === 'cagri' ? '<button class="birincil" data-cagripus>Çağrı pusulası</button>' : '')}<div class="ds-ara" style="margin-top:12px"><input id="dsAra" placeholder="Öğrenci adı, no ya da dosya no" value="${esc(S.ara)}"></div>
       ${L.length ? `<table class="ds-tablo"><tr><th>Dosya</th><th>Öğrenci</th><th>Olay</th><th>Durum</th><th>Belge</th></tr>${L.map(r => `<tr><td>${esc(r.dosya_no)}</td><td>${esc(C.baslik(r.veri.ogr.ad))} · ${esc(r.veri.ogr.sinif)}</td><td>${tGoster(r.veri.olay.tarih)} · ${esc(r.veri.olay.ozet)}</td><td>${durumYazi(r)}</td>
@@ -1092,20 +1273,39 @@ p{margin:2mm 0;text-align:justify;line-height:1.5}.sag{text-align:right}.pus{bor
   function cizIade() {
     const L = S.L.filter(r => r.veri.tur === 'iade');
     kok.innerHTML = `${geriBas('Davranış puanı iade girişi', '<button class="birincil" data-is="iade">+ İade girişi</button>')}
-      <div class="ds-madde" style="margin:12px 0">Davranış puanı düşen öğrenci, kurulun belirlediği olumlu davranış ve sosyal sorumluluk çalışmalarıyla puanını geri kazanabilir. İade kurul kararıyla girilir; puan 100'ü geçemez.</div>
-      ${L.length ? `<table class="ds-tablo"><tr><th>Tarih</th><th>Öğrenci</th><th>İade</th><th>Gerekçe</th><th>Karar no</th><th></th></tr>${L.map(r => `<tr><td>${tGoster(r.veri.iade.tarih)}</td><td>${esc(C.baslik(r.veri.ogr.ad))} · ${esc(r.veri.ogr.sinif)}</td><td class="yeşil">+${esc(r.veri.iade.puan)}</td><td>${esc(r.veri.iade.gerekce)}</td><td>${esc(r.veri.iade.karar_no || '—')}</td><td>${C.rol === 'bas' ? `<button class="bag" style="color:var(--kirmizi)" data-satsil="${r.id}">Sil</button>` : ''}</td></tr>`).join('')}</table>` : '<div class="kart ds-bos">Henüz iade yok.</div>'}`;
+      <div class="ds-madde" style="margin:12px 0">m.171/2: Ceza alan ancak davranışları olumlu yönde değişen, iyi hâli görülen ve olumsuz davranışını tekrarlamayan öğrencinin durumu okul öğrenci ödül ve disiplin kurulunca <b>sonraki dönemde</b> (son sınıflarda ders yılı sonunda) değerlendirilir. Kurul önerir, <b>öğretmenler kurulu</b> karar verir. Kabul edilirse ceza kaldırılır ve davranış puanı tamamen iade edilir; kaldırılan ceza e-Okul'daki dosyadan <b>5 iş günü içinde</b> çıkarılır. Bilgi istenirse öğrencinin disiplin cezası bulunmadığı bildirilir.</div>
+      ${L.length ? `<table class="ds-tablo"><tr><th>Öğretmenler kurulu</th><th>Öğrenci</th><th>Kaldırılan ceza</th><th>Sonuç</th><th>İade</th><th>e-Okul'dan çıkarma</th><th></th></tr>${L.map(r => { const x = r.veri.iade, eS = x.ogretmenler_tarih ? isGunuEkle(x.ogretmenler_tarih, 5) : null;
+        return `<tr><td>${tGoster(x.ogretmenler_tarih || x.tarih)}</td><td>${esc(C.baslik(r.veri.ogr.ad))} · ${esc(r.veri.ogr.sinif)}</td><td>${esc(x.cezalar ? x.cezalar.map(z => `${z.dosya_no} ${z.yaptirim}`).join(', ') : (x.gerekce || ''))}</td><td>${esc(x.sonuc || 'Puan iade edildi')}</td><td class="yeşil">${x.puan ? '+' + esc(x.puan) : '—'}</td>
+        <td>${x.eokul ? tGoster(x.eokul) : x.puan && eS ? `<span class="${bugun() > eS ? 'kirmizi' : ''}">son gün ${tGoster(eS)}</span>` : '—'}</td><td>${C.rol === 'bas' ? `<button class="bag" style="color:var(--kirmizi)" data-satsil="${r.id}">Sil</button>` : ''}</td></tr>`; }).join('')}</table>` : '<div class="kart ds-bos">Henüz iade yok.</div>'}`;
   }
+  const donemOf = s => { const d = tarih(s); if (!d) return ''; const m = d.getMonth() + 1, y = m >= 9 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-${m >= 9 || m === 1 ? 1 : 2}`; };
   async function iadeFormu() {
-    C.pencereAc(`<h2 style="margin-top:0">Davranış puanı iadesi</h2><div class="ds-form">${ogrSecici()}<div class="ds-uc"><div><label>İade puanı</label><input type="number" min="1" max="100" id="i_p"></div><div><label>Tarih</label><input type="date" id="i_t" value="${bugun()}"></div><div><label>Kurul karar no</label><input id="i_no"></div></div>
-      <label>Gerekçe (olumlu davranış / sosyal sorumluluk çalışması)</label><textarea id="i_g" rows="3"></textarea><div class="dugmeler" style="margin-top:14px"><button class="birincil" id="i_kay">Kaydet</button></div><div class="kucuk" id="i_b"></div></div>`);
+    C.pencereAc(`<h2 style="margin-top:0">Ceza kaldırma ve davranış puanı iadesi</h2><div class="ds-form">${ogrSecici()}
+      <label>Kaldırılması önerilen cezalar (bu yıl kesinleşmiş)</label><div id="i_cezalar" class="kucuk soluk">Önce öğrenciyi seçin.</div>
+      <div class="ds-iki"><div><label>Kurulun değerlendirme / öneri tarihi</label><input type="date" id="i_kt" value="${bugun()}"></div><div><label>Öğretmenler kurulu tarihi</label><input type="date" id="i_t" value="${bugun()}"></div></div>
+      <label>Öğretmenler kurulu kararı</label><div class="ds-cipler" id="i_son">${['Ceza kaldırıldı, puan iade edildi', 'İade edilmedi'].map((o, n) => `<button type="button" class="cip ${n ? '' : 'secili'}" data-son="${o}">${o}</button>`).join('')}</div>
+      <label>Gerekçe (olumlu davranış değişikliği, iyi hâl, sosyal sorumluluk çalışmaları)</label><textarea id="i_g" rows="3"></textarea>
+      <div class="ds-iki"><div><label>Kurul karar no</label><input id="i_no"></div><div><label>e-Okul dosyasından çıkarıldığı tarih</label><input type="date" id="i_e"></div></div>
+      <div class="dugmeler" style="margin-top:14px"><button class="birincil" id="i_kay">Kaydet</button></div><div class="kucuk" id="i_b"></div></div>`);
     const sec = await ogrSeciciBagla(false);
+    const cezaL = () => { const o = sec()[0]; return o ? kesinCezalar(o.no) : []; };
+    const cizCeza = () => { const L = cezaL(), k = document.getElementById('i_cezalar'); if (!k) return;
+      k.innerHTML = !sec()[0] ? 'Önce öğrenciyi seçin.' : L.length ? L.map(r => `<label class="ac" style="color:var(--yazi);display:block"><input type="checkbox" data-ceza="${r.id}" checked style="width:auto"> ${esc(r.dosya_no)} · ${esc(r.veri.adim.kurul.yaptirim)} (−${(yap(r.veri.adim.kurul.yaptirim) || {}).puan}) · kesinleşme ${tGoster(r.veri.adim.kesin.tarih)}</label>`).join('') : 'Bu öğrencinin bu yıl kaldırılabilecek kesinleşmiş cezası yok.'; };
+    new MutationObserver(cizCeza).observe(document.getElementById('osSec'), { childList: true }); cizCeza();
+    document.getElementById('i_son').onclick = ev => { const b_ = ev.target.closest('[data-son]'); if (b_) document.querySelectorAll('#i_son .cip').forEach(c => c.classList.toggle('secili', c === b_)); };
     document.getElementById('i_kay').onclick = async () => {
-      const g = id => document.getElementById(id).value.trim(), o = sec()[0], p = parseInt(g('i_p'), 10), bil = document.getElementById('i_b');
+      const g = id => document.getElementById(id).value.trim(), o = sec()[0], bil = document.getElementById('i_b');
       if (!o) { bil.textContent = 'Öğrenci seçin.'; return; }
-      const simdi = puanDurumu(o.no); if (simdi >= 100) { bil.textContent = 'Bu öğrencinin puanı zaten 100.'; return; }
-      if (!(p > 0)) { bil.textContent = 'İade puanını yazın.'; return; }
-      if (!g('i_g')) { bil.textContent = 'Gerekçeyi yazın.'; return; }
-      if (!(await satirEkle({ tur: 'iade', ogr: { no: o.no, ad: o.ad, sinif: o.sinif }, iade: { puan: Math.min(p, 100 - simdi), tarih: g('i_t'), karar_no: g('i_no'), gerekce: g('i_g') }, olusturan: C.eposta }, 'iade'))) return;
+      const secR = cezaL().filter(r => (document.querySelector(`[data-ceza="${r.id}"]`) || {}).checked);
+      if (!secR.length) { bil.textContent = 'Kaldırılacak cezayı seçin.'; return; }
+      if (!g('i_t') || !g('i_g')) { bil.textContent = 'Öğretmenler kurulu tarihi ve gerekçe gerekli.'; return; }
+      const sonuc = (document.querySelector('#i_son .cip.secili') || {}).dataset.son, kabul = sonuc !== 'İade edilmedi';
+      const ayniDonem = secR.filter(r => donemOf(r.veri.adim.kesin.tarih) === donemOf(g('i_t')));
+      if (kabul && ayniDonem.length && !await window.UmalSor.onayla('Yönetmeliğe göre iade, cezanın verildiği dönemden SONRAKİ dönemde değerlendirilir (son sınıflarda ders yılı sonunda). Seçilen ceza ile öğretmenler kurulu aynı dönemde görünüyor. Son sınıf öğrencisi için ders yılı sonu değerlendirmesiyse devam edin. Kaydedilsin mi?')) return;
+      const puan = kabul ? secR.reduce((t, r) => t + ((yap(r.veri.adim.kurul.yaptirim) || {}).puan || 0), 0) : 0;
+      const veri = { tur: 'iade', ogr: { no: o.no, ad: o.ad, sinif: o.sinif }, iade: { puan, tarih: g('i_t'), ogretmenler_tarih: g('i_t'), kurul_tarih: g('i_kt'), karar_no: g('i_no'), gerekce: g('i_g'), sonuc, eokul: g('i_e'), cezalar: secR.map(r => ({ id: r.id, dosya_no: r.dosya_no, yaptirim: r.veri.adim.kurul.yaptirim })) }, olusturan: C.eposta };
+      if (!(await satirEkle(veri, 'iade'))) return;
+      if (kabul) for (const r of secR) { r.veri.adim.kesin.silindi = { tarih: g('i_t'), eokul: g('i_e') || null }; await kaydet(r); }
       C.pencereKapat(); S.ekran = 'iade'; ciz();
     };
   }
@@ -1146,7 +1346,7 @@ p{margin:2mm 0;text-align:justify;line-height:1.5}.sag{text-align:right}.pus{bor
     const L = cezaAlanlar();
     kok.innerHTML = `${geriBas('Ceza alan öğrenciler', '<button class="birincil" data-rapor="ceza"><svg class="dg-ik" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:-3.5px;margin-right:6px"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2" fill="currentColor" fill-opacity=".2"/><path d="M7 14.5h10V20H7z"/></svg>Yazdır / PDF</button>')}
       <div class="ds-cipler" style="margin:12px 0">${[['', 'Tümü'], ...YAPTIRIM.filter(y => y.puan).map(y => [y.ad, y.ad])].map(([v, a]) => `<button class="cip ${(S.suzY || '') === v ? 'secili' : ''}" data-suzy="${esc(v)}">${esc(a)}</button>`).join('')}</div>
-      ${L.length ? `<table class="ds-tablo"><tr><th>Sınıf</th><th>No</th><th>Öğrenci</th><th>Karar tarihi / no</th><th>Ceza</th><th>Madde</th><th>Durum</th></tr>${L.map(x => `<tr><td>${esc(x.r.veri.ogr.sinif)}</td><td>${esc(x.r.ogr_no)}</td><td>${esc(C.baslik(x.r.veri.ogr.ad))}</td><td>${tGoster(x.k.tarih)} · ${esc(x.k.karar_no || '—')}</td><td>${esc(x.k.yaptirim)}${x.k.gun ? ` (${x.k.gun} gün)` : ''}</td><td>${esc(x.k.madde || x.r.veri.madde || '')}</td><td>${x.kesin ? (x.r.veri.adim.kesin.kaldirildi ? 'Kaldırıldı' : 'Kesin') : 'Süreçte'}</td></tr>`).join('')}</table>` : '<div class="kart ds-bos">Ceza alan öğrenci yok.</div>'}`;
+      ${L.length ? `<table class="ds-tablo"><tr><th>Sınıf</th><th>No</th><th>Öğrenci</th><th>Karar tarihi / no</th><th>Ceza</th><th>Madde</th><th>Durum</th></tr>${L.map(x => `<tr><td>${esc(x.r.veri.ogr.sinif)}</td><td>${esc(x.r.ogr_no)}</td><td>${esc(C.baslik(x.r.veri.ogr.ad))}</td><td>${tGoster(x.k.tarih)} · ${esc(x.k.karar_no || '—')}</td><td>${esc(x.k.yaptirim)}${x.k.gun ? ` (${x.k.gun} gün)` : ''}</td><td>${esc(x.k.madde || x.r.veri.madde || '')}</td><td>${x.kesin ? (x.r.veri.adim.kesin.kaldirildi ? 'Kaldırıldı (itiraz)' : x.r.veri.adim.kesin.silindi ? 'Kaldırıldı (öğretmenler kurulu)' : 'Kesin') : 'Süreçte'}</td></tr>`).join('')}</table>` : '<div class="kart ds-bos">Ceza alan öğrenci yok.</div>'}`;
     kok.querySelectorAll('[data-suzy]').forEach(b_ => b_.onclick = ev => { ev.stopPropagation(); S.suzY = b_.dataset.suzy; ciz(); });
   }
   function rapor(tur) {
@@ -1179,7 +1379,7 @@ p{margin:2mm 0;text-align:justify;line-height:1.5}.sag{text-align:right}.pus{bor
       if (t.closest('[data-cagripus]')) return cagriPusulasi(false);   // K-973
       const sl = t.closest('[data-satsil]'); if (sl) return satirSil(sl.dataset.satsil);
       const is = t.closest('[data-is]'); if (!is) return;
-      if (is.dataset.is === 'yeni') return yeniOlay(null);
+      if (is.dataset.is === 'yeni') return yeniOlay(null); if (is.dataset.is === 'olayListe') return olaylarListesi();
       if (is.dataset.is === 'uyari') return uyariFormu();
       if (is.dataset.is === 'iade') return iadeFormu();
       if (is.dataset.is === 'ayar') return ayarFormu();
@@ -1193,6 +1393,23 @@ p{margin:2mm 0;text-align:justify;line-height:1.5}.sag{text-align:right}.pus{bor
       }
     };
   }
+  // 12 Aralık 2026: okul programındaki disiplin sürümüne geçiş. Yeni sürüm ilk kez açıldığında, hiçbir kayda yazmadan önce
+  // bütün disiplin dosyaları ve ayarları tek parça olarak umal_disiplin_ayar'a ("yedek-gecis-20261212") yazılır ve JSON olarak indirilir.
+  const GECIS_YEDEK = 'yedek-gecis-20261212';
+  async function gecisYedegi() {
+    if (C.fotoHarita || C.rol === 'ogretmen') return;   // yalnız Atlas'ta ve idare hesabında
+    try {
+      const var_ = await C.sb.from('umal_disiplin_ayar').select('id').eq('id', GECIS_YEDEK).maybeSingle();
+      if (var_.error || var_.data) return;
+      const [d, a] = await Promise.all([C.sb.from('umal_disiplin').select('*'), C.sb.from('umal_disiplin_ayar').select('*')]);
+      if (d.error || a.error) return;
+      const yedek = { tarih: new Date().toISOString(), eposta: C.eposta || '', umal_disiplin: d.data || [], umal_disiplin_ayar: (a.data || []).filter(x => !String(x.id).startsWith('yedek-')) };
+      const { error } = await C.sb.from('umal_disiplin_ayar').insert({ id: GECIS_YEDEK, veri: yedek });
+      if (error) { console.warn('Disiplin geçiş yedeği yazılamadı', error); return; }
+      try { const b = new Blob([JSON.stringify(yedek, null, 1)], { type: 'application/json' }), u = URL.createObjectURL(b), l = document.createElement('a');
+        l.href = u; l.download = 'atlas-disiplin-yedek-20261212.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } catch (e) {}
+    } catch (e) { console.warn('Disiplin geçiş yedeği alınamadı', e); }
+  }
   async function ac(el, ctx) {
     C = ctx; kok = el; stil();
     kok.innerHTML = '<div class="soluk">Disiplin dosyaları yükleniyor…</div>';
@@ -1200,6 +1417,7 @@ p{margin:2mm 0;text-align:justify;line-height:1.5}.sag{text-align:right}.pus{bor
       kok.innerHTML = `<div class="kart"><b>Disiplin paneli henüz hazır değil.</b><div class="soluk" style="margin-top:6px">Supabase'de <b>20261113120000_umal_disiplin.sql</b> dosyasının çalıştırılması gerekiyor. (${esc(C.hataYaz(e))})</div></div>`; return;
     }
     S.yil = S.ayar.yil || S.yil;
+    await gecisYedegi();
     if (window.UMAL_IDARI_HEDEF) { S.ekran = window.UMAL_IDARI_HEDEF; window.UMAL_IDARI_HEDEF = null; }   // 27 Kasım 2026: menü aramasından doğrudan panel
     bagla(); ciz();
   }
