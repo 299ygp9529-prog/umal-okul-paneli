@@ -8670,10 +8670,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const tum = Object.keys((D.program || {}).siniflar || {}).filter(s => seviye(s) === v).length;
       const fark = L.filter(([, d]) => d !== ad).sort((a, b) => sinifSira(a[0], b[0])), giren = L.map(z => z[0]).sort(sinifSira);
       const sinifta = (x.yer || {})[v] === 'sinif', sen = (x.senaryo || {})[v] || (tk.senaryoDers || {})[v + '|' + (window.UmalSenaryo ? window.UmalSenaryo.dersAnahtar(String(ad).replace(/^(s\.|seçmeli)\s+/i, '')) : '')];   // K-1122
-      // K-1126: şube satırında yalnız bu dersin şubeleri (başka derse girenler mor satırda); art arda üç ve fazlası "A–D" diye kısalır
+      // K-1126: şube satırında yalnız bu dersin şubeleri. K-1127: bütün şubeler tek tek yazılır (A–D kısaltması yok)
       const hepsi = Object.keys((D.program || {}).siniflar || {}).filter(s => seviye(s) === v).sort(sinifSira), sira = z => hepsi.indexOf(z);
       const kisalt = S_ => { const T = [...S_].sort(sinifSira), out = []; for (let i = 0; i < T.length;) { let j = i; while (j + 1 < T.length && sira(T[j + 1]) === sira(T[j]) + 1 && sira(T[j]) >= 0) j++;
-        const h = z => z.split('-')[1]; out.push(j - i >= 2 ? h(T[i]) + '–' + h(T[j]) : T.slice(i, j + 1).map(h).join(', ')); i = j + 1; } return out.join(', '); };
+        const h = z => z.split('-')[1]; out.push(T.slice(i, j + 1).map(h).join(', ')); i = j + 1; } return out.join(', '); };
       const ana = giren.length ? giren.filter(z => sb_[z] === ad) : hepsi, sbYaz = ana.length ? esc(kisalt(ana)) : '';
       // K-1126: aynı oturumdaki öteki dersler de aynı görünümde (büyük ders adı + altında küçük şubeler), renk farkı yok
       return `<td><div class="tk-d">${esc(ad)}</div><div class="tk-e">${sbYaz ? `<span class="tk-sb">Şubeler: ${sbYaz}</span>` : ''}${sen ? `<span class="tk-y sn">Senaryo: ${esc(sen)}</span>` : ''}</div>${Object.entries(fark.reduce((m, [s, d]) => ((m[d] = m[d] || []).push(s), m), {})).map(([d, Ls]) => `<div class="tk-d tk-d2">${esc(d)}</div><div class="tk-e"><span class="tk-sb">Şubeler: ${esc(kisalt(Ls))}</span></div>`).join('')}</td>`; };
