@@ -8646,7 +8646,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       if (L.length) { const say = {}; L.forEach(([, d]) => { say[d] = (say[d] || 0) + 1; }); ad = Object.keys(say).sort((a, b) => say[b] - say[a])[0]; }
       const tum = Object.keys((D.program || {}).siniflar || {}).filter(s => seviye(s) === v).length;
       const fark = L.filter(([, d]) => d !== ad).sort((a, b) => sinifSira(a[0], b[0])), giren = L.map(z => z[0]).sort(sinifSira);
-      const sinifta = (x.yer || {})[v] === 'sinif', sen = (x.senaryo || {})[v];
+      const sinifta = (x.yer || {})[v] === 'sinif', sen = (x.senaryo || {})[v] || (tk.senaryoDers || {})[v + '|' + (window.UmalSenaryo ? window.UmalSenaryo.dersAnahtar(String(ad).replace(/^(s\.|seçmeli)\s+/i, '')) : '')];   // K-1122
       const sbL = (giren.length ? giren : Object.keys((D.program || {}).siniflar || {}).filter(s => seviye(s) === v).sort(sinifSira)).map(z => esc(z.split("-")[1]));   // K-1121: şubeler dersin altında, küçük
       return `<td><div class="tk-d">${esc(ad)}</div><div class="tk-e">${sbL.length ? `<span class="tk-sb">Şubeler: ${sbL.join(", ")}</span>` : ''}${sen ? `<span class="tk-y sn">Senaryo: ${esc(sen)}</span>` : ''}</div>${Object.entries(fark.reduce((m, [s, d]) => ((m[d] = m[d] || []).push(s.split('-')[1]), m), {})).map(([d, Ls]) => `<div class="tk-f">${esc(v)}-${esc(Ls.join(', '))}: ${esc(d)}</div>`).join('')}</td>`; };
     const durum = x => {   // K-1121: satırın sonunda Kelebek durumu (seviye seviye kelebek / sınıfta)
@@ -8685,7 +8685,19 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     S.forEach(x => SV.forEach(v => { const SBv = Object.entries(sbOf(x)).filter(([s]) => seviye(s) === v).map(z => z[1]), A = new Set((SBv.length ? SBv : [(x.siniflar || {})[v]]).filter(Boolean).flatMap(a => String(a).split(' / ')).map(a => a.trim()));
       A.forEach(a => { const k = anah(a); if (!R.has(k)) R.set(k, { ad: a.replace(/^(s\.|seçmeli)\s+/i, ''), h: {} }); const r = R.get(k); (r.h[v] = r.h[v] || []).includes(x) || r.h[v].push(x); }); }));
     const satir = [...R.values()].filter(r => SV.some(v => r.h[v] && oyssDers(r.ad, v)));   // K-672: yalnız OYSS dersleri
-    const hucre = (r, v) => { const L = r.h[v]; if (!L || !oyssDers(r.ad, v)) return null; const x = L[0]; return { x, sen: ((x.senaryo || {})[v]) || '' }; };
+    // K-1122: satırlar MEB OYSS kılavuzunun (konu-soru dağılım tabloları) derslerinden de gelir; takvimde olmayan derse de senaryo yazılır (tk.senaryoDers 'sv|ders')
+    tk.senaryoDers = tk.senaryoDers || {};
+    let zsec = new Map();   // zümrelerin Senaryo Atlası'nda seçtiği senaryo (yalnız ipucu)
+    const SENm = window.UmalSenaryo, gAn = a => SENm ? SENm.dersAnahtar(String(a).replace(/^(s\.|seçmeli)\s+/i, '')) : anah(a);
+    const SIRA = ['türk dili ve edebiyatı', 'matematik', 'fizik', 'kimya', 'biyoloji', 'tarih', 'inkılap tarihi', 'coğrafya', 'felsefe', 'din kültürü', 'ingilizce'];
+    const sirala = () => satir.sort((a, b) => ((SIRA.indexOf(gAn(a.ad)) + 1) || 99) - ((SIRA.indexOf(gAn(b.ad)) + 1) || 99) || a.ad.localeCompare(b.ad, tr));
+    const kilavuz = K => { for (const [key, t] of K) { const [v, k] = key.split('|'); if (!SV.includes(v)) continue;
+        let r = satir.find(z => gAn(z.ad) === k) || [...R.values()].find(z => gAn(z.ad) === k);
+        if (!r) { r = { ad: (SENm && SENm.DERS_AD[k]) || baslik(k), h: {} }; R.set('kl|' + k, r); }
+        if (!satir.includes(r)) satir.push(r); (r.kv = r.kv || {})[v] = { ulke: !!(t && t.ulke) }; }
+      sirala(); };
+    const hucre = (r, v) => { const L = r.h[v], kv = (r.kv || {})[v]; if (!kv && (!L || !oyssDers(r.ad, v))) return null; const x = L ? L[0] : null;
+      return { x, kv, sen: (x && (x.senaryo || {})[v]) || tk.senaryoDers[v + '|' + gAn(r.ad)] || '' }; };
     const yil = (/(\d{4})\s*[-–]\s*(\d{4})/.exec(tk.ad || '') || [, '2026', '2027']).slice(1).join(' - ');
     const donemV = /2\.\s*dönem/i.test(tk.ad || '') ? '2. Dönem' : '1. Dönem', sinavV = /2\.\s*(ortak|yazılı|sınav)/i.test(tk.ad || '') ? '2. Sınav' : '1. Sınav';
     let degisti = false;
@@ -8695,20 +8707,27 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       for (const p_ of String(h.ders).split(/\s*\/\s*/)) { const k = anah(p_); (OGR.get(k) || OGR.set(k, new Set()).get(k)); (h.ogretmen || []).forEach(o => OGR.get(k).add(baslik(o))); } }
     const zb = r => tk.zumre[anah(r.ad)] || '';
     const SEC = ['1. senaryo', '2. senaryo', '3. senaryo', '4. senaryo', '5. senaryo', '6. senaryo', 'Merkezi sınav', 'Okul geneli'];
-    $('#tkIc').innerHTML = `<div class="kart"><div class="sn-ust"><div><b style="font-size:16px">Türkiye Geneli Sınavlarda Uygulanacak Senaryolar</b><div class="soluk kucuk">Satırlar sınav takvimindeki derslerden gelir. ${yonetir ? 'Hücreye yazın ya da listeden seçin; aynı oturumdaki dersler aynı senaryoyu paylaşır.' : ''}</div></div>
+    const ciz = () => { $('#tkIc').innerHTML = `<div class="kart"><div class="sn-ust"><div><b style="font-size:16px">Türkiye Geneli Sınavlarda Uygulanacak Senaryolar</b><div class="soluk kucuk">Satırlar MEB OYSS kılavuzundaki (konu-soru dağılım tabloları) ve sınav takvimindeki derslerden gelir. ${yonetir ? 'Senaryoyu kutuya yazın ya da listeden seçin; takvimdeki sınava ve çıktıya kendiliğinden geçer. Aynı oturumdaki dersler aynı senaryoyu paylaşır.' : ''}</div></div>
         <div class="dugmeler" style="margin:0">${yonetir ? '<span class="kucuk" id="snBilgi"></span><button class="ikincil" id="snKaydet">Kaydet</button>' : ''}<button class="birincil" id="snPdf">${DG.yazdir}PDF · İdare (imzalı)</button><button class="ikincil" id="snPdfO">${DG.yazdir}PDF · Öğrenciler için</button></div></div>
       <div class="sn-ayar"><label>Eğitim öğretim yılı<input id="snYil" value="${esc(yil)}"></label><label>Dönem<select id="snDonem">${['1. Dönem', '2. Dönem'].map(d => `<option ${d === donemV ? 'selected' : ''}>${d}</option>`).join('')}</select></label><label>Sınav<select id="snSinav">${['1. Sınav', '2. Sınav', '3. Sınav'].map(d => `<option ${d === sinavV ? 'selected' : ''}>${d}</option>`).join('')}</select></label></div>
       <datalist id="snListe">${SEC.map(z => `<option value="${z}">`).join('')}</datalist>
       <div style="overflow:auto"><table class="sn-tablo"><thead><tr><th>Ders adı</th>${SV.map(v => `<th style="--sv:${SEVIYE_RENK[v]}">${v}. sınıf</th>`).join('')}<th>Zümre başkanı</th></tr></thead><tbody>
       ${satir.map((r, i) => `<tr><td>${esc(r.ad)}</td>${SV.map(v => { const h = hucre(r, v); if (!h) return '<td class="bos">—</td>';
-        return `<td>${yonetir ? `<input list="snListe" data-sn="${i}:${v}" value="${esc(h.sen)}" placeholder="senaryo">` : esc(h.sen || '—')}<small>${esc(new Date(h.x.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'short' }))} · ${esc(parseInt(h.x.ders, 10))}. ders</small></td>`; }).join('')}<td>${yonetir ? `<input list="zbL${i}" data-zb="${i}" value="${esc(zb(r))}" placeholder="Ad Soyad"><datalist id="zbL${i}">${[...(OGR.get(anah(r.ad)) || [])].sort((a, b) => a.localeCompare(b, tr)).map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : esc(zb(r) || '—')}</td></tr>`).join('') || `<tr><td colspan="6" class="soluk">Takvimde sınav yok.</td></tr>`}</tbody></table></div>
-      <div class="soluk kucuk" style="margin-top:8px">Zümre başkanlarının adları PDF'in altına imza alanıyla basılır; zümre başkanları çıktıyı imzalar, ayrıca dilekçe gerekmez.</div></div>`;
+        return `<td>${yonetir ? `<input list="snListe" data-sn="${i}:${v}" value="${esc(h.sen)}" placeholder="${h.kv && h.kv.ulke ? 'ülke geneli' : 'senaryo'}">${(() => { const z = zsec.get(v + '|' + gAn(r.ad)); return z && z.s ? `<em class="sn-zs" title="Zümrenin Senaryo Atlası'nda seçtiği; tıklayınca kutuya yazılır" data-snz="${i}:${v}:${esc(z.s)}">Zümre: ${esc(z.s)}. senaryo</em>` : ''; })()}` : esc(h.sen || '—')}<small>${h.x ? `${esc(new Date(h.x.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'short' }))} · ${esc(parseInt(h.x.ders, 10))}. ders` : '<span class="cok-soluk">takvimde yok</span>'}</small></td>`; }).join('')}<td>${yonetir ? `<input list="zbL${i}" data-zb="${i}" value="${esc(zb(r))}" placeholder="Ad Soyad"><datalist id="zbL${i}">${[...(OGR.get(anah(r.ad)) || [])].sort((a, b) => a.localeCompare(b, tr)).map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : esc(zb(r) || '—')}</td></tr>`).join('') || `<tr><td colspan="6" class="soluk">Takvimde sınav yok.</td></tr>`}</tbody></table></div>
+      <div class="soluk kucuk" style="margin-top:8px">Zümre başkanlarının adları PDF'in altına imza alanıyla basılır; zümre başkanları çıktıyı imzalar, ayrıca dilekçe gerekmez.</div></div>`; };
+    ciz();
+    if (SENm) (async () => { try { const h = knTkDonem(tk) || [SENm.hedef().donem, SENm.hedef().no], yl = +(/(\d{4})\s*[-–]/.exec(tk.ad || '') || [, SENm.yilOf()])[1];
+      const V = await SENm.veri(sb, { yil: yl, donem: h[0], no: h[1] }); if (!V || !V.tablo.size || !document.querySelector('.sn-tablo')) return; zsec = V.secim || new Map();
+      kilavuz(V.tablo); const hk = ['#snKaydet', '#snPdf', '#snPdfO'].map(q => [q, $(q) && $(q).onclick]), bl = $('#snBilgi') ? [$('#snBilgi').className, $('#snBilgi').textContent] : null;
+      ciz(); hk.forEach(([q, f]) => { if ($(q) && f) $(q).onclick = f; }); if (bl && $('#snBilgi')) { $('#snBilgi').className = bl[0]; $('#snBilgi').textContent = bl[1]; } } catch (e) {} })();
     if (!Object.keys(tk.zumre).length) sb.from('umal_ayarlar').select('deger').eq('anahtar', 'zumre_baskanlari').maybeSingle().then(({ data }) => { try { const z = JSON.parse((data && data.deger) || '{}'); if (!Object.keys(tk.zumre).length && Object.keys(z).length) { tk.zumre = z; document.querySelectorAll('[data-zb]').forEach(e => { if (!e.value) e.value = zb(satir[+e.dataset.zb]); }); } } catch (e) {} });
+    $('#tkIc').onclick = ev => { const z = ev.target.closest('[data-snz]'); if (!z) return; const [i, v, n] = z.dataset.snz.split(':'), inp = document.querySelector(`[data-sn="${i}:${v}"]`); if (!inp) return; inp.value = n + '. senaryo'; inp.dispatchEvent(new Event('input', { bubbles: true })); };   // K-1122
     $('#tkIc').oninput = ev => { const t = ev.target;
       if (t.dataset.zb != null) { const k = anah(satir[+t.dataset.zb].ad); if (t.value.trim()) tk.zumre[k] = t.value.trim(); else delete tk.zumre[k]; degisti = true; const bl = $('#snBilgi'); if (bl) { bl.className = 'kucuk turuncu'; bl.textContent = 'Kaydedilmedi'; } return; }
       if (!t.dataset.sn) return; const [i, v] = t.dataset.sn.split(':'), h = hucre(satir[+i], v); if (!h) return;
-      for (const x of satir[+i].h[v]) { x.senaryo = x.senaryo || {}; if (t.value.trim()) x.senaryo[v] = t.value.trim(); else delete x.senaryo[v]; }
-      document.querySelectorAll('[data-sn]').forEach(z => { if (z === t) return; const [j, w] = z.dataset.sn.split(':'), g = hucre(satir[+j], w); if (g && w === v && g.x === h.x) z.value = t.value; });   // aynı oturum
+      { const sk = v + '|' + gAn(satir[+i].ad); if (t.value.trim()) tk.senaryoDers[sk] = t.value.trim(); else delete tk.senaryoDers[sk]; }   // K-1122
+      for (const x of satir[+i].h[v] || []) { x.senaryo = x.senaryo || {}; if (t.value.trim()) x.senaryo[v] = t.value.trim(); else delete x.senaryo[v]; }
+      document.querySelectorAll('[data-sn]').forEach(z => { if (z === t) return; const [j, w] = z.dataset.sn.split(':'), g = hucre(satir[+j], w); if (g && w === v && h.x && g.x === h.x) z.value = t.value; });   // aynı oturum
       degisti = true; const bl = $('#snBilgi'); if (bl) { bl.className = 'kucuk turuncu'; bl.textContent = 'Kaydedilmedi'; } };
     if ($('#snKaydet')) $('#snKaydet').onclick = async () => { const bl = $('#snBilgi'); bl.className = 'kucuk soluk'; bl.textContent = 'Kaydediliyor…';
       const yeni = Object.assign({}, tk, { duzenleyen: D.eposta, duzenleme: Math.floor(Date.now() / 1000) });
