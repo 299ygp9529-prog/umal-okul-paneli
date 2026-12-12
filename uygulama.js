@@ -3141,10 +3141,26 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       await betikYukle('html2pdf.bundle.min.js?v=0101');
       const d = new DOMParser().parseFromString(belge, 'text/html');
       const css = [...d.querySelectorAll('style')].map(x => x.textContent).join('\n');
-      kat.innerHTML = '<div id="pdfKatman" style="width:' + G + 'px;background:#fff"><style>' + cssKapsa(css, '#pdfKatman') + ' #pdfKatman .ayak{display:none!important} #pdfKatman .ust-bosluk,#pdfKatman .alt-bosluk{height:0!important} #pdfKatman .bant{margin-top:0!important}</style><div class="' + esc(d.body.className || '') + '">' + d.body.innerHTML + '</div></div>';
+      const bas = '<div id="pdfKatman" style="width:' + G + 'px;background:#fff"><style>' + cssKapsa(css, '#pdfKatman') + ' #pdfKatman .ayak{display:none!important} #pdfKatman .ust-bosluk,#pdfKatman .alt-bosluk{height:0!important} #pdfKatman .bant{margin-top:0!important}</style><div class="' + esc(d.body.className || '') + '">';
+      kat.innerHTML = bas + d.body.innerHTML + '</div></div>';
       document.body.appendChild(kat); const ic = kat.firstChild;
       await Promise.all([...kat.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
       const H = ic.scrollHeight, olcek = Math.max(1, Math.min(2, Math.sqrt(15e6 / (G * H))));   // iPhone tuval sınırı (~16 milyon piksel)
+      if (!resim && G * H > 15e6 && ic.lastChild && ic.lastChild.children.length > 1) {   // K-1131: uzun belge tek tuvale sığmaz (tarayıcı boş sayfa basar) → parça parça (en çok ~5 sayfa) çizilip aynı PDF'e eklenir
+        const parca = [], P = 5600;
+        let g = [], gh = 0; for (const e of [...ic.lastChild.children]) { if (e.tagName === 'SCRIPT') continue; const h = e.offsetHeight; if (g.length && gh + h > P) { parca.push(g); g = []; gh = 0; } g.push(e.outerHTML); gh += h; }
+        if (g.length) parca.push(g);
+        const ol = Math.max(1, Math.min(2, Math.sqrt(15e6 / (G * P)))), set = { margin: kenar || [8, 0, 10, 0], image: { type: 'jpeg', quality: 0.92 },
+          html2canvas: { scale: ol, useCORS: true, backgroundColor: '#ffffff', width: G, windowWidth: G, scrollX: 0, scrollY: 0, x: 0, y: 0 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: yatay ? 'landscape' : 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.imza', '.kart'] } };
+        let w = null;
+        for (const gp of parca) {
+          kat.innerHTML = bas + gp.join('') + '</div></div>'; const el = kat.firstChild;
+          await Promise.all([...kat.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+          w = w ? w.get('pdf').then(pdf => { pdf.addPage(); }).from(el).toContainer().toCanvas().toPdf() : window.html2pdf().set(set).from(el).toPdf();
+          await w; }
+        return await w.outputPdf('blob');
+      }
       if (resim) { const c = await window.html2pdf().set({ margin: 0, pagebreak: { mode: [] }, jsPDF: { unit: 'mm', format: 'a4', orientation: yatay ? 'landscape' : 'portrait' }, html2canvas: { scale: Math.min(2, olcek * 1.5), useCORS: true, backgroundColor: '#ffffff', width: G, windowWidth: G, scrollX: 0, scrollY: 0, x: 0, y: 0 } }).from(ic).toCanvas().get('canvas');
         return await new Promise((ok, red) => c.toBlob(b => b ? ok(b) : red(new Error('Resim oluşturulamadı')), 'image/png')); }
       const blob = await window.html2pdf().set({ margin: kenar || [8, 0, 10, 0], image: { type: 'jpeg', quality: 0.92 },
@@ -7933,6 +7949,32 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       caprazK[n] = lay.desks.filter(([x, y]) => x === b.x && Math.abs(y - b.y) === 1).flatMap(d => d[3].filter((m, j) => j !== b.k)).filter(m => m != null && ks.has(m)); }   // K-1130: çapraz (ön ve arka sıranın öbür yanı)
     return { koltuk, bilgi, yanK, arkaK, caprazK };
   }
+  // K-1131: en az salonla herkes oturur. Önce boş sıra (ve zorunlu aynı seviye yan yana) en aza, sonra salon sayısı, sonra artan yer.
+  // BEP'li öğrencinin salonu her zaman kullanılır. Aynı türden salonlar listedeki sırayla seçilir.
+  function kbSalonSec(S, katilan, sabit) {
+    const N = katilan.length, zor = new Set(Object.values(sabit || {})), say = {};
+    katilan.forEach(o => { say[o.sv] = (say[o.sv] || 0) + 1; }); const cmax = Math.max(0, ...Object.values(say));
+    const Z = S.filter(s => zor.has(s.ad)), A = S.filter(s => !zor.has(s.ad)), ust = N + Math.max(1, ...S.map(s => s.kap));
+    const bas = { k: Z.reduce((t, s) => t + s.kap, 0), m: Z.reduce((t, s) => t + s.masa, 0), sec: Z };
+    let D = new Map([[bas.k + '|' + bas.m, bas]]);
+    for (const s of A) { const Y = new Map(D);
+      for (const d of D.values()) { if (d.k >= ust) continue; const k = Math.min(ust, d.k + s.kap), m = d.m + s.masa, key = k + '|' + m, y = Y.get(key);
+        if (!y || y.sec.length > d.sec.length + 1) Y.set(key, { k, m, sec: d.sec.concat(s) }); }
+      D = Y; }
+    const puan = d => [Math.max(0, d.m - N) + Math.max(0, cmax - d.m), d.sec.length, d.k];
+    let en = null; for (const d of D.values()) { if (d.k < N) continue; const p = puan(d); if (!en || p[0] < en.p[0] || (p[0] === en.p[0] && (p[1] < en.p[1] || (p[1] === en.p[1] && p[2] < en.p[2])))) en = { d, p }; }
+    if (!en) return S;   // yer yetmiyor: eski yol hatayı söyler
+    const ad = new Set(en.d.sec.map(s => s.ad)); return S.filter(s => ad.has(s.ad));
+  }
+  // K-1131: salondaki n kişilik koltuklar; boş kalacak yerler arkadan, her sıradan en çok bir tane (sıra boş kalmaz)
+  function kbDoluKoltuk(K, n) {
+    let fazla = K.koltuk.length - n; if (fazla <= 0) return K.koltuk.slice(0, n);
+    const ks = new Set(K.koltuk), cik = new Set(), sira = [...new Set(K.koltuk.map(x => K.bilgi[x].ns))].map(ns => ns.filter(x => ks.has(x)))
+      .sort((a, b) => K.bilgi[b[0]].y - K.bilgi[a[0]].y || b[0] - a[0]);
+    for (const ns of sira) { if (!fazla) break; if (ns.length > 1) { cik.add(ns[ns.length - 1]); fazla--; } }
+    for (const ns of sira) for (const x of ns.slice().reverse()) { if (!fazla) break; if (!cik.has(x)) { cik.add(x); fazla--; } }
+    return K.koltuk.filter(x => !cik.has(x));
+  }
   function kbSay(plan, kapS) {   // kayıtlı plandaki yan yana / arka arkaya sayıları (tek kişi ekle-çıkar sonrası)
     let yan = 0, yanD = 0, arka = 0, capraz = 0;
     for (const [s, L] of Object.entries(plan.salonlar || {})) {
@@ -7950,10 +7992,17 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const katilan = katilan0.map(o => ({ ...o, sv: seviye(o.sinif), dk: dersAnahtar(o.ders) }));
     const R = kelebekRastgele(tohum), karis = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     // 1) salonlara dağıt: her salonda bir seviyeden en çok yarısı (sıra arkadaşı başka seviyeden olsun); aynı dersten ve aynı şubeden az olan salon seçilir
-    const S = salonlar.map(s => ({ ad: s, kap: kbKap(s, opt.kap), L: [], ders: {}, sube: {}, sv: {} }));
+    const dolu = opt.dolu !== false;   // K-1131: salonlar tam dolar, gereken kadar salon kullanılır, hiçbir sıra boş kalmaz
+    let S = salonlar.map(s => ({ ad: s, kap: kbKap(s, opt.kap), L: [], ders: {}, sube: {}, sv: {} }));
+    S.forEach(s => { const K = kbKomsu(s.ad, s.kap), g = new Set(); K.koltuk.forEach(n => g.add(K.bilgi[n].ns)); s.masa = g.size; });   // masa: salonda en az bir kişinin oturacağı sıra sayısı
     const ekle = (s, o) => { s.L.push(o); s.ders[o.grup] = (s.ders[o.grup] || 0) + 1; s.sube[o.sinif] = (s.sube[o.sinif] || 0) + 1; s.sv[o.sv] = (s.sv[o.sv] || 0) + 1; };
+    if (dolu) S = kbSalonSec(S, katilan, sabit);
     const top = S.reduce((t, s) => t + s.kap, 0), oran = Math.min(1, katilan.length / top);
     S.forEach(s => { s.hedef = Math.round(s.kap * oran); });
+    if (dolu) { let art = top - katilan.length; S.forEach(s => { s.hedef = s.kap; });   // K-1131: artan yer (salonların toplamı öğrenciden fazlaysa) sıralara birer birer dağıtılır; sıra boşalmaz
+      const bs = {}; for (const o of katilan) { const sa = sabit[o.no]; if (sa) bs[sa] = (bs[sa] || 0) + 1; }
+      for (let tur = 0; art > 0 && tur < 100; tur++) { let az = false; for (const s of S) { if (art <= 0) break; if (s.hedef - 1 >= Math.max(s.masa, bs[s.ad] || 0, 1)) { s.hedef--; art--; az = true; } } if (!az) break; }
+      for (const s of S) while (art > 0 && s.hedef - 1 >= Math.max(bs[s.ad] || 0, 1)) { s.hedef--; art--; } }
     const serbest = [];
     for (const o of katilan) { const s = sabit[o.no] && S.find(x => x.ad === sabit[o.no]); if (s && s.L.length < s.kap) ekle(s, o); else serbest.push(o); }
     S.forEach(s => { if (s.L.length > s.hedef) s.hedef = s.L.length; });
@@ -7965,7 +8014,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       let en = null, ep = 1e9;
       for (const s of S) {
         if (s.L.length >= s.hedef) continue;
-        if ((s.sv[o.sv] || 0) + 1 > Math.ceil(s.hedef / 2)) continue;
+        if ((s.sv[o.sv] || 0) + 1 > (dolu ? Math.max(s.masa, Math.ceil(s.hedef / 2)) : Math.ceil(s.hedef / 2))) continue;   // K-1131: bir seviye en çok sıra sayısı kadar (sıra arkadaşı başka seviyeden)
         const dn = s.ders[o.grup] || 0;
         const p = (s.sv[o.sv] || 0) / Math.max(1, s.hedef) * 6 + dn / Math.max(1, s.hedef) * 10 + (s.sube[o.sinif] || 0) / Math.max(1, s.hedef) * 3 + (s.ad === o.sinif ? .5 : 0) + R() * .01;
         if (p < ep) { ep = p; en = s; }
@@ -7977,7 +8026,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     // 2) salon içinde oturt: yerel arama (yer değiştirme) ile maliyeti en aza indir
     const sonuc = {}; let yan = 0, yanD = 0, arka = 0, capraz = 0;
     for (const s of S) {
-      const K = kbKomsu(s.ad, s.kap), koltuk = K.koltuk.slice(0, s.L.length), ks = new Set(koltuk), bilgi = K.bilgi;
+      const K = kbKomsu(s.ad, s.kap), koltuk = dolu ? kbDoluKoltuk(K, s.L.length) : K.koltuk.slice(0, s.L.length), ks = new Set(koltuk), bilgi = K.bilgi;
       const yanK = {}, arkaK = {}, caprazK = {}; koltuk.forEach(n => { yanK[n] = K.yanK[n].filter(m => ks.has(m)); arkaK[n] = K.arkaK[n].filter(m => ks.has(m)); caprazK[n] = K.caprazK[n].filter(m => ks.has(m)); });
       const yer = karis(s.L.slice()), idx = Object.fromEntries(koltuk.map((n, i) => [n, i]));
       const ogr = i => yer[i];
