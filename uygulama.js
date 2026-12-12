@@ -8161,17 +8161,21 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       // K-1125: aynı seviyede yalnız bazı şubelerin aldığı seçmeli dersler (hiçbir seviyede bütün şubelerin almadığı) tek oturumda: şubeleri çakışmayanlar bir pakette,
       // ders adı en çok şubenin aldığı ders, diğerleri "şube farkı" (ör. 9 A-B S. Temel Dini Bilgiler · C Kur'an-ı Kerim · D S. Peygamberimizin Hayatı)
       const cekirdek = new Set(); for (const v of SV) for (const d of prgDersler(v)) if (d.sube.size >= sinifSv(v).length) cekirdek.add(dersAnahtar(d.ad));
-      const aday = {}, kesmez = (A, B) => [...A.keys()].every(z => !B.has(z)), harf = M => [...M.keys()].sort(sinifSira).map(z => z.split('-')[1]).join(', ');
-      for (const [k, g] of [...K]) for (const v of Object.keys(g)) { if (cekirdek.has(k) || k === 'tarih' || g[v].sube.size >= sinifSv(v).length) continue; (aday[v] = aday[v] || []).push(g[v]); delete g[v]; if (!Object.keys(g).length) K.delete(k); }
-      const paketBirles = [];   // takvimde aynı seviyenin seçmeli oturumu varsa, şubesi çakışmayan ders oraya şube farkı olarak eklenir (yalnız Kalan dersleri ata)
-      for (const v of Object.keys(aday)) { const P = [];
-        for (const d of aday[v].sort((a, b) => (dinMi(b.ad) ? 1 : 0) - (dinMi(a.ad) ? 1 : 0) || b.sube.size - a.sube.size || a.ad.localeCompare(b.ad, tr))) {   // din seçmelileri önce: birbirinin yerine geçen dersler aynı pakette
-          if (!KA.tum) { const x = E.sinavlar.find(x => { const r = x.sv[v]; if (!r || cekirdek.has(esAn(v, r.ad)) || r.dahil.size >= sinifSv(v).length) return false; const D_ = new Set([...r.dahil, ...paketBirles.filter(b => b.x === x && b.v === v).flatMap(b => [...b.d.sube.keys()])]); return [...d.sube.keys()].every(z => !D_.has(z)); });
-            if (x) { paketBirles.push({ x, v, d }); continue; } }
-          const b = P.find(b => b.L.every(y => kesmez(y.sube, d.sube))); if (b) b.L.push(d); else P.push({ L: [d] }); }
-        aday[v] = P.map(({ L }) => { const sube = new Map(L.flatMap(d => [...d.sube])), fark = {}; L.slice(1).forEach(d => d.sube.forEach((_, z) => { fark[z] = d.ad; }));
-          return { ad: L[0].ad, sube, fark, etiket: L.map(d => `${d.ad} (${harf(d.sube)})`).join(' · ') }; }); }
-      for (let i = 0; SV.some(v => (aday[v] || [])[i]); i++) { const g = {}; SV.forEach(v => { if ((aday[v] || [])[i]) g[v] = aday[v][i]; }); K.set('§paket|' + i, g); }
+      // K-1128: aynı seçmeli ders birden çok seviyedeyse (ör. 11 ve 12 S. Temel Matematik, ortak sınav) önce hepsi aynı pakete (aynı oturum) girer; paketin boş şubeleri öteki seçmelilerle dolar
+      const aday = new Map(), kesmez = (A, B) => [...A.keys()].every(z => !B.has(z)), harf = M => [...M.keys()].sort(sinifSira).map(z => z.split('-')[1]).join(', ');
+      const takvimde = (v, k) => E.sinavlar.some(x => Object.entries(x.sv).some(([w, r]) => w !== v && [r.ad, ...Object.values(r.fark || {})].flatMap(a => String(a).split(' / ')).some(a => esAn(w, a) === k)));
+      for (const [k, g] of [...K]) for (const v of Object.keys(g)) { if (cekirdek.has(k) || k === 'tarih' || g[v].sube.size >= sinifSv(v).length) continue; if (!KA.tum && takvimde(v, k)) continue;
+        (aday.get(k) || aday.set(k, {}).get(k))[v] = g[v]; delete g[v]; if (!Object.keys(g).length) K.delete(k); }
+      const paketBirles = [], P = [], din_ = g => Object.values(g).some(d => dinMi(d.ad)) ? 1 : 0, en_ = g => Math.max(...Object.values(g).map(d => d.sube.size));
+      for (const [, g] of [...aday].sort(([, a], [, b]) => Object.keys(b).length - Object.keys(a).length || din_(b) - din_(a) || en_(b) - en_(a) || Object.values(a)[0].ad.localeCompare(Object.values(b)[0].ad, tr))) {
+        if (!KA.tum) { const V = Object.keys(g);   // bütün seviyeleri aynı oturumun seçmeli yerine sığıyorsa oraya; seviyeler bölünmez
+          const x = E.sinavlar.find(x => V.every(v => { const r = x.sv[v], d = g[v]; if (!r || cekirdek.has(esAn(v, r.ad)) || r.dahil.size >= sinifSv(v).length) return false; const D_ = new Set([...r.dahil, ...paketBirles.filter(b => b.x === x && b.v === v).flatMap(b => [...b.d.sube.keys()])]); return [...d.sube.keys()].every(z => !D_.has(z)); }));
+          if (x) { V.forEach(v => paketBirles.push({ x, v, d: g[v] })); continue; } }
+        let p = P.find(p => Object.entries(g).every(([v, d]) => (p[v] || []).every(y => kesmez(y.sube, d.sube)))); if (!p) P.push(p = {});
+        for (const [v, d] of Object.entries(g)) (p[v] = p[v] || []).push(d); }
+      P.forEach((p, i) => { const g = {}; for (const [v, L_] of Object.entries(p)) { const L = L_.slice().sort((a, b) => b.sube.size - a.sube.size || a.ad.localeCompare(b.ad, tr));
+          const sube = new Map(L.flatMap(d => [...d.sube])), fark = {}; L.slice(1).forEach(d => d.sube.forEach((_, z) => { fark[z] = d.ad; }));
+          g[v] = { ad: L[0].ad, sube, fark, etiket: L.map(d => `${d.ad} (${harf(d.sube)})`).join(' · ') }; } K.set('§paket|' + i, g); });
       const GK = new Map([...K].map(([k, g]) => [g, k]));
       let G = [...K.values()].sort((a, b) => Object.keys(b).length - Object.keys(a).length || Object.values(a)[0].ad.localeCompare(Object.values(b)[0].ad, tr));
       // aynı ders başka seviyelerde takvimdeyse ve o oturumda bu seviye boşsa, aynı oturuma konur (ör. 9-10-11 Matematik'in yanına 12 S. Matematik)
