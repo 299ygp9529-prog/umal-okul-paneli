@@ -3462,3 +3462,4 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .td-yerlesmedi small { flex-basis: 100%; color: var(--soluk); } .td-yanson { animation: tdYanson 1.1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .td-yerlesmedi, .td-yanson { animation: none; } }
 .sn-tablo em.sn-zs { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: #c9b2ff; cursor: pointer; margin-top: 3px; } .sn-tablo em.sn-zs:hover { text-decoration: underline; }
+.sn-tablo em.sn-zs.oto { color: #7ee2a8; cursor: default; } .sn-tablo em.sn-zs.oto:hover { text-decoration: none; }
