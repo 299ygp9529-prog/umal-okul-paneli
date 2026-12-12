@@ -773,6 +773,8 @@ span.tk-gel.neon { color: var(--neon); }
 /* K-380 Kelebek Sistemi */
 .kb-adim { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; margin-bottom: 10px; }
 .kb-adim > b { width: 24px; height: 24px; border-radius: 50%; background: var(--neon); color: var(--zemin); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+/* K-1135: dar ekranda numara dairesi ezilip elipse dönmesin; açıklama alt satıra geçsin, başlık bölünmesin */
+.kb-adim { flex-wrap: wrap; row-gap: 2px; } .kb-adim > b { flex: none; line-height: 1; } .kb-adim > span { flex: 1 1 220px; min-width: 0; }
 .kb-dersler { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .kb-salonlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .kb-salon { background: var(--kart); border: 1px solid var(--cizgi); border-left: 4px solid var(--sv); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
