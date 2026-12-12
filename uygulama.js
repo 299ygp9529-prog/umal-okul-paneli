@@ -8496,18 +8496,23 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const sinavAd = s => `${new Date(s.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'short' })} · ${/ders/i.test(s.ders) ? s.ders : s.ders + '. Ders'}`;
     let topluSonuc = null;
     // K-1130: planı olmayan bütün kelebek sınavlarını yerleştir ve taslak olarak kaydet (kayıtlı planlara dokunmaz)
-    const topluYerlestir = async () => {
-      const once = sec, sonuc = [];
+    // K-1132: yeniden = kayıtlı planlar da baştan dağıtılır (gözcü, çıkarılan ve eklenen öğrenciler korunur); yayındaki plan aynı anda yenisiyle değişir, eski yerleşim telefonda ve tahtada kalmaz
+    const topluYerlestir = async yeniden => {
+      const once = sec, sonuc = [], dg = yeniden ? '#kbYeniden' : '#kbToplu';
       for (const s of sinavlar) {
         sec = s; yukleTaslak();
-        if (plan) { sonuc.push({ s, durum: 'var', p: plan }); continue; }
-        const y = planHesapla(); if (y.hata) { sonuc.push({ s, durum: 'hata', hata: y.hata }); continue; }
+        if (plan && !yeniden) { sonuc.push({ s, durum: 'var', p: plan }); continue; }
+        const eski = plan, y = planHesapla(); if (y.hata) { sonuc.push({ s, durum: 'hata', hata: y.hata }); continue; }
         y.kayit = Math.floor(Date.now() / 1000); y.kim = D.eposta;
+        let yay = false, yhata = '';
+        if (eski && eski.yayin) { const { error: ye } = await israrla(() => sb.from('umal_sinav_plan').upsert(yayinSatir(s, y)));
+          if (ye) yhata = hataYaz(ye); else { y.yayin = y.kayit; y.yayinKod = kbKod(y); yay = true; } }
         const { error } = await sb.from('umal_ayarlar').upsert({ anahtar: anahtar(s), deger: JSON.stringify(y) }, { onConflict: 'anahtar' });
         if (error) { sonuc.push({ s, durum: 'hata', hata: hataYaz(error) }); continue; }
-        ayarYaz(anahtar(s), JSON.stringify(y)); sonuc.push({ s, durum: 'yeni', p: y });
-        $('#kbToplu') && ($('#kbToplu').textContent = `Yerleştiriliyor… ${sonuc.length}/${sinavlar.length}`); await new Promise(r => setTimeout(r, 0));
+        ayarYaz(anahtar(s), JSON.stringify(y)); sonuc.push({ s, durum: eski ? 'dagitildi' : 'yeni', p: y, yay, yhata });
+        $(dg) && ($(dg).textContent = `${yeniden ? 'Dağıtılıyor' : 'Yerleştiriliyor'}… ${sonuc.length}/${sinavlar.length}`); await new Promise(r => setTimeout(r, 0));
       }
+      if (yeniden) D._kb = null;
       sec = once; yukleTaslak(); acikSalon = null; topluSonuc = sonuc;
     };
     // K-1130: kaydedilmiş planları öğrencilere ve tahtalara yayınla (yayındaki ile aynı olanı atlar)
@@ -8541,9 +8546,9 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       $('#kbIc').innerHTML = `
         <div class="kart"><div class="kb-adim"><b>1</b> Sınav</div><div class="cipler">${sinavlar.length ? sinavlar.map((s, i) => `<button class="cip ${s === sec ? 'secili' : ''}" data-sn="${i}">${esc(new Date(s.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'short' }))} · ${esc(/ders/i.test(s.ders) ? s.ders : s.ders + '. Ders')}</button>`).join('') : '<span class="soluk">Takvimde yaklaşan sınav yok.</span>'}</div>
           ${sec ? `<div class="kb-dersler">${Object.entries(dersler).sort((a, b) => b[1] - a[1]).map(([d, n]) => `<span class="tk-cip" style="--sv:#5cc8ff"><b>${n}</b>${esc(d)}</span>`).join('')}</div>` : ''}
-          ${sinavlar.length ? `<div class="dugmeler" style="justify-content:flex-start;margin-top:12px"><button class="birincil" id="kbToplu">Tüm kelebek sınavlarını yerleştir</button><button class="ikincil" id="kbTopluYay">Kaydedilenlerin hepsini yayınla</button><span class="kucuk soluk" style="align-self:center">Planı olmayan sınavlar yerleşir ve kaydedilir; kayıtlı planlar değişmez.</span></div>
+          ${sinavlar.length ? `<div class="dugmeler" style="justify-content:flex-start;margin-top:12px"><button class="birincil" id="kbToplu">Tüm kelebek sınavlarını yerleştir</button><button class="ikincil" id="kbYeniden">Tümünü yeniden dağıt</button><button class="ikincil" id="kbTopluYay">Kaydedilenlerin hepsini yayınla</button><span class="kucuk soluk" style="align-self:center">Yerleştir: planı olmayan sınavlar yerleşir, kayıtlı planlar değişmez. Yeniden dağıt: kayıtlı planlar da baştan dağıtılır, yayındakiler yenisiyle değişir.</span></div>
             ${topluSonuc ? `<div class="kb-toplu">${topluSonuc.map(x => { const p = x.p, sor = p ? (p.yan || 0) + (p.yanD || 0) + (p.arka || 0) + (p.capraz || 0) : 0;
-              return `<div class="kb-toplu-s"><button class="bag" data-sn="${sinavlar.indexOf(x.s)}">${esc(sinavAd(x.s))}</button><span class="soluk">${x.durum === 'var' ? 'önceden kayıtlı' : x.durum === 'yeni' ? 'yerleşti, kaydedildi' : ''}${p ? ` · ${Object.keys(p.salonlar).length} salon` : ''}</span><b class="${x.durum === 'hata' ? 'kirmizi' : (p && p.yan) ? 'kirmizi' : sor ? 'turuncu' : 'yeşil'}">${x.durum === 'hata' ? esc(x.hata) : sor ? `yan ${p.yan || 0} · yan ders ${p.yanD || 0} · arka ${p.arka || 0} · çapraz ${p.capraz || 0}` : 'sorun yok'}</b></div>`; }).join('')}
+              return `<div class="kb-toplu-s"><button class="bag" data-sn="${sinavlar.indexOf(x.s)}">${esc(sinavAd(x.s))}</button><span class="soluk">${x.durum === 'var' ? 'önceden kayıtlı' : x.durum === 'yeni' ? 'yerleşti, kaydedildi' : x.durum === 'dagitildi' ? 'yeniden dağıtıldı, kaydedildi' + (x.yay ? ', yayındaki de güncellendi' : x.yhata ? ', yayındaki güncellenemedi: ' + esc(x.yhata) : '') : ''}${p ? ` · ${Object.keys(p.salonlar).length} salon` : ''}</span><b class="${x.durum === 'hata' ? 'kirmizi' : (p && p.yan) ? 'kirmizi' : sor ? 'turuncu' : 'yeşil'}">${x.durum === 'hata' ? esc(x.hata) : sor ? `yan ${p.yan || 0} · yan ders ${p.yanD || 0} · arka ${p.arka || 0} · çapraz ${p.capraz || 0}` : 'sorun yok'}</b></div>`; }).join('')}
               <div class="dugmeler" style="justify-content:flex-start;margin-top:8px">${[...new Set(topluSonuc.filter(x => x.p).map(x => x.s.tarih))].map(t => `<button class="ikincil" data-gunyaz="${esc(t)}">${esc(new Date(t + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' }))} çıktıları</button>`).join('')}</div></div>` : ''}` : ''}</div>
         ${sec ? `<div class="kart"><div class="kb-adim"><b>2</b> Salonlar <span class="soluk kucuk">· dokunarak çıkarın / ekleyin · ${kat.length} öğrenci, ${yerSay} yer${yerSay < kat.length ? ' · <span class="kirmizi">yer yetmiyor</span>' : ''}</span></div>
           ${seviyeGrupla(tumSalon, L => `<div class="cipler kb-svcip">${L.map(s => `<button class="cip ${salonlar.includes(s) ? 'secili' : ''}" data-sal="${esc(s)}"${oto.has(s) ? ' title="Bu saatte kendi sınıfında sınavda"' : dersde.includes(s) ? ' title="Bu saatte kelebek sınavı yok, derse devam eder"' : ''}>${esc(s)}${kap(s) !== 40 ? ` <small class="kb-kap">${kap(s)}</small>` : ''}</button>`).join('')}</div>`)}
@@ -8613,6 +8618,9 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       if (t.id === 'kbAyrCikar') { fark().ayr.forEach(r => plandan(r.no)); say(); ciz(); return; }
       const gy = t.closest('[data-gunyaz]'); if (gy) { gunYazdir(gy.dataset.gunyaz); return; }
       if (t.id === 'kbToplu') { t.disabled = true; t.textContent = 'Yerleştiriliyor…'; await new Promise(r => setTimeout(r, 30)); await topluYerlestir(); ciz(); return; }
+      if (t.id === 'kbYeniden') { const k = sinavlar.filter(s => ayar(anahtar(s))).length, yk = sinavlar.filter(s => { const p = ayar(anahtar(s)); return p && p.yayin; }).length;   // K-1132
+        if (!await onayla(`${sinavlar.length} kelebek sınavı baştan dağıtılsın mı?${k ? ` Kayıtlı ${k} planın yerleşimi değişir; gözcüler korunur.` : ''}${yk ? ` Yayındaki ${yk} plan da yenisiyle değişir.` : ''}`)) return;
+        t.disabled = true; t.textContent = 'Dağıtılıyor…'; await new Promise(r => setTimeout(r, 30)); await topluYerlestir(true); ciz(); return; }
       if (t.id === 'kbTopluYay') { const k = sinavlar.filter(s => ayar(anahtar(s))).length; if (!k) { uyar('Kaydedilmiş plan yok. Önce Tüm kelebek sınavlarını yerleştir.'); return; }
         if (!await onayla(`${k} kayıtlı plan öğrencilere ve tahtalara yayınlansın mı? Yayındakiyle aynı olanlar atlanır.`)) return;
         t.disabled = true; t.textContent = 'Yayınlanıyor…'; const r = await topluYayinla(); ciz();
@@ -8620,6 +8628,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       if (t.id === 'kbYerlestir') {
         $('#kbBilgi') && ($('#kbBilgi').textContent = 'Yerleştiriliyor…'); await new Promise(r => setTimeout(r, 30));
         const y = planHesapla(); if (y.hata) { uyar(y.hata); return; }
+        if (plan && plan.yayin) { y.yayin = plan.yayin; y.yayinKod = plan.yayinKod; }   // K-1132: yayındaki plan izlenir (kaydedince yenisiyle değişir)
         plan = y; ciz(); return;
       }
       if (t.id === 'kbKaydet') {
@@ -8628,6 +8637,11 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         const { error } = await sb.from('umal_ayarlar').upsert({ anahtar: anahtar(sec), deger: JSON.stringify(plan) }, { onConflict: 'anahtar' });
         if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return; }
         const r = (ay || []).find(x => x.anahtar === anahtar(sec)); if (r) r.deger = JSON.stringify(plan); else (ay || []).push({ anahtar: anahtar(sec), deger: JSON.stringify(plan) });
+        if (plan.yayin && plan.yayinKod !== kbKod(plan)) {   // K-1132: yayındaki plan değiştiyse yayındaki de yenisiyle değişir (eski yerleşim telefonda ve tahtada kalmaz)
+          const { error: ye } = await israrla(() => sb.from('umal_sinav_plan').upsert(yayinSatir(sec, plan)));
+          if (ye) { uyar('Kaydedildi, ama yayındaki plan güncellenemedi: ' + hataYaz(ye) + '. Yeniden yayınla düğmesini kullanın.'); ciz(); return; }
+          plan.yayin = Math.floor(Date.now() / 1000); plan.yayinKod = kbKod(plan); plan.kayit = plan.yayin; D._kb = null;
+          await sb.from('umal_ayarlar').upsert({ anahtar: anahtar(sec), deger: JSON.stringify(plan) }, { onConflict: 'anahtar' }); ayarYaz(anahtar(sec), JSON.stringify(plan)); }
         ciz(); return;
       }
       if (t.id === 'kbYayinla') {   // K-577: kendi planımız → umal_sinav_plan (öğrenci paneli + Sınav merkezi)
