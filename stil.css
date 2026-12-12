@@ -3478,3 +3478,9 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .kb-toplu { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
 .kb-toplu-s { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
 .kb-toplu-s .bag { text-align: left; font-size: 13.5px; } .kb-toplu-s b { margin-left: auto; font-size: 12.5px; }
+/* K-1134: Sınav yoklaması (telefon) */
+.syk-o { width: 100%; text-align: left; color: #e8f1ff; font: inherit; cursor: pointer; }
+.syk-o .syk-s { flex: none; min-width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: #ffffff10; color: #8fa6c4; font-weight: 800; font-size: 13px; }
+.syk-o .syk-d { flex: none; font-size: 12.5px; font-weight: 800; color: #3ef08a; }
+.syk-o.syk-yok { border-color: #ff6b72aa; background: rgba(255,107,114,.14); } .syk-o.syk-yok .syk-d { color: #ff6b72; } .syk-o.syk-yok .syk-s { background: #ff6b72; color: #1b0608; }
+.syk button, .sy-kartlar button { text-transform: none !important; } .sy-kartlar .tfy-ekbt { min-height: 46px; }

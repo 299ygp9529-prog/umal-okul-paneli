@@ -349,6 +349,104 @@
     const cik = document.getElementById('cikis'); if (cik) cik.parentNode.insertBefore(u, cik);
   }
 
+  // K-1134: Sınav yoklaması telefondan — tahta donarsa ya da yoklama gelmezse gözcü öğretmen salonun yoklamasını telefonundan alır.
+  // Kayıt Sınav merkezinin okuduğu umal_sinav_salon'a yazılır (kaynak 'panel' → tahta ezmez; yer 'telefon'). Yalnız bugünün yayınlanmış planları.
+  const SY = { L: [], bugun: '', zam: null, imza: '' };
+  const syDk = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+  const sySaat = p => sinavSaati({ tarih: SY.bugun, ders: p.ders });
+  const syAktif = p => { const st = sySaat(p), t = syDk(); return SY.bugun === bugunISO() && st.a != null && t >= st.a - 15 && t <= st.b + 60; };
+  const syPlan = p => ({ tarih: SY.bugun, ders: p.ders, gozcu: Object.fromEntries(Object.entries(p.salonlar || {}).map(([x, s]) => [x, (s || {}).gozcu || ''])) });
+  const syBenim = p => { const ad = String(KISI.get(String(D.eposta || '').toLowerCase()) || '').toLocaleUpperCase(tr).replace(/\s+/g, ' ').trim(); if (ad.length < 3) return [];
+    return Object.keys(p.salonlar || {}).filter(x => String(gozcuAdi(syPlan(p), x) || '').toLocaleUpperCase(tr).split(/\s*,\s*/).some(g => { g = g.replace(/\s+/g, ' ').trim(); return g && (g === ad || g.includes(ad) || ad.includes(g)); })).sort(sinifSira); };
+  const syDurum = s => { const y = (s || {}).yk; return !y || !y.zaman ? 'Yoklama yok' : y.gelmedi ? `Gelmeyen ${y.gelmedi}` : 'Tam'; };
+  async function syYukle() {
+    clearTimeout(SY.zam); SY.zam = setTimeout(() => syYukle().catch(() => {}), 3 * 60e3);
+    if (!['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol)) return;
+    let r = null; try { ({ data: r } = await sb.rpc('umal_sinav_yoklama_benim')); } catch (e) { return; } if (!r || !r.ok) return;
+    SY.L = r.planlar || []; SY.bugun = r.bugun || bugunISO();
+    if (SY.L.length) { await programYukle().catch(() => {}); await kisiAdlariYukle().catch(() => {}); }
+    syBekleyenGonder();
+    const imza = SY.L.map(p => p.ders).join('|'); if (imza !== SY.imza) { SY.imza = imza; try { menuYaz(); } catch (e) {} }
+    syKartlar();
+    if (D.bolum === 'sinavyok' && $('#pencere').classList.contains('gizli')) sinavYoklamaBolumu(true);
+  }
+  function syKartHtml() {
+    const A = SY.L.filter(syAktif); if (!A.length) return '';
+    return `<div class="sy-kartlar tfg-kartlar">${A.map(p => { const st = sySaat(p), B = syBenim(p), S = Object.keys(p.salonlar || {}), gelen = S.filter(x => ((p.salonlar[x] || {}).yk || {}).zaman).length;
+      return `<div class="tfg-kart simdi"><div class="tfg-ba"><span class="tfg-nok"></span>ŞİMDİ · SINAV YOKLAMASI</div><h3>${esc(p.ders)}. ders sınavı${st.aralik ? ' · ' + st.aralik : ''}</h3>
+        <div class="soluk">${p.sinav ? esc(p.sinav) + '<br>' : ''}${S.length} salon · yoklaması alınan ${gelen}</div>
+        ${B.map(x => `<button class="tfg-bt" data-syy="${esc(p.ders)}|${esc(x)}">${esc(x)} salonu · ${esc(syDurum(p.salonlar[x]))}</button>`).join('')}
+        <button class="ikincil tfy-ekbt" data-syl="1">${B.length ? 'Başka salon seç' : 'Salonu seçip yoklama al'}</button></div>`; }).join('')}</div>`;
+  }
+  function syKartBagla(k) {
+    k.querySelectorAll('[data-syy]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const [d_, x] = b.dataset.syy.split('|'); syAc(d_, x); });
+    k.querySelectorAll('[data-syl]').forEach(b => b.onclick = ev => { ev.stopPropagation(); try { tumuKapat(); } catch (e) {} ac('sinavyok'); });
+  }
+  function syKartlar() {   // telefonda ana ekran (tümü menüsü), masaüstünde içeriğin üstünde
+    document.querySelectorAll('.sy-kartlar').forEach(e => e.remove());
+    const h = syKartHtml(), m = document.querySelector('.tumu-menu'); if (!h) return;
+    if (m && document.body.classList.contains('tm-acik') && !location.hash.startsWith('#bolumler-')) m.insertAdjacentHTML('afterbegin', h);
+    else if (!telefon() && $('#icerik') && D.bolum !== 'sinavyok') $('#icerik').insertAdjacentHTML('afterbegin', h);
+    document.querySelectorAll('.sy-kartlar').forEach(syKartBagla);
+  }
+  async function sinavYoklamaBolumu(sessiz) {
+    const I = $('#icerik'), bas = '<div class="ust"><h1>Sınav Yoklaması</h1></div>';
+    if (sessiz !== true) { I.innerHTML = bas + '<div class="kart soluk">Yükleniyor…</div>'; await syYukle().catch(() => {}); }
+    if (D.bolum !== 'sinavyok') return;
+    if (!SY.L.length) { I.innerHTML = bas + '<div class="kart soluk">Bugün yayınlanmış sınav planı yok.</div>'; return; }
+    I.innerHTML = bas + `<div class="soluk kucuk" style="margin:-4px 0 12px">Tahta donarsa ya da yoklama gelmezse salonun yoklamasını buradan alın. Yoklama Sınav merkezine yazılır.</div>
+      <div class="tfg-kartlar">${SY.L.map(p => { const st = sySaat(p), B = new Set(syBenim(p)), S = Object.keys(p.salonlar || {}).sort((a, b) => (B.has(b) - B.has(a)) || sinifSira(a, b));
+        return `<div class="tfg-kart ${syAktif(p) ? 'simdi' : ''}"><div class="tfg-ust">${esc(p.ders)}. DERS${st.aralik ? ' · ' + st.aralik : ''}${p.sinav ? ' · ' + esc(p.sinav).toLocaleUpperCase(tr) : ''}</div>
+          ${S.map(x => { const s = p.salonlar[x] || {}, y = s.yk || {}; return `<button class="tfg-sat" data-syy="${esc(p.ders)}|${esc(x)}"><span><b>${esc(x)} salonu${B.has(x) ? ' · gözcüsü sizsiniz' : ''}</b><small>${s.n || 0} öğrenci · gözcü ${esc(baslik(gozcuAdi(syPlan(p), x) || '—'))}</small></span><em>${esc(syDurum(s))}${y.zaman && y.yer === 'telefon' && y.giren ? '<br><small>' + esc(baslik(y.giren)) + '</small>' : ''}</em></button>`; }).join('')}</div>`; }).join('')}</div>`;
+    syKartBagla(I);
+  }
+  const syTaslakAl = k => { try { return JSON.parse(localStorage.getItem('syYk:' + k) || 'null'); } catch (e) { return null; } };
+  const syTaslakYaz = (k, v) => { try { if (v) localStorage.setItem('syYk:' + k, JSON.stringify(v)); else localStorage.removeItem('syYk:' + k); } catch (e) {} };
+  const syBekleAl = () => { try { return JSON.parse(localStorage.getItem('syYkBekle') || '[]') || []; } catch (e) { return []; } };
+  const syBekleYaz = B => { try { localStorage.setItem('syYkBekle', JSON.stringify(B)); } catch (e) {} };
+  async function syBekleyenGonder() {   // internet yokken gönderilen yoklamalar, bağlantı gelince (yalnız aynı gün)
+    const B = syBekleAl(); if (!B.length || !navigator.onLine) return;
+    const kalan = []; for (const b of B) { if (b.tarih !== bugunISO()) continue;
+      try { const { data, error } = await sb.rpc('umal_sinav_yoklama_yaz', { p_ders: b.ders, p_salon: b.salon, p_gelmedi: b.gelmedi }); if (error || !data) kalan.push(b); else { syTaslakYaz(b.tarih + '|' + b.ders + '|' + b.salon, null); if (data.ok) atlasOnay('Bekleyen yoklama gönderildi', b.salon + ' salonu'); } } catch (e) { kalan.push(b); } }
+    syBekleYaz(kalan); if (kalan.length < B.length) syYukle().catch(() => {});
+  }
+  window.addEventListener('online', () => syBekleyenGonder());
+  async function syAc(ders, salon) {
+    pencereAc('<div class="tfy syk"><div class="soluk">Yükleniyor…</div></div>');
+    const { data: r, error } = await israrla(() => sb.rpc('umal_sinav_yoklama_salon', { p_ders: ders, p_salon: salon }));
+    if (error || !r || !r.ok) { pencereAc(`<div class="tfy syk"><h2 style="margin:0 0 8px">${esc(salon)} salonu</h2><p>${esc(error ? hataYaz(error) : (r && r.hata) || 'Okunamadı')}</p></div>`); return; }
+    const L = (r.liste || []).map(siraKaydi).sort((a, b) => a.sira - b.sira), k = SY.bugun + '|' + ders + '|' + salon, tsk = syTaslakAl(k);
+    const set = new Set(tsk ? tsk.gelmedi : (r.gelmedi || []).map(String)), st = sinavSaati({ tarih: SY.bugun || bugunISO(), ders });
+    const gz = gozcuAdi({ tarih: SY.bugun || bugunISO(), ders, gozcu: { [salon]: r.gozcu || '' } }, salon);
+    const saat = r.zaman ? new Date(r.zaman * 1000).toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' }) : '';
+    pencereAc(`<div class="tfy syk"><div class="soluk kucuk" style="letter-spacing:.14em;font-weight:700">SINAV YOKLAMASI · ${esc(ders)}. DERS${st.aralik ? ' · ' + st.aralik : ''}</div>
+      <h2 style="margin:4px 0 2px">${esc(salon)} salonu</h2><div class="soluk kucuk">${esc(r.sinav || '')}${gz ? ' · gözcü ' + esc(baslik(gz)) : ''}</div>
+      ${r.zaman ? `<div class="gk2-not" style="margin-top:10px">Kayıtlı yoklama var${r.giren ? ' · ' + esc(baslik(r.giren)) : ''}${saat ? ' · ' + esc(saat) : ''}${r.yer === 'telefon' ? ' · telefondan' : r.kaynak === 'panel' ? ' · panelden' : ' · tahtadan'}. Değiştirip yeniden gönderebilirsiniz.</div>` : ''}
+      ${tsk ? '<div class="gk2-not" style="margin-top:10px">Gönderilmemiş işaretleriniz geri yüklendi.</div>' : ''}
+      <div class="tfy-say"><div><b>${L.length}</b><span>Liste</span></div><div class="g"><b id="sykG">0</b><span>Geldi</span></div><div class="y"><b id="sykY">0</b><span>Gelmedi</span></div></div>
+      <div class="soluk kucuk" style="margin:0 0 8px">Gelmeyen öğrencinin üstüne dokunun, kırmızı olur. Herkes geldiyse doğrudan gönderin.</div>
+      <div class="tfy-liste">${L.map(o => `<button type="button" class="tfy-o syk-o" data-no="${esc(o.no)}"><span class="syk-s">${o.sira || ''}</span><span class="ad">${esc(baslik(o.ad) || o.no)}<small>${esc(o.sinif)} · ${esc(o.no)}${o.ders ? ' · ' + esc(kisaDers(baslik(o.ders))) : ''}</small></span><span class="syk-d"></span></button>`).join('')}</div>
+      <button class="birincil tfy-gonder" id="sykGonder">Yoklamayı gönder</button></div>`);
+    const P = $('#pencereIcerik'), gb = $('#sykGonder');
+    const say = () => { P.querySelectorAll('.syk-o').forEach(b => { const y = set.has(b.dataset.no); b.classList.toggle('syk-yok', y); b.querySelector('.syk-d').textContent = y ? 'Gelmedi' : 'Geldi'; });
+      $('#sykY').textContent = set.size; $('#sykG').textContent = L.length - set.size; gb.textContent = set.size ? `Yoklamayı gönder · ${set.size} gelmedi` : 'Yoklamayı gönder · herkes geldi'; };
+    say();
+    P.querySelector('.tfy-liste').onclick = ev => { const b = ev.target.closest('.syk-o'); if (!b) return; const n = b.dataset.no; set.has(n) ? set.delete(n) : set.add(n); syTaslakYaz(k, { gelmedi: [...set] }); say(); };
+    gb.onclick = async () => {
+      if (!await onayla(`${salon} salonu: ${set.size ? set.size + ' öğrenci gelmedi' : 'herkes geldi'}. Yoklama Sınav merkezine gönderilsin mi?`)) return;
+      const gel = L.filter(o => set.has(o.no)).map(o => ({ no: o.no, ders_adi: kisaDers(baslik(o.ders || '')) || '' }));
+      gb.disabled = true; gb.textContent = 'Gönderiliyor…';
+      let sonuc = null; try { sonuc = await sb.rpc('umal_sinav_yoklama_yaz', { p_ders: ders, p_salon: salon, p_gelmedi: gel }); } catch (e) { sonuc = { error: e }; }
+      const { data, error } = sonuc || {};
+      if (error && agHatasi(error)) {   // internet yok: telefonda bekler, bağlantı gelince gider
+        syBekleYaz(syBekleAl().filter(b => !(b.tarih === SY.bugun && b.ders === ders && b.salon === salon)).concat([{ tarih: SY.bugun, ders, salon, gelmedi: gel }]));
+        $('#pencere').classList.add('gizli'); uyar('İnternet bağlantısı yok. Yoklama bu telefonda saklandı; bağlantı gelince kendiliğinden gönderilecek.'); return; }
+      if (error || !data || !data.ok) { gb.disabled = false; say(); uyar('Gönderilemedi: ' + (error ? hataYaz(error) : (data && data.hata) || '')); return; }
+      syTaslakYaz(k, null); $('#pencere').classList.add('gizli');
+      atlasOnay('Yoklama gönderildi', `${salon} salonu · ${set.size ? set.size + ' gelmedi' : 'herkes geldi'}`);
+      syYukle().catch(() => {});
+    };
+  }
   // K-716cr: Telafi sınavı görevleri — öğretmenin telefonunda kart; gözcü yoklama alır, sınav sorumlusu listesini/kopya sayısını görür
   const TFG = { L: [], bugun: '', zam: null };
   const tfgSaat = o => { const [a, b] = String(o.saat || '').split('–'); const t = h => h ? new Date(`${o.tarih}T${h.replace('.', ':')}:00`) : null; return [t(a), t(b)]; };
@@ -1318,6 +1416,7 @@
     if (rol !== 'ogretmen') komutOnar();
     if (rol === 'bas') { erisimRozet(); bdRozet(); msjRozet(); }
     tfgYukle().catch(() => {});   // K-716cr: telafi görevleri
+    syYukle().catch(() => {});   // K-1134: bugün sınav varsa salon yoklaması (menü ve ana ekran kartı)
     tatilYukle();   // K-841: okul tatil takvimi
     tzDurum().then(() => { if (ILK_HASH === 'telsiz' && D.bolum !== 'telsiz' && (TZ.L.length || TZ.kurucu)) ac('telsiz'); }).catch(() => {});   // K-808: açık Gezi Telsizi var mı (gezideysem menüde ve ana ekranda görünür)
   }
@@ -1523,6 +1622,7 @@
     { id: 'oprogram', ad: 'Ders Programım', roller: ['ogretmen', 'yonetici'], ciz: () => ogtProgram() },   // K-741: öğretmen günlük programı (telefon alt sekmesi)
     { id: 'obil', ad: 'Okul Bildirimleri', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => gbAc('obil') },   // K-723
     { id: 'dersyoklama', ad: 'Ders Yoklaması', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => dersYoklamaBolumu() },   // K-690
+    { id: 'sinavyok', ad: 'Sınav Yoklaması', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => sinavYoklamaBolumu(), kosul: () => SY.L.length > 0 },   // K-1134: sınav günü salon yoklaması telefondan
     { id: 'album', ad: 'Sınıf Albümü', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => sinifAlbumu() },   // 30 Kasım 2026: girdiği sınıfların öğrenci fotoğrafları
     { id: 'notlar', ad: 'Not Yükle', roller: ['bas', 'yonetici', 'ogretmen'], ciz: notlarBolumu },   // K-619: sınav notları (öğrenci yalnız kendi notunu görür)
     { id: 'duyuru', ad: 'Öğrenci Duyuruları', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: duyurularBolumu },   // K-569
@@ -1618,10 +1718,11 @@
   const menuIk = (id, ik) => `<i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">${MENU_IK[ik || id] || '<circle cx="12" cy="12" r="8"/>'}</svg></i>`;
   // K-692: telefonda menü — çok kullanılanlar başta, "☰ Tümü" konu gruplu tam ekran menü (masaüstü değişmez)
   // K-756: telefonda alt sekmeler (rol başına). Alttaki bölümler telefondaki menüde yinelenmez.
+  MENU_IK.sinavyok = MENU_IK.sinavyok || MENU_IK.dersyoklama;   // K-1134
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'konu']],
-    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
+    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
   const menuSay = () => { try { return JSON.parse(localStorage.getItem(menuSayAnahtar()) || '{}') || {}; } catch (e) { return {}; } };
@@ -1657,7 +1758,7 @@
     const ALT = { rehberlik: ['rehberlik', 'randevu', 'yonlendirme', 'sorutakip', 'calismaplan'].filter(altVar) };
     const ALT_AD = { rehberlik: 'Formlar & Anketler' }, ALT_IK = { rehberlik: 'rehform' };
     const sayi = id => id === 'randevu' ? (MK.nr || 0) : id === 'yonlendirme' ? (MK.ny || 0) : id === 'rehberlik' && ALT.rehberlik.length > 1 ? Math.max(0, msayi(id) - (MK.nr || 0) - (MK.ny || 0)) : msayi(id);
-    const gruplar = MENU_GRUP.map(([g, rk, L]) => [g, rk, L.filter(id => izin.has(id) && !(D.rol === 'yonetici' && g === 'Öğretmen' && id !== 'dersyoklama' && id !== 'album' && id !== 'gb' && id !== 'obil' && id !== 'arena')).flatMap(id => ALT[id] && ALT[id].length > 1 ? ALT[id] : [id])]).filter(x => x[2].length);   // K-716s: idarede Öğretmen grubu yok
+    const gruplar = MENU_GRUP.map(([g, rk, L]) => [g, rk, L.filter(id => izin.has(id) && !(D.rol === 'yonetici' && g === 'Öğretmen' && id !== 'dersyoklama' && id !== 'sinavyok' && id !== 'album' && id !== 'gb' && id !== 'obil' && id !== 'arena')).flatMap(id => ALT[id] && ALT[id].length > 1 ? ALT[id] : [id])]).filter(x => x[2].length);   // K-716s: idarede Öğretmen grubu yok
     const kalan = [...izin].filter(id => id !== 'ozelders' && id !== 'dosyalar' && id !== 'cikti' && id !== 'pdfhavuz' && !MENU_GRUP.some(g => g[2].includes(id))); if (kalan.length) gruplar.push(['Diğer', '#9fb3cf', kalan]);
     { const t = menuSon(), z = id => t[id] || 0, gz = L => Math.max(0, ...L.map(z));   // K-716da: son kullanılan önce (sıralama kararlı: hiç açılmayanlar eski sırasında)
       gruplar.forEach(g => { g[2] = g[2].map((id, i) => [id, i]).sort((a, b) => z(b[0]) - z(a[0]) || a[1] - b[1]).map(x => x[0]); });
@@ -1698,6 +1799,7 @@
     if (!G && D.gercekRol === 'bas') d.insertAdjacentHTML('afterbegin', `<div class="mod-sat">${modSecHtml()}</div>`);   // K-776
     if (!G && TZ.L.length) { d.insertAdjacentHTML('afterbegin', tzKartHtml()); const k = d.querySelector('.tz-kart'); if (k) k.onclick = ev => { ev.stopPropagation(); tumuKapat(); D._gridden = true; ac('telsiz'); }; }   // K-808
     if (!G && TFG.L.length) { d.insertAdjacentHTML('afterbegin', tfgKartHtml()); d.querySelectorAll('.tfg-kartlar [data-tfgy]').forEach(b => b.onclick = ev => { ev.stopPropagation(); tfgAc(b.dataset.tfgy); }); }   // K-716cr
+    if (!G && SY.L.some(syAktif)) { d.insertAdjacentHTML('afterbegin', syKartHtml()); d.querySelectorAll('.sy-kartlar').forEach(syKartBagla); }   // K-1134
     if (!G) { try { telAraKur(d); } catch (e) {} } else D._araQ = '';   // K-990
     D._tmGrup = G ? G[0] : ''; icGeriGuncelle();
     d.onclick = ev => { if (ev.target.closest('[data-icg]')) { history.replaceState(null, '', '#bolumler'); return tumuAc(false); } const g = ev.target.closest('[data-tg]'); if (g) return tumuAc(true, g.dataset.tg); const b = ev.target.closest('[data-tb]'); if (b) { D._gridGrup = D._tmGrup || ''; tumuKapat(); D._gridden = true; ac(b.dataset.tb); } };
@@ -1735,7 +1837,7 @@
     album: 'sınıf albümü fotoğraf öğrenci fotoğrafları yüz tanı sınıf listesi', kelebek: 'oturma planı salon dağıtım sıra yerleşim', nobet: 'nöbetçi öğretmen nöbet çizelgesi', anket: 'anket form soru rehberlik', konu: 'sınav konuları kazanım konu dağılımı',
     dosyalar: 'ders dosyaları atlas sınıf pdf havuzu belge dosya paylaş', dersprog: 'ders programı hazırla çizelge saat', gorev: 'boş ders görevlendirme izinli öğretmen ders doldurma', dpistek: 'ders programı isteği boş gün tercih',
     gb: 'tebrik uyarı yazılı uyarı öğrenci veli mesaj takdir', veli: 'veli kodları veli kartı giriş kodu erişim', otahta: 'tahta kilitle aç kapat dersim', oprogram: 'ders programım günlük ders saat',
-    obil: 'bildirim duyuru okul bildirimi gönder', dersyoklama: 'yoklama devamsızlık gelmeyen ders', notlar: 'not yükle e-okul puan kâğıdı soru puan fotoğraf not', duyuru: 'duyuru öğrenci haber',
+    obil: 'bildirim duyuru okul bildirimi gönder', dersyoklama: 'yoklama devamsızlık gelmeyen ders', sinavyok: 'sınav yoklaması salon gözcü kelebek gelmeyen', notlar: 'not yükle e-okul puan kâğıdı soru puan fotoğraf not', duyuru: 'duyuru öğrenci haber',
     rehberlik: 'rehberlik form anket bep öğrenci', disiplin: 'disiplin kurul çağrı pusulası karar tutanak ifade telafi sorumluluk veli toplantısı idari işlemler sınıf oluşturma komisyon', mektup: 'mektup öğrenci',
     randevu: 'randevu görüşme rehberlik', sorutakip: 'soru takibi net deneme', mesajlar: 'mesaj sohbet yazış', mesajsikayet: 'şikayet mesaj', bildirim: 'öğrenci bildirimleri', gezikayit: 'gezi kayıt izin belgesi gezi raporu gezi dosyası anket veli izni',
     gezi: 'otobüs koltuk bilet gezi', telsiz: 'gezi telsizi konuşma otobüs', ozelders: 'özel ders', calismaplan: 'çalışma planı program öğrenci', yonlendirme: 'yönlendirme rehberlik öğretmen', sinifform: 'sınıf formları sınıf rehber öğretmen form',
@@ -2671,7 +2773,7 @@
       $('#ustNeon').innerHTML = '';
       $('#sinavUst').innerHTML = `<button class="ikincil geri-hap" id="salonGeri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Bütün salonlar</button><span class="neon-tabela">${esc(x)}</span><span class="sari-yazi ders-uzun">${esc(dersler.slice(0, 3).join(' / '))}</span><span class="turuncu-neonlar">${hap}</span><button class="ikincil" id="tamEkran" title="Planı tam ekranda göster (Esc ile çıkılır)">${DG.genislet}Tam ekran</button>`;
       $('#sinavIc').innerHTML = `<div class="seviye-satir">${seviyeAciklama()}<span class="soluk kucuk">Gözcü: <b style="color:#fff">${esc(baslik(gozcuAdi(secili, x) || '—'))}</b>${kagitDurumu(v) ? ` · <span class="turuncu">${esc(kagitDurumu(v))}</span>` : ''}</span><span class="sari-yazi ders-gozcu">${esc(dersler.slice(0, 3).join(' / '))}</span>${st.basladi ? `<button class="${elle ? 'ikincil' : 'birincil'} elle-dugme" id="elleYok" title="Tahtası bozuk ya da yoklama gelmeyen salon: gelmeyenleri işaretleyip sisteme kaydedin">${elle ? 'Vazgeç' : '✎ Yoklama gir'}</button>` : ''}</div>
-        ${elle ? `<div class="elle-serit"><b>Panelden yoklama · ${esc(x)}</b><span>Gelmeyen öğrencilerin üstüne dokunun (kırmızı olur). Herkes geldiyse doğrudan onaylayın.</span><span class="elle-say">Gelmeyen: <b>${gel.size}</b></span><button class="birincil" id="elleGonder">Yoklamayı onayla ve kaydet</button></div>` : (v.kaynak === 'panel' ? `<div class="soluk kucuk" style="margin:4px 0">Bu salonun yoklaması panelden girildi${v.giren ? ' · ' + esc(v.giren) : ''}${v.zaman ? ' · ' + esc(new Date(v.zaman * 1000).toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' })) : ''}.</div>` : '')}
+        ${elle ? `<div class="elle-serit"><b>Panelden yoklama · ${esc(x)}</b><span>Gelmeyen öğrencilerin üstüne dokunun (kırmızı olur). Herkes geldiyse doğrudan onaylayın.</span><span class="elle-say">Gelmeyen: <b>${gel.size}</b></span><button class="birincil" id="elleGonder">Yoklamayı onayla ve kaydet</button></div>` : (v.kaynak === 'panel' ? `<div class="soluk kucuk" style="margin:4px 0">Bu salonun yoklaması ${v.yer === 'telefon' ? 'öğretmen telefonundan' : 'panelden'} girildi${v.giren_ad || v.giren ? ' · ' + esc(v.giren_ad || v.giren) : ''}${v.zaman ? ' · ' + esc(new Date(v.zaman * 1000).toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' })) : ''}.</div>` : '')}
         ${oturmaPlani(x, L, gel)}
         ${msj.length ? `<div class="salon-mesaj">✉ ${msj.slice(-3).map(m => `${m.zaman ? esc(new Date(m.zaman * 1000).toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' })) + ' ' : ''}${esc(m.metin)}`).join(' · ')}</div>` : ''}`;
       $('#icerik').classList.add('salon-acik');
