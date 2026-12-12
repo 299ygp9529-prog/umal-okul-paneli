@@ -14,6 +14,7 @@
     removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} }
   };
   const sb = window.supabase.createClient(URL_, ANAHTAR, { auth: { persistSession: true, autoRefreshToken: true, storage: oturumDeposu, storageKey: 'sb-ceqdghykweubeaokwadt-auth-token' } });
+  try { window.atlasHata && window.atlasHata.bagla(sb, 'panel'); } catch (e) {}   // P4: hata kaydı
   const FOTO_GIZLI = new Set(['101']);
   const $ = s => document.querySelector(s);
   const tr = 'tr-TR';

@@ -21,6 +21,7 @@
   window.UmalSor = { onayla, girdiAl, uyar };
   const sb = window.supabase.createClient('https://ceqdghykweubeaokwadt.supabase.co', 'sb_publishable_YCctPAToPYgrvfeieRumPw_4SNsfaEZ',
     { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  try { window.atlasHata && window.atlasHata.bagla(sb, 'ogrenci'); } catch (e) {}   // P4: hata kaydı
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tr = 'tr-TR';
