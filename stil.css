@@ -3474,3 +3474,7 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .kb-kisi #kbKisiDers { flex: 0 1 170px; min-width: 0; }
 .kb-kisiler { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
 .kb-degisti { margin-top: 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid #e08a1e; background: color-mix(in srgb, #e08a1e 12%, transparent); font-size: 13px; }
+/* K-1130: Toplu kelebek yerleştirme listesi */
+.kb-toplu { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.kb-toplu-s { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.kb-toplu-s .bag { text-align: left; font-size: 13.5px; } .kb-toplu-s b { margin-left: auto; font-size: 12.5px; }
