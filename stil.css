@@ -3463,3 +3463,14 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 @media (prefers-reduced-motion: reduce) { .td-yerlesmedi, .td-yanson { animation: none; } }
 .sn-tablo em.sn-zs { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: #c9b2ff; cursor: pointer; margin-top: 3px; } .sn-tablo em.sn-zs:hover { text-decoration: underline; }
 .sn-tablo em.sn-zs.oto { color: #7ee2a8; cursor: default; } .sn-tablo em.sn-zs.oto:hover { text-decoration: none; }
+/* K-1129: Kelebek — salon kapasitesi, tek kişi ekle/çıkar, liste değişti uyarısı */
+.kb-kap { font-size: 10px; opacity: .75; font-weight: 800; }
+.kb-kapbas { margin-top: 8px; }
+.kb-kaplar { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-top: 8px; }
+.kb-kaplar label { display: flex; align-items: center; gap: 6px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 8px; padding: 4px 6px; font-size: 13px; font-weight: 700; }
+.kb-kaplar input { width: 48px; padding: 3px 4px; }
+.kb-kisi { display: flex; flex-wrap: wrap; gap: 6px; }
+.kb-kisi #kbKisi { flex: 1 1 240px; min-width: 0; }
+.kb-kisi #kbKisiDers { flex: 0 1 170px; min-width: 0; }
+.kb-kisiler { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.kb-degisti { margin-top: 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid #e08a1e; background: color-mix(in srgb, #e08a1e 12%, transparent); font-size: 13px; }
