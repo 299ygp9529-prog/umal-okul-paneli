@@ -8625,8 +8625,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const otoSinavda = () => sec ? tumSalon.filter(s => (sec.subeler || {})[s] && tkYer(tk, sec.tarih, sec.ders, seviye(s)) !== 'kelebek') : [];
     // K-1132: salon yalnız o saatte kelebek sınavına giren sınıfın kendi odası; sınavı olmayan sınıf derse devam eder (elle açılabilir)
     const otoKapali = () => sec ? tumSalon.filter(s => !((sec.subeler || {})[s] && tkYer(tk, sec.tarih, sec.ders, seviye(s)) === 'kelebek')) : [];
+    // K-1154: Ahmet (13 Ara): bu öğrencinin sınavını öğretmenleri ayrıca yapıyor; o söyleyene kadar hiçbir salona eklenmez
+    const KB_HARIC = ['944'];
     const yukleTaslak = () => { plan = sec ? ayar(anahtar(sec)) : null; kapali = new Set(plan && plan.kapali && plan.kural === 2 ? plan.kapali : otoKapali());
-      cikar = new Set(plan && plan.cikar ? plan.cikar : (ogrBul('944') ? ['944'] : [])); ekleL = Object.assign({}, (plan && plan.ekle) || {}); };
+      cikar = new Set([...(plan && plan.cikar ? plan.cikar : []), ...KB_HARIC]); ekleL = Object.assign({}, (plan && plan.ekle) || {}); KB_HARIC.forEach(n => { delete ekleL[n]; }); };
     const ogrBul = no => D.ogrenciler.find(x => String(x.no) === String(no));
     const katilanlar = () => { const L = [], var_ = new Set();
       for (const [s, ders] of Object.entries(sec.subeler || {})) if (tkYer(tk, sec.tarih, sec.ders, seviye(s)) === 'kelebek') for (const o of D.ogrenciler.filter(x => x.sinif === s))
@@ -8783,6 +8785,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           let s = null; if (plan) { s = plandan(no); plan.cikar = [...cikar]; plan.ekle = { ...ekleL }; say(); }
           ciz(); kisiYaz(`${ad} çıkarıldı${s ? ` · ${s} salonundaki sırası boşaldı` : ''}.`, 'yeşil'); return;
         }
+        if (KB_HARIC.includes(no)) { kisiYaz(`${ad} Kelebek'e alınmıyor; sınavını öğretmenleri ayrıca yapıyor.`, 'turuncu'); return; }   // K-1154
         const mev = katilanlar().find(x => x.no === no);
         if (mev) { const yd = ($('#kbKisiDers').value || '').trim();   // K-1129: şubesinden farklı seçmeli alan öğrencinin dersi
           if (!yd || dersAnahtar(yd) === dersAnahtar(mev.ders)) { kisiYaz(`${ad} zaten bu sınavda (${mev.ders}). Dersini değiştirmek için ders yazıp Ekle'ye basın.`, 'turuncu'); return; }
