@@ -33,7 +33,7 @@
   document.addEventListener('umal-ek-yuklendi', () => { try { if (!$('#s-sinav').classList.contains('gizli')) { sinavCiz(); haritaCiz(true); } if (!$('#s-gezi').classList.contains('gizli')) gzCiz(); } catch (e) {} });   // 28 Kasım 2026 (hız): sonradan yüklenen senaryo / bilet ekranı açıksa yeniden çizilir
   const S = { no: '', kod: '', ad: '', sinif: '', formlar: [], form: null, c: [], hatirla: true };   // K-797: öğrenci kolayca çıkmasın (girişte varsayılan açık)
   // K-716cy: Geri daima bir önceki ekrana — ekran yığını
-  const EKRANLAR = ['s-gbl', 'giris', 'liste', 'form', 'bitti', 's-sinav', 's-program', 's-anket', 's-reh', 's-duy', 's-plan', 's-soru', 's-notlar', 's-gezi', 's-dd', 's-bsk', 's-gbil', 's-ilan', 's-bld', 's-msj', 's-bild', 's-ayar', 's-telsiz', 's-oyun', 's-arena', 's-atlasdas', 's-gist', 's-pp'], YIGIN = []; let geriDonus = false;
+  const EKRANLAR = ['s-gbl', 'giris', 'liste', 'form', 'bitti', 's-sinav', 's-program', 's-anket', 's-reh', 's-duy', 's-plan', 's-soru', 's-notlar', 's-gezi', 's-dd', 's-bsk', 's-gbil', 's-ilan', 's-bld', 's-msj', 's-bild', 's-ayar', 's-telsiz', 's-oyun', 's-arena', 's-atlasdas', 's-gist', 's-pp', 's-yorum'], YIGIN = []; let geriDonus = false;
   const aktifEkran = () => EKRANLAR.find(x => { const e = $('#' + x); return e && !e.classList.contains('gizli'); });
   const goster = id => { const o = aktifEkran();
     if (id === 'liste' || id === 'giris') YIGIN.length = 0;
@@ -490,7 +490,7 @@
       if (sessiz !== true && !ANA.anim) { ANA.anim = true; const k_ = $('#kutular'); k_.classList.remove('giris-an'); void k_.offsetWidth; k_.classList.add('giris-an'); setTimeout(() => k_.classList.remove('giris-an'), 1200); }   // açılış süzülmesi yalnız uygulama ilk açılınca
       } }
     zilCiz(); seriCiz(); bsCiz(); anaDuzen();   // K-1026: Bugün şeridi + uzun ekranda yerleşim
-    rvAnaCiz(); dyAnaCiz(); tuAnaCiz();
+    rvAnaCiz(); dyAnaCiz(); tuAnaCiz(); yrAnaCiz();   // 13 Aralık 2026: Atlas'a yorum yaz kartı
     if (sessiz === true) return;
     goster('liste'); window.scrollTo(0, 0);
   }
@@ -1112,6 +1112,54 @@
     bilgi.textContent = '✓ Mektubun rehberlik servisine ulaştı. Okununca burada "Okundu" yazar.';
   };
   mkCiz();
+
+  // ---- 13 Aralık 2026: Atlas'a yorum yaz. Öğrenci okul hakkında yorum yazar (en çok 240 karakter); adının nasıl görüneceğini ve kitaplarda
+  // yer alıp alamayacağını seçer. Yorum, Okul Paneli > Öğrenci Yorumları'nda onaylanınca teneffüste sınıf tahtalarında görünür.
+  // Ana sayfa kartı yorumların toplandığı hafta boyunca (18 Aralık Cuma gününün sonuna kadar) en üstte durur.
+  const YR = { bicim: 'bas_harf', kitap: false, L: null, bitis: new Date('2026-12-19T00:00:00+03:00') };
+  const yrAcik = () => !!S.kod && S.sinif !== 'ÖZEL' && simdi() < YR.bitis;
+  const yrBaslik = t => String(t || '').trim().split(/\s+/).filter(Boolean).map(w => w.charAt(0).toLocaleUpperCase('tr') + w.slice(1).toLocaleLowerCase('tr')).join(' ');
+  const yrAdlar = () => { const p = String(S.ad || '').trim().split(/\s+/).filter(Boolean), tam = yrBaslik(S.ad);
+    const bas = p.length > 1 ? yrBaslik(p.slice(0, -1).join(' ')) + ' ' + p[p.length - 1].charAt(0).toLocaleUpperCase('tr') + '.' : tam;
+    return [['bas_harf', bas || 'Adın', 'Ad ve soyadın baş harfi'], ['tam', tam || 'Adın', 'Tam ad'], ['isimsiz', 'İsimsiz', 'Yalnız sınıfın görünür']]; };
+  function yrAnaCiz() { try { yrAnaCiz_(); } catch (e) {} }   // anaCiz bu bölüm yüklenmeden çağrılırsa ana sayfa bozulmasın
+  function yrAnaCiz_() {
+    const k = $('#yorumAnaKart'); if (!k) return;
+    const h = yrAcik() ? `<div class="kart yr-ana"><span class="yr-yeni">YENİ</span><h2>Atlas'a yorum yaz</h2><div class="yr-ana-y">Yazdığın yorum öğretmen onayından sonra okuldaki tahtalarda görünür. Yorumlar bu hafta, 18 Aralık Cuma gününe kadar toplanıyor.</div><button class="birincil" type="button" data-yr>Yorum yaz</button></div>` : '';
+    if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; }
+  }
+  $('#yorumAnaKart').onclick = ev => { if (ev.target.closest('[data-yr]')) yrAc(); };
+  const yrCiz = () => {
+    $('#yrAd').innerHTML = yrAdlar().map(([b, ad, alt]) => `<button type="button" class="yr-sec${YR.bicim === b ? ' secili' : ''}" data-b="${b}"><i></i><b>${esc(ad)}</b><span>${esc(alt)}</span></button>`).join('');
+    $('#yrKitap').classList.toggle('secili', YR.kitap);
+    $('#yrSay').textContent = $('#yrMetin').value.length + ' / 240';
+  };
+  const yrGecmisCiz = L => {
+    YR.L = L || []; $('#yrGecmisKart').classList.toggle('gizli', !YR.L.length);
+    const D = { yayinda: ['Yayında', 'ok'], bekliyor: ['Onay bekliyor', 'bk'], gizli: ['Yayınlanmadı', 'gz'] };
+    $('#yrGecmis').innerHTML = YR.L.map(y => { const d = D[y.durum] || D.bekliyor;
+      return `<div class="yr-g"><div class="yr-g-ust"><span>${esc(new Date(y.zaman).toLocaleDateString(tr, { day: 'numeric', month: 'long' }))} · ${esc(y.gorunen || '')}</span><b class="${d[1]}">${d[0]}</b></div><p>${esc(y.metin)}</p></div>`; }).join('');
+  };
+  async function yrYukle() {
+    let data = null; try { ({ data } = await sb.rpc('umal_ogrenci_yorumlarim', { p_no: S.no, p_kod: S.kod })); } catch (e) {}
+    if (data && data.ok) yrGecmisCiz(data.yorumlar);
+  }
+  function yrAc() { $('#yrBilgi').textContent = ''; $('#yrBilgi').classList.remove('hata'); yrCiz(); goster('s-yorum'); window.scrollTo(0, 0); yrYukle(); }
+  $('#yrMetin').addEventListener('input', () => { $('#yrSay').textContent = $('#yrMetin').value.length + ' / 240'; });
+  $('#yrAd').onclick = ev => { const b = ev.target.closest('[data-b]'); if (!b) return; YR.bicim = b.dataset.b; yrCiz(); };
+  $('#yrKitap').onclick = () => { YR.kitap = !YR.kitap; yrCiz(); };
+  $('#yrGonder').onclick = async () => {
+    const metin = $('#yrMetin').value.trim(), bilgi = $('#yrBilgi'); bilgi.classList.remove('hata');
+    if (metin.length < 2) { bilgi.textContent = 'Yorumunu yaz.'; bilgi.classList.add('hata'); return; }
+    $('#yrGonder').disabled = true; bilgi.textContent = 'Gönderiliyor…';
+    let data = null, error = null; try { ({ data, error } = await sb.rpc('umal_ogrenci_yorum_gonder', { p_no: S.no, p_kod: S.kod, p_metin: metin, p_ad_bicim: YR.bicim, p_kitap: YR.kitap })); } catch (e) { error = e; }
+    $('#yrGonder').disabled = false;
+    if (error || !data) { bilgi.textContent = 'Gönderilemedi, internet bağlantını kontrol edip yeniden dene. Yorumun bu sayfada duruyor.'; bilgi.classList.add('hata'); return; }
+    if (!data.ok) { bilgi.textContent = data.hata || 'Gönderilemedi.'; bilgi.classList.add('hata'); return; }
+    $('#yrMetin').value = ''; YR.kitap = false; yrCiz(); yrGecmisCiz(data.yorumlar);
+    bilgi.textContent = '✓ Yorumun gönderildi. Öğretmen onaylayınca burada "Yayında" yazar.';
+  };
+  yrAnaCiz();
 
   // ---- K-550: açılış karşılaması (saate + Ümraniye havasına göre), sonra kendiliğinden kapanır
   const ozel = () => S.sinif === 'ÖZEL';   // K-591: okul dışı özel ders öğrencisi

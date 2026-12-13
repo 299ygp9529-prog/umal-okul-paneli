@@ -882,3 +882,22 @@ html.hafif #yenileUst, html.hafif .ust2-yen { box-shadow: inset 0 0 0 1px rgba(2
 .ob-kr-lj { display: flex; gap: 14px; justify-content: center; margin-top: 8px; font-size: 10.5px; font-weight: 700; color: #0b4b5c; } .ob-kr-lj i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; background: rgba(255,255,255,.75); }
 /* K-1153: biletten öğrenci adı/no/sınıf kalktı; sınav dersi bilet başlığının hemen altında */
 .ob-kisi .ob-sinav:first-child { margin-top: 0; }
+/* 13 Aralık 2026: Atlas'a yorum yaz (ana sayfa kartı ve yorum formu) */
+.yr-ana { background: linear-gradient(150deg, #16325a, var(--kart) 70%); border-color: #2f7f9a; }
+.yr-ana h2 { margin: 6px 0 6px; font-size: 20px; }
+.yr-yeni { display: inline-block; background: #ffc526; color: #1a1200; font-weight: 800; font-size: 11px; letter-spacing: .04em; border-radius: 11px; padding: 3px 8px; }
+.yr-ana-y { color: #cfe0f5; font-size: 14px; }
+.yr-ana .birincil { margin-top: 14px; }
+.yr-alan { position: relative; } .yr-alan textarea { resize: vertical; padding-bottom: 28px; box-sizing: border-box; }
+.yr-say { position: absolute; right: 12px; bottom: 9px; font-size: 12px; color: var(--cs); pointer-events: none; }
+.yr-secim { display: flex; flex-direction: column; gap: 8px; }
+.yr-sec { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--koyu); border: 1.5px solid var(--cizgi); border-radius: 12px; padding: 13px 14px; color: #fff; cursor: pointer; }
+.yr-sec i { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--soluk); }
+.yr-sec b { font-size: 15px; } .yr-sec span { margin-left: auto; font-size: 12.5px; color: var(--soluk); text-align: right; }
+.yr-sec.secili { border-color: var(--neon); background: #13303f; } .yr-sec.secili i { border-color: var(--neon); box-shadow: inset 0 0 0 4px var(--koyu); background: var(--neon); }
+#yrKitap { align-items: flex-start; margin-top: 14px; } #yrKitap small { display: block; color: var(--soluk); font-size: 12.5px; margin-top: 2px; }
+.yr-g { border-top: 1px solid var(--cizgi); padding: 10px 0; } .yr-g:first-child { border-top: 0; padding-top: 0; }
+.yr-g-ust { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--soluk); }
+.yr-g-ust b { font-size: 11.5px; border: 1px solid currentColor; border-radius: 7px; padding: 1px 7px; white-space: nowrap; }
+.yr-g-ust .ok { color: var(--yesil); } .yr-g-ust .bk { color: #ffb867; } .yr-g-ust .gz { color: var(--cs); }
+.yr-g p { margin: 6px 0 0; font-size: 15px; overflow-wrap: anywhere; }

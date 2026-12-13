@@ -3497,3 +3497,28 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .kb-gun-t { font-weight: 700; line-height: 1.2; } .kb-gun-t small { display: block; font-weight: 400; font-size: 12px; color: var(--soluk, #8b9bb4); }
 @media (max-width: 560px) { .kb-gun { grid-template-columns: repeat(3, 1fr); } .kb-gun-t { grid-column: 1 / -1; margin-top: 4px; } .kb-gun-t small { display: inline; margin-left: 6px; } .kb-gun > button { font-size: 13px; padding: 8px 6px; } }   /* K-1142 */
 .kb-dg-b { grid-column: 1 / -1; font-size: 12px; color: var(--soluk, #8b9bb4); margin-top: 2px; }
+/* 13 Aralık 2026: Öğrenci Yorumları (onay listesi, tahtada gösterim, kitaba aktar, tahta önizlemesi) */
+.yr-say { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+.yr-say div { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 13px; padding: 12px 14px; } .yr-say b { display: block; font-size: 24px; } .yr-say span { color: var(--soluk); font-size: 12px; }
+.yr-izgara { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.yr-izgara section .dugmeler { margin-top: 0; }
+.yr-k { margin-bottom: 10px; } .yr-k.bek { border-color: rgba(255,184,103,.55); }
+.yr-k-ust { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; } .yr-k-ust b { font-size: 15px; } .yr-k-ust small { display: block; color: var(--soluk); font-size: 12px; margin-top: 2px; }
+.yr-dr { font-size: 11.5px; font-weight: 700; border: 1px solid currentColor; border-radius: 7px; padding: 2px 8px; white-space: nowrap; } .yr-dr.yayinda { color: var(--yesil); } .yr-dr.bekliyor { color: #ffb867; } .yr-dr.gizli { color: var(--cok-soluk); }
+.yr-k-m { margin: 10px 0; font-size: 15.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.yr-k-alt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.yr-e { font-size: 12px; color: var(--soluk); background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 8px; padding: 3px 8px; } .yr-e.kt { color: var(--neonacik); border-color: rgba(34,232,255,.45); }
+.yr-kal { font-size: 13px; color: var(--soluk); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.yr-dg { margin-left: auto; display: flex; gap: 8px; } .yr-dg button { padding: 6px 14px; }
+.yr-yan { margin-bottom: 12px; } .yr-yan h3 { margin: 0 0 8px; font-size: 16px; }
+.yr-ac { display: flex; gap: 8px; align-items: center; font-weight: 600; cursor: pointer; padding: 4px 0 8px; }
+.yr-sat { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--cizgi); font-size: 13.5px; } .yr-sat > span:first-child { color: var(--soluk); }
+@media (max-width: 900px) { .yr-izgara { grid-template-columns: 1fr; } .yr-say { grid-template-columns: repeat(2, 1fr); } .yr-dg { margin-left: 0; } }
+.yr-tahta { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; color: #fff; cursor: pointer; background: radial-gradient(ellipse at 70% 20%, #16406e 0%, #06101f 70%); padding: 3vh 4vw; }
+.yr-t-ust { display: flex; justify-content: space-between; align-items: center; } .yr-t-okul { display: flex; gap: 14px; align-items: center; } .yr-t-okul img { width: 58px; height: 58px; object-fit: contain; }
+.yr-t-okul b { display: block; font-family: 'UMAL Marcellus', Georgia, serif; font-weight: 400; font-size: 22px; } .yr-t-okul span { color: var(--neon); font-weight: 700; font-size: 15px; letter-spacing: .04em; }
+.yr-t-saat { text-align: right; } .yr-t-saat b { display: block; font-size: 30px; } .yr-t-saat span { color: var(--soluk); font-size: 14px; }
+.yr-t-orta { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 6vw; }
+.yr-t-tirnak { font-family: 'UMAL Cormorant', Georgia, serif; font-size: 13vh; line-height: .6; color: var(--neon); height: 7vh; }
+.yr-t-orta p { margin: 2vh 0; font-size: clamp(22px, 3.4vw, 54px); font-weight: 600; line-height: 1.35; max-width: 1300px; overflow-wrap: anywhere; } .yr-t-ad { color: var(--neonacik); font-size: clamp(16px, 1.8vw, 28px); font-weight: 700; }
+.yr-t-alt { display: flex; align-items: center; gap: 16px; color: var(--soluk); } .yr-t-nok { display: flex; gap: 6px; } .yr-t-nok i { width: 8px; height: 8px; border-radius: 50%; background: #2a4468; } .yr-t-nok i.on { background: var(--neon); } .yr-t-alt button { margin-left: auto; }

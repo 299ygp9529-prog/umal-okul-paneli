@@ -1415,6 +1415,7 @@
     if (rol === 'rehberlik' || rol === 'bas') mektupZarfi();   // K-551: baş yönetici yalnız randevu hareketlerini görür (mektup içerikleri RLS ile yalnız rehberlikte)
     if (rol !== 'ogretmen') komutOnar();
     if (rol === 'bas') { erisimRozet(); bdRozet(); msjRozet(); }
+    if (['bas', 'yonetici', 'rehberlik'].includes(rol)) yrRozet();   // 13 Aralık 2026: onay bekleyen öğrenci yorumu sayısı
     tfgYukle().catch(() => {});   // K-716cr: telafi görevleri
     syYukle().catch(() => {});   // K-1134: bugün sınav varsa salon yoklaması (menü ve ana ekran kartı)
     tatilYukle();   // K-841: okul tatil takvimi
@@ -1627,6 +1628,7 @@
     { id: 'album', ad: 'Sınıf Albümü', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => sinifAlbumu() },   // 30 Kasım 2026: girdiği sınıfların öğrenci fotoğrafları
     { id: 'notlar', ad: 'Not Yükle', roller: ['bas', 'yonetici', 'ogretmen'], ciz: notlarBolumu },   // K-619: sınav notları (öğrenci yalnız kendi notunu görür)
     { id: 'duyuru', ad: 'Öğrenci Duyuruları', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: duyurularBolumu },   // K-569
+    { id: 'yorum', ad: 'Öğrenci Yorumları', roller: ['bas', 'yonetici', 'rehberlik'], ciz: yorumlarBolumu },   // 13 Aralık 2026: öğrencilerin Atlas'a yazdığı yorumlar (onay, tahta, kitap)
     { id: 'rehberlik', ad: 'Rehberlik', roller: ['bas', 'rehberlik'], ciz: rehberlik },
     { id: 'disiplin', ad: 'İdari İşlemler', roller: ['bas', 'yonetici'], ciz: disiplinBolumu },   // K-538/K-539: disiplin kurulu (katmanlı ana sayfa) (rehberlik/öğretmen göremez)
     { id: 'mektup', ad: 'Mektuplar', roller: ['rehberlik'], ciz: mektuplarBolumu },
@@ -1676,6 +1678,7 @@
     anket: '<path d="M4 20h16"/><path d="M7 16.500v-5M12 16.500V7M17 16.500v-8"/>',
     konu: '<path d="M12 6.500c-1.800-1.300-4.300-1.800-7.500-1.500v13c3.200-.3 5.700.2 7.500 1.500 1.800-1.300 4.300-1.800 7.500-1.500V5c-3.200-.3-5.700.2-7.500 1.500Z"/><path d="M12 6.500v13"/>',
     duyuru: '<path d="M4 10v4h3.500l6 4.500v-13l-6 4.500H4Z"/><path d="M17 9.500a4 4 0 0 1 0 5"/>',
+    yorum: '<path d="M5.500 4.500h13a2.500 2.500 0 0 1 2.500 2.500v7.500a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 3.500V17H5.500A2.500 2.500 0 0 1 3 14.500V7a2.500 2.500 0 0 1 2.500-2.500Z" fill="currentColor" fill-opacity=".18"/><path d="M5.500 4.500h13a2.500 2.500 0 0 1 2.500 2.500v7.500a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 3.500V17H5.500A2.500 2.500 0 0 1 3 14.500V7a2.500 2.500 0 0 1 2.500-2.500Z"/><path d="M8.500 9.300c0-.8.600-1.300 1.300-1.300M8.500 9.300v2.200h2V9.300h-2ZM13 9.300c0-.8.600-1.300 1.300-1.300M13 9.300v2.200h2V9.300h-2Z"/>',   // 13 Aralık 2026: Öğrenci Yorumları
     rehberlik: '<path d="M20 12a8 8 0 0 1-11.800 7L4 20l1.100-4A8 8 0 1 1 20 12Z"/><path d="M12 15.200s-3-1.900-3-3.900a1.700 1.700 0 0 1 3-1 1.700 1.700 0 0 1 3 1c0 2-3 3.900-3 3.900Z"/>',
     disiplin: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18M10.5 12.5v2h3v-2"/>',   // K-629: İdari İşlemler (çanta)
     mektup: '<rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4 7l8 6.200L20 7"/>',
@@ -1723,7 +1726,7 @@
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'konu']],
-    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
+    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
   const menuSay = () => { try { return JSON.parse(localStorage.getItem(menuSayAnahtar()) || '{}') || {}; } catch (e) { return {}; } };
@@ -1769,9 +1772,9 @@
       : `<button class="tm-oge ${id === sec ? 'secili' : ''} ${id === 'acil' ? 'acil' : ''}" style="--g:${rk}" data-tb="${id}">${menuIk(id)}<span>${ad(id)}</span></button>`;
     const G = grup && gruplar.find(x => grupKod(x[0]) === grup);
     let d = document.querySelector('.tumu-menu'); if (!d) { d = document.createElement('div'); d.className = 'tumu-menu'; document.body.appendChild(d); }
-    const KISA = { obil: 'bildirim', gb: 'tebrik · uyarı', veli: 'veli kodları', dersyoklama: 'yoklama', gorev: 'görevlendirme', dersprog: 'ders programı', dpistek: 'program isteği', cikti: 'Çıktı al', sinav: 'Sınav merkezi', takvim: 'takvim', kelebek: 'kelebek', konu: 'konular', giriskod: 'Giriş kodları', duyuru: 'duyuru', anket: 'anket', gezikayit: 'gezi kaydı', gezi: 'gezi', harita: 'Kim nerede', kontrol: 'tahtalar', ogretmenler: 'öğretmenler', print: 'yazıcılar', notlar: 'Not', soru: 'test hazırla', yazili: 'yazılı hazırla', sinavhaz: 'sınav hazırla', testler: 'testler', pdfhavuz: 'PDF havuzu', kus: 'Kuşa gönder', yonlendir: 'yönlendirme' };
+    const KISA = { obil: 'bildirim', gb: 'tebrik · uyarı', veli: 'veli kodları', dersyoklama: 'yoklama', gorev: 'görevlendirme', dersprog: 'ders programı', dpistek: 'program isteği', cikti: 'Çıktı al', sinav: 'Sınav merkezi', takvim: 'takvim', kelebek: 'kelebek', konu: 'konular', giriskod: 'Giriş kodları', duyuru: 'duyuru', yorum: 'yorumlar', anket: 'anket', gezikayit: 'gezi kaydı', gezi: 'gezi', harita: 'Kim nerede', kontrol: 'tahtalar', ogretmenler: 'öğretmenler', print: 'yazıcılar', notlar: 'Not', soru: 'test hazırla', yazili: 'yazılı hazırla', sinavhaz: 'sınav hazırla', testler: 'testler', pdfhavuz: 'PDF havuzu', kus: 'Kuşa gönder', yonlendir: 'yönlendirme' };
     const grupAck = L => { const t = L.map(id => KISA[id] || '').filter(Boolean).join(', '); return t ? t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) : ''; };   // K-716ai
-    const OG_ACK = { otahta: 'Dersinizdeki tahtayı kilitle, aç, kapat', oprogram: 'Günlük ders programınız', obil: D.rol === 'ogretmen' ? 'İdareden gelen bildirimler' : 'Veliye, öğrenciye, öğretmene bildirim', gb: 'Öğrenciye ve veliye tebrik, uyarı', veli: 'Veli giriş kodları ve kartları', dersyoklama: 'Tahtada alınan yoklamalar', gorev: 'Gelmeyen öğretmenin derslerine görevli', dersprog: 'Dersleri dağıt, taslak, yayın', dpistek: 'Boş gün, uygun olmadığın saatler', cikti: 'PDF seç, okul yazıcısına gönder', takvim: 'Hangi sınav, hangi gün', konu: 'Sınav konusu ve senaryo seç', giriskod: 'Öğrenci giriş kodlarını yazdır', duyuru: 'Sınıfa duyuru, kim okudu',
+    const OG_ACK = { otahta: 'Dersinizdeki tahtayı kilitle, aç, kapat', oprogram: 'Günlük ders programınız', obil: D.rol === 'ogretmen' ? 'İdareden gelen bildirimler' : 'Veliye, öğrenciye, öğretmene bildirim', gb: 'Öğrenciye ve veliye tebrik, uyarı', veli: 'Veli giriş kodları ve kartları', dersyoklama: 'Tahtada alınan yoklamalar', gorev: 'Gelmeyen öğretmenin derslerine görevli', dersprog: 'Dersleri dağıt, taslak, yayın', dpistek: 'Boş gün, uygun olmadığın saatler', cikti: 'PDF seç, okul yazıcısına gönder', takvim: 'Hangi sınav, hangi gün', konu: 'Sınav konusu ve senaryo seç', giriskod: 'Öğrenci giriş kodlarını yazdır', duyuru: 'Sınıfa duyuru, kim okudu', yorum: 'Öğrenci yorumlarını onayla, tahtada göster',
       atlasdas: 'Kitap paylaş, ödünç al', notlar: 'e-Okul notlarını öğrenciye aç', disiplin: 'Kurullar, telafi, veli toplantısı', rehberlik: 'Öğrenci formları ve anketler', randevu: 'Öğrenci randevu istekleri', yonlendirme: 'Öğretmenlerin bildirdikleri', sorutakip: 'Öğrencilerin soru ve netleri', calismaplan: 'Öğrenciye çalışma planı', mektup: 'Öğrencilerden gelen mektuplar', anket: 'Öğrenci anketleri ve sonuçlar', gezikayit: 'İlan, başvuru, ödeme, veli izni', gezi: 'Gezi otobüsleri ve biletler', harita: 'Sınıf, ders ve öğretmen haritası', kontrol: 'Tahtaları kilitle ya da aç', ogretmenler: 'Öğretmen ekle, rol ver, zümreler', print: 'Okul yazıcılarından çıktı', nobet: 'Nöbet çizelgesi', acil: 'Bütün tahtalara acil duyuru', soru: 'Sorulardan PDF test hazırla', testler: 'Hazırlanan testleri indir', pdfhavuz: 'Tahtalara PDF gönder, havuzu gör', kus: 'Tahtalara PDF gönder, havuzu gör', yonlendir: 'Öğrenciyi rehberliğe bildir' };
     if (!G && D.rol === 'ogretmen') {   // K-716m: öğretmende bütün bölümler doğrudan kutu: Ders Dosyaları tam satır, diğerleri ikişer
       const VS = MENU_GRUP.flatMap(g => g[2]).concat(['rehberlik', 'randevu', 'yonlendirme', 'sorutakip', 'calismaplan']), vs = id => { const i = VS.indexOf(id); return i < 0 ? 999 : i; };   // varsayılan sıra
@@ -1838,7 +1841,7 @@
     album: 'sınıf albümü fotoğraf öğrenci fotoğrafları yüz tanı sınıf listesi', kelebek: 'oturma planı salon dağıtım sıra yerleşim', nobet: 'nöbetçi öğretmen nöbet çizelgesi', anket: 'anket form soru rehberlik', konu: 'sınav konuları kazanım konu dağılımı',
     dosyalar: 'ders dosyaları atlas sınıf pdf havuzu belge dosya paylaş', dersprog: 'ders programı hazırla çizelge saat', gorev: 'boş ders görevlendirme izinli öğretmen ders doldurma', dpistek: 'ders programı isteği boş gün tercih',
     gb: 'tebrik uyarı yazılı uyarı öğrenci veli mesaj takdir', veli: 'veli kodları veli kartı giriş kodu erişim', otahta: 'tahta kilitle aç kapat dersim', oprogram: 'ders programım günlük ders saat',
-    obil: 'bildirim duyuru okul bildirimi gönder', dersyoklama: 'yoklama devamsızlık gelmeyen ders', sinavyok: 'sınav yoklaması salon gözcü kelebek gelmeyen', notlar: 'not yükle e-okul puan kâğıdı soru puan fotoğraf not', duyuru: 'duyuru öğrenci haber',
+    obil: 'bildirim duyuru okul bildirimi gönder', dersyoklama: 'yoklama devamsızlık gelmeyen ders', sinavyok: 'sınav yoklaması salon gözcü kelebek gelmeyen', notlar: 'not yükle e-okul puan kâğıdı soru puan fotoğraf not', duyuru: 'duyuru öğrenci haber', yorum: 'yorum öğrenci yorumları onay tahta kitap',
     rehberlik: 'rehberlik form anket bep öğrenci', disiplin: 'disiplin kurul çağrı pusulası karar tutanak ifade telafi sorumluluk veli toplantısı idari işlemler sınıf oluşturma komisyon', mektup: 'mektup öğrenci',
     randevu: 'randevu görüşme rehberlik', sorutakip: 'soru takibi net deneme', mesajlar: 'mesaj sohbet yazış', mesajsikayet: 'şikayet mesaj', bildirim: 'öğrenci bildirimleri', gezikayit: 'gezi kayıt izin belgesi gezi raporu gezi dosyası anket veli izni',
     gezi: 'otobüs koltuk bilet gezi', telsiz: 'gezi telsizi konuşma otobüs', ozelders: 'özel ders', calismaplan: 'çalışma planı program öğrenci', yonlendirme: 'yönlendirme rehberlik öğretmen', sinifform: 'sınıf formları sınıf rehber öğretmen form',
@@ -7296,6 +7299,122 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     };
     await kontrol(); setInterval(() => { if (!document.hidden) kontrol(); }, 15000);   // K-553: 15 sn
     MK.kontrol = kontrol;
+  }
+  // 13 Aralık 2026: Öğrenci Yorumları. Öğrencilerin Atlas'tan (telefon) yazdığı okul yorumları burada onaylanır: Yayınla / Gizle / Düzelt.
+  // Yayındaki yorumlar teneffüste sınıf tahtalarında gösterilir (tahta: umal_tahta_yorumlar). "Kitaba aktar": yayında olan ve kitaba izin veren
+  // yorumlardan matematik kitabı sayfası (11. sınıf kitap sayfası düzeni, A4 PDF) ya da düz metin. Öğrencinin tam adını yalnız yöneticiler görür.
+  const YRP = { L: [], ayar: { tahta_goster: true, sure_sn: 12 }, suz: 'bekliyor', kitap: 11, haric: new Set(), z: null };
+  function yrRozetYaz() { try { const n = YRP.L.filter(y => y.durum === 'bekliyor').length, m = document.querySelector('#menu .menu-oge[data-b="yorum"]'); if (!m) return;
+    let k = m.querySelector('.mk-sayi'); if (!n) { if (k) k.remove(); } else { if (!k) { k = document.createElement('span'); k.className = 'mk-sayi'; m.appendChild(k); } k.textContent = n; } } catch (e) {} }
+  async function yrpYukle() { const { data, error } = await sb.rpc('umal_yorum_liste'); if (error) throw error; YRP.L = (data && data.yorumlar) || []; if (data && data.ayar) YRP.ayar = data.ayar; yrRozetYaz(); }
+  async function yrRozet() { try { await yrpYukle(); } catch (e) {} }
+  const yrKitapL = () => YRP.L.filter(y => y.durum === 'yayinda' && y.kitap);
+  const yrKitapSec = () => yrKitapL().filter(y => !YRP.haric.has(y.id));
+  async function yorumlarBolumu() {
+    const I = $('#icerik'); I.innerHTML = '<h1>Öğrenci Yorumları</h1><div class="soluk" style="margin-top:10px">Yükleniyor…</div>';
+    try { await yrpYukle(); } catch (e) { I.innerHTML = '<h1>Öğrenci Yorumları</h1><div class="kart" style="margin-top:12px">Yorumlar yüklenemedi: ' + esc(hataYaz(e)) + '</div>'; return; }
+    const zaman = t => { const d = new Date(t), b = new Date(); const g = d.toDateString() === b.toDateString() ? 'bugün' : (new Date(b - 864e5).toDateString() === d.toDateString() ? 'dün' : d.toLocaleDateString(tr, { day: 'numeric', month: 'long' })); return g + ' ' + d.toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' }); };
+    const SUZ = { bekliyor: 'Onay bekleyen', yayinda: 'Yayında', gizli: 'Gizlenen', hepsi: 'Hepsi' };
+    const ciz = () => {
+      if (D.bolum !== 'yorum') return;
+      const say = d => YRP.L.filter(y => y.durum === d).length, G = YRP.L.filter(y => YRP.suz === 'hepsi' || y.durum === YRP.suz), K = yrKitapL(), yay = say('yayinda');
+      const kart = y => `<div class="kart yr-k${y.durum === 'bekliyor' ? ' bek' : ''}">
+          <div class="yr-k-ust"><div><b>${esc(y.gorunen)}</b><small>${esc(y.sinif || '')} · ${esc(y.ad || '')} · ${zaman(y.zaman)}</small></div>
+            <span class="yr-dr ${y.durum}">${y.durum === 'yayinda' ? 'Yayında' : y.durum === 'gizli' ? 'Gizli' : 'Onay bekliyor'}</span></div>
+          <p class="yr-k-m">${esc(y.metin)}</p>
+          <div class="yr-k-alt"><span class="yr-e ${y.kitap ? 'kt' : ''}">${y.kitap ? 'Kitaba izin var' : 'Yalnız Atlas'}</span>${y.duzeltildi ? '<span class="yr-e">Düzeltildi</span>' : ''}
+            ${y.durum === 'yayinda' && y.kitap ? `<label class="yr-kal"><input type="checkbox" data-yrkal="${y.id}" ${YRP.haric.has(y.id) ? '' : 'checked'}> Kitaba al</label>` : ''}
+            <span class="yr-dg"><button class="ikincil" data-yrd="${y.id}">Düzelt</button>${y.durum !== 'gizli' ? `<button class="ikincil" data-yrg="${y.id}">Gizle</button>` : ''}${y.durum !== 'yayinda' ? `<button class="birincil" data-yry="${y.id}">Yayınla</button>` : ''}</span></div></div>`;
+      I.innerHTML = `<h1>Öğrenci Yorumları</h1><div class="soluk kucuk" style="margin-top:4px">Öğrencilerin Atlas'tan yazdığı yorumlar. Yayınladığınız yorumlar teneffüste sınıf tahtalarında görünür; öğrencinin tam adını yalnız yöneticiler görür.</div>
+        <div class="yr-say"><div><b>${say('bekliyor')}</b><span>Onay bekleyen</span></div><div><b>${yay}</b><span>Yayında</span></div><div><b>${YRP.L.filter(y => y.kitap).length}</b><span>Kitaba izin veren</span></div><div><b>${say('gizli')}</b><span>Gizlenen</span></div></div>
+        <div class="yr-izgara"><section>
+          <div class="dugmeler">${Object.entries(SUZ).map(([k, a]) => `<button class="cip ${YRP.suz === k ? 'secili' : ''}" data-yrs="${k}">${a} · ${k === 'hepsi' ? YRP.L.length : say(k)}</button>`).join('')}</div>
+          ${G.length ? G.map(kart).join('') : '<div class="kart soluk" style="text-align:center;padding:26px">Bu bölümde yorum yok.</div>'}
+        </section><aside>
+          <div class="kart yr-yan"><h3>Tahtada gösterim</h3>
+            <label class="yr-ac"><input type="checkbox" id="yrTahta" ${YRP.ayar.tahta_goster ? 'checked' : ''}> Teneffüste tahtalarda göster</label>
+            <div class="yr-sat"><span>Her yorumun süresi</span><b>${YRP.ayar.sure_sn || 12} sn</b></div>
+            <div class="yr-sat"><span>Sırada</span><b>${Math.min(yay, 60)} yorum</b></div>
+            <div class="yr-sat"><span>Ders saatinde</span><b>Görünmez</b></div>
+            <button class="ikincil" id="yrOnizle" style="width:100%;margin-top:10px" ${yay ? '' : 'disabled'}>Tahtadaki görünümü aç</button></div>
+          <div class="kart yr-yan"><h3>Kitaba aktar</h3><div class="soluk kucuk">Yalnız yayında olan ve kitaba izin veren yorumlar alınır.</div>
+            <div class="yr-sat"><span>Kitap</span><span>${[9, 10, 11].map(s => `<button class="cip kucukcip ${YRP.kitap === s ? 'secili' : ''}" data-yrkit="${s}">${s}. sınıf</button>`).join(' ')}</span></div>
+            <div class="yr-sat"><span>Seçilen yorum</span><b>${yrKitapSec().length} / ${K.length}</b></div>
+            <button class="birincil" id="yrPdf" style="width:100%;margin-top:10px" ${yrKitapSec().length ? '' : 'disabled'}>Sayfa olarak indir</button>
+            <button class="ikincil" id="yrMetin" style="width:100%;margin-top:8px" ${yrKitapSec().length ? '' : 'disabled'}>Metni kopyala</button></div>
+        </aside></div>`;
+    };
+    const durum = async (id, d) => { const { error } = await israrla(() => sb.rpc('umal_yorum_durum', { p_id: id, p_durum: d })); if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return; } const y = YRP.L.find(x => x.id === id); if (y) y.durum = d; yrRozetYaz(); ciz(); };
+    I.onclick = async ev => {
+      const t = ev.target, b = t.closest('button, input'); if (!b) return;
+      if (b.dataset.yrs) { YRP.suz = b.dataset.yrs; ciz(); return; }
+      if (b.dataset.yrkit) { YRP.kitap = +b.dataset.yrkit; ciz(); return; }
+      if (b.dataset.yrkal) { b.checked ? YRP.haric.delete(b.dataset.yrkal) : YRP.haric.add(b.dataset.yrkal); ciz(); return; }
+      if (b.dataset.yry) return durum(b.dataset.yry, 'yayinda');
+      if (b.dataset.yrg) return durum(b.dataset.yrg, 'gizli');
+      if (b.dataset.yrd) { const y = YRP.L.find(x => x.id === b.dataset.yrd); if (!y) return;
+        const m = await girdiAl('Yorumu düzeltin (yalnız yazım düzeltmesi; en çok 240 karakter). Öğrencinin ilk yazdığı da saklanır.', y.metin); if (m === null) return;
+        const v = m.replace(/\s+/g, ' ').trim(); if (v.length < 2 || v.length > 240) { uyar('Yorum 2 ile 240 karakter arasında olmalı (şu an ' + v.length + ').'); return; }
+        const { error } = await israrla(() => sb.rpc('umal_yorum_duzelt', { p_id: y.id, p_metin: v })); if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return; }
+        y.metin = v; y.duzeltildi = true; ciz(); return; }
+      if (b.id === 'yrTahta') { const v = b.checked; const { error } = await israrla(() => sb.rpc('umal_yorum_ayar_yaz', { p_tahta: v })); if (error) { b.checked = !v; uyar('Kaydedilemedi: ' + hataYaz(error)); return; } YRP.ayar.tahta_goster = v; ciz(); return; }
+      if (b.id === 'yrOnizle') return yrOnizle();
+      if (b.id === 'yrMetin') { const m = yrKitapSec().map(y => `“${y.metin}”\n${y.gorunen} · ${y.sinif || ''}`).join('\n\n');
+        try { await navigator.clipboard.writeText(m); b.textContent = 'Kopyalandı ✓'; setTimeout(() => { if (b.isConnected) b.textContent = 'Metni kopyala'; }, 1800); } catch (e) { uyar(m); } return; }
+      if (b.id === 'yrPdf') { const ad = b.textContent; b.disabled = true; b.textContent = 'PDF hazırlanıyor…';
+        try { indir(await pdfUret(await yrKitapBelge(yrKitapSec(), YRP.kitap)), `Ogrenci-Yorumlari-${YRP.kitap}-sinif.pdf`); } catch (e) { uyar('PDF hazırlanamadı: ' + hataYaz(e)); }
+        if (b.isConnected) { b.disabled = false; b.textContent = ad; } return; }
+    };
+    ciz();
+  }
+  // Tahtadaki görünümün önizlemesi (tahtadaki ekranla aynı düzen; 12 sn'de bir sonraki yorum). Kapat'a ya da ekrana dokununca kapanır.
+  function yrOnizle() {
+    const L = YRP.L.filter(y => y.durum === 'yayinda'); if (!L.length) return; let i = 0;
+    const k = document.createElement('div'); k.className = 'yr-tahta'; document.body.appendChild(k);
+    const saat = () => new Date().toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' });
+    const ciz = () => { const y = L[i % L.length];
+      k.innerHTML = `<div class="yr-t-ust"><div class="yr-t-okul"><img src="okul-logo.png" alt=""><div><b>Ümraniye Merkez Anadolu Lisesi</b><span>Öğrenci Yorumları</span></div></div><div class="yr-t-saat"><b>${saat()}</b><span>Teneffüs</span></div></div>
+        <div class="yr-t-orta"><div class="yr-t-tirnak">“</div><p>${esc(y.metin)}</p><div class="yr-t-ad">${esc(y.gorunen)} · ${esc(y.sinif || '')}</div></div>
+        <div class="yr-t-alt"><span class="yr-t-nok">${L.slice(0, 12).map((_, j) => `<i class="${j === i % L.length ? 'on' : ''}"></i>`).join('')}</span><span>${i % L.length + 1} / ${L.length}</span><button class="ikincil" data-yrkapat>Kapat (önizleme)</button></div>`; };
+    ciz(); const z = setInterval(() => { i++; ciz(); }, (YRP.ayar.sure_sn || 12) * 1000);
+    k.onclick = () => { clearInterval(z); k.remove(); };
+  }
+  // Kitap sayfası: 11. sınıf kitabının sayfa düzeni (koyu mavi başlık bandı, desen, alt bilgide okul logosu ve kurum adı). Yorumlar iki sütun;
+  // sayfaya sığmayanlar sonraki sayfaya geçer. Yazı tipi: Marcellus (kurum adı, gömülü) ve sistem yazısı.
+  async function yrKitapBelge(L, sinif) {
+    const veri = u => fetch(u).then(r => r.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); }));
+    let mar = ''; try { mar = await veri('fontlar/marcellus.woff'); } catch (e) {}
+    const C = { koyu: '#0d4fb0', ana: '#1f74d6', acik: '#e8f1fc', cizgi: '#b7d2f4' }, yil = (() => { const d = new Date(), y = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; return y + '-' + (y + 1); })();
+    // sütunlara yerleştirme (tahmini yükseklik: satır başına ~46 karakter, 19 px)
+    const yuk = y => 30 + Math.ceil(y.metin.length / 44) * 19 + 26, SAYFA_H = 790, sayfalar = [];
+    let s = null; for (const y of L) { const h = yuk(y); if (!s) { s = [[0, []], [0, []]]; sayfalar.push(s); } let c = s[0][0] <= s[1][0] ? s[0] : s[1];
+      if (c[0] + h > SAYFA_H) { s = [[0, []], [0, []]]; sayfalar.push(s); c = s[0]; } c[1].push(y); c[0] += h + 14; }
+    const kartH = y => `<div class="yk"><div class="yk-t">“</div><p>${esc(y.metin)}</p><div class="yk-ad">${esc(y.gorunen)} · ${esc(y.sinif || '')}</div></div>`;
+    const ust = `<div class="yb"><svg width="794" height="176" viewBox="0 0 794 176" style="position:absolute;left:0;top:0"><defs><pattern id="desen" width="44" height="38" patternUnits="userSpaceOnUse"><path d="M0 38 L22 0 L44 38 M0 0 L44 0" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1"/><circle cx="22" cy="25" r="1.6" fill="#ffffff" fill-opacity="0.4"/></pattern>
+      <linearGradient id="sol" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.koyu}" stop-opacity="1"/><stop offset="0.5" stop-color="${C.koyu}" stop-opacity="0.35"/><stop offset="1" stop-color="${C.koyu}" stop-opacity="0"/></linearGradient></defs>
+      <rect width="794" height="176" fill="url(#desen)"/><rect width="794" height="176" fill="url(#sol)"/><g fill="none" stroke="#ffffff"><circle cx="716" cy="18" r="66" stroke-opacity="0.5" stroke-width="1.5"/><circle cx="716" cy="18" r="96" stroke-opacity="0.26"/><circle cx="716" cy="18" r="126" stroke-opacity="0.12"/></g>
+      <path d="M0 150 C 180 130, 420 174, 794 142 L794 176 L0 176 Z" fill="#ffffff"/><path d="M0 150 C 180 130, 420 174, 794 142" fill="none" stroke="${C.ana}" stroke-width="3"/></svg>
+      <header><div class="yb-ust"><span class="yb-cip">ÖĞRENCİ YORUMLARI</span><span class="yb-ders">MATEMATİK · ${sinif}. SINIF</span></div><h1>Öğrenci Yorumları</h1><div class="yb-alt">Bu kitabı ve Atlas'ı kullanan öğrencilerin yazdıkları · ${yil}</div></header></div>`;
+    const sayfa = (s_, n) => `<div class="sayfa">${ust}<main><div class="sut">${s_[0][1].map(kartH).join('')}</div><div class="sut">${s_[1][1].map(kartH).join('')}</div></main>
+      <footer><div class="yf-sol"><img src="okul-logo.png" alt=""><div><span class="yf-okul">Ümraniye Merkez Anadolu Lisesi</span><span class="yf-ders">MATEMATİK · ${sinif}. SINIF</span></div></div>${sayfalar.length > 1 ? `<div class="yf-no">${n}</div>` : ''}</footer>
+      <div class="ysek"><span>YORUMLAR</span></div></div>`;
+    const css = `${mar ? `@font-face { font-family: 'UMAL Marcellus'; src: url('${mar}') format('woff'); }` : ''}
+      * { box-sizing: border-box; } body { margin: 0; background: #fff; }
+      .sayfa { width: 794px; height: 1123px; background: #fff; font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #14213d; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+      .yb { position: relative; height: 176px; background: ${C.koyu}; flex: none; overflow: hidden; }
+      .yb header { position: relative; padding: 24px 48px 0; display: flex; flex-direction: column; gap: 8px; }
+      .yb-ust { display: flex; align-items: center; gap: 10px; } .yb-cip { background: #fff; color: ${C.koyu}; border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 11.5px; letter-spacing: .08em; }
+      .yb-ders { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: #fff; } .yb h1 { margin: 0; font-weight: 800; font-size: 34px; line-height: 1.1; color: #fff; } .yb-alt { font-size: 12.5px; color: #fff; }
+      main { flex: 1; display: flex; gap: 16px; padding: 10px 48px 0; min-height: 0; } .sut { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+      .yk { background: ${C.acik}; border: 1.5px solid ${C.cizgi}; border-radius: 16px; padding: 12px 16px 14px; } .yk-t { font-family: Georgia, serif; font-size: 34px; line-height: 26px; height: 22px; color: ${C.ana}; font-weight: 700; }
+      .yk p { margin: 0; font-size: 13.5px; line-height: 19px; overflow-wrap: anywhere; } .yk-ad { margin-top: 8px; font-size: 11.5px; font-weight: 800; color: ${C.koyu}; letter-spacing: .02em; }
+      footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0 20px; border-top: 1px solid #cbd5e1; margin: 12px 48px 0; }
+      .yf-sol { display: flex; align-items: center; gap: 10px; } .yf-sol img { width: 30px; height: 30px; object-fit: contain; } .yf-sol div { display: flex; flex-direction: column; gap: 1px; }
+      .yf-okul { font-family: 'UMAL Marcellus', Georgia, serif; font-size: 12.5px; color: #13305a; } .yf-ders { font-size: 10px; color: #475569; letter-spacing: .06em; }
+      .yf-no { width: 34px; height: 34px; border-radius: 50%; background: ${C.koyu}; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px ${C.cizgi}; }
+      .ysek { position: absolute; right: 0; top: 300px; width: 22px; height: 150px; background: ${C.ana}; border-radius: 10px 0 0 10px; display: flex; align-items: center; justify-content: center; }
+      .ysek span { transform: rotate(90deg); white-space: nowrap; color: #fff; font-weight: 800; font-size: 10px; letter-spacing: .14em; }`;
+    return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Öğrenci Yorumları</title><style>${css}</style></head><body data-sayfa-pdf>${sayfalar.map(sayfa).join('')}</body></html>`;
   }
   async function mektuplarBolumu(sessiz) {
     try { await sb.rpc('umal_mektup_temizle'); } catch (e) {}   // rpc .catch vermez (thenable)
