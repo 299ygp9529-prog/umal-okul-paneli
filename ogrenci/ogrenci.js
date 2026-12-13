@@ -391,7 +391,7 @@
     return `<div class="ob${bitti(x) ? ' bitti' : ''}"><div class="ob-ana"><img class="ob-fil" src="../okul-logo.png" alt="">
         <div class="ob-ust"><span class="ob-marka">ATLAS · SINAV KARTI</span><span class="ob-tur">${esc(x.tkAd || 'Ortak yazılı')}</span></div>
         <div class="ob-kisi">${e('Öğrenci')}<div class="ob-ad">${esc(baslik(S.ad))}</div>
-          <div class="ob-cift"><div>${e('Okul no')}<b>${esc(S.no)}</b></div><div>${e('Sınıf')}<b>${esc(S.sinif)}</b></div><div>${e('Sınav')}<b class="ob-sari">${esc(x.ad)}</b></div></div></div>
+          <div class="ob-cift"><div>${e('Okul no')}<b>${esc(S.no)}</b></div><div>${e('Sınıf')}<b>${esc(S.sinif)}</b></div></div><div class="ob-sinav">${e('Sınav')}<b class="ob-sari">${esc(x.ad)}</b></div></div>
         <div class="ob-rota"><div><small>KENDİ SINIFI</small><b>${esc(S.sinif)}</b></div><div class="ob-cizgi"><span>✈</span></div><div class="sag"><small>SINAV SALONU</small><b>${esc(salon)}</b></div></div>
         <div class="ob-alt"><div>${e('Tarih')}<b>${x.d.getDate()} ${AYK[x.d.getMonth()].charAt(0) + AYK[x.d.getMonth()].slice(1).toLocaleLowerCase('tr')} ${GK[gunIdx(x.d)]}</b></div><div>${e('Ders')}<b>${esc(x.ders)}</b></div><div>${e('Saat')}<b>${sa(x.bas)}–${sa(x.bit)}</b></div></div></div>
       <div class="ob-kocan"><div>${e('Salon')}<div class="ob-salon">${esc(salon)}</div>${e('Sınav başlıyor')}<b>${sa(x.bas)}</b></div>
@@ -944,8 +944,13 @@
     if (m) { const kk = m.closest('#bugunKart'); if (!kk) return; const i = m.dataset.bsec;
       kk.querySelectorAll('[data-bk]').forEach(t => { t.hidden = t.dataset.bk !== i; if (!t.hidden) S.bilSec = t.dataset.bkey; });
       kk.querySelectorAll('[data-bsec]').forEach(t => { t.hidden = t.dataset.bsec === i; }); return; }
+    const ac = ev.target.closest('.ob-sv');   // K-1150: açık bilete dokununca kapanır
+    if (ac) { ac.hidden = true; const r0 = ac.previousElementSibling; if (r0) r0.classList.remove('bil-acik'); return; }
     const r = ev.target.closest('[data-svbil]'); if (!r || ev.target.closest('details, summary, a, button')) return;
-    const t = r.nextElementSibling; if (t && t.classList.contains('ob-sv')) { t.hidden = !t.hidden; r.classList.toggle('bil-acik', !t.hidden); }
+    const t = r.nextElementSibling; if (!t || !t.classList.contains('ob-sv')) return;
+    const acilacak = t.hidden;
+    (r.parentElement || document).querySelectorAll('.ob-sv').forEach(o => { if (o !== t && !o.hidden) { o.hidden = true; const r1 = o.previousElementSibling; if (r1) r1.classList.remove('bil-acik'); } });   // K-1150: bir bilet açılınca diğeri kapanır
+    t.hidden = !acilacak; r.classList.toggle('bil-acik', acilacak);
   });
   async function sinavlarYukle() {
     const T = new Map(); let d = null;

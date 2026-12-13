@@ -863,3 +863,6 @@ html.hafif #yenileUst, html.hafif .ust2-yen { box-shadow: inset 0 0 0 1px rgba(2
 .sv[data-svbil] { cursor: pointer; }
 .ob-ip { font-size: 12px; color: var(--neonacik); margin-top: 6px; } .sv.bil-acik .ob-ip { opacity: .5; }
 .ob-sv { margin: -4px 0 14px; } .ob-sv .ob { margin-top: 0; }
+/* K-1150: bilette sınav dersi kendi satırında, daha büyük */
+.ob-sinav { margin-top: 10px; } .ob-sinav .ob-sari { display: block; font-size: 22px; font-weight: 800; line-height: 1.2; margin-top: 2px; overflow-wrap: anywhere; }
+.ob-sv .ob { cursor: pointer; }
