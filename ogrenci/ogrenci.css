@@ -810,3 +810,11 @@ html.hafif #yenileUst, html.hafif .ust2-yen { box-shadow: inset 0 0 0 1px rgba(2
 .sn-kat[open] > summary i { transform: rotate(90deg); }
 .sn-kat[open] { padding: 0 10px 10px; }
 .sn-kat[open] > summary { padding: 14px 6px; }
+
+/* K-1147: ana sayfa — sıradaki sınav gününün bütün sınavları */
+.sg-liste { display: grid; gap: 8px; margin-top: 12px; }
+.sg { background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 12px; padding: 10px 12px; }
+.sg.sira { border-color: rgba(255,154,58,.6); background: rgba(255,154,58,.10); }
+.sg.bitti { opacity: .55; }
+.sg-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .sg-ust b { font-size: 15.5px; } .sg-ust span { color: var(--soluk); font-size: 13px; white-space: nowrap; }
+.sg-alt { margin-top: 4px; font-size: 14px; } .sg-yer { color: #ffb867; font-weight: 700; }

@@ -399,11 +399,14 @@
     const bk = $('#bugunKart');
     if (nx) {
       const bas = new Date(nx.tarih + 'T' + nx.bas + ':00'), fark = Math.max(0, bas - s), g = Math.floor(fark / 864e5), h = Math.floor(fark % 864e5 / 36e5), m = Math.floor(fark % 36e5 / 6e4);
-      bk.innerHTML = `<div class="soluk kucuk">${GUN[gunIdx(s)]} · ${s.getDate()} ${AY[s.getMonth()]}</div><h2 style="margin:4px 0 0">Sıradaki sınavın: ${esc(nx.ad)}</h2>
-        <div class="soluk kucuk">${GUN[gunIdx(nx.d)]} ${nx.d.getDate()} ${AY[nx.d.getMonth()]} · ${esc(nx.ders)} · ${nx.bas.replace(':', '.')}</div>
+      // K-1147: sıradaki sınav gününün bütün sınavları; geri sayım o günün sıradaki sınavına
+      const G = SV.filter(x => x.tarih === nx.tarih), bugun_ = nx.tarih === iso(s);
+      const yerS = x => x.yer ? `<span class="sg-yer">Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}</span>` : x.sinifta ? '<span class="sg-yer">Kendi sınıfın</span>' : '<span class="soluk">Yerin plan yayınlanınca görünür</span>';
+      bk.innerHTML = `<div class="soluk kucuk">${GUN[gunIdx(s)]} · ${s.getDate()} ${AY[s.getMonth()]}</div><h2 style="margin:4px 0 0">${bugun_ ? 'Bugünkü sınavların' : `Sıradaki sınav günün: ${GUN[gunIdx(nx.d)]} ${nx.d.getDate()} ${AY[nx.d.getMonth()]}`}</h2>
+        <div class="soluk kucuk">${G.length} sınav · sıradaki ${esc(nx.ad)} · ${esc(nx.ders)} · ${nx.bas.replace(':', '.')}</div>
         ${fark > 0 ? `<div class="say"><div><b>${g}</b><span>gün</span></div><div><b>${h}</b><span>saat</span></div><div><b>${m}</b><span>dakika</span></div></div>` : '<div class="say"><div><b>Şimdi</b><span>sınav sürüyor</span></div></div>'}
-        ${konuBul(nx) ? '<div class="soluk kucuk" style="margin-top:6px">Bu sınavın konuları yazıldı · Sınavlarım\'da gör</div>' : ''}
-        ${nx.yer ? `<div class="yer">${svg('yer', '#ffb867')}<span>Sınav yerin: <b>Salon ${esc(nx.yer.salon)} · Sıra ${esc(nx.yer.sira)}</b></span></div>` : nx.sinifta ? `<div class="yer">${svg('yer', '#ffb867')}<span>Sınav yerin: <b>kendi sınıfın</b></span></div>` : ''}`;
+        <div class="sg-liste">${G.map(x => `<div class="sg ${bitti(x) ? 'bitti' : x === nx ? 'sira' : ''}"><div class="sg-ust"><b>${esc(x.ad)}</b><span>${esc(x.ders)} · ${x.bas.replace(':', '.')}–${x.bit.replace(':', '.')}</span></div><div class="sg-alt">${bitti(x) ? '<span class="soluk">Bitti</span>' : yerS(x)}</div></div>`).join('')}</div>
+        ${konuBul(nx) ? '<div class="soluk kucuk" style="margin-top:8px">Bu sınavın konuları yazıldı · Sınavlarım\'da gör</div>' : ''}`;
       bk.classList.remove('gizli');
     } else bk.classList.add('gizli');
     const BD = bugunDersleri();
