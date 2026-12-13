@@ -101,8 +101,8 @@
     const enCok = ilg.flatMap(x => x.L.map(r => [r, x.g])).sort((a, b) => w(b[0]) - w(a[0]))[0];
     let h = `<div class="sn-kart" style="--sv:${opt.renk || '#22e8ff'}" data-sn-k="${esc(k)}">
       <div class="sn-kb"><div class="sn-halka" style="background:conic-gradient(${dil.join(',')})"><span><b>${i >= 0 ? top : '~' + Math.round(top)}</b><small>soru</small></span></div>
-        <div><h3>${esc(ad)}</h3><small>${i >= 0 ? `${s}. senaryo · zümre seçti` : 'Senaryo henüz seçilmedi · bütün senaryoların ortalaması'}${opt.tarih ? ' · ' + esc(opt.tarih) : ''}</small>
-        <div class="sn-ilerle"><i style="width:${tumu ? Math.round(bit * 100 / tumu) : 0}%"></i></div><small class="sn-ilerle-t">${bit}/${tumu} çıktı çalışıldı</small></div></div>`;
+        <div><h3>${esc(ad)}</h3><small${opt.etiketSinif ? ` class="${opt.etiketSinif}"` : ''}>${opt.etiket ? esc(opt.etiket) : i >= 0 ? `${s}. senaryo · zümre seçti` : 'Senaryo henüz seçilmedi · bütün senaryoların ortalaması'}${opt.tarih ? ' · ' + esc(opt.tarih) : ''}</small>
+        <div class="sn-ilerle"><i style="width:${tumu ? Math.round(bit * 100 / tumu) : 0}%"></i></div><small class="sn-ilerle-t">${bit}/${tumu} çıktı çalışıldı</small></div></div>${opt.ek || ''}`;   // K-1148: opt.ek başlığın altına
     if (enCok) h += `<div class="sn-ipucu">⚡ En çok soru: <b>${esc(enCok[0][1] || enCok[0][3])}</b>${i >= 0 ? ` · ${w(enCok[0])} soru` : ''}</div>`;
     for (const { g, L } of ilg) {
       const p = Math.round(L.reduce((a, r) => a + w(r), 0) * 100 / (top || 1));

@@ -896,14 +896,23 @@
     const ad = x => SEN.DERS_AD[x.k] || x.k, soru = x => sec(x) ? (+((x.t.top || [])[sec(x) - 1]) || 0) : 0;
     const zaman = e => `${e.d.getDate()} ${AY[e.d.getMonth()]} ${GUN[gunIdx(e.d)]} · ${esc(e.ders)}`;
     const durum = x => x.t.ulke ? 'ülke geneli ortak yazılı' : sec(x) ? `${sec(x)}. senaryo${soru(x) ? ` · ${soru(x)} soru` : ''}` : 'senaryo henüz seçilmedi';
-    const kart = x => SEN.harita(x.t, sec(x), { ad: ad(x), anahtar: [h.yil, h.donem, h.no, sv, x.k].join('|'), renk: dersRenk(ad(x)) });
+    const B = S.snBak || (S.snBak = {});   // K-1148: senaryo seçilmemişse öğrencinin baktığı senaryo (0 = ortalama)
+    const kart = x => { const o = { ad: ad(x), anahtar: [h.yil, h.donem, h.no, sv, x.k].join('|'), renk: dersRenk(ad(x)) };
+      if (x.t.ulke || sec(x)) return SEN.harita(x.t, sec(x), o);
+      const n = +x.t.n || (x.t.top || []).length, b = Math.min(+B[x.k] || 0, n);
+      o.etiket = b ? `${b}. senaryoya bakıyorsun · senaryo henüz seçilmedi` : 'Senaryo henüz seçilmedi'; o.etiketSinif = 'sn-uy-et';
+      o.ek = `<div class="sn-uy"><b>Bu ne demek?</b>MEB bu sınav için ${n} senaryo hazırladı. Hangisinin sorulacağını zümre öğretmenlerin seçecek. Seçim yapılınca burası kendiliğinden güncellenir. Şimdilik ${b ? `${b}. senaryoyu` : 'bütün senaryoların ortalamasını'} görüyorsun; aşağıdan her birine ayrı ayrı bakabilirsin.</div>`
+        + `<div class="sn-bak">${Array.from({ length: n + 1 }, (_, j) => `<button type="button" data-snbak="${esc(x.k)}:${j}" class="${j === b ? 'sec' : ''}">${j ? j + '. senaryo' : 'Ortalama'}</button>`).join('')}</div>`;
+      return SEN.harita(x.t, b || null, o); };
     const ilk = L[0].e ? L[0] : null, dig = ilk ? L.slice(1) : L, A = S.hrAcik || (S.hrAcik = new Set());
     const kat = x => `<details class="sn-kat" data-hk="${esc(x.k)}"${A.has(x.k) ? ' open' : ''}><summary><div><b>${esc(ad(x))}</b><small>${x.e ? zaman(x.e) : x.son ? 'sınavı bitti' : 'takvimde tarihi yok'} · ${durum(x)}</small></div><i aria-hidden="true">›</i></summary>${kart(x)}</details>`;
     el.innerHTML = (ilk ? `<div class="hafta">SIRADAKİ SINAV · ${zaman(ilk.e)}</div>${kart(ilk)}` : '')
       + (dig.length ? `<div class="hafta">${ilk ? 'DİĞER SINAVLAR' : 'DERSLER'}</div>${dig.map(kat).join('')}` : '')
       + '<div class="soluk kucuk" style="margin:4px 2px 14px">Öğretmenlerin seçtiği senaryoya göre hangi konudan kaç soru çıkacağı burada. Çalıştığın konuyu işaretle; ilerlemen bu cihazda saklanır.</div>';
     el.querySelectorAll('.sn-kat').forEach(d => d.ontoggle = () => { d.open ? A.add(d.dataset.hk) : A.delete(d.dataset.hk); });
-    if (!el.dataset.bagli) { SEN.haritaBagla(el); el.dataset.bagli = '1'; }
+    if (!el.dataset.bagli) { SEN.haritaBagla(el); el.dataset.bagli = '1';
+      el.addEventListener('click', ev => { const b = ev.target.closest('[data-snbak]'); if (!b) return; ev.preventDefault();   // K-1148
+        const [k, j] = b.dataset.snbak.split(':'); (S.snBak || (S.snBak = {}))[k] = +j; haritaCiz(); }); }
   }
   // K-682: Sınavlarım üç sekme: bu dönemin 1. sınavları · 2. sınavları · mazeret sınavları
   const egYil = (d = simdi()) => d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
