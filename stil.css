@@ -1224,6 +1224,7 @@ a.dugme { display: inline-block; text-decoration: none; padding: 9px 16px; borde
 .sor-ic small { display: block; color: #6f819c; font-size: 11.5px; margin-top: 4px; }
 .sor-dug { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; } .sor-dug button { flex: 1 1 0; min-width: 0; width: auto; margin: 0; height: 50px; padding: 0 14px; box-sizing: border-box; border-radius: 13px; font-size: 16px; font-weight: 800; display: grid; place-items: center; line-height: 1; } .sor-dug .birincil { border: 1px solid transparent; } /* K-807: iki düğme aynı boy, aynı hizada */
 .sor-ic.sor-tehlike .sor-dug .birincil { background: #ff6b6b; color: #2a0505; }
+.sor-dug.sor-dug-uc { flex-direction: column; } .sor-dug.sor-dug-uc button { flex: none; width: 100%; }   /* K-1141 */
 @keyframes sorGel { from { opacity: 0; } } @keyframes sorIc { from { transform: translateY(8px) scale(.97); opacity: 0; } }
 .ro-ust .neon-tabela.oz-ad { font-size: 26px; padding: 4px 18px; border-color: var(--neon); }
 .rv-iyi { display: inline-block; margin: 6px 0 2px; background: rgba(176,107,255,.18); border: 1px solid rgba(176,107,255,.55); color: #e2c9ff; border-radius: 8px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; }

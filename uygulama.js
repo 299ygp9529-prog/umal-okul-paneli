@@ -77,17 +77,17 @@
     return out;
   }
   // K-596: tarayıcının beyaz onay / soru / uyarı pencereleri yerine temaya uygun pencere (lacivert + camgöbeği)
-  function sorKutu({ m, girdi, v, tek, eposta }) {
+  function sorKutu({ m, girdi, v, tek, eposta, uc }) {   // K-1141: uc = [evet, hayır] etiketleri; Vazgeç null döner
     return new Promise(son => {
       const k = document.createElement('div'); k.className = 'sor-kutu'; const tehlike = !girdi && !tek && /silin|kaldırıl|iptal|kapan|geçersiz|kilitlen|dönülecek/i.test(m);
-      k.innerHTML = `<div class="sor-ic${tehlike ? ' sor-tehlike' : ''}" role="dialog" aria-modal="true"><div class="sor-ik">${tek ? '!' : girdi ? '✎' : '?'}</div><p></p>${girdi ? '<textarea rows="3" maxlength="1000"></textarea><small>Enter: tamam · Shift+Enter: yeni satır</small>' : ''}<div class="sor-dug">${tek ? '' : '<button class="ikincil" data-s="0">Vazgeç</button>'}<button class="birincil" data-s="1">${tek ? 'Tamam' : tehlike ? 'Evet' : 'Tamam'}</button></div></div>`;
-      k.querySelector('p').textContent = String(m == null ? '' : m);
+      k.innerHTML = `<div class="sor-ic${tehlike ? ' sor-tehlike' : ''}" role="dialog" aria-modal="true"><div class="sor-ik">${tek ? '!' : girdi ? '✎' : '?'}</div><p></p>${girdi ? '<textarea rows="3" maxlength="1000"></textarea><small>Enter: tamam · Shift+Enter: yeni satır</small>' : ''}${uc ? `<div class="sor-dug sor-dug-uc"><button class="birincil" data-s="1"></button><button class="ikincil" data-s="2"></button><button class="ikincil" data-s="0">Vazgeç</button></div>` : `<div class="sor-dug">${tek ? '' : '<button class="ikincil" data-s="0">Vazgeç</button>'}<button class="birincil" data-s="1">${tek ? 'Tamam' : tehlike ? 'Evet' : 'Tamam'}</button></div>`}</div>`;
+      k.querySelector('p').textContent = String(m == null ? '' : m); if (uc) { k.querySelector('[data-s="1"]').textContent = uc[0]; k.querySelector('[data-s="2"]').textContent = uc[1]; }
       const ta = k.querySelector('textarea'); if (ta) ta.value = v || '';
       if (ta && eposta) { ta.setAttribute('autocapitalize', 'none'); ta.setAttribute('autocorrect', 'off'); ta.setAttribute('spellcheck', 'false'); ta.setAttribute('inputmode', 'email'); ta.rows = 1; }   // K-937: e-posta kutusunda telefon ilk harfi büyütmesin
       const bit = r => { k.classList.add('kapan'); document.removeEventListener('keydown', tus, true); setTimeout(() => k.remove(), 140); son(r); };
-      const evet = () => bit(girdi ? ta.value : true), hayir = () => bit(girdi ? null : false);
+      const evet = () => bit(girdi ? ta.value : true), hayir = () => bit(girdi || uc ? null : false);
       const tus = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hayir(); } else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); evet(); } };
-      k.onclick = e => { const b = e.target.closest('[data-s]'); if (b) (b.dataset.s === '1' ? evet : hayir)(); else if (e.target === k && !tek) hayir(); };
+      k.onclick = e => { const b = e.target.closest('[data-s]'); if (b) b.dataset.s === '2' ? bit(false) : (b.dataset.s === '1' ? evet : hayir)(); else if (e.target === k && !tek) hayir(); };
       document.body.appendChild(k); document.addEventListener('keydown', tus, true);
       setTimeout(() => { const f = ta || k.querySelector('[data-s="1"]'); f.focus(); if (ta) ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
     });
@@ -8660,7 +8660,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     // K-1130: planı olmayan bütün kelebek sınavlarını yerleştir ve taslak olarak kaydet (kayıtlı planlara dokunmaz)
     // K-1132: yeniden = kayıtlı planlar da baştan dağıtılır (gözcü, çıkarılan ve eklenen öğrenciler korunur); yayındaki plan aynı anda yenisiyle değişir, eski yerleşim telefonda ve tahtada kalmaz
     const topluYerlestir = async yeniden => {
-      const once = sec, sonuc = [], dg = yeniden ? '#kbYeniden' : '#kbToplu';
+      const once = sec, sonuc = [], dg = '#kbToplu';   // K-1141
       for (const s of sinavlar) {
         sec = s; yukleTaslak();
         if (plan && !yeniden) { sonuc.push({ s, durum: 'var', p: plan }); continue; }
@@ -8708,7 +8708,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       $('#kbIc').innerHTML = `
         <div class="kart"><div class="kb-adim"><b>1</b> Sınav</div><div class="cipler">${sinavlar.length ? sinavlar.map((s, i) => `<button class="cip ${s === sec ? 'secili' : ''}" data-sn="${i}">${esc(new Date(s.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'short' }))} · ${esc(/ders/i.test(s.ders) ? s.ders : s.ders + '. Ders')}</button>`).join('') : '<span class="soluk">Takvimde yaklaşan sınav yok.</span>'}</div>
           ${sec ? `<div class="kb-dersler">${Object.entries(dersler).sort((a, b) => b[1] - a[1]).map(([d, n]) => `<span class="tk-cip" style="--sv:#5cc8ff"><b>${n}</b>${esc(d)}</span>`).join('')}</div>` : ''}
-          ${sinavlar.length ? `<div class="kb-dg"><button class="birincil tam" id="kbToplu">Tüm kelebek sınavlarını yerleştir</button><button class="ikincil" id="kbYeniden">Tümünü yeniden dağıt</button><button class="ikincil" id="kbTopluYay">Kaydedilenlerin hepsini yayınla</button><span class="kucuk soluk tam" style="grid-column:1/-1">Yerleştir: planı olmayan sınavlar yerleşir, kayıtlı planlar değişmez. Yeniden dağıt: kayıtlı planlar da baştan dağıtılır, yayındakiler yenisiyle değişir.</span></div>
+          ${sinavlar.length ? `<div class="kb-dg"><button class="birincil" id="kbToplu">Tümünü yerleştir</button><button class="ikincil" id="kbTopluYay">Kaydedilenlerin hepsini yayınla</button></div>
             ${topluSonuc ? `<div class="kb-toplu">${topluSonuc.map(x => { const p = x.p, sor = p ? (p.yan || 0) + (p.yanD || 0) + (p.arka || 0) + (p.capraz || 0) : 0;
               return `<div class="kb-toplu-s"><button class="bag" data-sn="${sinavlar.indexOf(x.s)}">${esc(sinavAd(x.s))}</button><span class="soluk">${x.durum === 'var' ? 'önceden kayıtlı' : x.durum === 'yeni' ? 'yerleşti, kaydedildi' : x.durum === 'dagitildi' ? 'yeniden dağıtıldı, kaydedildi' + (x.yay ? ', yayındaki de güncellendi' : x.yhata ? ', yayındaki güncellenemedi: ' + esc(x.yhata) : '') : ''}${p ? ` · ${Object.keys(p.salonlar).length} salon` : ''}</span>${x.durum === 'hata' ? `<b class="kirmizi">${esc(x.hata)}</b>` : ''}</div>`  /* K-1136: yan/arka/çapraz sayıları kaldırıldı */; }).join('')}
               <div class="dugmeler" style="justify-content:flex-start;margin-top:8px">${[...new Set(topluSonuc.filter(x => x.p).map(x => x.s.tarih))].map(t => { const ga = esc(new Date(t + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' }));   // K-1135: kroki ve imza ayrı
@@ -8780,11 +8780,13 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       if (t.id === 'kbYeniEkle') { let n = 0; fark().yeni.forEach(o => { if (bosYer(o)) n++; }); say(); ciz(); uyar(`${n} öğrenci boş sıralara eklendi. Kaydetmeyi unutmayın.`); return; }
       if (t.id === 'kbAyrCikar') { fark().ayr.forEach(r => plandan(r.no)); say(); ciz(); return; }
       const gy = t.closest('[data-gunyaz]'); if (gy) { gunYazdir(gy.dataset.gunyaz, gy.dataset.tur); return; }
-      if (t.id === 'kbToplu') { t.disabled = true; t.textContent = 'Yerleştiriliyor…'; await new Promise(r => setTimeout(r, 30)); await topluYerlestir(); ciz(); return; }
+      if (t.id === 'kbToplu') { const k = sinavlar.filter(s => ayar(anahtar(s))).length, yk = sinavlar.filter(s => { const p = ayar(anahtar(s)); return p && p.yayin; }).length;   // K-1141: tek düğme; kayıtlı plan varsa sorar
+        let hep = false; if (k) { hep = await sorKutu({ m: `Kayıtlı ${k} plan var${yk ? `, ${yk} tanesi yayında` : ''}. Bunlar da baştan dağıtılsın mı?${yk ? ' Yayındakiler yenisiyle değişir.' : ''} Gözcüler korunur.`, uc: ['Hepsini baştan dağıt', 'Yalnız eksikleri yerleştir'] }); if (hep == null) return; }
+        t.disabled = true; t.textContent = hep ? 'Dağıtılıyor…' : 'Yerleştiriliyor…'; await new Promise(r => setTimeout(r, 30)); await topluYerlestir(hep); ciz(); return; }
       if (t.id === 'kbYeniden') { const k = sinavlar.filter(s => ayar(anahtar(s))).length, yk = sinavlar.filter(s => { const p = ayar(anahtar(s)); return p && p.yayin; }).length;   // K-1132
         if (!await onayla(`${sinavlar.length} kelebek sınavı baştan dağıtılsın mı?${k ? ` Kayıtlı ${k} planın yerleşimi değişir; gözcüler korunur.` : ''}${yk ? ` Yayındaki ${yk} plan da yenisiyle değişir.` : ''}`)) return;
         t.disabled = true; t.textContent = 'Dağıtılıyor…'; await new Promise(r => setTimeout(r, 30)); await topluYerlestir(true); ciz(); return; }
-      if (t.id === 'kbTopluYay') { const k = sinavlar.filter(s => ayar(anahtar(s))).length; if (!k) { uyar('Kaydedilmiş plan yok. Önce Tüm kelebek sınavlarını yerleştir.'); return; }
+      if (t.id === 'kbTopluYay') { const k = sinavlar.filter(s => ayar(anahtar(s))).length; if (!k) { uyar('Kaydedilmiş plan yok. Önce Tümünü yerleştir.'); return; }
         if (!await onayla(`${k} kayıtlı plan öğrencilere ve tahtalara yayınlansın mı? Yayındakiyle aynı olanlar atlanır.`)) return;
         t.disabled = true; t.textContent = 'Yayınlanıyor…'; const r = await topluYayinla(); ciz();
         uyar(`${r.n} plan yayınlandı${r.atla ? `, ${r.atla} plan zaten yayındaydı` : ''}.${r.hata.length ? ' Yayınlanamayan: ' + r.hata.join('; ') : ''}`); return; }
