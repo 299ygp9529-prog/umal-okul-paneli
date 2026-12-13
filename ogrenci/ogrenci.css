@@ -826,3 +826,40 @@ html.hafif #yenileUst, html.hafif .ust2-yen { box-shadow: inset 0 0 0 1px rgba(2
 .sn-bak { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .sn-bak button { font: inherit; font-size: 13px; color: #fff; background: transparent; border: 1px solid var(--cizgi); border-radius: 16px; padding: 6px 12px; cursor: pointer; }
 .sn-bak button.sec { background: var(--neon); border-color: var(--neon); color: var(--zemin); font-weight: 600; }
+
+/* K-1149: sınav yeri uçak bileti (öğrenci) */
+.ob { margin-top: 12px; border-radius: 20px; overflow: hidden; color: #fff; box-shadow: 0 10px 26px rgba(0,0,0,.4), 0 0 16px rgba(34,232,255,.15); }
+.ob.bitti { opacity: .6; }
+.ob-ana { position: relative; overflow: hidden; background: linear-gradient(135deg, #16305a 0%, #12233f 55%, #0f1c33 100%); padding: 16px 18px; }
+.ob-ana::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 2px, transparent 2px 9px); pointer-events: none; }
+.ob-fil { position: absolute; right: -24px; bottom: -30px; width: 170px; opacity: .07; pointer-events: none; }
+.ob-ana > *:not(.ob-fil) { position: relative; }
+.ob-ust { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ob-marka { font-weight: 800; letter-spacing: 3px; color: #7ff6ff; font-size: 11.5px; white-space: nowrap; }
+.ob-tur { font-size: 10px; letter-spacing: 1.2px; color: #9fb3cc; font-weight: 700; text-transform: uppercase; text-align: right; line-height: 1.35; }
+.ob-e { font-size: 10px; letter-spacing: 1.5px; color: #8fa6c4; font-weight: 700; text-transform: uppercase; }
+.ob-kisi { margin-top: 12px; }
+.ob-ad { font-size: 21px; font-weight: 800; margin: 2px 0 6px; line-height: 1.15; }
+.ob-cift { display: flex; gap: 20px; flex-wrap: wrap; } .ob-cift b { display: block; font-size: 15.5px; }
+.ob-sari { color: #ffe14d; text-shadow: 0 0 8px rgba(255,200,0,.45); }
+.ob-rota { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.ob-rota small { color: #9fb3cc; font-size: 11px; } .ob-rota b { display: block; font-size: 30px; font-weight: 900; line-height: 1; }
+.ob-rota .sag { text-align: right; }
+.ob-cizgi { flex: 1; height: 2px; background: repeating-linear-gradient(90deg, #3a5a86 0 8px, transparent 8px 14px); position: relative; }
+.ob-cizgi span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); color: #22e8ff; font-size: 18px; background: #14284a; padding: 0 5px; text-shadow: 0 0 10px #22e8ff; }
+.ob-alt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(127,246,255,.25); }
+.ob-alt b { display: block; font-size: 14px; margin-top: 2px; white-space: nowrap; }
+.ob-kocan { background: linear-gradient(160deg, #22e8ff, #1aa9d6); color: #06202b; padding: 14px 18px; border-top: 2px dashed rgba(6,32,43,.35); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.ob-kocan .ob-e { color: #0b4b5c; } .ob-kocan .ob-e + b { display: block; font-size: 16px; }
+.ob-salon { font-size: 26px; font-weight: 900; line-height: 1.1; margin-bottom: 6px; }
+.ob-sira { font-size: 54px; font-weight: 900; line-height: .95; } .ob-sira.bos { opacity: .5; }
+.ob-not { grid-column: span 2; font-size: 12.5px; font-weight: 700; margin-top: 4px; }
+.ob-barkod { grid-column: span 2; height: 34px; margin-top: 8px; opacity: .85; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 7px, transparent 7px 8px, currentColor 8px 9px, transparent 9px 12px); }
+.ob-baslik { font-size: 11px; letter-spacing: 1.5px; color: var(--soluk); font-weight: 700; margin: 14px 2px 6px; }
+.ob-miniler { display: grid; gap: 8px; }
+.ob-mini { text-align: left; font: inherit; color: #fff; background: var(--koyu); border: 1px solid var(--cizgi); border-left: 4px solid var(--neon); border-radius: 12px; padding: 9px 12px; cursor: pointer; }
+.ob-mini b { display: block; color: var(--neon); font-size: 14px; } .ob-mini span { font-size: 13px; color: #c9d6e8; }
+.ob-mini.bitti { opacity: .55; }
+.sv[data-svbil] { cursor: pointer; }
+.ob-ip { font-size: 12px; color: var(--neonacik); margin-top: 6px; } .sv.bil-acik .ob-ip { opacity: .5; }
+.ob-sv { margin: -4px 0 14px; } .ob-sv .ob { margin-top: 0; }

@@ -382,6 +382,22 @@
     return L.sort((a, b) => (a.tarih + a.bas).localeCompare(b.tarih + b.bas));
   }
   const bitti = x => { const s = simdi(), b = iso(s); return x.tarih < b || (x.tarih === b && s.getHours() * 60 + s.getMinutes() >= dk(x.bit)); };
+  // K-1149: sınav yeri uçak bileti (paneldeki Atlas sınav kartının öğrenci sürümü)
+  const GK = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  function sinavBileti(x) {
+    const e = t => `<div class="ob-e">${t}</div>`, sa = t => String(t || '').replace(':', '.');
+    const salon = x.yer ? x.yer.salon : x.sinifta ? S.sinif : '—', sira = x.yer ? x.yer.sira : '';
+    const not = x.yer ? '' : x.sinifta ? 'Bu sınav kendi sınıfında yapılır.' : 'Salon ve sıran kelebek planı yayınlanınca burada görünür.';
+    return `<div class="ob${bitti(x) ? ' bitti' : ''}"><div class="ob-ana"><img class="ob-fil" src="../okul-logo.png" alt="">
+        <div class="ob-ust"><span class="ob-marka">ATLAS · SINAV KARTI</span><span class="ob-tur">${esc(x.tkAd || 'Ortak yazılı')}</span></div>
+        <div class="ob-kisi">${e('Öğrenci')}<div class="ob-ad">${esc(baslik(S.ad))}</div>
+          <div class="ob-cift"><div>${e('Okul no')}<b>${esc(S.no)}</b></div><div>${e('Sınıf')}<b>${esc(S.sinif)}</b></div><div>${e('Sınav')}<b class="ob-sari">${esc(x.ad)}</b></div></div></div>
+        <div class="ob-rota"><div><small>KENDİ SINIFI</small><b>${esc(S.sinif)}</b></div><div class="ob-cizgi"><span>✈</span></div><div class="sag"><small>SINAV SALONU</small><b>${esc(salon)}</b></div></div>
+        <div class="ob-alt"><div>${e('Tarih')}<b>${x.d.getDate()} ${AYK[x.d.getMonth()].charAt(0) + AYK[x.d.getMonth()].slice(1).toLocaleLowerCase('tr')} ${GK[gunIdx(x.d)]}</b></div><div>${e('Ders')}<b>${esc(x.ders)}</b></div><div>${e('Saat')}<b>${sa(x.bas)}–${sa(x.bit)}</b></div></div></div>
+      <div class="ob-kocan"><div>${e('Salon')}<div class="ob-salon">${esc(salon)}</div>${e('Sınav başlıyor')}<b>${sa(x.bas)}</b></div>
+        <div>${sira !== '' ? `${e('Sıra')}<div class="ob-sira">${esc(sira)}</div>` : `${e('Sıra')}<div class="ob-sira bos">—</div>`}</div>
+        ${not ? `<div class="ob-not">${not}</div>` : ''}<div class="ob-barkod"></div></div></div>`;
+  }
   function bugunDersleri() {
     const s = simdi(), g = gunIdx(s); if (g > 4 || !S.program) return [];
     const t = s.getHours() * 60 + s.getMinutes(), L = []; let sira = false;
@@ -405,7 +421,9 @@
       bk.innerHTML = `<div class="soluk kucuk">${GUN[gunIdx(s)]} · ${s.getDate()} ${AY[s.getMonth()]}</div><h2 style="margin:4px 0 0">${bugun_ ? 'Bugünkü sınavların' : `Sıradaki sınav günün: ${GUN[gunIdx(nx.d)]} ${nx.d.getDate()} ${AY[nx.d.getMonth()]}`}</h2>
         <div class="soluk kucuk">${G.length} sınav · sıradaki ${esc(nx.ad)} · ${esc(nx.ders)} · ${nx.bas.replace(':', '.')}</div>
         ${fark > 0 ? `<div class="say"><div><b>${g}</b><span>gün</span></div><div><b>${h}</b><span>saat</span></div><div><b>${m}</b><span>dakika</span></div></div>` : '<div class="say"><div><b>Şimdi</b><span>sınav sürüyor</span></div></div>'}
-        <div class="sg-liste">${G.map(x => `<div class="sg ${bitti(x) ? 'bitti' : x === nx ? 'sira' : ''}"><div class="sg-ust"><b>${esc(x.ad)}</b><span>${esc(x.ders)} · ${x.bas.replace(':', '.')}–${x.bit.replace(':', '.')}</span></div><div class="sg-alt">${bitti(x) ? '<span class="soluk">Bitti</span>' : yerS(x)}</div></div>`).join('')}</div>
+        ${(() => { const k = x => x.tarih + '|' + x.ders, sc = G.findIndex(x => k(x) === S.bilSec && !bitti(x)), si = sc >= 0 ? sc : Math.max(0, G.indexOf(nx));   // K-1149
+          return `<div class="ob-tek">${G.map((x, i) => `<div data-bk="${i}" data-bkey="${esc(k(x))}"${i === si ? '' : ' hidden'}>${sinavBileti(x)}</div>`).join('')}</div>`
+            + (G.length > 1 ? `<div class="ob-baslik">O GÜNÜN DİĞER SINAVLARI</div><div class="ob-miniler">${G.map((x, i) => `<button type="button" class="ob-mini${bitti(x) ? ' bitti' : ''}" data-bsec="${i}"${i === si ? ' hidden' : ''}><b>${esc(x.ders)} · ${x.bas.replace(':', '.')}–${x.bit.replace(':', '.')}</b><span>${esc(x.ad)} → ${bitti(x) ? 'Bitti' : x.yer ? `Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}` : x.sinifta ? 'Kendi sınıfın' : 'plan yayınlanınca'}</span></button>`).join('')}</div>` : ''); })()}
         ${konuBul(nx) ? '<div class="soluk kucuk" style="margin-top:8px">Bu sınavın konuları yazıldı · Sınavlarım\'da gör</div>' : ''}`;
       bk.classList.remove('gizli');
     } else bk.classList.add('gizli');
@@ -921,6 +939,14 @@
     if (!t0) return null; const dt = new Date(t0 + 'T12:00'), m = dt.getMonth();
     return [egYil(dt), d ? d[1] : (m >= 7 || m === 0 ? '1' : '2'), n ? n[1] : ((m >= 10 && dt.getDate() > 20) || m === 11 || m === 0 || (m >= 4 && m <= 5) ? '2' : '1')].join('|'); }
   document.addEventListener('click', ev => { const b = ev.target.closest('[data-snsek]'); if (!b) return; S.snSek = b.dataset.snsek; S.snElle = true; sinavCiz(); });
+  document.addEventListener('click', ev => {   // K-1149: sınav bileti
+    const m = ev.target.closest('[data-bsec]');
+    if (m) { const kk = m.closest('#bugunKart'); if (!kk) return; const i = m.dataset.bsec;
+      kk.querySelectorAll('[data-bk]').forEach(t => { t.hidden = t.dataset.bk !== i; if (!t.hidden) S.bilSec = t.dataset.bkey; });
+      kk.querySelectorAll('[data-bsec]').forEach(t => { t.hidden = t.dataset.bsec === i; }); return; }
+    const r = ev.target.closest('[data-svbil]'); if (!r || ev.target.closest('details, summary, a, button')) return;
+    const t = r.nextElementSibling; if (t && t.classList.contains('ob-sv')) { t.hidden = !t.hidden; r.classList.toggle('bil-acik', !t.hidden); }
+  });
   async function sinavlarYukle() {
     const T = new Map(); let d = null;
     try { const r = await sb.rpc('umal_ogrenci_sinavlar', { p_no: S.no, p_kod: S.kod }); if (!r.error && r.data && r.data.ok) d = r.data; } catch (e) {}
@@ -996,8 +1022,8 @@
       const yakin = !bt && ilkYakin; if (yakin) ilkYakin = false;
       const roz = bt ? 'bitti' : gk === 0 ? 'bugün' : gk === 1 ? 'yarın' : gk + ' gün kaldı';
       const bas_ = h !== son ? `<div class="hafta">${h}</div>` : ''; son = h;
-      return `${bas_}<div class="sv ${bt ? 'bitti' : ''} ${yakin ? 'yakin' : ''}"><div class="t"><b>${x.d.getDate()}</b><span>${AYK[x.d.getMonth()]}</span></div><div><h3>${esc(x.ad)}</h3><div class="s">${GUN[gunIdx(x.d)]} · ${esc(x.ders)} · ${x.bas.replace(':', '.')} – ${x.bit.replace(':', '.')}</div>${x.senaryo ? `<div class="n" style="color:var(--neonacik)">${esc(x.senaryo)}</div>` : ''}
-        ${x.yer ? `<div class="y">${svg('yer', '#ffb867')} Sınav yerin: Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}</div>` : (!bt ? (x.sinifta ? '<div class="n">Bu sınav kendi sınıfında yapılır.</div>' : '<div class="n">Sınav yerin kelebek planı yayınlanınca burada görünür.</div>') : '')}${(k_ => k_ ? `<details class="sv-konu" ${yakin ? 'open' : ''}><summary>Sınav konuları</summary><ul>${k_.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => `<li>${esc(l.replace(/^[-•*]\s*/, ''))}</li>`).join('')}</ul></details>` : '')(konuBul(x))}</div><span class="rozet">${roz}</span></div>`;
+      return `${bas_}<div class="sv ${bt ? 'bitti' : ''} ${yakin ? 'yakin' : ''}" data-svbil="1"><div class="t"><b>${x.d.getDate()}</b><span>${AYK[x.d.getMonth()]}</span></div><div><h3>${esc(x.ad)}</h3><div class="s">${GUN[gunIdx(x.d)]} · ${esc(x.ders)} · ${x.bas.replace(':', '.')} – ${x.bit.replace(':', '.')}</div>${x.senaryo ? `<div class="n" style="color:var(--neonacik)">${esc(x.senaryo)}</div>` : ''}
+        ${x.yer ? `<div class="y">${svg('yer', '#ffb867')} Sınav yerin: Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}</div>` : (!bt ? (x.sinifta ? '<div class="n">Bu sınav kendi sınıfında yapılır.</div>' : '<div class="n">Sınav yerin kelebek planı yayınlanınca burada görünür.</div>') : '')}${(k_ => k_ ? `<details class="sv-konu" ${yakin ? 'open' : ''}><summary>Sınav konuları</summary><ul>${k_.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => `<li>${esc(l.replace(/^[-•*]\s*/, ''))}</li>`).join('')}</ul></details>` : '')(konuBul(x))}<div class="ob-ip">Biletini görmek için dokun ›</div></div><span class="rozet">${roz}</span></div><div class="ob-sv" hidden>${sinavBileti(x)}</div>`;
     }).join('') : '<div class="kart soluk">Bu takvimde sınıfının sınavı yok.</div>');
   }
   let PGUN = null;
