@@ -880,3 +880,5 @@ html.hafif #yenileUst, html.hafif .ust2-yen { box-shadow: inset 0 0 0 1px rgba(2
 .ob-kr-m i.ben, .ob-kr-lj i.ben { background: #e5484d; box-shadow: 0 0 0 2px #fff, 0 0 10px rgba(229,72,77,.9); }
 .ob-kr-arka { text-align: center; font-size: 9.5px; font-weight: 800; letter-spacing: .2em; color: #0b4b5c; margin: 6px 20px 0; padding: 3px 0; border-radius: 5px; background: rgba(6,32,43,.09); }
 .ob-kr-lj { display: flex; gap: 14px; justify-content: center; margin-top: 8px; font-size: 10.5px; font-weight: 700; color: #0b4b5c; } .ob-kr-lj i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; background: rgba(255,255,255,.75); }
+/* K-1153: biletten öğrenci adı/no/sınıf kalktı; sınav dersi bilet başlığının hemen altında */
+.ob-kisi .ob-sinav:first-child { margin-top: 0; }

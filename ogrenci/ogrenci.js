@@ -420,8 +420,7 @@
     const not = x.yer ? '' : x.sinifta ? 'Bu sınav kendi sınıfında yapılır.' : 'Salon ve sıran kelebek planı yayınlanınca burada görünür.';
     return `<div class="ob${bitti(x) ? ' bitti' : ''}"><div class="ob-ana"><img class="ob-fil" src="../okul-logo.png" alt="">
         <div class="ob-ust"><span class="ob-marka">ATLAS · SINAV KARTI</span><span class="ob-tur">${esc(x.tkAd || 'Ortak yazılı')}</span></div>
-        <div class="ob-kisi">${e('Öğrenci')}<div class="ob-ad">${esc(baslik(S.ad))}</div>
-          <div class="ob-cift"><div>${e('Okul no')}<b>${esc(S.no)}</b></div><div>${e('Sınıf')}<b>${esc(S.sinif)}</b></div></div><div class="ob-sinav">${e('Sınav')}<b class="ob-sari">${esc(x.ad)}</b></div></div>
+        <div class="ob-kisi"><div class="ob-sinav">${e('Sınav')}<b class="ob-sari">${esc(x.ad)}</b></div></div>
         <div class="ob-rota"><div><small>KENDİ SINIFI</small><b>${esc(S.sinif)}</b></div><div class="ob-cizgi"><span>✈</span></div><div class="sag"><small>SINAV SALONU</small><b>${esc(salon)}</b></div></div>
         <div class="ob-alt"><div>${e('Tarih')}<b>${x.d.getDate()} ${AYK[x.d.getMonth()].charAt(0) + AYK[x.d.getMonth()].slice(1).toLocaleLowerCase('tr')} ${GK[gunIdx(x.d)]}</b></div><div>${e('Ders')}<b>${esc(x.ders)}</b></div><div>${e('Saat')}<b>${sa(x.bas)}–${sa(x.bit)}</b></div></div></div>
       <div class="ob-kocan"><div>${e('Salon')}<div class="ob-salon">${esc(salon)}</div>${e('Sınav başlıyor')}<b>${sa(x.bas)}</b></div>
@@ -445,12 +444,12 @@
     const bk = $('#bugunKart');
     if (nx) {
       const bas = new Date(nx.tarih + 'T' + nx.bas + ':00'), fark = Math.max(0, bas - s), g = Math.floor(fark / 864e5), h = Math.floor(fark % 864e5 / 36e5), m = Math.floor(fark % 36e5 / 6e4);
-      // K-1147: sıradaki sınav gününün bütün sınavları; geri sayım o günün sıradaki sınavına
+      // K-1147: sıradaki sınav gününün bütün sınavları   // K-1153: bugünün tarihi, geri sayım ve biletteki öğrenci adı/no/sınıf kaldırıldı
       const G = SV.filter(x => x.tarih === nx.tarih), bugun_ = nx.tarih === iso(s);
       const yerS = x => x.yer ? `<span class="sg-yer">Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}</span>` : x.sinifta ? '<span class="sg-yer">Kendi sınıfın</span>' : '<span class="soluk">Yerin plan yayınlanınca görünür</span>';
-      bk.innerHTML = `<div class="soluk kucuk">${GUN[gunIdx(s)]} · ${s.getDate()} ${AY[s.getMonth()]}</div><h2 style="margin:4px 0 0">${bugun_ ? 'Bugünkü sınavların' : `Sıradaki sınav günün: ${GUN[gunIdx(nx.d)]} ${nx.d.getDate()} ${AY[nx.d.getMonth()]}`}</h2>
+      bk.innerHTML = `<h2 style="margin:0">${bugun_ ? 'Bugünkü sınavların' : `Sıradaki sınav günün: ${GUN[gunIdx(nx.d)]} ${nx.d.getDate()} ${AY[nx.d.getMonth()]}`}</h2>
         <div class="soluk kucuk">${G.length} sınav · sıradaki ${esc(nx.ad)} · ${esc(nx.ders)} · ${nx.bas.replace(':', '.')}</div>
-        ${fark > 0 ? `<div class="say"><div><b>${g}</b><span>gün</span></div><div><b>${h}</b><span>saat</span></div><div><b>${m}</b><span>dakika</span></div></div>` : '<div class="say"><div><b>Şimdi</b><span>sınav sürüyor</span></div></div>'}
+        ${fark > 0 ? '' : '<div class="say"><div><b>Şimdi</b><span>sınav sürüyor</span></div></div>'}
         ${(() => { const k = x => x.tarih + '|' + x.ders, sc = G.findIndex(x => k(x) === S.bilSec && !bitti(x)), si = sc >= 0 ? sc : Math.max(0, G.indexOf(nx));   // K-1149
           return `<div class="ob-tek">${G.map((x, i) => `<div data-bk="${i}" data-bkey="${esc(k(x))}"${i === si ? '' : ' hidden'}>${sinavBileti(x)}</div>`).join('')}</div>`
             + (G.length > 1 ? `<div class="ob-baslik">O GÜNÜN DİĞER SINAVLARI</div><div class="ob-miniler">${G.map((x, i) => `<button type="button" class="ob-mini${bitti(x) ? ' bitti' : ''}" data-bsec="${i}"${i === si ? ' hidden' : ''}><b>${esc(x.ders)} · ${x.bas.replace(':', '.')}–${x.bit.replace(':', '.')}</b><span>${esc(x.ad)} → ${bitti(x) ? 'Bitti' : x.yer ? `Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}` : x.sinifta ? 'Kendi sınıfın' : 'plan yayınlanınca'}</span></button>`).join('')}</div>` : ''); })()}
