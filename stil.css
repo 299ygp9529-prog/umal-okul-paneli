@@ -3492,4 +3492,8 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .kb-dg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; max-width: 520px; }
 .kb-dg > button { width: 100%; margin: 0; min-height: 46px; padding: 10px 14px; }
 .kb-dg > .tam { grid-column: 1 / -1; }
+.kb-gun { display: grid; grid-template-columns: 104px repeat(3, 1fr); gap: 10px; align-items: center; margin-top: 12px; }
+.kb-gun > button { width: 100%; margin: 0; min-height: 44px; padding: 8px 10px; }
+.kb-gun-t { font-weight: 700; line-height: 1.2; } .kb-gun-t small { display: block; font-weight: 400; font-size: 12px; color: var(--soluk, #8b9bb4); }
+@media (max-width: 560px) { .kb-gun { grid-template-columns: repeat(3, 1fr); } .kb-gun-t { grid-column: 1 / -1; margin-top: 4px; } .kb-gun-t small { display: inline; margin-left: 6px; } .kb-gun > button { font-size: 13px; padding: 8px 6px; } }   /* K-1142 */
 .kb-dg-b { grid-column: 1 / -1; font-size: 12px; color: var(--soluk, #8b9bb4); margin-top: 2px; }
