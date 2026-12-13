@@ -8308,7 +8308,12 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   function tkAnahtar(tk) { const a = String((tk && tk.ad) || '').toLocaleLowerCase(tr), d = a.match(/(\d)\.\s*dönem/), n = a.match(/dönem\s*(\d)\./), t0 = ((tk && tk.sinavlar) || []).map(x => x.tarih).sort()[0];
     if (!t0) return null; const dt = new Date(t0 + 'T12:00'), m = dt.getMonth(), yil = m >= 7 ? dt.getFullYear() : dt.getFullYear() - 1;
     const dn = d ? d[1] : (m >= 7 || m === 0 ? '1' : '2'), no = n ? n[1] : ((m >= 10 && dt.getDate() > 20) || m === 11 || m === 0 || (m >= 4 && m <= 5) ? '2' : '1'); return `sinav_takvimi:${yil}:${dn}:${no}`; }
-  async function tkArsivYaz(tk) { const k = tkAnahtar(tk); if (!k) return; try { await sb.from('umal_ayarlar').upsert({ anahtar: k, deger: JSON.stringify(tk) }, { onConflict: 'anahtar' }); } catch (e) {} }
+  async function tkArsivYaz(tk) { let k = tkAnahtar(tk), v = tk; if (!k) return;
+    try {   // K-1145: eski adı kalmış yeni takvim, bitmiş bir sınav takviminin yerine yazılmaz (1. sınavlar 2. sınavlarla ezilmesin); tarihe göre yerine yazılır
+      const { data: r } = await sb.from('umal_ayarlar').select('deger').eq('anahtar', k).maybeSingle(); let e = null; try { e = r && JSON.parse(r.deger); } catch (x) {}
+      const T = x => ((x && x.sinavlar) || []).map(z => z.tarih).filter(Boolean).sort(), es = T(e), ys = T(tk);
+      if (es.length && ys.length && es[es.length - 1] < ys[0]) { const k2 = tkAnahtar({ sinavlar: tk.sinavlar }); if (!k2 || k2 === k) return; k = k2; v = Object.assign({}, tk, { ad: '' }); }
+      await sb.from('umal_ayarlar').upsert({ anahtar: k, deger: JSON.stringify(v) }, { onConflict: 'anahtar' }); } catch (e) {} }
   async function takvimAl() {   // panelde düzenlenen takvim (umal_ayarlar) → yoksa sinav-takvimi.json
     try { const { data, error } = await sb.rpc('umal_sinav_takvimi_al'); if (!error && data && Array.isArray(data.sinavlar)) return data; } catch (e) {}
     try { const r = await fetch('sinav-takvimi.json?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (e) {}
