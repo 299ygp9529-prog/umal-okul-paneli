@@ -8542,6 +8542,15 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const { error } = await israrla(() => sb.from('umal_ayarlar').upsert({ anahtar: 'sinav_takvimi', deger: JSON.stringify(yeni) }, { onConflict: 'anahtar' }));
       if (error) return hata('Kaydedilemedi: ' + hataYaz(error));
       tkArsivYaz(yeni);
+      try {   // K-1152: takvimden kalkan ya da içeriği değişen saatlerin (bugün ve sonrası) Kelebek planları silinsin mi — sorulur; "İptal" derseniz planlar kalır
+        const imza = x => JSON.stringify(x.siniflar || {}) + JSON.stringify(x.yer || {}), yS = new Map(yeni.sinavlar.map(x => [x.tarih + '|' + x.ders, imza(x)]));
+        const ks = (tk.sinavlar || []).filter(x => x.tarih >= bugunISO() && yS.get(x.tarih + '|' + x.ders) !== imza(x)).map(x => ({ k: `kelebek_${x.tarih}_${parseInt(x.ders, 10)}`, t: x.tarih, d: x.ders }));
+        const { data: kp } = ks.length ? await sb.from('umal_ayarlar').select('anahtar').in('anahtar', ks.map(z => z.k)) : { data: [] };
+        const sil = ks.filter(z => (kp || []).some(r => r.anahtar === z.k));
+        if (sil.length && await onayla(`Takvimde ${sil.length} saatten sınav kalktı ya da o saatteki sınav değişti. Oradaki Kelebek planları da silinsin mi?\n\nSilinirse öğrenciler o saatler için eski salon ve sırayı görmez. Taşınan sınavları Kelebek'te yeniden yerleştirip yayınlamanız gerekir. İptal derseniz planlar kalır.`)) {
+          let h = 0; for (const z of sil) { const a = await sb.from('umal_ayarlar').delete().eq('anahtar', z.k), c = await sb.from('umal_sinav_plan').delete().eq('tarih', z.t).eq('ders', z.d); if (a.error || c.error) h++; }
+          D._kb = null; if (h) uyar(`${h} Kelebek planı silinemedi (yetki). Kelebek ekranından kontrol edin.`); }
+      } catch (e) { console.warn('kelebek planları:', e); }
       degisti = false; await takvim();
       const u = document.querySelector('#icerik .ust'); if (u) u.insertAdjacentHTML('beforeend', '<span class="yeşil kucuk" style="align-self:center">✓ Takvim kaydedildi; Kelebek, Sınav Konuları ve öğrenci paneli bu takvimi kullanır.</span>');
     };
