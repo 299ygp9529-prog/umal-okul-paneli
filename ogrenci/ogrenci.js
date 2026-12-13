@@ -384,6 +384,36 @@
   const bitti = x => { const s = simdi(), b = iso(s); return x.tarih < b || (x.tarih === b && s.getHours() * 60 + s.getMinutes() >= dk(x.bit)); };
   // K-1149: sınav yeri uçak bileti (paneldeki Atlas sınav kartının öğrenci sürümü)
   const GK = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  // K-1151: bilette mini salon krokisi (paneldeki salonDuzeni ile aynı düzen) ve gözcü öğretmen
+  const KR_DUZEN = { '11-H': '11h', '12-D': 'ozel' };
+  function krDuzen(salon, n) {
+    const t = KR_DUZEN[salon] || 4; let d, L;
+    if (t === 'ozel') {
+      d = []; for (let r = 0; r < 5; r++) d.push([0, r, 2, [r * 2 + 1, r * 2 + 2]]);
+      for (let r = 0; r < 5; r++) d.push([2.4, r, 2, [11 + (4 - r) * 2, 12 + (4 - r) * 2]]);
+      for (let r = 0; r < 5; r++) d.push([4.8, r, 2, [21 + r * 2, 22 + r * 2]]);
+      d.push([2.4, 5, 1, [31]], [2.4, 6, 1, [32]], [0, 5, 2, [33, 34]], [0, 6, 2, [35, 36]]);
+      const W = Math.max(...d.map(z => z[0] + z[2])); d = d.map(([z, y, w, ns]) => [Math.round((W - z - w) * 100) / 100, y, w, ns.slice().reverse()]);
+      L = { sol: '', sag: 'DUVAR', on: ['DOLAP · KAPI', 'BEYAZ TAHTA', 'AKILLI TAHTA', 'ÖĞRETMEN'] };
+    } else if (t === '11h') {
+      d = []; for (let r = 0; r < 5; r++) d.push([4.4, r, 2, [r * 2 + 1, r * 2 + 2]]); for (let r = 0; r < 5; r++) d.push([0, r, 2, [11 + (4 - r) * 2, 12 + (4 - r) * 2]]);
+      L = { sol: 'DUVAR', sag: 'DUVAR', arka: 'CAM', on: ['KAPI', 'TAHTA', 'ÖĞRETMEN'] };
+    } else {
+      if (!(n > 0)) return null;
+      const rows = Math.max(5, Math.ceil(n / (t * 2))); d = [];
+      for (let c = 0; c < t; c++) for (let r = 0; r < rows; r++) { const rr = c % 2 === 0 ? r : rows - 1 - r, n0 = c * rows * 2 + rr * 2 + 1; d.push([c * 2.4, r, 2, [n0, n0 + 1]]); }
+      L = { sol: 'CAM', sag: 'DUVAR', on: ['ÖĞRETMEN', 'TAHTA', 'KAPI'] };
+    }
+    L.d = d; L.W = Math.max(...d.map(z => z[0] + z[2])); L.H = Math.max(...d.map(z => z[1])) + 1; return L;
+  }
+  function krCiz(y) {
+    const L = krDuzen(y.salon, +y.enfazla), ben = +y.sira; if (!L || !L.d.some(z => z[3].includes(ben))) return '';
+    const yan = t => `<div class="ob-kr-yan${t ? '' : ' bos'}">${t ? `<span>${t}</span>` : ''}</div>`;
+    const ms = L.d.map(([z, r, w, ns]) => `<div class="ob-kr-m" style="left:${z / L.W * 100}%;width:${w / L.W * 100}%;top:${r / L.H * 100}%;height:${100 / L.H}%"><div>${ns.map(n => `<i${n === ben ? ' class="ben"' : ''}></i>`).join('')}</div></div>`).join('');
+    return `<div class="ob-kr"><div class="ob-kr-on">${L.on.map(t => `<span${/TAHTA/.test(t) ? ' class="th"' : ''}>${t}</span>`).join('')}</div>
+        <div class="ob-kr-ic">${yan(L.sol)}<div class="ob-kr-ms" style="aspect-ratio:${L.W * 1.25} / ${L.H}">${ms}</div>${yan(L.sag)}</div>${L.arka ? `<div class="ob-kr-arka">${L.arka}</div>` : ''}
+        <div class="ob-kr-lj"><span><i class="ben"></i>Senin yerin</span><span><i></i>Diğer sıralar</span></div></div>`;
+  }
   function sinavBileti(x) {
     const e = t => `<div class="ob-e">${t}</div>`, sa = t => String(t || '').replace(':', '.');
     const salon = x.yer ? x.yer.salon : x.sinifta ? S.sinif : '—', sira = x.yer ? x.yer.sira : '';
@@ -395,8 +425,8 @@
         <div class="ob-rota"><div><small>KENDİ SINIFI</small><b>${esc(S.sinif)}</b></div><div class="ob-cizgi"><span>✈</span></div><div class="sag"><small>SINAV SALONU</small><b>${esc(salon)}</b></div></div>
         <div class="ob-alt"><div>${e('Tarih')}<b>${x.d.getDate()} ${AYK[x.d.getMonth()].charAt(0) + AYK[x.d.getMonth()].slice(1).toLocaleLowerCase('tr')} ${GK[gunIdx(x.d)]}</b></div><div>${e('Ders')}<b>${esc(x.ders)}</b></div><div>${e('Saat')}<b>${sa(x.bas)}–${sa(x.bit)}</b></div></div></div>
       <div class="ob-kocan"><div>${e('Salon')}<div class="ob-salon">${esc(salon)}</div>${e('Sınav başlıyor')}<b>${sa(x.bas)}</b></div>
-        <div>${sira !== '' ? `${e('Sıra')}<div class="ob-sira">${esc(sira)}</div>` : `${e('Sıra')}<div class="ob-sira bos">—</div>`}</div>
-        ${not ? `<div class="ob-not">${not}</div>` : ''}<div class="ob-barkod"></div></div></div>`;
+        <div>${sira !== '' ? `${e('Sıra')}<div class="ob-sira">${esc(sira)}</div>` : `${e('Sıra')}<div class="ob-sira bos">—</div>`}${x.yer && x.yer.gozcu ? `<div class="ob-gozcu">${e('Gözcü öğretmen')}<b>${esc(baslik(x.yer.gozcu))}</b></div>` : ''}</div>
+        ${not ? `<div class="ob-not">${not}</div>` : ''}${x.yer ? krCiz(x.yer) : ''}<div class="ob-barkod"></div></div></div>`;
   }
   function bugunDersleri() {
     const s = simdi(), g = gunIdx(s); if (g > 4 || !S.program) return [];

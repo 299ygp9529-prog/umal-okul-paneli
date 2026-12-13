@@ -866,3 +866,17 @@ html.hafif #yenileUst, html.hafif .ust2-yen { box-shadow: inset 0 0 0 1px rgba(2
 /* K-1150: bilette sınav dersi kendi satırında, daha büyük */
 .ob-sinav { margin-top: 10px; } .ob-sinav .ob-sari { display: block; font-size: 22px; font-weight: 800; line-height: 1.2; margin-top: 2px; overflow-wrap: anywhere; }
 .ob-sv .ob { cursor: pointer; }
+/* K-1151: bilette mini salon krokisi ve gözcü öğretmen */
+.ob-gozcu { margin-top: 8px; } .ob-gozcu b { display: block; font-size: 16px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.ob-kr { grid-column: span 2; margin-top: 10px; background: rgba(255,255,255,.3); border-radius: 12px; padding: 8px 8px 9px; }
+.ob-kr-on { display: flex; gap: 6px; margin: 0 20px 7px; } .ob-kr-on span { flex: 1; text-align: center; font-size: 9.5px; font-weight: 800; letter-spacing: .05em; background: rgba(6,32,43,.12); border-radius: 5px; padding: 3px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-kr-on span.th { flex: 1.4; background: #06202b; color: #bff4ff; }
+.ob-kr-ic { display: grid; grid-template-columns: 14px minmax(0, 1fr) 14px; gap: 6px; align-items: stretch; }
+.ob-kr-yan { border-radius: 5px; background: rgba(6,32,43,.09); display: grid; place-items: center; } .ob-kr-yan.bos { background: none; }
+.ob-kr-yan span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9px; font-weight: 800; letter-spacing: .2em; color: #0b4b5c; }
+.ob-kr-ms { position: relative; width: 100%; }
+.ob-kr-m { position: absolute; padding: 2px 3px; box-sizing: border-box; } .ob-kr-m > div { display: flex; gap: 2px; height: 100%; padding: 2px; box-sizing: border-box; background: rgba(6,32,43,.16); border-radius: 4px; }
+.ob-kr-m i { flex: 1; border-radius: 3px; background: rgba(255,255,255,.75); }
+.ob-kr-m i.ben, .ob-kr-lj i.ben { background: #e5484d; box-shadow: 0 0 0 2px #fff, 0 0 10px rgba(229,72,77,.9); }
+.ob-kr-arka { text-align: center; font-size: 9.5px; font-weight: 800; letter-spacing: .2em; color: #0b4b5c; margin: 6px 20px 0; padding: 3px 0; border-radius: 5px; background: rgba(6,32,43,.09); }
+.ob-kr-lj { display: flex; gap: 14px; justify-content: center; margin-top: 8px; font-size: 10.5px; font-weight: 700; color: #0b4b5c; } .ob-kr-lj i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; background: rgba(255,255,255,.75); }
