@@ -1409,9 +1409,9 @@
     setTimeout(() => siradakiBaslat().catch(e => console.warn('sıradaki', e)), 1500);
     setTimeout(() => senaryoKampanya().catch(e => console.warn('senaryo kampanyası', e)), 2200);   // 9 Aralık 2026
     if (ALT_SEKME[rol]) ogtAltKur();   // K-741 · K-756: idare ve Kurucu da
-    kurulumSonrasi();   // K-850: karekodla kurulduysa: ana ekrana ekleme
-    cihazBildir();   // K-856: ana ekran / bildirim durumu Kurucuya
-    if (window.UmalBildirim && ['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol)) UmalBildirim.karsila({ sb, kim: 'personel', no: String(D.eposta || '').toLowerCase() });   // K-730: girişte bildirim izni   // K-720   // K-716ak: girişte Atlas karşılar (öğrenci panelindeki gibi)
+    const bldSor = tamam => { if (window.UmalBildirim && ['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol)) UmalBildirim.karsila({ sb, kim: 'personel', no: String(D.eposta || '').toLowerCase(), tamam }); };
+    if (!kurulumSonrasi(() => bldSor(() => setTimeout(() => atlasOnay('Kurulum tamam', 'Atlas ana ekranda, bildirimler açık'), 1900)))) bldSor();   // K-850 · K-1155: karekodla kurulduysa sıra: şifre › ana ekran › bildirim › bitti
+    cihazBildir();   // K-856: ana ekran / bildirim durumu Kurucuya   // K-730: girişte bildirim izni   // K-720   // K-716ak: girişte Atlas karşılar (öğrenci panelindeki gibi)
     if (rol === 'rehberlik' || rol === 'bas') mektupZarfi();   // K-551: baş yönetici yalnız randevu hareketlerini görür (mektup içerikleri RLS ile yalnız rehberlikte)
     if (rol !== 'ogretmen') komutOnar();
     if (rol === 'bas') { erisimRozet(); bdRozet(); msjRozet(); }
@@ -1549,6 +1549,7 @@
   $('#kodGonder').onclick = async () => {
     const e = $('#eposta').value.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { $('#girisBilgi').textContent = 'E-posta adresini yazın.'; return; }
+    if (/@ogretmen\.umalatlas\.com\.tr$/.test(e)) { $('#girisBilgi').textContent = 'Bu hesap e-postasız açıldı. Şifrenizi yenilemek için Kurucudan yeni karekod isteyin.'; return; }   // K-1155
     $('#kodGonder').disabled = true; $('#girisBilgi').textContent = 'Gönderiliyor…';
     const { error } = await sb.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true } });
     $('#kodGonder').disabled = false;
@@ -10080,7 +10081,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
           const var_ = new Set(L.map(r => zAnah(r.ad))), PY = !q ? [] : [...PZ.values()].filter(v => v.ad && !var_.has(zAnah(v.ad)) && !L.some(r => adEslesir(r.ad, v.ad)) && v.ad.toLocaleLowerCase(tr).includes(q)).slice(0, 6);
           $('#kurSonuc').innerHTML = S_.map(r => `<button type="button" class="kur-kisi" data-kur="${esc(r.eposta)}" data-kurad="${esc(r.ad || '')}"><b>${esc(baslik(r.ad || '') || r.eposta)}</b><small>${esc(r.eposta)}</small></button>`).join('')
             + PY.map(v => `<button type="button" class="kur-kisi yok" data-kurye="${esc(v.ad)}"><b>${esc(baslik(v.ad))}</b><small>Panelde yok · karekodla ekle</small></button>`).join('')
-            + (q ? `<button type="button" class="kur-kisi ekle" data-kurye="${/@/.test(q) ? '' : esc(ka.value.trim())}" data-kurep="${/@/.test(q) ? esc(q) : ''}"><b>+ Yeni öğretmen</b><small>Karekodu okutsun; e-postasını kendi yazar</small></button>` : '');
+            + (q ? `<button type="button" class="kur-kisi ekle" data-kurye="${/@/.test(q) ? '' : esc(ka.value.trim())}" data-kurep="${/@/.test(q) ? esc(q) : ''}"><b>+ Yeni öğretmen</b><small>Karekodu okutsun; e-posta sorulmaz</small></button>` : '');
           $('#kurSonuc').querySelectorAll('[data-kur]').forEach(b => b.onclick = () => kurQR(b.dataset.kur, b.dataset.kurad));
           $('#kurSonuc').querySelectorAll('[data-kurye]').forEach(b => b.onclick = () => b.dataset.kurep ? kurYeni(b.dataset.kurye, b.dataset.kurep) : (kurQR(null, b.dataset.kurye || ''), ka.value = '', $('#kurSonuc').innerHTML = '')); };
         ka.oninput = kc; const yq = $('#kurYeniQR'); if (yq) yq.onclick = () => kurQR(null, ''); } }
@@ -10117,21 +10118,15 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
   function kurEpostaSor(arg, d) {
     ['#adim1', '#adim2', '#adim3', '#kurKodKutu'].forEach(x => { const e = $(x); if (e) e.classList.add('gizli'); }); const ki = $('#kurIos'); if (ki) ki.remove();
     let k = $('#kurEp'); if (!k) { k = document.createElement('form'); k.id = 'kurEp'; k.className = 'kur-ios'; k.setAttribute('onsubmit', 'return false'); $('#girisBilgi').before(k); }
-    k.innerHTML = `${d.hata ? `<div class="kur-hata" role="alert" style="background:rgba(255,91,110,.14);border:1px solid rgba(255,91,110,.6);color:#ffb0b8;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700">${esc(d.hata)}</div>` : ''}<b class="kur-bas">Atlas'a hoş geldiniz</b><p>Kurucu sizi davet etti. Adınızı ve e-postanızı yazın; hemen girersiniz.</p>
+    k.innerHTML = `${d.hata ? `<div class="kur-hata" role="alert" style="background:rgba(255,91,110,.14);border:1px solid rgba(255,91,110,.6);color:#ffb0b8;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700">${esc(d.hata)}</div>` : ''}<b class="kur-bas">Atlas'a hoş geldiniz</b><p>Kurucu sizi davet etti. Adınızı yazın; hemen girersiniz.</p>
       <label for="kurEpAd">Adınız Soyadınız</label><input id="kurEpAd" maxlength="80" autocomplete="name" value="${esc(baslik(d.ad || ''))}">
-      <label for="kurEpEp">E-posta adresiniz</label><input id="kurEpEp" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ornek@gmail.com">
-      <button type="submit" class="birincil" id="kurEpGir">Devam</button>`;
+      <button type="submit" class="birincil" id="kurEpGir">Devam</button>`;   // K-1155: e-posta sorulmaz
     if (d.hata) $('#girisBilgi').textContent = d.hata;
-    if (arg && arg.p_eposta) $('#kurEpEp').value = arg.p_eposta;   // K-939: hata sonrası yazdığı e-posta kutuda kalsın
-    setTimeout(() => ($('#kurEpAd').value ? $('#kurEpEp') : $('#kurEpAd')).focus(), 60);
-    $('#kurEpGir').onclick = async () => { const ad = baslik($('#kurEpAd').value.trim()), ep = $('#kurEpEp').value.trim().toLowerCase();
+    setTimeout(() => $('#kurEpAd').focus(), 60);
+    $('#kurEpGir').onclick = async () => { const ad = baslik($('#kurEpAd').value.trim());
       if (!ad) { $('#girisBilgi').textContent = 'Adınızı ve soyadınızı yazın.'; return; }
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ep)) { $('#girisBilgi').textContent = 'E-posta adresinizi yazın (şifrenizi unutursanız buraya kod gelir).'; return; }
-      const f = $('#kurEp'), eskiH = f.innerHTML;   // K-854: e-postayı büyük gösterip onaylat (yanlış yazılırsa şifre yenileme kodu başka adrese gider)
-      f.innerHTML = `<b class="kur-bas">E-postanız doğru mu?</b><p>Şifrenizi unutursanız kod bu adrese gelir.</p><div class="kur-ep-buyuk">${esc(ep)}</div><button type="button" class="birincil" id="kurEpEvet">Evet, doğru</button><button type="button" class="ikincil" id="kurEpDuz">Düzelt</button>`;
-      $('#kurEpDuz').onclick = () => { f.innerHTML = eskiH; kurEpostaSor(arg, { ad }); setTimeout(() => { const i = $('#kurEpEp'); if (i) { i.value = ep; i.focus(); } }, 80); };
-      $('#kurEpEvet').onclick = async () => { $('#kurEpEvet').disabled = true; $('#kurEpDuz').disabled = true; const ok = await kurulumGir(Object.assign({}, arg, { p_eposta: ep, p_ad: ad }));
-        if (!ok && $('#kurEpEvet')) { $('#kurEpEvet').disabled = false; $('#kurEpDuz').disabled = false; } }; };
+      $('#kurEpGir').disabled = true; const ok = await kurulumGir(Object.assign({}, arg, { p_eposta: null, p_ad: ad }));
+      if (!ok && $('#kurEpGir')) $('#kurEpGir').disabled = false; };
   }
   async function kurulumHash() {   // karekod: umalatlas.com.tr/#kur=<bilet>
     const m = location.hash.match(/kur=([0-9a-f]{36})/); if (!m) return false;
@@ -10162,15 +10157,18 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     $('#kurKodGir').onclick = gir; $('#kurKod').addEventListener('keydown', ev => { if (ev.key === 'Enter') gir(); });
     $('#kurKod').oninput = () => { const v = $('#kurKod').value.replace(/\D/g, '').slice(0, 6); $('#kurKod').value = v.length > 3 ? v.slice(0, 3) + ' ' + v.slice(3) : v; if (v.length === 6) gir(); };
   }
-  function kurulumSonrasi() {   // Android/masaüstü: girişten sonra tek dokunuşla ana ekrana ekle
+  function kurulumSonrasi(sonra) {   // Android/masaüstü: girişten sonra tek dokunuşla ana ekrana ekle; K-1155: pencere kapanınca sıradaki adım (bildirim)
     let z = 0; try { z = +localStorage.getItem('atlas-kurulum') || 0; localStorage.removeItem('atlas-kurulum'); } catch (e) {}
-    if (!z || Date.now() - z > 30 * 60000 || KUR_UYG()) return;
+    if (!z || Date.now() - z > 30 * 60000) return false;
+    if (KUR_UYG() || KUR_IOS()) { sonra(); return true; }   // iPhone: ana ekrana zaten eklendi, sıradaki adım bildirim
+    const bekle = () => { const t = setInterval(() => { const p = $('#pencere'); if (!p || p.classList.contains('gizli')) { clearInterval(t); sonra(); } }, 700); };
     const goster = () => {
-      if (KUR_IOS()) return;
       pencereAc(`<div class="kur-son"><img src="atlas-mutlu.jpg" alt="" class="kur-maskot"><h2>Atlas hazır</h2><p>Bir dokunuşla telefonunuzun ana ekranına ekleyin; uygulama gibi açılır, bildirimler gelir.</p>${kurulum ? '<button class="birincil" id="kurYukle">Atlas\'ı ana ekrana ekle</button>' : `<p class="soluk kucuk">Tarayıcının menüsünden (⋮) <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seçin.</p><a class="ikincil" href="kur.html">Adım adım anlatım</a>`}</div>`);
-      const y = $('#kurYukle'); if (y) y.onclick = async () => { if (!kurulum) return; kurulum.prompt(); await kurulum.userChoice.catch(() => {}); kurulum = null; $('#pencere').classList.add('gizli'); atlasOnay('Atlas ana ekranda', 'Bundan sonra oradan açın'); };
+      const y = $('#kurYukle'); if (y) y.onclick = async () => { if (!kurulum) return; kurulum.prompt(); await kurulum.userChoice.catch(() => {}); kurulum = null; $('#pencere').classList.add('gizli'); };
+      bekle();
     };
     if (kurulum) goster(); else setTimeout(goster, 2500);
+    return true;
   }
   async function kurQR(ep, ad) {   // Kurucu: öğretmenin telefonu için karekod (ep yoksa: yeni öğretmen, e-postasını kendi telefonunda yazar)
     const { data, error } = await sb.rpc('umal_kurulum_bilet_ver', { p_eposta: ep || null, p_ad: ad || null });
@@ -10178,7 +10176,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     const url = 'https://umalatlas.com.tr/#kur=' + data.bilet; let qr = '';
     try { qr = window.UmalQR ? window.UmalQR.png(url, 8) : ''; } catch (e) {}
     const bit = Date.now() + 15 * 60000;
-    pencereAc(`<div class="kur-qr" id="kurQR"><h2>Telefona Atlas kur</h2><b class="kur-kim">${esc(baslik(ad || data.ad || '') || ep || 'Yeni öğretmen')}</b><small class="soluk">${ep ? esc(ep) : 'Listede yok · adını ve e-postasını kendi telefonunda yazacak'}</small>
+    pencereAc(`<div class="kur-qr" id="kurQR"><h2>Telefona Atlas kur</h2><b class="kur-kim">${esc(baslik(ad || data.ad || '') || ep || 'Yeni öğretmen')}</b><small class="soluk">${ep ? esc(ep) : ad ? 'Panelde yok · okutunca hemen girer' : 'Listede yok · adını kendi telefonunda yazacak'}</small>
       ${qr ? `<img src="${qr}" alt="Kurulum karekodu" class="kur-qrimg">` : ''}<p>Öğretmen telefonunun kamerasıyla okutsun.</p>
       <div class="kur-kod">${esc(kurKodYaz(data.kod))}</div><small class="soluk" id="kurDurum">iPhone'da ana ekrandaki Atlas bu kodu sorar · <span id="kurSure">15:00</span></small>
       <div class="kur-tus"><button class="ikincil" id="kurYeni">Yeni karekod</button></div></div>`);
@@ -10189,7 +10187,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       const kal = Math.max(0, bit - Date.now()), sr = $('#kurSure'); if (sr) sr.textContent = kal ? Math.floor(kal / 60000) + ':' + String(Math.floor(kal / 1000) % 60).padStart(2, '0') : 'süresi doldu';
       if (!kal) { clearInterval(zam); return; }
       if (Date.now() - son < 3000) return; son = Date.now();
-      try { const { data: d } = await sb.rpc('umal_kurulum_bilet_durum', { p_bilet: data.bilet }); if (d && d.ok && d.kullanim > 0) { const du = $('#kurDurum'); if (du && !du.dataset.ok) { du.dataset.ok = '1'; du.innerHTML = `<b class="yesil">✓ ${!ep && d.eposta ? esc(d.eposta) + ' eklendi ve' : 'Öğretmen'} giriş yaptı</b> · şimdi kendi şifresini belirliyor`; } } } catch (e) {}
+      try { const { data: d } = await sb.rpc('umal_kurulum_bilet_durum', { p_bilet: data.bilet }); if (d && d.ok && d.kullanim > 0) { const du = $('#kurDurum'); if (du && !du.dataset.ok) { du.dataset.ok = '1'; du.innerHTML = `<b class="yesil">✓ ${!ep && (d.ad || d.eposta) ? esc(d.ad ? baslik(d.ad) : d.eposta) + ' eklendi ve' : 'Öğretmen'} giriş yaptı</b> · şimdi kendi şifresini belirliyor`; } } } catch (e) {}
     }, 1000);
   }
   function pencereAc(html) {
