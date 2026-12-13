@@ -30,7 +30,7 @@
   function altBosOlc() { const n = document.getElementById('ogrAlt'); if (!n || !document.body.classList.contains('ogr-alt')) return false; const r = n.getBoundingClientRect(); if (!r.height) return false;
     document.documentElement.style.setProperty('--alt-bos', Math.round(r.height + Math.max(0, window.innerHeight - r.bottom) + 10) + 'px'); return true; }
   { let d = 0; const t = setInterval(() => { if (altBosOlc() || ++d > 40) clearInterval(t); }, 250); addEventListener('orientationchange', () => setTimeout(altBosOlc, 400)); }
-  document.addEventListener('umal-ek-yuklendi', () => { try { if (!$('#s-sinav').classList.contains('gizli')) { sinavCiz(); haritaCiz(); } if (!$('#s-gezi').classList.contains('gizli')) gzCiz(); } catch (e) {} });   // 28 Kasım 2026 (hız): sonradan yüklenen senaryo / bilet ekranı açıksa yeniden çizilir
+  document.addEventListener('umal-ek-yuklendi', () => { try { if (!$('#s-sinav').classList.contains('gizli')) { sinavCiz(); haritaCiz(true); } if (!$('#s-gezi').classList.contains('gizli')) gzCiz(); } catch (e) {} });   // 28 Kasım 2026 (hız): sonradan yüklenen senaryo / bilet ekranı açıksa yeniden çizilir
   const S = { no: '', kod: '', ad: '', sinif: '', formlar: [], form: null, c: [], hatirla: true };   // K-797: öğrenci kolayca çıkmasın (girişte varsayılan açık)
   // K-716cy: Geri daima bir önceki ekrana — ekran yığını
   const EKRANLAR = ['s-gbl', 'giris', 'liste', 'form', 'bitti', 's-sinav', 's-program', 's-anket', 's-reh', 's-duy', 's-plan', 's-soru', 's-notlar', 's-gezi', 's-dd', 's-bsk', 's-gbil', 's-ilan', 's-bld', 's-msj', 's-bild', 's-ayar', 's-telsiz', 's-oyun', 's-arena', 's-atlasdas', 's-gist', 's-pp'], YIGIN = []; let geriDonus = false;
@@ -457,7 +457,7 @@
   $('#kutular').onclick = ev => { const b = ev.target.closest('[data-git]'); if (!b || b.disabled) return; const id = b.dataset.git;
     yeniGorduYaz(id); const ye = b.querySelector('[data-yenietk]'); if (ye && ye.textContent === 'YENİ') ye.remove();   // 5 Aralık 2026: "YENİ" etiketi öğrenci kutuyu bir kez açınca kalkar (bu cihazda)
     if (id === 'bild') return blAc(); if (id === 'telsiz') return tzoAc(); if (id === 'oyun') return oyunAc(); if (id === 'arena') return arenaAc(); if (id === 'atlasdas') return kdAc(); blUrlOku(id);
-    if (id === 's-anket') return listeCiz(); if (id === 's-sinav') { sinavCiz(); haritaCiz(); sinavlarYukle().then(() => { if (!$('#s-sinav').classList.contains('gizli')) sinavCiz(); }); konuYukle().then(d => { if (d && !$('#s-sinav').classList.contains('gizli')) sinavCiz(); }); } if (id === 's-program') programCiz(); if (id === 's-reh') return rehAc(); if (id === 'mektup') { RV.dis = true; return mkAc(); } if (id === 'randevu') { RV.dis = true; return rvAc(); } if (id === 'duy') return dyAc(); if (id === 'plan') return plAc(); if (id === 'bld') return bdAc(); if (id === 'msj') return msAc(); if (id === 'soru') return soAc(); if (id === 'notlar') return noAc(); if (id === 'gezi') return gzAc(+b.dataset.gz || 0); if (id === 'ilan') return ilAc(+b.dataset.il || 0); if (id === 'bsk') return bskAc(+b.dataset.bsk || 0); if (id === 'gbil') return gbAc(+b.dataset.gb || 0); if (id === 'dd') return ddAc(); goster(id); window.scrollTo(0, 0); };
+    if (id === 's-anket') return listeCiz(); if (id === 's-sinav') { sinavCiz(); haritaCiz(true); sinavlarYukle().then(() => { if (!$('#s-sinav').classList.contains('gizli')) sinavCiz(); }); konuYukle().then(d => { if (d && !$('#s-sinav').classList.contains('gizli')) sinavCiz(); }); } if (id === 's-program') programCiz(); if (id === 's-reh') return rehAc(); if (id === 'mektup') { RV.dis = true; return mkAc(); } if (id === 'randevu') { RV.dis = true; return rvAc(); } if (id === 'duy') return dyAc(); if (id === 'plan') return plAc(); if (id === 'bld') return bdAc(); if (id === 'msj') return msAc(); if (id === 'soru') return soAc(); if (id === 'notlar') return noAc(); if (id === 'gezi') return gzAc(+b.dataset.gz || 0); if (id === 'ilan') return ilAc(+b.dataset.il || 0); if (id === 'bsk') return bskAc(+b.dataset.bsk || 0); if (id === 'gbil') return gbAc(+b.dataset.gb || 0); if (id === 'dd') return ddAc(); goster(id); window.scrollTo(0, 0); };
   const GERI_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
   function atlasOnay(b_, a_) { const kay = document.querySelector('#acilis .atl'); let t = document.getElementById('atlOnay');   // K-788: Atlas başparmakla kısa onay kartı
     if (!t) { t = document.createElement('div'); t.id = 'atlOnay'; t.className = 'atl-onay'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
@@ -876,18 +876,30 @@
     return `${L.length ? `<div class="kart gz-prog"><h3>Gezi programı</h3><div class="il-prog">${L.map(x => `<div><i>${esc(x.s || '')}</i>${esc(x.t)}</div>`).join('')}</div></div>` : ''}${I.aciklama ? `<div class="kart gz-prog"><h3>Notlar</h3><div class="il-not">${esc(I.aciklama)}</div></div>` : ''}`;
   }
   // K-680: Çalışma Haritası — zümrenin seçtiği senaryodan yaklaşan yazılının tema/konu/soru dağılımı
-  async function haritaCiz() {
+  // K-680 · K-1146: Senaryolar sekmesi — sıradaki sınavın senaryosu en üstte açık, diğer dersler sınav tarihine göre (dokununca açılır)
+  async function haritaCiz(yenile) {
     const SEN = window.UmalSenaryo, el = $('#snHarita'); if (!SEN || !el) return;
     const h = SEN.hedef(), sv = S.sinif.split('-')[0];
-    try { S.sen = await SEN.veri(sb, h); } catch (e) { return; }
+    if (yenile || !S.sen) { try { S.sen = await SEN.veri(sb, h); } catch (e) { if (!S.sen) return; } }
+    if (S.snSek !== 's') return;
     const benim = new Set(Object.values(S.program || {}).filter(c => c && c.ders).flatMap(c => String(c.ders).split(/\s*\/\s*/)).map(SEN.dersAnahtar));
-    const L = [...S.sen.tablo.entries()].filter(([k]) => k.split('|')[0] === sv).map(([k, t]) => ({ k: k.split('|')[1], t })).filter(x => !benim.size || [...benim].some(b => b === x.k || b.startsWith(x.k))).filter(x => Array.isArray(x.t.top) && x.t.top.length);   // K-691: dağılımı henüz yayımlanmamış (ülke geneli) tablo haritayı bozmasın
-    if (!L.length) { el.innerHTML = ''; return; }
+    const L = [...S.sen.tablo.entries()].filter(([k]) => k.split('|')[0] === sv).map(([k, t]) => ({ k: k.split('|')[1], t })).filter(x => !benim.size || [...benim].some(b => b === x.k || b.startsWith(x.k))).filter(x => Array.isArray(x.t.top) && x.t.top.length);   // K-691
+    if (!L.length) { el.innerHTML = '<div class="kart soluk">Bu yazılı için senaryo henüz açıklanmadı. Zümreler seçince konu ve soru dağılımı burada görünür.</div>'; return; }
     const sec = x => +((S.sen.secim.get(sv + '|' + x.k) || {}).s || 0) || null;
-    L.sort((a, b) => (sec(b) ? 1 : 0) - (sec(a) ? 1 : 0) || (a.t.ulke ? 1 : 0) - (b.t.ulke ? 1 : 0));
-    const top = L.reduce((a, x) => a + (sec(x) ? (+((x.t.top || [])[sec(x) - 1]) || 0) : 0), 0), secili = L.filter(sec).length;
-    el.innerHTML = `<div class="sn-ogr-bas"><h2>🗺️ Çalışma Haritam · ${h.donem}. Dönem ${h.no}. Yazılı</h2><p>Öğretmenlerin seçtiği senaryoya göre her dersten <b>hangi konudan kaç soru</b> çıkacağı burada. Çalıştığın konuyu işaretle; ilerlemen bu cihazda saklanır.</p><div class="sn-say-ic"><span>${L.length} ders</span><span>${secili} dersin senaryosu belli</span>${top ? `<span>${top} soru</span>` : ''}</div></div>
-      <div class="sn-izgara">${L.map(x => SEN.harita(x.t, sec(x), { ad: SEN.DERS_AD[x.k] || x.k, anahtar: [h.yil, h.donem, h.no, sv, x.k].join('|'), renk: dersRenk(SEN.DERS_AD[x.k] || x.k) })).join('')}</div>`;
+    const tk = (S.tkler || new Map()).get([h.yil, h.donem, h.no].join('|')), SV = tk ? sinavlarim(tk) : [];
+    const uy = (ad, k) => { const a = SEN.dersAnahtar(String(ad || '').replace(/\s*\([^)]*\)\s*$/, '')); return !!a && (a === k || a.startsWith(k)); };
+    for (const x of L) { const E = SV.filter(e => uy(e.ad, x.k)); x.e = E.find(e => !bitti(e)) || null; x.son = !x.e && E.length ? E[E.length - 1] : null; }
+    L.sort((a, b) => (a.e ? 0 : a.son ? 2 : 1) - (b.e ? 0 : b.son ? 2 : 1) || (a.e && b.e ? (a.e.tarih + a.e.bas).localeCompare(b.e.tarih + b.e.bas) : 0) || (sec(b) ? 1 : 0) - (sec(a) ? 1 : 0));
+    const ad = x => SEN.DERS_AD[x.k] || x.k, soru = x => sec(x) ? (+((x.t.top || [])[sec(x) - 1]) || 0) : 0;
+    const zaman = e => `${e.d.getDate()} ${AY[e.d.getMonth()]} ${GUN[gunIdx(e.d)]} · ${esc(e.ders)}`;
+    const durum = x => x.t.ulke ? 'ülke geneli ortak yazılı' : sec(x) ? `${sec(x)}. senaryo${soru(x) ? ` · ${soru(x)} soru` : ''}` : 'senaryo henüz seçilmedi';
+    const kart = x => SEN.harita(x.t, sec(x), { ad: ad(x), anahtar: [h.yil, h.donem, h.no, sv, x.k].join('|'), renk: dersRenk(ad(x)) });
+    const ilk = L[0].e ? L[0] : null, dig = ilk ? L.slice(1) : L, A = S.hrAcik || (S.hrAcik = new Set());
+    const kat = x => `<details class="sn-kat" data-hk="${esc(x.k)}"${A.has(x.k) ? ' open' : ''}><summary><div><b>${esc(ad(x))}</b><small>${x.e ? zaman(x.e) : x.son ? 'sınavı bitti' : 'takvimde tarihi yok'} · ${durum(x)}</small></div><i aria-hidden="true">›</i></summary>${kart(x)}</details>`;
+    el.innerHTML = (ilk ? `<div class="hafta">SIRADAKİ SINAV · ${zaman(ilk.e)}</div>${kart(ilk)}` : '')
+      + (dig.length ? `<div class="hafta">${ilk ? 'DİĞER SINAVLAR' : 'DERSLER'}</div>${dig.map(kat).join('')}` : '')
+      + '<div class="soluk kucuk" style="margin:4px 2px 14px">Öğretmenlerin seçtiği senaryoya göre hangi konudan kaç soru çıkacağı burada. Çalıştığın konuyu işaretle; ilerlemen bu cihazda saklanır.</div>';
+    el.querySelectorAll('.sn-kat').forEach(d => d.ontoggle = () => { d.open ? A.add(d.dataset.hk) : A.delete(d.dataset.hk); });
     if (!el.dataset.bagli) { SEN.haritaBagla(el); el.dataset.bagli = '1'; }
   }
   // K-682: Sınavlarım üç sekme: bu dönemin 1. sınavları · 2. sınavları · mazeret sınavları
@@ -941,8 +953,9 @@
     setTimeout(ddSinavCiz, 0);   // K-716
     const yil = egYil(), dn = buDonem(), T = S.tkler || (S.takvim && tkSinif(S.takvim) ? new Map([[tkSinif(S.takvim), S.takvim]]) : new Map()), tk1 = T.get(`${yil}|${dn}|1`), tk2 = T.get(`${yil}|${dn}|2`), MZ = mazeretlerim();
     if (!S.snSek) { const k1 = tk1 ? sinavlarim(tk1) : [], k2 = tk2 ? sinavlarim(tk2) : []; S.snSek = MZ.some(x => x.tarih >= iso(simdi())) ? 'm' : k1.some(x => !bitti(x)) ? '1' : k2.length ? '2' : (window.UmalSenaryo && window.UmalSenaryo.hedef().no === '2' ? '2' : '1'); }
-    const sek = S.snSek, sekB = `<div class="sn-sekme">${[['1', `1. Sınavlar`], ['2', `2. Sınavlar`], ['m', 'Mazeret Sınavları']].map(([k, a]) => `<button class="${sek === k ? 'secili' : ''}" data-snsek="${k}">${a}${k === 'm' && MZ.filter(x => x.tarih >= iso(simdi())).length ? ` <i>${MZ.filter(x => x.tarih >= iso(simdi())).length}</i>` : ''}</button>`).join('')}</div>`;
-    $('#snHarita').classList.toggle('gizli', !(window.UmalSenaryo && sek === window.UmalSenaryo.hedef().no && window.UmalSenaryo.hedef().donem === dn));
+    const sek = S.snSek, sekB = `<div class="sn-sekme">${[['1', `1. Sınavlar`], ['2', `2. Sınavlar`], ['m', 'Mazeret'], ['s', 'Senaryolar']].map(([k, a]) => `<button class="${sek === k ? 'secili' : ''}" data-snsek="${k}">${a}${k === 'm' && MZ.filter(x => x.tarih >= iso(simdi())).length ? ` <i>${MZ.filter(x => x.tarih >= iso(simdi())).length}</i>` : ''}</button>`).join('')}</div>`;
+    $('#snHarita').classList.toggle('gizli', sek !== 's');   // K-1146: senaryolar yalnız kendi sekmesinde
+    if (sek === 's') { $('#sinavAlt').textContent = S.sinif + ' · ortak yazılı senaryoları · konu ve soru dağılımı'; $('#snSekme').innerHTML = sekB; $('#sinavListe').innerHTML = ''; haritaCiz(); return; }
     if (sek === 'm') {
       $('#sinavAlt').textContent = S.sinif + ' · girmediğin sınavlar ve mazeret / telafi sınavların';
       const bugun = iso(simdi()), gel = (S.mz && S.mz.gelmedi) || [];
