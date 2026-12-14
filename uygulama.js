@@ -1248,8 +1248,15 @@
     ciz();
   }
   // K-781: Atlas başparmakla "Kaydedildi" der — alt sekmelerin hemen üstünde, 2,4 sn
+  // K-1157: onay artık sayfanın üstünde ince şerit; içeriği kısa süre aşağı iter, üstünü kapatmaz. Pencere açıksa ya da içerik görünmüyorsa eski yüzen kart.
   function atlasOnay(baslik_, alt_) { const kay = document.querySelector('#acilis .atl'); let t = document.getElementById('atlOnay');
     if (!t) { t = document.createElement('div'); t.id = 'atlOnay'; t.className = 'atl-onay'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
+    const ic = document.getElementById('icerik'), u = document.getElementById('uygulama'), pn = document.getElementById('pencere');
+    const serit = !!(ic && u && !u.classList.contains('gizli') && !(pn && !pn.classList.contains('gizli')) && !document.body.classList.contains('tm-acik') && ic.offsetParent !== null);
+    t.classList.toggle('ao-serit', serit);
+    if (serit) { if (t.parentNode !== ic) ic.prepend(t); const y = document.querySelector('.yan'), m = y && getComputedStyle(y).position === 'sticky' && innerWidth <= 760; t.style.top = m ? Math.max(0, Math.round(y.getBoundingClientRect().bottom)) + 'px' : '';
+      if (!atlasOnay.g) { atlasOnay.g = new MutationObserver(() => { const s_ = document.getElementById('atlOnay'); if (s_ && s_.classList.contains('ao-serit') && s_.classList.contains('gor') && s_.parentNode !== ic) ic.prepend(s_); }); atlasOnay.g.observe(ic, { childList: true }); } }
+    else if (t.parentNode !== document.body) { t.style.top = ''; document.body.appendChild(t); }
     t.innerHTML = `<div class="ao-robot">${kay ? kay.outerHTML.replace(/(id="|url\(#)(elG|tkG|parla)/g, '$1ao$2') : ''}</div><div class="ao-yazi"><b>${esc(baslik_)}</b><span>${esc(alt_ || '')}</span></div>`;
     t.classList.remove('tikli', 'gor'); void t.offsetWidth; t.classList.add('gor', 'tikli'); clearTimeout(atlasOnay.z); atlasOnay.z = setTimeout(() => t.classList.remove('gor'), 2400); }
   function dyKart(x, saatYaz, pencere) {   // numaraya göre sınıf listesi; tahtada işaretlenenler burada da işaretli
