@@ -1251,7 +1251,7 @@
   // K-1157: onay artık sayfanın üstünde ince şerit; içeriği kısa süre aşağı iter, üstünü kapatmaz. Pencere açıksa ya da içerik görünmüyorsa eski yüzen kart.
   // K-1157c: şerit en üstte ama «Sıradaki» kartının hemen altında; o kart kendini hep ilk sıraya koyar, ikisi yer kapışırsa sayfa donuyordu
   function atlasOnay(baslik_, alt_) { const kay = document.querySelector('#acilis .atl'); let t = document.getElementById('atlOnay');
-    if (!atlasOnay.yer) atlasOnay.yer = (t, ev) => { const s = [...ev.children].find(x => x.id === 'siradaki') || null; if (t.parentNode !== ev || t.previousElementSibling !== s) ev.insertBefore(t, s ? s.nextSibling : ev.firstChild); };
+    if (!atlasOnay.yer) atlasOnay.yer = (t, ev) => { let s = null; for (const x of ev.children) { if (x === t) continue; if (x.id === 'siradaki' || x.id === 'snKampanya') s = x; else break; } if (t.parentNode !== ev || t.previousElementSibling !== s) ev.insertBefore(t, s ? s.nextSibling : ev.firstChild); };   // K-1159: başta yerini koruyan kartlar (Sıradaki, Senaryo) önde kalır, şerit hemen altlarına girer
     if (!t) { t = document.createElement('div'); t.id = 'atlOnay'; t.className = 'atl-onay'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
     const ic = document.getElementById('icerik'), u = document.getElementById('uygulama'), pn = document.getElementById('pencere');
     const tm = document.body.classList.contains('tm-acik') ? document.querySelector('.tumu-menu') : null;   // K-1157b: telefonda Menü ekranı ayrı katman; şerit onun üstüne açılır

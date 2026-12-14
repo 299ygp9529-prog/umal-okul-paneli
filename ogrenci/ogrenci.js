@@ -512,6 +512,9 @@
   function atlasOnay(b_, a_) { const kay = document.querySelector('#acilis .atl'); let t = document.getElementById('atlOnay');   // K-788: Atlas başparmakla kısa onay kartı
     if (!t) { t = document.createElement('div'); t.id = 'atlOnay'; t.className = 'atl-onay'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.innerHTML = `<div class="ao-robot">${kay ? kay.outerHTML.replace(/(id="|url\(#)(elG|tkG|parla)/g, '$1ao$2') : ''}</div><div class="ao-yazi"><b>${esc(b_)}</b><span>${esc(a_ || '')}</span></div>`;
+    const mn = document.querySelector('main'), serit = !!(mn && mn.offsetParent !== null && !document.querySelector('#acilis.tikli'));   // K-1159: panel gibi üst şerit; ekranın en üstünde, içeriği örtmez
+    t.classList.toggle('ao-serit', serit);
+    if (serit) { if (t.parentNode !== mn || mn.firstElementChild !== t) mn.prepend(t); } else if (t.parentNode !== document.body) document.body.appendChild(t);
     t.classList.remove('tikli', 'gor'); void t.offsetWidth; t.classList.add('gor', 'tikli'); clearTimeout(atlasOnay.z); atlasOnay.z = setTimeout(() => t.classList.remove('gor'), 2400); }
   const ANA = { son: '', anim: false };
   // 27 Kasım 2026: Oyunlar (satranç, mangala) — kod yalnız ilk açılışta yüklenir
