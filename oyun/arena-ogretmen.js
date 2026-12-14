@@ -61,6 +61,7 @@
     yer.outerHTML = L.map(a => kart(a, t)).join('');
     kok.querySelectorAll('[data-iz]').forEach(b => b.onclick = () => izle(b.dataset.iz));
     kok.querySelectorAll('[data-bas]').forEach(b => b.onclick = async () => { if (!(await C.onayla('Yarışma 5 saniye sonra başlasın mı? Bekleme salonundaki öğrencilere ilk soru gelir.'))) return; const q = await rpc('umal_arena_yonet', { p_id: b.dataset.bas, p_islem: 'baslat' }); if (!q.ok) uyar(q.hata); else izle(b.dataset.bas); });
+    kok.querySelectorAll('[data-sil]').forEach(b => b.onclick = async () => { if (!(await C.onayla('Bu yarışma, sonuçları ve öğrenci cevaplarıyla birlikte kalıcı olarak silinsin mi?'))) return; const q = await rpc('umal_arena_yonet', { p_id: b.dataset.sil, p_islem: 'sil' }); if (!q.ok) uyar(q.hata); liste(); });   // 14 Aralık 2026: BİTTİ'ye dokununca yarışma silinir
     kok.querySelectorAll('[data-iptal]').forEach(b => b.onclick = async () => { if (!(await C.onayla('Bu yarışma iptal edilsin mi? Öğrenciler artık katılamaz.'))) return; const q = await rpc('umal_arena_yonet', { p_id: b.dataset.iptal, p_islem: 'iptal' }); if (!q.ok) uyar(q.hata); liste(); });
   }
   // 5 Aralık 2026: öğretmenler arası bilgi yarışması (tek başına ya da düello) Arena'nın içinden açılır (oyun/bilgi.js, açılınca yüklenir)
@@ -90,7 +91,7 @@
   const bitisOf = a => a.mod === 'sureli' ? new Date(a.bitis).getTime() : new Date(a.basladi || a.plan).getTime() + (3 + a.n * (a.sure + a.ara)) * 1000;
   function kart(a, t) {
     const bas = new Date(a.basladi || a.plan).getTime(), bitti = t > bitisOf(a), iptal = a.durum === 'iptal', suruyor = !bitti && !iptal && t >= bas;
-    const rz = iptal ? '<span class="ao-rz i">İPTAL</span>' : bitti ? '<span class="ao-rz b">BİTTİ</span>' : a.mod === 'canli' ? `<span class="ao-rz c">${suruyor ? 'ŞİMDİ CANLI' : 'CANLI'}</span>` : `<span class="ao-rz s">${suruyor ? 'AÇIK' : 'SÜRELİ'}</span>`;
+    const rz = iptal ? '<span class="ao-rz i">İPTAL</span>' : bitti ? (a.benim !== false ? `<button type="button" class="ao-rz b" data-sil="${a.id}" title="Yarışmayı sil" style="border:0;cursor:pointer;font:inherit">BİTTİ</button>` : '<span class="ao-rz b">BİTTİ</span>') : a.mod === 'canli' ? `<span class="ao-rz c">${suruyor ? 'ŞİMDİ CANLI' : 'CANLI'}</span>` : `<span class="ao-rz s">${suruyor ? 'AÇIK' : 'SÜRELİ'}</span>`;
     const zaman = a.mod === 'canli' ? tarihYaz(a.basladi || a.plan) : tarihYaz(a.plan) + ' – ' + tarihYaz(a.bitis);
     const d = [];
     if (!iptal && (suruyor || bitti || a.sayi)) d.push(`<button class="ikincil" data-iz="${a.id}">${bitti ? 'Sonuçlar' : 'İzle'}</button>`);
