@@ -2692,16 +2692,6 @@ body.ogt-sakin main *, body.ogt-sakin main *::before, body.ogt-sakin main *::aft
 .atl-onay.tikli .gozler { animation: atlSon .15s .4s forwards; } .atl-onay.tikli .mutlu { animation: atlGel .2s .4s forwards; }
 .atl-onay.tikli .rozet { animation: atlRozet .42s cubic-bezier(.2,1.6,.4,1) .5s forwards; }
 .atl-onay.tikli .halka { transform-box: fill-box; transform-origin: center; animation: atlHalka .7s ease-out .75s forwards; }
-/* K-1157: üst şerit — içerikte yer kaplar, aşağı iter; aynı Atlas ve renkler, daha ince */
-.atl-onay.ao-serit { position: sticky; left: auto; top: 0; z-index: 4; flex: none; width: auto; max-width: 100%; box-sizing: border-box; gap: 10px; padding: 0 16px 0 8px; border-radius: 16px;
-  max-height: 0; margin: 0; border-width: 0; overflow: hidden; transform: none; box-shadow: 0 8px 24px rgba(0,0,0,.35), 0 0 18px rgba(62,240,138,.18);
-  transition: max-height .3s ease, margin .3s ease, padding .3s ease, opacity .25s, border-width .3s; }
-.atl-onay.ao-serit.gor { max-height: 72px; margin: 0 0 14px; padding: 6px 16px 6px 8px; border-width: 1px; opacity: 1; transform: none; }
-.atl-onay.ao-serit .ao-robot { width: 46px; height: 48px; }
-.atl-onay.ao-serit .ao-yazi { flex-direction: row; align-items: baseline; gap: 10px; }
-.atl-onay.ao-serit .ao-yazi b { font-size: 17px; white-space: nowrap; }
-.atl-onay.ao-serit .ao-yazi span { font-size: 13px; }
-@media (max-width: 760px) { .atl-onay.ao-serit .ao-yazi { flex-direction: column; align-items: flex-start; gap: 1px; } .atl-onay.ao-serit .ao-yazi b { font-size: 16px; } .atl-onay.ao-serit.gor { margin: 0 0 12px; } }
 
 /* K-782: tebrik/uyarı sebep listesi — kendim yazayım, düzenle (çıkar · ekle · sırala) */
 .gb-bh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 6px; } .gb-bh .gb-b { margin: 0; }
