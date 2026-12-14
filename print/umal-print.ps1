@@ -1,7 +1,7 @@
 # UMAL Print - okul bilgisayarindaki yazicilari DersMap ve tahtalara acar, gelen ciktilari yazdirir.
 # Kurulum: panel > Print sekmesi. Dosyalar: C:\ProgramData\UMAL-Print (ayar.json, umal-print.ps1, SumatraPDF.exe, gunluk.txt)
 param([switch]$Kullanici, [switch]$Dene)
-$Surum = '1.5'
+$Surum = '1.6'
 $ErrorActionPreference = 'Stop'
 $Klasor = Join-Path $env:ProgramData 'UMAL-Print'
 $KulKlasor = Join-Path $Klasor 'kullanici'
@@ -328,6 +328,44 @@ function Yazdir($is) {
   }
 }
 
+# Bilgisayarin acilis/kapanis plani (hafta ici 07:00 acilis, 15:00 kapanis). ayar.json'da "guc": false yazilirsa kurulmaz ve kaldirilir.
+# Varsayilan: 15:00'te hazirda bekletir (5 dk once uyari); ayar.json'da "guc_tur": "kapat" yazilirsa tam kapatir (iptal: "shutdown /a"). Acilis gorevi uyku/hazirda bekletmeden uyandirir;
+# tam kapali bilgisayari acmak BIOS ayaridir (RTC Alarm / Power On by Alarm) ve yazilimla yapilamaz.
+function GucPlani {
+  try {
+    $ac = '07:00'; $kapat = '15:00'; $acik = $true; $a = $null
+    try {
+      $a = Get-Content (Join-Path $Klasor 'ayar.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+      if ($a.guc -eq $false) { $acik = $false }
+      if ($a.guc_acilis -match '^\d{2}:\d{2}$') { $ac = [string]$a.guc_acilis }
+      if ($a.guc_kapanis -match '^\d{2}:\d{2}$') { $kapat = [string]$a.guc_kapanis }
+    } catch {}
+    if (-not $acik) {
+      foreach ($g in @('UMAL Print Kapanis', 'UMAL Print Acilis')) { try { Unregister-ScheduledTask -TaskName $g -Confirm:$false -ErrorAction SilentlyContinue } catch {} }
+      return
+    }
+    $gunler = @('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')
+    $kim = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+    $tur = 'bekle'
+    try { if ([string]$a.guc_tur -eq 'kapat') { $tur = 'kapat' } } catch {}
+    if ($tur -eq 'kapat') {
+      $e1 = New-ScheduledTaskAction -Execute 'shutdown.exe' -Argument '/s /t 300 /c "UMAL: bilgisayar 5 dakika sonra kapanacak. Iptal icin: shutdown /a"'
+    } else {
+      # Hazirda bekletme: kapali gibi durur, uyandirma gorevi sabah kendiliginden acar. Hazirda bekletme ve uyandirma zamanlayicilari acilir.
+      try { & powercfg.exe /hibernate on 2>$null | Out-Null } catch {}
+      try { & powercfg.exe /setacvalueindex SCHEME_CURRENT SUB_SLEEP RTCWAKE 1 2>$null | Out-Null; & powercfg.exe /setactive SCHEME_CURRENT 2>$null | Out-Null } catch {}
+      $e1 = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c msg * /time:240 "UMAL: bilgisayar 5 dakika sonra hazirda bekletilecek." & timeout /t 300 /nobreak >nul & shutdown.exe /h'
+    }
+    $t1 = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $gunler -At $kapat
+    $a1 = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
+    Register-ScheduledTask -TaskName 'UMAL Print Kapanis' -Action $e1 -Trigger $t1 -Principal $kim -Settings $a1 -Force | Out-Null
+    $e2 = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c exit 0'
+    $t2 = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $gunler -At $ac
+    $a2 = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -WakeToRun -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
+    Register-ScheduledTask -TaskName 'UMAL Print Acilis' -Action $e2 -Trigger $t2 -Principal $kim -Settings $a2 -Force | Out-Null
+    Gunluk ('Guc plani (' + $tur + '): hafta ici acilis ' + $ac + ', kapanis ' + $kapat)
+  } catch { Gunluk ('Guc plani: ' + $_.Exception.Message) }
+}
 # Imzali guncelleme: yeni surum varsa indirir, imzayi dogrular, dosyayi degistirir ve cikar (bekci gorevi yeniden baslatir)
 function Guncelle {
   try {
@@ -366,6 +404,7 @@ if ($Dene) { exit 0 }
 Gunluk ("UMAL Print $Surum basladi: $Ad ($Cihaz)")
 Get-ChildItem $Klasor -Filter 'is-*.pdf' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 KullaniciGorevi
+GucPlani
 $sonDurum = [DateTime]::MinValue; $sonGuncelle = [DateTime]::MinValue; $sonListe = ''; $sonTara = [DateTime]::MinValue; $ardHata = 0; $sonIzle = [DateTime]::MinValue
 while ($true) {
   try {
