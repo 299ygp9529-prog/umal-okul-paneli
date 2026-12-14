@@ -901,3 +901,16 @@ html.hafif #yenileUst, html.hafif .ust2-yen { box-shadow: inset 0 0 0 1px rgba(2
 .yr-g-ust b { font-size: 11.5px; border: 1px solid currentColor; border-radius: 7px; padding: 1px 7px; white-space: nowrap; }
 .yr-g-ust .ok { color: var(--yesil); } .yr-g-ust .bk { color: #ffb867; } .yr-g-ust .gz { color: var(--cs); }
 .yr-g p { margin: 6px 0 0; font-size: 15px; overflow-wrap: anywhere; }
+/* 14 Aralık 2026: özel ders öğrencisinin plan ekranındaki Atlas Arena / Oyunlar kutuları — ana ekran kutularıyla aynı görünüm */
+#ozOyun > button { height: 104px; overflow: hidden; }
+#ozOyun > button > b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#ozOyun > button > small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; align-self: start; }
+#ozOyun > button { height: 96px; grid-template-columns: 40px minmax(0, 1fr) 9px !important; grid-template-rows: auto auto; column-gap: 9px !important; row-gap: 2px !important; align-content: center !important; padding: 10px 9px 10px 11px !important; border-radius: 18px !important; background: linear-gradient(180deg, #172944, #111e34) !important; border-color: #22385a !important; transition: transform .12s ease; }
+#ozOyun > button:active { transform: scale(.965); }
+#ozOyun > button > .ik { grid-row: 1 / 3 !important; grid-column: 1 !important; width: 40px !important; height: 40px !important; border-radius: 12px !important; align-self: center; background: linear-gradient(145deg, color-mix(in srgb, var(--c) 26%, transparent), color-mix(in srgb, var(--c) 8%, transparent)) !important; box-shadow: 0 4px 14px color-mix(in srgb, var(--c) 22%, transparent); }
+#ozOyun > button > .ik svg { width: 21px !important; height: 21px !important; }
+#ozOyun > button > b { grid-column: 2 !important; grid-row: 1 !important; align-self: end; font-size: 14px !important; line-height: 1.18 !important; padding-right: 0 !important; }
+#ozOyun > button > small { grid-column: 2 !important; grid-row: 2 !important; align-self: start; font-size: 11.5px !important; line-height: 1.25 !important; -webkit-line-clamp: 2; }
+#ozOyun > button > .k-ok { grid-column: 3; grid-row: 1 / 3; align-self: center; color: #6f88aa; width: 10px; height: 10px; }
+#ozOyun > button > .zarf:not(.etiket) { top: 9px !important; right: 9px !important; left: auto !important; width: 10px !important; height: 10px !important; min-width: 0 !important; padding: 0 !important; border-radius: 50% !important; background: #ff3b47 !important; box-shadow: 0 0 0 2px #14233c, 0 0 8px rgba(255,59,71,.6) !important; } #ozOyun > button > .zarf:not(.etiket) svg { display: none; }
+#ozOyun > button > .zarf.etiket { top: 6px !important; right: 6px !important; transform: scale(.85); transform-origin: top right; }

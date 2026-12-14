@@ -1536,6 +1536,13 @@
         ${d === 'yok' ? `<div class="pl-neden"><small>Neden yapamadın?</small><div class="pl-cip">${NEDEN.map(n => `<button data-pn="${esc(n)}" class="${x.n === n ? 'secili' : ''}">${esc(n)}</button>`).join('')}</div></div>` : ''}
         ${PL.bosAc === key ? `<div class="pl-serbest"><small>Hangi boş gününe taşınsın?</small>${bos.length ? `<div class="pl-cip">${bos.map(g => `<button data-ptel="${g}">${GUN[g]}</button>`).join('')}</div>` : '<div class="soluk kucuk">Bu hafta boş gün yok.</div>'}</div>` : ''}<div class="pl-alt">${d !== 'tam' ? `<button data-pbos="1" class="${PL.bosAc === key ? 'secili' : ''}">Boş günüme taşı</button>` : ''}<button data-pdz="1">${x.rh ? 'Taşı / kısalt' : 'Düzenle'}</button>${d ? '<button data-pgeri="1">İşareti kaldır</button>' : ''}<button data-psil2="1" class="sil">${x.rh ? 'Bu hafta çıkar' : 'Sil'}</button></div></div>` : ''}`;
   }
+  function ozOyunCiz() {   // 14 Aralık 2026: özel ders öğrencisi ana ekranı görmez; Atlas Arena ve Oyunlar kutuları plan ekranının üstünde
+    const k = $('#ozOyun'); if (!k) return; if (!ozel()) { k.innerHTML = ''; k.classList.add('gizli'); return; }
+    const kt = (id, ik, renk, ad, alt) => `<button data-ozgit="${id}">${!yeniGordu(id) ? '<span class="zarf etiket" data-yenietk>YENİ</span>' : ''}<i class="ik" style="--c:${renk}">${svg(ik)}</i><b>${ad}</b><small>${alt}</small></button>`;
+    const h = kt('arena', 'arena', '#22e8ff', 'Atlas Arena', 'Canlı bilgi yarışması') + kt('oyun', 'oyun', '#ffd43b', 'Oyunlar', 'Satranç · Mangala');
+    if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } k.classList.remove('gizli');
+    k.onclick = ev => { const b = ev.target.closest('[data-ozgit]'); if (!b) return; const id = b.dataset.ozgit; yeniGorduYaz(id); k.dataset.h = ''; if (id === 'arena') return arenaAc(); if (id === 'oyun') return oyunAc(); };
+  }
   function ozMesajCiz() {   // K-598 / K-753: özel ders öğrencisine öğretmen mesajları plan ekranının üstünde; öğrenci yanıt yazar
     const k = $('#ozMesaj'); if (!k) return; if (!ozel() || (!RH.mesajlar.length && !(RH.plan && RH.plan.yayin))) { k.innerHTML = ''; return; }
     const yeni = new Set(RH.mesajlar.filter(m => !m.okundu && !m.ben).map(m => m.id)); RH.yeniGor = new Set([...(RH.yeniGor || []), ...yeni]);
@@ -1545,6 +1552,7 @@
   async function plAc() {
     goster('s-plan'); window.scrollTo(0, 0);
     ddPlanCiz();   // K-716
+    ozOyunCiz();   // 14 Aralık 2026: özel ders öğrencisine Atlas Arena ve Oyunlar
     if (RH.plan && RH.plan.yayin) { try { localStorage.setItem(rpGorKey(), RH.plan.yayin); } catch (e) {} }
     if (!PL.hafta) PL.hafta = pzt(simdi());
     if (!PL.veri) { $('#plGunler').innerHTML = '<div class="kart soluk">Yükleniyor…</div>'; if (!(await plYukle())) { $('#plGunler').innerHTML = '<div class="kart soluk">Plan yüklenemedi. İnternet bağlantını kontrol edip yeniden dene.</div>'; return; } }
