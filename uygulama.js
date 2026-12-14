@@ -1248,17 +1248,8 @@
     ciz();
   }
   // K-781: Atlas başparmakla "Kaydedildi" der — alt sekmelerin hemen üstünde, 2,4 sn
-  // K-1157: onay artık sayfanın üstünde ince şerit; içeriği kısa süre aşağı iter, üstünü kapatmaz. Pencere açıksa ya da içerik görünmüyorsa eski yüzen kart.
   function atlasOnay(baslik_, alt_) { const kay = document.querySelector('#acilis .atl'); let t = document.getElementById('atlOnay');
     if (!t) { t = document.createElement('div'); t.id = 'atlOnay'; t.className = 'atl-onay'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
-    const ic = document.getElementById('icerik'), u = document.getElementById('uygulama'), pn = document.getElementById('pencere');
-    const tm = document.body.classList.contains('tm-acik') ? document.querySelector('.tumu-menu') : null;   // K-1157b: telefonda Menü ekranı ayrı katman; şerit onun üstüne açılır
-    const ev = tm || ic;
-    const serit = !!(ev && u && !u.classList.contains('gizli') && !(pn && !pn.classList.contains('gizli')) && (tm ? tm.isConnected : !document.body.classList.contains('tm-acik') && ic.offsetParent !== null));
-    t.classList.toggle('ao-serit', serit);
-    if (serit) { if (ev.firstChild !== t) ev.prepend(t); const y = document.querySelector('.yan'), m = !tm && y && getComputedStyle(y).position === 'sticky' && innerWidth <= 760; t.style.top = m ? Math.max(0, Math.round(y.getBoundingClientRect().bottom)) + 'px' : '';
-      if (atlasOnay.ev !== ev) { if (atlasOnay.g) atlasOnay.g.disconnect(); atlasOnay.ev = ev; atlasOnay.g = new MutationObserver(() => { const s_ = document.getElementById('atlOnay'); if (s_ && s_.classList.contains('ao-serit') && s_.classList.contains('gor') && ev.firstChild !== s_ && ev.isConnected) ev.prepend(s_); }); atlasOnay.g.observe(ev, { childList: true }); } }
-    else if (t.parentNode !== document.body) { t.style.top = ''; document.body.appendChild(t); }
     t.innerHTML = `<div class="ao-robot">${kay ? kay.outerHTML.replace(/(id="|url\(#)(elG|tkG|parla)/g, '$1ao$2') : ''}</div><div class="ao-yazi"><b>${esc(baslik_)}</b><span>${esc(alt_ || '')}</span></div>`;
     t.classList.remove('tikli', 'gor'); void t.offsetWidth; t.classList.add('gor', 'tikli'); clearTimeout(atlasOnay.z); atlasOnay.z = setTimeout(() => t.classList.remove('gor'), 2400); }
   function dyKart(x, saatYaz, pencere) {   // numaraya göre sınıf listesi; tahtada işaretlenenler burada da işaretli
