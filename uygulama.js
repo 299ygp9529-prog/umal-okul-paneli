@@ -59,7 +59,7 @@
   const KURUCU_HTML = '<span class="kurucu-yazi">KURUCU</span>';
   function kisiHtml(ep, ad) { const e = String(ep || '').toLowerCase(); if (KURUCU_EP.has(e) || (D.rol === 'bas' && e === String(D.eposta || '').toLowerCase())) return KURUCU_HTML; const a = ad || KISI.get(e); return esc(a ? baslik(a) : (e.split('@')[0] || '')); }
   async function kisiAdlariYukle() { const ben_ = String(D.eposta || '').toLowerCase();
-    if (!kisiAdlariYukle.ok) { kisiAdlariYukle.ok = true; try { const { data } = await sb.from('umal_ogretmenler').select('eposta,ad'); (data || []).forEach(x => { if (x.ad) KISI.set(String(x.eposta).toLowerCase(), x.ad); }); } catch (e) {} }
+    if (!kisiAdlariYukle.ok) { kisiAdlariYukle.ok = true; try { const data = await yerelKopya('ogretmenler', async () => { const r = await sb.from('umal_ogretmenler').select('eposta,ad'); return r.error ? undefined : (r.data || []); }); (data || []).forEach(x => { if (x.ad) KISI.set(String(x.eposta).toLowerCase(), x.ad); }); } catch (e) {} }
     // K-929: öğretmen umal_ogretmenler'i okuyamaz; kendi adı sunucudan gelsin (yoksa ders programı «bulunamadı» diyordu)
     if (ben_ && !kisiAdlariYukle.ad) { kisiAdlariYukle.ad = true; try { const r = await sb.rpc('umal_adim'); const a_ = !r.error && r.data; if (typeof a_ === 'string' && a_.trim().length > 1 && !/@/.test(a_) && !['bas', 'yonetici', 'ogretmen', 'rehberlik'].includes(a_)) { KISI.set(ben_, a_.trim()); try { localStorage.setItem('umalAd:' + ben_, a_.trim()); } catch (e) {} } } catch (e) {} } }
   const kisiAd = (eposta, ad) => { const k = KISI.get(String(eposta || '').toLowerCase()); if (k) return baslik(k); if (ad && !String(ad).includes('@')) return ad; return 'Rehberlik öğretmeni'; };
@@ -76,6 +76,24 @@
     }
     return out;
   }
+  // 15 Aralık 2026 (hız): sık değişmeyen listeler (ders programı, öğrenci ve öğretmen listesi, telafi listeleri) bu bilgisayarda saklanır.
+  // Sunucudan önce yalnız parmak izleri istenir (umal_surumler, birkaç yüz bayt); aynıysa liste yeniden inmez, değiştiyse iner ve kopya yenilenir.
+  // Fonksiyon yoksa ya da hata olursa eskisi gibi her seferinde indirir. Kopya kişiye ve göreve göre ayrıdır; Çıkış'ta silinir.
+  const YK = { on: 'atlas-yk1:', p: null, z: 0 };
+  function ykSurum() { const t = Date.now(); if (!YK.p || t - YK.z > 5000) { YK.z = t; YK.p = sb.rpc('umal_surumler').then(r => (!r.error && r.data && typeof r.data === 'object') ? r.data : null, () => null); } return YK.p; }
+  async function yerelKopya(ad, getir) {
+    const S = await ykSurum(), s = S && S[ad] ? String(S[ad]) : null, k = YK.on + String(D.eposta || '').toLowerCase() + ':' + (D.rol || '') + ':' + ad;
+    if (s) { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && o.s === s) return o.v; } catch (e) {} }
+    const v = await getir();
+    if (s && v !== undefined) { try { localStorage.setItem(k, JSON.stringify({ s, v })); } catch (e) { try { localStorage.removeItem(k); } catch (x) {} } }
+    return v;
+  }
+  function adimSor() {   // 15 Aralık 2026 (hız): kendi adım sayfa açık kaldıkça bir kez sorulur (6 ekran ayrı ayrı soruyordu)
+    if (!adimSor.p || adimSor.e !== D.eposta) { adimSor.e = D.eposta; adimSor.p = Promise.resolve(sb.from('umal_ogretmenler').select('ad').eq('eposta', D.eposta).maybeSingle()).then(r => { if (r.error) adimSor.p = null; return r; }); }
+    return adimSor.p;
+  }
+  function yerelKopyaSil() { try { Object.keys(localStorage).filter(x => x.startsWith(YK.on)).forEach(x => localStorage.removeItem(x)); } catch (e) {} }
+  const ayarKopya = anahtar => (YK.p = null, yerelKopya(anahtar, async () => { const { data, error } = await sb.from('umal_ayarlar').select('deger').eq('anahtar', anahtar).maybeSingle(); return error ? undefined : (data || null); })).then(d => ({ data: d === undefined ? null : d }));   // telafi ekranı her açılışta parmak izini taze sorar; az önce kaydedilen değişiklik kaçmaz
   // K-596: tarayıcının beyaz onay / soru / uyarı pencereleri yerine temaya uygun pencere (lacivert + camgöbeği)
   function sorKutu({ m, girdi, v, tek, eposta, uc }) {   // K-1141: uc = [evet, hayır] etiketleri; Vazgeç null döner
     return new Promise(son => {
@@ -184,7 +202,7 @@
     await kisiAdlariYukle().catch(() => {});
     let tam = KISI.get(String(D.eposta).toLowerCase()) || '';
     if (!tam) try { const r = await sb.rpc('umal_adim'); const a = !r.error && r.data; if (typeof a === 'string' && a.length > 1 && !/@/.test(a) && !['bas', 'yonetici', 'ogretmen', 'rehberlik'].includes(a)) tam = a; } catch (e) {}
-    if (!tam) try { const r = await sb.from('umal_ogretmenler').select('ad').eq('eposta', D.eposta).maybeSingle(); tam = (r.data && r.data.ad) || ''; } catch (e) {}
+    if (!tam) try { const r = await adimSor(); tam = (r.data && r.data.ad) || ''; } catch (e) {}
     if (!tam) try { const u = (await sb.auth.getUser()).data.user, m = (u && u.user_metadata) || {}; tam = m.full_name || m.name || ''; } catch (e) {}
     if (!tam) try { const r = await sb.from('umal_erisim_talep').select('ad').eq('eposta', D.eposta).limit(1).maybeSingle(); tam = (r.data && r.data.ad) || ''; } catch (e) {}
     if (!tam) try { tam = localStorage.getItem('umalAd:' + String(D.eposta).toLowerCase()) || ''; } catch (e) {}
@@ -1148,7 +1166,7 @@
     if (vv) { vv.addEventListener('resize', altIste); vv.addEventListener('scroll', altIste); }
     addEventListener('scroll', altIste, { passive: true });
     document.addEventListener('focusout', () => { altK = Date.now(); }); document.addEventListener('focusout', () => [150, 450, 900].forEach(t => setTimeout(() => { if (!yaziMi(document.activeElement)) { if (t === 450 && vv && vv.offsetTop > 0) window.scrollTo(window.scrollX, window.scrollY); altIste(); } }, t)));
-    setInterval(() => { if (!document.hidden) guncelle(); }, 1000); n.addEventListener('click', () => setTimeout(guncelle, 50)); new MutationObserver(() => { clearTimeout(guncelle.z); guncelle.z = setTimeout(guncelle, 60); }).observe($('#icerik'), { childList: true }); say(); setInterval(() => { if (!document.hidden) say(); }, 60000); window.addEventListener('hashchange', guncelle);
+    setInterval(() => { if (!document.hidden) guncelle(); }, 1000); n.addEventListener('click', () => setTimeout(guncelle, 50)); new MutationObserver(() => { clearTimeout(guncelle.z); guncelle.z = setTimeout(guncelle, 60); }).observe($('#icerik'), { childList: true }); say(); setInterval(() => { if (!document.hidden) say(); }, 120000);   // 15 Aralık 2026 (hız): 60 sn → 120 sn; Mesajlar ekranı açıkken kendi 8 sn yenilemesi sürer window.addEventListener('hashchange', guncelle);
   }
   async function dyDerslerim() {   // ders programından öğretmenin bugünkü dersleri ve şu anki ders
     await Promise.all([programYukle(), ogrencileriYukle().catch(() => []), kisiAdlariYukle().catch(() => {})]);
@@ -1291,7 +1309,7 @@
     if (!['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol) || senaryoKampanya.oldu) return; senaryoKampanya.oldu = true;
     const SEN = window.UmalSenaryo; if (!SEN) return;
     const idare = D.rol === 'bas' || D.rol === 'yonetici', yil = knYil(), H = { yil, donem: SN_KAMPANYA.donem, no: SN_KAMPANYA.no };
-    const [ad] = await Promise.all([sb.from('umal_ogretmenler').select('ad').eq('eposta', D.eposta).maybeSingle(), programYukle()]);
+    const [ad] = await Promise.all([adimSor(), programYukle()]);
     const benimAd = (ad && ad.data && ad.data.ad) || '', bA = s_ => String(s_ || '').toLocaleUpperCase('tr').replace(/\s+/g, ' ').trim(), ben = bA(benimAd);
     const DR = new Map();   // sinavKonulari ile aynı: ders programı → seviye × ders (sınavsız dersler hariç)
     for (const [sinif, gun] of Object.entries((D.program || {}).siniflar || {})) { const sv = sinif.split('-')[0];
@@ -1585,7 +1603,7 @@
   $('#eposta').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('#sifre').focus(); } });
   $('#sifre').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('#sifreGiris').click(); } });
   $('#geri').onclick = () => { $('#adim1').classList.remove('gizli'); $('#adim2').classList.add('gizli'); $('#adim3').classList.add('gizli'); $('#girisBilgi').textContent = ''; };
-  $('#cikis').onclick = async () => { await sb.auth.signOut({ scope: 'local' }); location.reload(); };
+  $('#cikis').onclick = async () => { yerelKopyaSil(); await sb.auth.signOut({ scope: 'local' }); location.reload(); };
 
   // Masaüstü simgesi: Edge / Chrome "uygulama olarak yükle" (tek tıkla açılır, adres çubuğu yok).
   let kurulum = null;
@@ -2017,7 +2035,7 @@
       anEkle({ tur: 'Bildirim', baslik: m.baslik || 'Atlas', metin: m.metin || '', url: m.url || '', acil: !!m.acil, anahtar: 'push-' + (m.tag || '') + '-' + Math.floor(Date.now() / 10000) + '-' + String(m.baslik || '').slice(0, 30) }); });
     if (D.gercekRol === 'bas' || D.rol === 'yonetici' || D.rol === 'bas') {
       anDilekBak(true).catch(() => {});
-      setInterval(() => { if (!document.hidden) anDilekBak(false).catch(() => {}); }, 30000);
+      setInterval(() => { if (!document.hidden) anDilekBak(false).catch(() => {}); }, 60000);   // 15 Aralık 2026 (hız): 30 sn → 60 sn
     }
   }
   window.UmalAnlik = { goster: o => anEkle(Object.assign({}, o)) };   // deneme ve diğer modüller için
@@ -2103,7 +2121,12 @@
   // ------------------------------------------------------------------ Ortak veri
   async function ogrencileriYukle() {
     if (D.ogrenciler.length) return D.ogrenciler;
-    D.ogrenciler = (D.rol === 'ogretmen' ? ((await sb.rpc('umal_panel_ogrenciler')).data || []).map(o => ({ no: String(o.no), ad: o.ad, sinif: o.sinif })).sort((a, b) => (+a.no) - (+b.no)) : await hepsi('umal_ogrenciler', 'no,ad,sinif', q => q.order('no'))).filter(o => !(String(o.no) === '1907' && /FENERL/i.test(o.ad || '')));   // K-610: tanıtım hesabı sınıf öğrencisi sayılmaz (liste, kod, kart, sınav hiçbirinde görünmez)
+    if (ogrencileriYukle.p) return ogrencileriYukle.p;   // 15 Aralık 2026: aynı anda iki ekran isterse tek istek
+    ogrencileriYukle.p = ogrencileriYukle2().finally(() => { ogrencileriYukle.p = null; });
+    return ogrencileriYukle.p;
+  }
+  async function ogrencileriYukle2() {
+    D.ogrenciler = (D.rol === 'ogretmen' ? ((await yerelKopya('ogrenciler', async () => { const r = await sb.rpc('umal_panel_ogrenciler'); return r.error ? undefined : (r.data || []); })) || []).map(o => ({ no: String(o.no), ad: o.ad, sinif: o.sinif })).sort((a, b) => (+a.no) - (+b.no)) : await yerelKopya('ogrenciler', () => hepsi('umal_ogrenciler', 'no,ad,sinif', q => q.order('no')))).filter(o => !(String(o.no) === '1907' && /FENERL/i.test(o.ad || '')));   // K-610: tanıtım hesabı sınıf öğrencisi sayılmaz (liste, kod, kart, sınav hiçbirinde görünmez)
     return D.ogrenciler;
   }
   async function gbAc(tur, on) {   // K-720: tebrik/uyarı, veli erişimi (ihtiyaç olunca yüklenir)
@@ -2117,13 +2140,17 @@
     try { await programYukle(); const NR = await dpNobet();
       const nobetGunleri = () => { const M = {}; (NR.gunler || []).forEach((G, g) => Object.values(G || {}).forEach(v => (Array.isArray(v) ? v : [v]).forEach(a => { if (a) M[a] = g; }))); return M; };
       for (const f of ['dersprog.js?v=202611271000']) if (!window.UmalDP) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = f; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
-      window.UmalDP[tur]({ sb, esc, baslik, program: () => D.program, programYenile: () => { D.program = null; programYukle(); }, pencereAc, uyar, onayla, girdiAl, hataYaz, raporYazdir, raporBant, nobetGunleri, rol: D.rol, eposta: D.eposta, xlsxSatirlar, xlsSatirlar });   // 27 Kasım 2026: dışarıdan program (dp-ice.js)
+      window.UmalDP[tur]({ sb, esc, baslik, program: () => D.program, programYenile: () => { D.program = null; YK.p = null; programYukle(); }, pencereAc, uyar, onayla, girdiAl, hataYaz, raporYazdir, raporBant, nobetGunleri, rol: D.rol, eposta: D.eposta, xlsxSatirlar, xlsSatirlar });   // 27 Kasım 2026: dışarıdan program (dp-ice.js)
     } catch (e) { uyar('Ders programı açılamadı: ' + hataYaz(e)); } }
   async function programYukle() {
     if (D.program) return D.program;
-    const { data } = await sb.from('umal_ders_programi').select('veri').maybeSingle();
-    D.program = (data && data.veri) || { siniflar: {}, zil: {} };
-    return D.program;
+    if (programYukle.p) return programYukle.p;   // 15 Aralık 2026: aynı anda iki ekran isterse tek istek
+    programYukle.p = (async () => {
+      const veri = await yerelKopya('ders_programi', async () => { const { data, error } = await sb.from('umal_ders_programi').select('veri').maybeSingle(); return error ? undefined : ((data && data.veri) || null); });
+      D.program = veri || { siniflar: {}, zil: {} };
+      return D.program;
+    })().finally(() => { programYukle.p = null; });
+    return programYukle.p;
   }
   async function fotolariYukle(nolar) {
     const yeni = nolar.filter(n => n && !D.istenenFoto.has(n) && !FOTO_GIZLI.has(n));
@@ -4195,7 +4222,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   async function duyurularBolumu(sessiz) {
     await ogrencileriYukle().catch(() => []);
     const [r, o, ad] = await Promise.all([sb.from('umal_duyuru').select('*').order('olusturma', { ascending: false }), hepsi('umal_duyuru_okundu', 'duyuru,no,zaman').catch(() => []),
-      sb.from('umal_ogretmenler').select('ad').eq('eposta', D.eposta).maybeSingle()]);
+      adimSor()]);
     if (r.error) { if (sessiz) return; if (/umal_duyuru/.test(r.error.message || '')) { $('#icerik').innerHTML = '<div class="kart">Duyurular için Supabase\'de <b>20261114100000_umal_ogrenci_duyuru_plan.sql</b> çalıştırılmalı.</div>'; return; } throw r.error; }
     const h_ = JSON.stringify([r.data, o.length]); if (sessiz && h_ === DU.h) return; DU.h = h_;
     DU.L = r.data || []; DU.O = o; DU.ad = (ad.data && ad.data.ad) || ({ bas: 'Okul müdürlüğü', yonetici: 'Okul idaresi', rehberlik: 'Rehberlik servisi' }[D.rol] || 'Okul idaresi');
@@ -4377,7 +4404,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   const KN = { donem: null, no: '1', sv: '', benim: null };
   async function sinavKonulari() {
     const [tk, kr, ad] = await Promise.all([takvimAl(),
-      sb.from('umal_sinav_konu').select('*'), sb.from('umal_ogretmenler').select('ad').eq('eposta', D.eposta).maybeSingle(), programYukle()]);
+      sb.from('umal_sinav_konu').select('*'), adimSor(), programYukle()]);
     if (kr.error && /umal_sinav_konu/.test(kr.error.message || '')) { $('#icerik').innerHTML = '<div class="kart">Supabase\'de <b>20261114130000_umal_sinav_konu.sql</b> çalıştırılmalı.</div>'; return; }
     if (kr.error) throw kr.error;
     const K = new Map((kr.data || []).map(x => [x.anahtar, x])), benimAd = (ad.data && ad.data.ad) || '', yil = knYil();
@@ -4535,7 +4562,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   }
   async function notlarBolumu() {
     await ogrencileriYukle();
-    const [r, ad] = await Promise.all([sb.from('umal_not').select('*').order('guncel', { ascending: false }), sb.from('umal_ogretmenler').select('ad').eq('eposta', D.eposta).maybeSingle()]);
+    const [r, ad] = await Promise.all([sb.from('umal_not').select('*').order('guncel', { ascending: false }), adimSor()]);
     if (r.error) { if (/umal_not/.test(r.error.message || '')) { $('#icerik').innerHTML = '<div class="kart">Not yükleme için Supabase\'de <b>20261115020000_umal_notlar.sql</b> çalıştırılmalı.</div>'; return; } throw r.error; }
     NT.L = r.data || []; const benimAd = (ad.data && ad.data.ad) || '';
     const siniflar = [...new Set(D.ogrenciler.map(o => o.sinif))].sort(sinifSira);
@@ -7301,7 +7328,12 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     let z = $('#mkZarf');
     if (!z) { z = document.createElement('button'); z.id = 'mkZarf'; z.className = 'mk-zarf gizli'; z.title = 'Okunmamış mektuplar / yeni randevu hareketleri'; document.body.appendChild(z); }
     const kontrol = async () => {
-      const [r, rv, yn] = await Promise.all([sb.from('umal_rehberlik_mektup').select('id,acil').is('okundu', null).eq('arsiv', false),
+      // 15 Aralık 2026 (hız): üç sayım tek istekte (umal_rehberlik_rozet, RLS aynı); fonksiyon yoksa eski üç sorgu
+      const rz = mektupZarfi.tek !== false ? await sb.rpc('umal_rehberlik_rozet').then(x => x, () => ({ error: true })) : { error: true };
+      if (rz.error || !rz.data) mektupZarfi.tek = false;
+      const say_ = (n, f) => Array.from({ length: +n || 0 }, (_, i) => f(i));
+      const [r, rv, yn] = !rz.error && rz.data ? [{ data: say_(rz.data.mektup, i => ({ acil: i === 0 && !!rz.data.mektup_acil })) }, { data: say_(rz.data.randevu, () => ({})) }, { data: say_(rz.data.yon, i => ({ aciliyet: i === 0 && rz.data.yon_acil ? 'acil' : '' })) }]
+        : await Promise.all([sb.from('umal_rehberlik_mektup').select('id,acil').is('okundu', null).eq('arsiv', false),
         sb.from('umal_rehberlik_randevu').select('id').eq('reh_gordu', false).neq('durum', 'bos'), sb.from('umal_rehberlik_yonlendirme').select('id,aciliyet').eq('reh_gordu', false)]);
       if (r.error) return;
       const n = (r.data || []).length, ny = yn.error ? 0 : (yn.data || []).length, acil = (r.data || []).some(x => x.acil) || (!yn.error && (yn.data || []).some(x => x.aciliyet === 'acil')), nr = (rv.error ? 0 : (rv.data || []).length) + ny; MK.ny = ny;
@@ -7524,7 +7556,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   async function randevularBolumu(sessiz) {
     await Promise.all([ogrencileriYukle().catch(() => []), programYukle().catch(() => null)]);
     const [r, o] = await Promise.all([sb.from('umal_rehberlik_randevu').select('*').order('zaman', { ascending: true, nullsFirst: true }),
-      sb.from('umal_ogretmenler').select('ad').eq('eposta', D.eposta).maybeSingle()]);
+      adimSor()]);
     if (r.error) { if (sessiz) return; throw r.error; }
     const h_ = JSON.stringify(r.data || []); if (sessiz && h_ === RV.h) return; RV.h = h_;
     RV.L = r.data || []; RV.ad = (o.data && o.data.ad) || 'Rehberlik öğretmeni';   // K-681: e-posta değil isim
@@ -9441,7 +9473,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       const r_ = (tr_ || []).find(x => x.veri && (x.veri.gunler || []).some(g => g.tarih && (g.slot || []).length)); telafi = r_ ? r_.veri : null; } catch (e) { telafi = null; }
     // K-716db: öğretmen programı ve görevli adlarını görür (öğrenci listesi yok)
     let tfOgrtGorev = null; if (D.rol === 'ogretmen') try { const { data: tp } = await sb.rpc('umal_telafi_program'); if (tp && tp.ok && tp.telafi && (tp.telafi.gunler || []).length) { telafi = tp.telafi; tfOgrtGorev = tp.gorev || {}; } } catch (e) {}
-    let tfOg = {}; if (D.rol !== 'ogretmen') try { const { data: to } = await sb.from('umal_ayarlar').select('deger').eq('anahtar', 'telafi_ogrenci').maybeSingle(); tfOg = (to && to.deger ? JSON.parse(to.deger) : {}).kayit || {}; } catch (e) { tfOg = {}; }
+    let tfOg = {}; if (D.rol !== 'ogretmen') try { const { data: to } = await ayarKopya('telafi_ogrenci'); tfOg = (to && to.deger ? JSON.parse(to.deger) : {}).kayit || {}; } catch (e) { tfOg = {}; }
     // K-736: sınav salon yoklamasında "gelmedi" olanlar ve sınıf içi sınavda öğretmenin işaretledikleri de telafi listesine girer
     let tfSy = [], tfOt = [], tfBen = []; if (D.rol !== 'ogretmen') {
       try { const { data: ot } = await sb.from('umal_telafi_ogt').select('oturum,no,ders,ekleyen,ekleyen_ad'); tfOt = ot || []; tfBen = tfOt.filter(r => (r.ekleyen || '').toLowerCase() === String(D.eposta || '').toLowerCase()); } catch (e) {} }
@@ -9472,7 +9504,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     const tfDersleri = x => [...new Set(['9', '10', '11', '12'].flatMap(v => String(x['s' + v] || '').split('\n').map(l => l.replace(/\s*\([^)]*\)\s*$/, '').trim()).filter(Boolean)))];
     let tfGorev = { oturum: {} }, tfYk = {};
     if (D.rol === 'bas' || D.rol === 'yonetici') {
-      try { const { data: tg } = await sb.from('umal_ayarlar').select('deger').eq('anahtar', 'telafi_gorev').maybeSingle(); tfGorev = (tg && tg.deger ? JSON.parse(tg.deger) : null) || { oturum: {} }; if (!tfGorev.oturum) tfGorev.oturum = {}; } catch (e) { tfGorev = { oturum: {} }; }
+      try { const { data: tg } = await ayarKopya('telafi_gorev'); tfGorev = (tg && tg.deger ? JSON.parse(tg.deger) : null) || { oturum: {} }; if (!tfGorev.oturum) tfGorev.oturum = {}; } catch (e) { tfGorev = { oturum: {} }; }
       try { const { data: yk } = await sb.rpc('umal_telafi_yoklamalar'); if (yk && yk.ok) tfYk = yk.yoklama || {}; } catch (e) {}
     }
     if (tfOgrtGorev) tfGorev = { oturum: tfOgrtGorev };
