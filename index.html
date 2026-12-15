@@ -260,7 +260,7 @@ body.okul-site #osAlt { display: block; background: #f6f4ef; color: #1f2937; fon
   (function sonDakika() {
     var L = (window.UMAL_HABERLER || []).filter(function (x) { return x.son; }); if (!L.length) return;
     var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    sag.innerHTML = '<div class="os-sd">' + L.map(function (x, i) { return '<a class="os-sd-k' + (i ? '' : ' acik') + '" href="okul/' + e(x.adres) + '"><span class="os-sd-res"><img src="okul/' + e(x.gorsel) + '" alt=""><b class="os-sd-et"><i></i>YENİ</b></span><span class="os-sd-yazi"><small>' + e(String(x.tarih).split(' · ')[0]) + '</small><strong>' + e(x.baslik) + '</strong><em>Haberi oku ›</em></span></a>'; }).join('') +
+    sag.innerHTML = '<div class="os-sd">' + L.map(function (x, i) { return '<a class="os-sd-k' + (i ? '' : ' acik') + '" href="okul/' + e(x.adres) + '"><span class="os-sd-res"><img src="okul/' + e(x.gorsel) + '" alt="" loading="lazy"><b class="os-sd-et"><i></i>YENİ</b></span><span class="os-sd-yazi"><small>' + e(String(x.tarih).split(' · ')[0]) + '</small><strong>' + e(x.baslik) + '</strong><em>Haberi oku ›</em></span></a>'; }).join('') +
       (L.length > 1 ? '<div class="os-sd-nok">' + L.map(function (_, i) { return '<button type="button" aria-label="' + (i + 1) + '. haber" class="' + (i ? '' : 's') + '" data-sd="' + i + '"></button>'; }).join('') + '</div>' : '') + '</div>';
     if (L.length < 2) return; var n = 0;
     var git = function (k) { n = (k + L.length) % L.length; sag.querySelectorAll('.os-sd-k').forEach(function (a, i) { a.classList.toggle('acik', i === n); }); sag.querySelectorAll('[data-sd]').forEach(function (b, i) { b.classList.toggle('s', i === n); }); };
@@ -275,6 +275,7 @@ body.okul-site #osAlt { display: block; background: #f6f4ef; color: #1f2937; fon
     document.body.classList.toggle('okul-site', !!ac);
     if (ata) { if (ac && ata.parentNode !== h) h.appendChild(ata); else if (!ac && ata.parentNode === h) ataYer.insertBefore(ata, ataSonra); }   // Atatürk köşesi solda, okul adının altında
     if (ac) { var f = alt.querySelector('iframe[data-src]'); if (f && !f.src) f.src = f.getAttribute('data-src'); }
+    if (ac) sag.querySelectorAll('.os-sd-res img').forEach(function (i) { i.loading = 'eager'; });   // 15 Aralık 2026: haber kartı resimleri yalnız geniş ekranda (okul sitesi) iner; telefonda gizli olduğu için inmez
   }
   new MutationObserver(bak).observe(g, { attributes: true, attributeFilter: ['class'] });
   if (genis && genis.addEventListener) genis.addEventListener('change', bak);
