@@ -861,8 +861,15 @@ p{margin:2mm 0;line-height:1.45}.k{font-size:9pt}.sayfa{page-break-after:always}
       const no = b(/^(okul ?)?no\.?$|okul numaras|^numara|öğrenci no/), oz = b(/özürsüz|ozursuz/), ol = b(/özürlü|ozurlu|raporlu/);
       if (no >= 0 && (oz >= 0 || ol >= 0)) return { i, no, oz, ol, top: b(/toplam/), ad: b(/ad/) }; }
     return null; }
+  function vtDevamR110(satirlar) {   // e-Okul OOK08001R110 (Crystal): başlık satırı yok; türler sırayla, son hücre ÖZÜRSÜZ TOPLAM
+    let h = -1; for (const r of satirlar.slice(0, 40)) { const i = r.findIndex(c => /ÖZÜRSÜZ TOPLAM/i.test(String(c || ''))); if (i >= 0) { h = i; break; } }
+    if (h < 0) return null; const sayi = x => { const v = parseFloat(String(x || '').replace(',', '.')); return isNaN(v) ? 0 : v; }, R = {};
+    for (const r of satirlar) { if (!/^\d+$/.test(String(r[0] || '').trim()) || !/^\d+$/.test(String(r[1] || '').trim()) || r.length <= h + 1) continue;
+      let top = 0; for (let c = h; c < r.length - 1; c++) top += sayi(r[c]); const oz = sayi(r[r.length - 1]), ol = Math.max(0, Math.round((top - oz) * 10) / 10);
+      R[String(r[1]).trim()] = { ol, oz, top: Math.round(top * 10) / 10 }; }
+    return Object.keys(R).length ? { n: Object.keys(R).length, R } : null; }
   function vtDevamOku(satirlar) {
-    const k = vtSutun(satirlar); if (!k) return { n: 0, hata: 'Başlık satırı bulunamadı (Okul No ve Özürlü / Özürsüz sütunları gerekli).' };
+    const k = vtSutun(satirlar); if (!k) { const e = vtDevamR110(satirlar); if (e) return e; return { n: 0, hata: 'Başlık satırı bulunamadı (Okul No ve Özürlü / Özürsüz sütunları gerekli).' }; }
     const sayi = x => { const v = parseFloat(String(x || '').replace(',', '.').replace(/[^0-9.]/g, '')); return isNaN(v) ? 0 : v; }, R = {};
     for (const r of satirlar.slice(k.i + 1)) { const no = String(r[k.no] || '').replace(/\D/g, ''); if (!no) continue;
       const ol = k.ol >= 0 ? sayi(r[k.ol]) : 0, oz = k.oz >= 0 ? sayi(r[k.oz]) : 0; R[no] = { ol, oz, top: k.top >= 0 ? sayi(r[k.top]) || ol + oz : ol + oz }; }
