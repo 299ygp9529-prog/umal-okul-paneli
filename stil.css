@@ -3574,3 +3574,15 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
   .ust-dug > #cikis { border-color: rgba(255, 212, 59, .5) !important; color: #ffd43b !important; }
   body.ogt-alt #ogtAlt { background: rgba(12, 22, 40, .9); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); box-shadow: 0 10px 34px rgba(0, 0, 0, .5), 0 -18px 26px 2px rgba(7, 14, 26, .85); }
 }
+
+/* 15 Aralık 2026 (öğleden sonra): öğretmen telefon menüsü öğrenci ana sayfasındaki kart düzeninde — simge solda, ad ve açıklama yanında, ok sağda, kısa kart */
+@media (max-width: 760px) {
+  body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk { display: grid !important; grid-template-columns: 40px minmax(0, 1fr) !important; align-items: center !important; align-content: center !important; column-gap: 10px !important; height: 96px; min-height: 0; padding: 10px 24px 10px 11px !important; border-radius: 18px !important; background: linear-gradient(180deg, #172944, #111e34) !important; border: 1px solid #22385a !important; }
+  body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk .mi { width: 40px; height: 40px; border-radius: 12px; }
+  body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk .mi svg { width: 21px; height: 21px; }
+  body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk .tm-yazi { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; }
+  body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk .tm-gad { font-size: 14px; line-height: 1.18; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk small { font-size: 11.5px; line-height: 1.25; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk::before { top: 50% !important; right: 12px !important; width: 8px !important; height: 8px !important; border-right-width: 2px !important; border-top-width: 2px !important; border-color: #6f88aa !important; margin-top: -4px; }
+  body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk .mk-sayi { top: 8px !important; right: 8px !important; }
+}
