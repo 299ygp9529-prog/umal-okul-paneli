@@ -2089,7 +2089,9 @@
       let h = ''; try { h = await (await fetch('index.html?t=' + Date.now(), { cache: 'no-store' })).text(); } catch (e) { return; }
       const yeni = surum(h); if (!yeni || yeni === bu) return;
       const tazele = () => { const u = new URL(location.href); u.searchParams.set('s', Date.now()); location.replace(u.toString()); };   // önbelleğe takılmadan yeni sürümü açar
-      if (canliGuvenli() && Date.now() - son > 20000) { tazele(); return; }
+      // 15 Aralık 2026: ders saatinde açık sayfa kendiliğinden yenilenmez (öğretmen derste beklemesin); düğme çıkar, teneffüste ya da dokununca yenilenir
+      const dersSaati = () => { const d = new Date(), g = d.getDay(); if (g === 0 || g === 6) return false; const s = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); return rvZil(d).some(([x, y]) => s >= x && s < y); };
+      if (canliGuvenli() && Date.now() - son > 20000 && !dersSaati()) { tazele(); return; }
       if (ydCip) ydCip.yeni();
       if (!document.getElementById('surumUyari')) { const u = document.createElement('button'); u.id = 'surumUyari'; u.className = 'surum-uyari'; u.textContent = 'Yeni sürüm hazır · Yenile'; u.onclick = tazele; document.body.appendChild(u); }
     };
