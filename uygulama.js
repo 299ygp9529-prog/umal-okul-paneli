@@ -8881,6 +8881,13 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const plandan = no => { for (const s of Object.keys(plan.salonlar)) { const i = plan.salonlar[s].findIndex(r => String(r.no) === String(no)); if (i >= 0) { plan.salonlar[s].splice(i, 1); return s; } } return null; };
     const fark = () => { if (!plan) return { yeni: [], ayr: [] }; const kat = katilanlar(), pl = new Set(Object.values(plan.salonlar).flat().map(r => String(r.no))), ks = new Set(kat.map(o => o.no));
       return { yeni: kat.filter(o => !pl.has(o.no)), ayr: Object.values(plan.salonlar).flat().filter(r => !ks.has(String(r.no))) }; };
+    // K-1161: kâğıtlar basıldığında salon sayıları ve plan kodu hatırlanır; sonradan değişirse "basılı kâğıtlar eskidi" uyarısı çıkar
+    const basimOz = () => ({ z: Math.floor(Date.now() / 1000), kod: kbKod(plan), n: Object.fromEntries(Object.entries(plan.salonlar).map(([s, L]) => [s, L.length])) });
+    const basimFark = () => { if (!plan || !plan.basim) return null; const b = plan.basim, bn = b.n || {}, ad = [];
+      [...new Set([...Object.keys(bn), ...Object.keys(plan.salonlar)])].sort(sinifSira).forEach(s => { const e = bn[s] || 0, y = (plan.salonlar[s] || []).length; if (e !== y) ad.push(`${s}: ${e} → ${y} öğrenci`); });
+      return (ad.length || b.kod !== kbKod(plan)) ? ad : null; };
+    const basimYaz = async () => { const r = (ay || []).find(x => x.anahtar === anahtar(sec)); if (!r) return; let o; try { o = JSON.parse(r.deger); } catch (e) { return; }   // yalnız basım kaydı yazılır; kaydedilmemiş başka değişiklik kaydedilmez
+      o.basim = plan.basim; const dg = JSON.stringify(o); try { const { error } = await sb.from('umal_ayarlar').upsert({ anahtar: anahtar(sec), deger: dg }, { onConflict: 'anahtar' }); if (!error) r.deger = dg; } catch (e) { /* kayıt yazılamazsa uyarı yalnız bu ekranda kalır */ } };
     // K-1130: seçili sınav için plan hesapla (Yerleştir ve Tümünü yerleştir aynı yolu kullanır)
     const planHesapla = () => {
       const kat = katilanlar(), salonlar = salonListe(kat), opt = { kap: kapS, sabit: bepSabit(kat), yay: true };   // K-1132: verilen salonların hepsi, öğrenciler yayılır
@@ -8960,6 +8967,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
             <div class="dugmeler" style="justify-content:flex-start;margin-top:8px"><button class="ikincil" id="kbKapKaydet">Kapasiteleri kaydet</button><span class="kucuk soluk" style="align-self:center">Sıra sayısı az olan sınıflara (ör. 11-H, 12-D) daha az öğrenci yerleşir.</span></div>` : ''}
           <div class="kb-dg">${plan ? '<span class="kb-dg-b">Plan</span>' : ''}<button class="${plan ? 'ikincil' : 'birincil tam'}" id="kbYerlestir">${plan ? 'Yeniden yerleştir' : 'Yerleştir'}</button>${plan ? '<button class="ikincil" id="kbKaydet">Kaydet</button><span class="kb-dg-b">Çıktılar</span><button class="ikincil" id="kbYazdir" data-tur="kroki">Salon krokileri</button><button class="ikincil" id="kbYazdir2" data-tur="imza">İmza listeleri</button><button class="ikincil tam" id="kbYazdir3" data-tur="sinif">Sınıf listeleri</button><button class="birincil tam" id="kbYayinla" title="Öğrenci paneli (Sınavlarım: salon ve sıra) ve Sınav merkezi bu planı kullanır">' + (plan.yayin ? 'Yeniden yayınla' : 'Öğrencilere yayınla') + '</button>' : ''}</div>
           ${plan ? `<div class="kb-kod"><span>Plan kodu <b>${esc(kbKod(plan))}</b></span><small>Bütün kâğıtlarda yazar; yoklama ve oturma kâğıtlarının aynı plandan olduğunu bununla kontrol edin.</small>${plan.yayin ? `<span class="kb-yay">● Yayında · ${esc(new Date(plan.yayin * 1000).toLocaleString(tr, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${plan.yayinKod && plan.yayinKod !== kbKod(plan) ? ' · <b class="kirmizi">yayındaki plan eski (' + esc(plan.yayinKod) + '), yeniden yayınlayın</b>' : ''}</span>` : '<span class="kb-yay soluk">Henüz yayınlanmadı — öğrenciler yerini göremez</span>'}</div>` : ''}
+          ${(() => { const bf = basimFark(); return bf ? `<div class="kb-degisti"><b>Basılı kâğıtlar eskidi.</b> ${bf.length ? esc(bf.join(' · ')) + '. Bu salonların kâğıtlarını yeniden basın.' : 'Yerleşim basımdan sonra değişti; kâğıtları yeniden basın.'}<div class="dugmeler" style="justify-content:flex-start;margin-top:6px"><button class="ikincil" id="kbBasimTamam">Yeniden bastım</button></div></div>` : ''; })()}
           ${plan && (fk.yeni.length || fk.ayr.length) ? `<div class="kb-degisti"><b>Plan yapıldıktan sonra öğrenci listesi değişti.</b> ${fk.yeni.length ? `${fk.yeni.length} öğrenci planda yok` : ''}${fk.yeni.length && fk.ayr.length ? ' · ' : ''}${fk.ayr.length ? `${fk.ayr.length} öğrenci artık bu sınavda değil` : ''}.
             <div class="dugmeler" style="justify-content:flex-start;margin-top:6px">${fk.yeni.length ? `<button class="ikincil" id="kbYeniEkle">Eksikleri boş sıralara ekle (${fk.yeni.length})</button>` : ''}${fk.ayr.length ? `<button class="ikincil" id="kbAyrCikar">Sınavda olmayanları çıkar (${fk.ayr.length})</button>` : ''}</div></div>` : ''}
           <div class="kucuk" id="kbBilgi" style="margin-top:8px">${plan ? `<span class="${plan.yan ? 'kirmizi' : 'yeşil'}">Yan yana aynı seviye: ${plan.yan}</span>${plan.yanD != null ? ` · <span class="${plan.yanD ? 'turuncu' : 'yeşil'}">Yan yana aynı adlı ders, farklı seviye (ortak sınavsa önemli): ${plan.yanD}</span>` : ''} · <span class="${plan.arka ? 'turuncu' : 'yeşil'}">Arka arkaya aynı ders: ${plan.arka}</span>${plan.capraz != null ? ` · <span class="${plan.capraz ? 'turuncu' : 'yeşil'}">Çapraz aynı ders: ${plan.capraz}</span>` : ''} · ${Object.keys(sal).length} salon${bepSay ? ` · <span class="soluk">◆ BEP ${bepSay} (yalnız bu ekranda)</span>` : ''}${plan.kayit ? ` · <span class="soluk">kaydedildi ${esc(new Date(plan.kayit * 1000).toLocaleString(tr, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span>` : ' · <span class="turuncu">kaydedilmedi</span>'}` : ''}</div></div>
@@ -9049,8 +9057,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         $('#kbBilgi') && ($('#kbBilgi').textContent = 'Yerleştiriliyor…'); await new Promise(r => setTimeout(r, 30));
         const y = planHesapla(); if (y.hata) { uyar(y.hata); return; }
         if (plan && plan.yayin) { y.yayin = plan.yayin; y.yayinKod = plan.yayinKod; }   // K-1132: yayındaki plan izlenir (kaydedince yenisiyle değişir)
+        if (plan && plan.basim) y.basim = plan.basim;   // K-1161: basılı kâğıtların hangi plandan olduğu yeniden yerleştirmede de hatırlanır
         plan = y; ciz(); return;
       }
+      if (t.id === 'kbBasimTamam') { plan.basim = basimOz(); await basimYaz(); ciz(); return; }   // K-1161
       if (t.id === 'kbKaydet') {
         document.querySelectorAll('[data-goz]').forEach(i => { plan.gozcu[i.dataset.goz] = i.value.trim(); });
         plan.kayit = Math.floor(Date.now() / 1000); plan.kim = D.eposta;
@@ -9077,7 +9087,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         const r = (ay || []).find(x => x.anahtar === anahtar(sec)); if (r) r.deger = JSON.stringify(plan); else (ay || []).push({ anahtar: anahtar(sec), deger: JSON.stringify(plan) });
         D._kb = null; ciz(); return;
       }
-      if (t.id === 'kbYazdir' || t.id === 'kbYazdir2' || t.id === 'kbYazdir3') { document.querySelectorAll('[data-goz]').forEach(i => { plan.gozcu[i.dataset.goz] = i.value.trim(); }); kelebekYazdir(sec, plan, false, t.dataset.tur); }
+      if (t.id === 'kbYazdir' || t.id === 'kbYazdir2' || t.id === 'kbYazdir3') { document.querySelectorAll('[data-goz]').forEach(i => { plan.gozcu[i.dataset.goz] = i.value.trim(); }); plan.basim = basimOz(); basimYaz(); kelebekYazdir(sec, plan, false, t.dataset.tur); }
     };
     $('#kbIc').oninput = ev => { const i = ev.target.closest('[data-goz]'); if (i && plan) { plan.gozcu[i.dataset.goz] = i.value.trim(); i.classList.toggle('bos', !i.value.trim()); } };
     yukleTaslak(); ciz();
