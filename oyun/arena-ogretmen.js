@@ -10,6 +10,9 @@
   const isoTR = (g, s) => g && s ? g + 'T' + s + ':00+03:00' : '';
   const bugun = (ek = 0) => { const d = new Date(Date.now() + ek * 864e5); return d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }); };
   const uyar = m => (C.uyar || alert)(m);
+  // 15 Aralık 2026: bilgisayardaki panelde Arena ekranları tek düzen (konum satırı, bölüm adları, oyunlar yan yana kutucuk). Telefon görünümü değişmez.
+  const pn = () => window.matchMedia('(min-width: 761px)').matches;
+  const OK_SAG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#cfe0f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
   async function rpc(ad, p) {
     try { const { data, error } = await C.sb.rpc(ad, p || {});
       if (error) return { ok: false, hata: /does not exist|schema cache|Could not find/i.test(error.message || '') ? "Atlas Arena için Supabase'de 20261202210000_umal_arena.sql ve 20261202210100_umal_arena_sorular.sql çalıştırılmalı." : 'Bağlantı kurulamadı.' };
@@ -23,6 +26,14 @@
     s.textContent = `
 .ao{max-width:760px}.ao-ust{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}.ao-ust h1{margin:0;font-size:22px;display:flex;align-items:center;gap:10px}.ao-amb{width:30px;height:30px}
 .ao-ust .birincil{margin-left:auto}
+.ao-pn .ao-yol{color:#7ff6ff;font-size:12.5px;font-weight:700;margin:0 0 6px}.ao-pn .ao-ust{margin-bottom:0}
+.ao-sb{color:#9fb3cc;font-size:12.5px;font-weight:700;letter-spacing:.04em;margin:16px 0 8px}
+.ao-oyun{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ao-kut{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:14px;border-radius:16px;border:1px solid #2a4468;background:#13233a;color:#fff;font:inherit;cursor:pointer;min-width:0}
+.ao-kut:hover{background:#172a46}.ao-kut i{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;margin-bottom:10px;box-shadow:inset 0 2px 0 #ffffff55}
+.ao-kut b{font-size:16px;font-weight:800}.ao-kut small{color:#9fb3cc;font-size:13px;font-weight:600}
+.ao-kut-alt{align-self:stretch;display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #1d3150;color:#cfe0f5;font-size:13px;font-weight:700}.ao-kut-alt span{display:inline-flex;align-items:center;gap:4px}
+.ao-pn .ao-bos{border:1px dashed #2a4468;border-radius:16px;padding:18px}
 .ao-pan{border-radius:22px;padding:20px;background:radial-gradient(90% 50% at 0% 0%,#1d3a7a55,transparent 60%),linear-gradient(160deg,#0f1b36,#0a1328);border:1px solid #24345a;margin-bottom:14px}
 .ao-alan{margin-top:16px}.ao-alan>label{display:block;color:#8ea3c0;font-size:11.5px;font-weight:800;margin-bottom:8px;letter-spacing:.12em;text-transform:uppercase}
 .ao-tur{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ao-tur button{text-align:left;border-radius:16px;padding:14px;border:1px solid #2a3d5e;background:#ffffff06;color:#fff}
@@ -51,7 +62,8 @@
   // ---------------------------------------------------------------- liste
   async function liste() {
     clearInterval(izZ); izZ = 0;
-    kok.innerHTML = `<div class="ao"><div class="ao-ust"><h1>${AMB}Atlas Arena</h1><button class="birincil" data-yeni>Yeni yarışma</button></div><div class="ao-bos">Yükleniyor…</div></div>`;
+    kok.innerHTML = pn() ? `<div class="ao ao-pn"><div class="ao-yol"><b>Atlas Arena</b></div><div class="ao-ust"><h1>${AMB}Atlas Arena</h1><button class="birincil" data-yeni>Yeni yarışma</button></div><div class="ao-bos">Yükleniyor…</div></div>`
+      : `<div class="ao"><div class="ao-ust"><h1>${AMB}Atlas Arena</h1><button class="birincil" data-yeni>Yeni yarışma</button></div><div class="ao-bos">Yükleniyor…</div></div>`;
     kok.querySelector('[data-yeni]').onclick = () => form();
     bilgiKart();
     const r = await rpc('umal_arena_ogretmen'); const yer = kok.querySelector('.ao-bos'); if (!yer) return;
@@ -67,6 +79,16 @@
   // 5 Aralık 2026: öğretmenler arası bilgi yarışması (tek başına ya da düello) Arena'nın içinden açılır (oyun/bilgi.js, açılınca yüklenir)
   function bilgiKart() {
     const ust = kok.querySelector('.ao-ust'); if (!ust) return;
+    if (pn()) {
+      let ks = ''; try { ks = localStorage.getItem('umal_bq_konu_sayi') || ''; } catch (e) {}
+      const BIK = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>';
+      const DIK = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="#fff" fill-opacity=".35"/></svg>';
+      const kut = (a, ik, renk, sinir, ad, alt, sol) => `<button ${a} class="ao-kut" style="border-color:${sinir}"><i style="background:${renk}">${ik}</i><b>${ad}</b><small>${alt}</small><span class="ao-kut-alt"><span>${sol}</span><span>Aç ${OK_SAG}</span></span></button>`;
+      ust.insertAdjacentHTML('afterend', `<div class="ao-sb">Oyunlar</div><div class="ao-oyun">${kut('data-bilgioyun', BIK, 'linear-gradient(150deg,#ff5f6d,#a35cff)', '#5b3fa0', 'Bilgi yarışması', 'Tek başına ya da bir öğretmen arkadaşınla', ks ? ks + ' konu' : 'Tek başına · Meydan oku')}${kut('data-dunyaoyun', DIK, 'linear-gradient(150deg,#ffcc33,#e8710a)', '#7a5a12', 'Dünya Turu', 'Haritada ülkeleri bul, bayrağını öğren', '3 mod')}</div><div class="ao-sb">Yarışmalarım</div>`);
+      kok.querySelector('[data-bilgioyun]').onclick = bilgiAc;
+      kok.querySelector('[data-dunyaoyun]').onclick = dunyaAc;
+      return;
+    }
     ust.insertAdjacentHTML('afterend', `<button data-bilgioyun style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 14px;padding:14px 16px;border-radius:20px;cursor:pointer;color:#fff;font:inherit;border:1px solid #a35cff88;background:linear-gradient(120deg,#22e8ff1f,#a35cff26),linear-gradient(160deg,#0f1b36,#0a1328)">
       <i style="width:46px;height:46px;flex:none;display:grid;place-items:center;filter:drop-shadow(0 6px 10px #0006)"><svg viewBox="0 0 52 52" width="46" height="46"><defs><linearGradient id="bkB1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f6d"/><stop offset="1" stop-color="#a35cff"/></linearGradient><linearGradient id="bkB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><rect x="3" y="3" width="46" height="46" rx="15" fill="url(#bkB1)"/><rect x="3" y="3" width="46" height="23" rx="15" fill="#fff" opacity=".14"/><path d="M29 7 17 28h8l-3 17 13-22h-8z" fill="url(#bkB2)" stroke="#7a3d00" stroke-width="1"/><text x="12" y="20" font-weight="900" font-size="10" fill="#fff">V</text><text x="35" y="42" font-weight="900" font-size="10" fill="#fff">S</text></svg></i>
       <span style="flex:1;min-width:0"><b style="font-size:16px;font-weight:800;display:block">Bilgi yarışması</b><small style="color:#cfe0f5;font-size:13px;font-weight:600">Tek başınıza oynayın ya da bir öğretmen arkadaşınıza meydan okuyun</small></span>
@@ -84,9 +106,9 @@
   }
   async function bilgiAc() {
     clearInterval(izZ); izZ = 0;
-    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612052155'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
+    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612152345'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
     if (!kok.isConnected) return;
-    window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: () => '', kod: () => '', uyar: C.uyar, onayla: C.onayla, ogretmen: true, kokYol: 'oyun/', geri: () => liste() });
+    window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: () => '', kod: () => '', uyar: C.uyar, onayla: C.onayla, ogretmen: true, panel: true, kokYol: 'oyun/', geri: () => liste() });
   }
   const bitisOf = a => a.mod === 'sureli' ? new Date(a.bitis).getTime() : new Date(a.basladi || a.plan).getTime() + (3 + a.n * (a.sure + a.ara)) * 1000;
   function kart(a, t) {

@@ -3627,3 +3627,10 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 @media (min-width: 761px) {
   .mod-sec .ms-ik { width: 16px; height: 16px; flex: none; margin-right: 6px; vertical-align: -3px; }
 }
+
+/* 15 Aralık 2026: yan menüde Kurucu/Öğretmen geçişi, Öğretmen simgesi eklenince altındaki Güncel ve Çıkış kutularından geniş kalıp sağa taşıyordu; artık aynı sol ve sağ kenarda */
+@media (min-width: 761px) {
+  .yan .kullanici #rolEtiket:has(.mod-sec) { align-self: stretch; display: block; width: 100%; }
+  .yan .kullanici .mod-sec { display: flex; width: 100%; box-sizing: border-box; }
+  .yan .kullanici .mod-sec button { flex: 1 1 auto; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; padding: 6px 8px; letter-spacing: 0; }
+}

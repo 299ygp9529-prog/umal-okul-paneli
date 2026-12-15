@@ -23,6 +23,29 @@
   const av = ad => { const r = AV[[...String(ad || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length]; return `<i class="bq-av" style="--a:${r[0]};--b:${r[1]}">${esc(bas(ad))}</i>`; };
   const uyar = m => (C.uyar || alert)(m);
   const ogr = () => !!(C && C.ogretmen);
+  // 15 Aralık 2026: bilgisayardaki panelde (Atlas Arena) Arena ana sayfasıyla aynı düzen: sola yaslı geniş sütun, konum satırı, geri + başlık, bölüm adları. Telefon ve öğrenci ekranı değişmez.
+  const pn = () => !!(C && C.panel) && window.matchMedia('(min-width: 761px)').matches;
+  const kab = () => pn() ? 'bq bq-pn' : 'bq';
+  const PB = { 'BİLGİ YARIŞMASI': 'Bilgi yarışması', 'MEYDAN OKU': 'Meydan oku', 'TEK BAŞINA': 'Tek başına' };
+  const KS = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const KIK = {
+    'Karışık': '<path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 5l2 2-2 2M18 15l2 2-2 2"/>',
+    'Bayraklar': '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+    'Biyoloji': '<path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l8-8"/>',
+    'Coğrafya': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/>',
+    'Edebiyat': '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"/>',
+    'Felsefe': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    'Fizik': '<circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-60 12 12)"/>',
+    'Futbol': '<circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.6h-5L8 10.4z"/>',
+    'Genel Kültür': '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    'İngilizce': '<path d="M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5"/>',
+    'Kimya': '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/>',
+    'Matematik': '<path d="M17 5H7l6 7-6 7h10"/>',
+    'Sosyal Bilimler': '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 0 1 0 6M21 20c0-2.5-1.5-4.6-3.5-5.5"/>',
+    'Spor': '<circle cx="12" cy="14" r="7"/><path d="M12 14v-4M10 3h4M12 3v4"/>',
+    'Tarih': '<path d="M3 21h18M4 10h16M12 3 4 8h16zM6 10v8M10 10v8M14 10v8M18 10v8"/>',
+  };
+  const kik = ad => `<svg class="bqk-ik" viewBox="0 0 24 24" ${KS} aria-hidden="true">${KIK[ad] || '<circle cx="12" cy="12" r="8"/>'}</svg>`;
   // simgeler (dolgulu, iki tonlu)
   const IK = {
     tek: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="#fff"/><path d="M4 20.5c0-4.2 3.6-7 8-7s8 2.8 8 7z" fill="#ffffffaa"/></svg>',
@@ -114,11 +137,35 @@
 .bq-sik .bq-kes{font-size:1.12em}.bq-sik .bq-kok{font-size:1.08em}
 .bq-gir{animation:bqGir .35s ease-out both}@keyframes bqGir{from{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bq *{animation:none!important;transition:none!important}}
+.bq.bq-pn{max-width:760px;margin:0 0 18px;padding:0;border:0;border-radius:0;background:none;min-height:0;overflow:visible}
+.bqp-yol{color:#6f819c;font-size:12.5px;font-weight:600;margin:0 0 6px}.bqp-yol b{color:#7ff6ff;font-weight:700}
+.bqp-hd{display:flex;align-items:center;gap:12px;margin:0 0 4px}.bqp-hd h1{margin:0;font-size:22px;font-weight:800;flex:1;min-width:0;color:#fff;line-height:1.2}
+.bqp-gr{width:36px;height:36px;flex:none;border-radius:11px;border:1px solid #2a4468;background:#13233a;color:#7ff6ff;display:grid;place-items:center;cursor:pointer;padding:0;font:inherit}.bqp-gr svg{width:18px;height:18px}
+.bqp-cip{border:1px solid #2a4468;background:#13233a;border-radius:999px;padding:6px 12px;color:#cfe0f5;font-size:13px;font-weight:700;white-space:nowrap}
+.bqp-sb{color:#9fb3cc;font-size:12.5px;font-weight:700;letter-spacing:.04em;margin:16px 0 8px}
+.bq-pn .bq-iki{gap:14px;margin-top:0}.bq-pn .bq-mod{border-radius:20px;min-height:116px}
+.bq-pn .bq-sat{border-radius:14px;margin-top:8px}.bq-pn .bqp-sb+.bq-sat{margin-top:0}
+.bqp-rek{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.bqp-rek div{border-radius:16px;border:1px solid #2a4468;background:#13233a;padding:12px 14px;min-width:0}
+.bqp-rek small{display:block;color:#9fb3cc;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqp-rek b{display:block;font-size:22px;font-weight:800;color:#ffd77a;font-variant-numeric:tabular-nums;margin-top:2px}
+.bqp-not{color:#9fb3cc;font-size:12.5px;line-height:1.5;margin-top:16px}
+.bq-pn .bq-konu{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:0}.bq-pn .bqp-ka{grid-template-columns:1fr;margin-top:16px}
+.bq-pn .bq-konu button{flex-direction:row;align-items:center;gap:12px;border-radius:16px;border:1px solid #2a4468;background:#13233a;padding:12px 14px;font-size:14.5px;min-width:0}
+.bq-pn .bq-konu button.ka{grid-column:auto;border-color:#22e8ff;background:#13233a}
+.bqk-ik{width:22px;height:22px;flex:none;color:#7ff6ff}
+.bqk-ad{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow:hidden;text-overflow:ellipsis}
+.bqk-rz{flex:none;font-size:11.5px;font-weight:800;color:#ffd77a;border:1px solid #6b5520;border-radius:999px;padding:2px 8px;white-space:nowrap}
 `;
     document.head.appendChild(s);
   }
 
-  const ust = (baslik, geri) => `<div class="bq-ust">${geri ? `<button class="bq-geri" data-geri>${IK.geri}${esc(geri)}</button>` : ''}<b>${esc(baslik)}</b></div>`;
+  const ustTel = (baslik, geri) => `<div class="bq-ust">${geri ? `<button class="bq-geri" data-geri>${IK.geri}${esc(geri)}</button>` : ''}<b>${esc(baslik)}</b></div>`;
+  function ust(baslik, geri, sag, yol) {
+    if (!pn()) return ustTel(baslik, geri);
+    const b = PB[baslik] || baslik, Y = yol || (b === 'Bilgi yarışması' ? ['Atlas Arena', b] : ['Atlas Arena', 'Bilgi yarışması', b]);
+    return `<div class="bqp-yol">${Y.map((x, i) => i === Y.length - 1 ? `<b>${esc(x)}</b>` : esc(x)).join(' › ')}</div>
+      <div class="bqp-hd">${geri ? `<button class="bqp-gr" data-geri aria-label="${esc(geri)}" title="${esc(geri)}">${IK.geri}</button>` : ''}<h1>${esc(b)}</h1>${sag ? `<span class="bqp-cip">${esc(sag)}</span>` : ''}</div>`;
+  }
   const zamanSil = () => { clearTimeout(z); z = 0; };
   function bagla(eylemler) {
     kok.querySelectorAll('[data-geri]').forEach(b => b.onclick = () => (eylemler && eylemler.geri ? eylemler.geri() : anaYukle()));
@@ -128,9 +175,9 @@
   // ---------------------------------------------------------------- ana ekran
   async function anaYukle() {
     zamanSil(); ekran = 'ana'; G = null;
-    if (!O) kok.innerHTML = `<div class="bq">${ust('BİLGİ YARIŞMASI', C.geri ? 'Atlas Arena' : '')}<div class="bq-bos" style="padding:40px 0;text-align:center">Yükleniyor…</div></div>`, bagla({ geri: geriDon });
+    if (!O) kok.innerHTML = `<div class="${kab()}">${ust('BİLGİ YARIŞMASI', C.geri ? 'Atlas Arena' : '')}<div class="bq-bos" style="padding:40px 0;text-align:center">Yükleniyor…</div></div>`, bagla({ geri: geriDon });
     const r = await rpc('umal_bilgi_ozet', {}, true); if (ekran !== 'ana') return;
-    if (!r.ok) { kok.innerHTML = `<div class="bq">${ust('BİLGİ YARIŞMASI', C.geri ? 'Atlas Arena' : '')}<div class="bq-bos" style="padding:40px 0;text-align:center">${esc(r.hata)}</div></div>`; bagla({ geri: geriDon }); return; }
+    if (!r.ok) { kok.innerHTML = `<div class="${kab()}">${ust('BİLGİ YARIŞMASI', C.geri ? 'Atlas Arena' : '')}<div class="bq-bos" style="padding:40px 0;text-align:center">${esc(r.hata)}</div></div>`; bagla({ geri: geriDon }); return; }
     O = r; anaCiz();
   }
   function geriDon() { kapat(); if (C.geri) C.geri(); }
@@ -149,7 +196,22 @@
       <button class="bq-k ik" data-reddet="${d.id}">Reddet</button><button class="bq-k" data-kabul="${d.id}">Oyna</button></div>`).join('');
     const hafta = (o.hafta || []).map((x, i) => `<div class="bq-sat ${x.ben ? 'ben' : ''}"><b style="width:18px;text-align:center">${i + 1}</b>${av(x.ad)}<span class="n">${esc(x.ad)}${x.ben ? ' (sen)' : ''}</span><em>${x.puan}</em></div>`).join('');
     const sinifAd = ogr() ? 'Öğretmenler Odası' : o.ben.sinif;
-    kok.innerHTML = `<div class="bq">${ust('BİLGİ YARIŞMASI', C.geri ? 'Atlas Arena' : '')}
+    if (pn()) {
+      const benH = (o.hafta || []).find(x => x.ben), K = (o.konular || []).filter(k => k.n >= 10);
+      try { localStorage.setItem('umal_bq_konu_sayi', String(K.length)); } catch (e) {}
+      kok.innerHTML = `<div class="${kab()}">${ust('BİLGİ YARIŞMASI', C.geri ? 'Atlas Arena' : '', benH ? `Bu hafta ${benH.puan} puan` : '')}
+        <div class="bqp-sb">Nasıl oynamak istersin</div>
+        <div class="bq-iki"><button class="bq-mod t" data-tek><i>${IK.tek}</i><span><b>Tek başına</b><small>10 soru · her soru 15 sn</small></span></button>
+        <button class="bq-mod d" data-meydan><i>${IK.duello}</i><span><b>Meydan oku</b><small>${ogr() ? 'Bir öğretmen arkadaşınla' : 'Bir sınıf arkadaşınla'} aynı 10 soru</small></span></button></div>
+        ${gelen ? `<div class="bqp-sb">Sana meydan okuyanlar</div>${gelen}` : ''}
+        <div class="bqp-sb">Rekorların</div>${rek.length ? `<div class="bqp-rek">${rek.sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div><small>${esc(k)}</small><b>${v}</b></div>`).join('')}</div>` : '<div class="bq-bos">Tek başına oynadıkça her konudaki en yüksek puanın burada görünür.</div>'}
+        <div class="bqp-sb">${esc(sinifAd)} · bu hafta</div>${hafta || '<div class="bq-bos">Bu hafta henüz kimse oynamadı. İlk sen ol.</div>'}
+        ${(o.duellolar || []).length ? `<div class="bqp-sb">Düellolar</div>${o.duellolar.map(duelloSatir).join('')}` : ''}
+        <div class="bqp-not">Doğru ve hızlı cevap 500 ile 1000 puan getirir. Üst üste doğrulara ek puan var; yanlış cevap puan götürmez.</div></div>`;
+      bagla({ geri: geriDon, tek: () => konuCiz(null), meydan: () => konuCiz('duello'), kabul: id => kabul(id, true), reddet: id => kabul(id, false), devam: id => devam(id) });
+      return;
+    }
+    kok.innerHTML = `<div class="${kab()}">${ust('BİLGİ YARIŞMASI', C.geri ? 'Atlas Arena' : '')}
       <div class="bq-iki"><button class="bq-mod t" data-tek><i>${IK.tek}</i><span><b>Tek başına</b><small>10 soru · her soru 15 sn</small></span></button>
       <button class="bq-mod d" data-meydan><i>${IK.duello}</i><span><b>Meydan oku</b><small>${ogr() ? 'Bir öğretmen arkadaşınla' : 'Bir sınıf arkadaşınla'} aynı 10 soru</small></span></button></div>
       ${gelen ? `<div class="bq-cam"><div class="bq-bas">${IK.gelen}Sana meydan okuyanlar</div>${gelen}</div>` : ''}
@@ -164,7 +226,17 @@
   function konuCiz(tur) {
     zamanSil(); ekran = 'konu'; konuSec = tur;
     const K = (O.konular || []).filter(k => k.n >= 10);
-    kok.innerHTML = `<div class="bq">${ust(tur ? 'MEYDAN OKU' : 'TEK BAŞINA', 'Geri')}<div class="bq-baslik">Konu seç</div>
+    if (pn()) {
+      const rz = ad => O.rekor && O.rekor[ad] ? `<span class="bqk-rz">${tur ? '' : 'Rekor '}${O.rekor[ad]}</span>` : '';
+      const dg = (ad, alt, cls) => `<button class="bq-gir${cls || ''}" data-konu="${esc(ad)}">${kik(ad)}<span class="bqk-ad">${esc(ad)}<small>${esc(alt)}</small></span>${rz(ad)}</button>`;
+      kok.innerHTML = `<div class="${kab()}">${ust('Konu seç', 'Geri', tur ? '10 soru' : '10 soru · 15 sn', ['Atlas Arena', 'Bilgi yarışması', tur ? 'Meydan oku' : 'Tek başına'])}
+        <div class="bq-konu bqp-ka">${dg('Karışık', 'Bütün konulardan', ' ka')}</div>
+        <div class="bqp-sb">Konular</div>
+        <div class="bq-konu">${K.map(k => dg(k.ad, k.n + ' soru')).join('')}</div></div>`;
+      bagla({ geri: anaCiz, konu: k => (tur ? rakipCiz(k) : baslat(k, null)) });
+      return;
+    }
+    kok.innerHTML = `<div class="${kab()}">${ust(tur ? 'MEYDAN OKU' : 'TEK BAŞINA', 'Geri')}<div class="bq-baslik">Konu seç</div>
       <div class="bq-konu"><button class="ka bq-gir" data-konu="Karışık">Karışık<small>Bütün konulardan</small></button>
       ${K.map(k => `<button class="bq-gir" data-konu="${esc(k.ad)}">${esc(k.ad)}<small>${k.n} soru${O.rekor && O.rekor[k.ad] ? ' · rekorun ' + O.rekor[k.ad] : ''}</small></button>`).join('')}</div></div>`;
     bagla({ geri: anaCiz, konu: k => (tur ? rakipCiz(k) : baslat(k, null)) });
@@ -172,7 +244,7 @@
   function rakipCiz(konu, ara) {
     ekran = 'rakip'; const q = (ara || '').toLocaleLowerCase(tr);
     const L = (O.arkadaslar || []).filter(a => !q || a.ad.toLocaleLowerCase(tr).includes(q));
-    kok.innerHTML = `<div class="bq">${ust('MEYDAN OKU', 'Geri')}<div class="bq-baslik">${ogr() ? 'Kime meydan okuyorsunuz?' : 'Kime meydan okuyorsun?'}</div><div class="bq-alt">${esc(konu)} · 10 soru. Önce sen oynarsın; arkadaşın istediği zaman oynar, ikiniz de bitirince sonuç açılır.</div>
+    kok.innerHTML = `<div class="${kab()}">${ust('MEYDAN OKU', 'Geri')}<div class="bq-baslik">${ogr() ? 'Kime meydan okuyorsunuz?' : 'Kime meydan okuyorsun?'}</div><div class="bq-alt">${esc(konu)} · 10 soru. Önce sen oynarsın; arkadaşın istediği zaman oynar, ikiniz de bitirince sonuç açılır.</div>
       <input class="bq-ara" placeholder="Ara" value="${esc(ara || '')}" autocomplete="off"><div class="bq-ark">${L.map(a => `<button data-rakip="${esc(a.no)}">${av(a.ad)}<span>${esc(a.ad)}</span></button>`).join('') || '<div class="bq-bos">Kimse bulunamadı.</div>'}</div></div>`;
     bagla({ geri: () => konuCiz('duello'), rakip: no => baslat(konu, no) });
     const inp = kok.querySelector('.bq-ara'); inp.oninput = () => { const v = inp.value, p = inp.selectionStart; rakipCiz(konu, v); const i2 = kok.querySelector('.bq-ara'); i2.focus(); try { i2.setSelectionRange(p, p); } catch (e) {} };
@@ -198,7 +270,7 @@
     zamanSil(); ekran = 'oyun'; secilen = null;
     const r = await rpc('umal_bilgi_oyun_soru', { p_oyun: G.oyun, p_no: G.no, p_token: G.token });
     if (ekran !== 'oyun' || !kok.isConnected) return;
-    if (!r.ok) { if (r.ag) { kok.innerHTML = `<div class="bq">${ust(esc(G.konu), 'Çık')}<div class="bq-bos" style="padding:40px 0;text-align:center">Bağlantı koptu.<br><button class="bq-btn" data-tekrar>Yeniden dene</button></div></div>`; bagla({ geri: anaYukle, tekrar: soruAl }); return; }
+    if (!r.ok) { if (r.ag) { kok.innerHTML = `<div class="${kab()}">${ust(esc(G.konu), 'Çık')}<div class="bq-bos" style="padding:40px 0;text-align:center">Bağlantı koptu.<br><button class="bq-btn" data-tekrar>Yeniden dene</button></div></div>`; bagla({ geri: anaYukle, tekrar: soruAl }); return; }
       uyar(r.hata); anaYukle(); return; }
     if (r.bitti) { sonucCiz(r.sonuc); return; }
     S = r; S.basla = performance.now() - (SURE - r.kalan); oyunCiz();
@@ -212,7 +284,7 @@
       return `<button class="bq-sik bq-s${n}${dg ? ' dg' : ''}${yn ? ' yn' : ''}" data-sik="${n}"><span class="s">${SEKIL[i]}</span><span>${mat(t)}</span>${dg ? `<span class="rz">${IK.tik}</span>` : yn ? `<span class="rz">${IK.carpi}</span>` : ''}</button>`; }).join('');
     const halka = kilit ? '' : `<div class="bq-halka"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="40" fill="none" stroke="#ffffff18" stroke-width="7"/><circle class="on" cx="44" cy="44" r="40" fill="none" stroke="#ffc43d" stroke-width="7" stroke-linecap="round" style="animation-duration:${kalan}ms;stroke-dashoffset:${251.3 * (1 - kalan / SURE)}"/></svg><b data-sn>${Math.ceil(kalan / 1000)}</b></div>`;
     const kaz = kilit ? (sonuc.dogru ? `<div class="bq-kazanc e">Doğru · +${sonuc.puan}${sonuc.seri > 1 ? ' · ' + sonuc.seri + ' seri' : ''}</div>` : `<div class="bq-kazanc h">${secilen ? 'Yanlış' : 'Süre doldu'}</div>`) : '<div class="bq-kazanc"></div>';
-    kok.innerHTML = `<div class="bq">${ust(G.konu || 'Bilgi yarışması', 'Çık')}<div class="bq-ilerle">${il}</div>
+    kok.innerHTML = `<div class="${kab()}">${ust(G.konu || 'Bilgi yarışması', 'Çık')}<div class="bq-ilerle">${il}</div>
       <div class="bq-bilgi"><span>Soru <b>${s.i + 1}</b> / ${s.n}</span><span>Puan <b>${kilit ? sonuc.toplam : s.puan}</b></span></div>${halka}
       <div class="bq-soru">${mat(s.soru.metin)}</div>${s.soru.resim ? `<img class="bq-resim" src="${esc(resimYol(s.soru.resim))}" alt="">` : ''}
       <div class="bq-siklar${kilit ? ' kilit' : ''}">${sk}</div>${kaz}</div>`;
@@ -252,7 +324,7 @@
       } else govde = `<div class="bq-son bq-gir"><div class="bq-alt">Senin puanın</div><div class="p">${ben.puan}</div><div class="bq-alt">${ben.dogru} / 10 doğru</div>
           <div class="bq-alt" style="margin-top:12px">${esc(d.rakip_ad || 'Rakibin')} oynayınca sonuç burada ve Düellolar listesinde görünür.</div></div>`;
     } else govde = `<div class="bq-son bq-gir"><div class="bq-alt">${esc(d.brans)}</div><div class="p">${ben.puan}<small> puan</small></div><div class="bq-alt">${ben.dogru} / 10 doğru</div>${rekor ? '<div class="r">Yeni rekor</div>' : eskiRekor ? `<div class="bq-alt" style="margin-top:8px">Rekorun: ${eskiRekor}</div>` : ''}</div>`;
-    kok.innerHTML = `<div class="bq">${ust('BİLGİ YARIŞMASI', 'Ana ekran')}${govde}
+    kok.innerHTML = `<div class="${kab()}">${ust('BİLGİ YARIŞMASI', 'Ana ekran')}${govde}
       ${d.tur === 'tek' ? `<button class="bq-btn" data-yine="${esc(d.brans)}">Yeniden oyna</button>` : ''}<button class="bq-btn ik" data-ana>Ana ekran</button></div>`;
     O = null; bagla({ geri: anaYukle, ana: anaYukle, yine: k => baslat(k, null) });
   }
