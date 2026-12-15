@@ -3622,3 +3622,8 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .dd-kart2 .dd-k-git svg { width: 16px; height: 16px; color: #9fb3cf; }
 .dd-kart2 .dd-al { grid-column: 1 / -1; justify-self: start; }
 @media (max-width: 760px) { .dd-satir.dd-kart2 { flex-wrap: nowrap; } .dd-k-kutu { padding: 8px 10px; gap: 8px; } .dd-k-kutu > svg { width: 18px; height: 18px; } .dd-k-kutu b { font-size: 16px; } }
+
+/* 15 Aralık 2026: Öğretmen geçiş düğmesindeki simgenin boyu yalnız telefon kuralında vardı; bilgisayarda boyu olmayan simge yan menünün altını büyütüp son iki kutunun yazısını örtüyordu */
+@media (min-width: 761px) {
+  .mod-sec .ms-ik { width: 16px; height: 16px; flex: none; margin-right: 6px; vertical-align: -3px; }
+}
