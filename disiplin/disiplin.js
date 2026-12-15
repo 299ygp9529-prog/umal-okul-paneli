@@ -354,7 +354,8 @@
       <div class="kucuk soluk">Uzatma bir kez yapılabilir; program uzatılan süreyi 10 iş günü daha olarak hesaplar.</div>`;
     if (k === 'savunma') ic = `<div class="ds-iki"><div><label>İfadelerin alındığı tarih (kurul başkanı, m.193)</label><input type="date" id="f_ifadeT" value="${esc(x.ifade_tarih || '')}"></div><div><label>Savunma çağrısının imza karşılığı tebliği (m.194)</label><input type="date" id="f_cagriT" value="${esc(x.cagri_tarih || '')}"></div></div>
       <div class="ds-iki"><div><label>Savunma tarihi</label><input type="date" id="f_tarih" value="${esc(x.tarih || b)}"></div><div><label>&nbsp;</label><label class="ac" style="color:var(--yazi)"><input type="checkbox" id="f_vermedi" ${x.vermedi ? 'checked' : ''} style="width:auto"> Savunma vermedi / çağrıya gelmedi</label></div></div>
-      <label>Öğrenci ifadesinin özeti</label><textarea id="f_ozet" rows="3">${esc(x.ozet || '')}</textarea><label>Tanık ifadelerinin özeti</label><textarea id="f_tanik" rows="2">${esc(x.tanik || '')}</textarea>`;
+      <div class="kucuk soluk" style="margin:8px 0 2px">Savunma ve ifadeler kâğıt üzerinde, yazılı alınır: Tutanak ve formlar bölümünden İfade tutanağını ve Savunma tutanağını yazdırıp öğrenciye el yazısıyla doldurtun. Aşağıdaki özetler isteğe bağlıdır.</div>
+      <label>Öğrenci ifadesinin özeti (isteğe bağlı)</label><textarea id="f_ozet" rows="3">${esc(x.ozet || '')}</textarea><label>Tanık ifadelerinin özeti (isteğe bağlı)</label><textarea id="f_tanik" rows="2">${esc(x.tanik || '')}</textarea>`;
     if (k === 'kurul') {
       const mm = MADDE().find(y => y[0] === v.madde), oner = mm ? (YAPTIRIM.find(y => mm[1].startsWith(y.ad.slice(0, 12))) || {}).ad : '';
       const tek = tekrarlar(r.ogr_no, v.madde, r.id), yM = maddeYap(v.madde), onerT = tek.length && yM ? birAgir(yM).ad : '';
@@ -577,7 +578,7 @@ p{margin:2mm 0;text-align:justify}.sag{text-align:right}.kucuk{font-size:10pt}@m
     const ogrT = `<table>${sat('Dosya no', esc(r.dosya_no))}${sat('Öğrencinin adı soyadı', esc(ad))}${sat('Sınıfı / okul no', esc(v.ogr.sinif + ' / ' + r.ogr_no))}</table>`;
     let b = '', g = '';
     if (tur === 'tutanak') { b = 'OLAY TESPİT TUTANAĞI'; g = `${ogrT}<table>${sat('Olayın tarihi ve saati', esc(tUzun(v.olay.tarih) + (v.olay.saat ? ' · ' + v.olay.saat : '')))}${sat('Olayın yeri', esc(v.olay.yer))}${sat('Olayın oluş şekli', esc(v.olay.ozet))}${sat('Tanıklar', esc(v.olay.tanik))}${sat('Deliller / ekler', esc(v.olay.delil))}</table>
-      <p>Yukarıda belirtilen olay tarafımızca tespit edilmiş olup işbu tutanak birlikte imza altına alınmıştır.</p>${imzalar([(v.olay.gizli ? '' : v.olay.sikayet) || 'Tutanağı düzenleyen', 'Tutanağı düzenleyen', 'Tanık'])}`; }
+      <p><b>Olayın ayrıntılı anlatımı:</b></p>${'<div style="border-bottom:1px dotted #000;height:8mm"></div>'.repeat(10)}<p>Yukarıda belirtilen olay tarafımızca tespit edilmiş olup işbu tutanak birlikte imza altına alınmıştır.</p>${imzalar([(v.olay.gizli ? '' : v.olay.sikayet) || 'Tutanağı düzenleyen', 'Tutanağı düzenleyen', 'Tanık'])}`; }
     if (tur === 'savunma') { b = 'SAVUNMA DAVETİ'; g = `${ogrT}<p>Sayın Veli,</p><p>Öğrenciniz ${esc(ad)}, ${esc(tUzun(v.olay.tarih))} tarihinde ${esc(v.olay.yer || 'okulda')} meydana gelen “${esc(v.olay.ozet)}” olayı nedeniyle Okul Öğrenci Ödül ve Disiplin Kuruluna sevk edilmiştir${m ? ` (Madde ${esc(m[0])})` : ''}.</p>
       <p>Öğrencinin yazılı savunmasını vermek ve gerektiğinde sözlü savunmasını yapmak üzere ${k.tarih ? esc(tUzun(k.tarih)) + ' tarihinde ' : '…… / …… / ………… tarihinde saat ………… da '}${esc(k.yer || ay.yer || 'okul müdürlüğünde')} hazır bulunması gerekmektedir. Belirtilen zamanda savunma verilmezse savunma hakkından vazgeçilmiş sayılır ve kurul mevcut belgelere göre karar verir.</p><p>Bilgilerinize rica ederim.</p>
       <div class="sag" style="margin-top:10mm">${esc(ay.baskan || ay.mudur || '')}<br>Kurul Başkanı</div>${imzalar(['Tebellüğ eden veli', 'Tebellüğ eden öğrenci', 'Tebliğ tarihi'])}`; }
@@ -712,7 +713,7 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
       <p class="b" style="margin-top:4mm">OLAY:</p><p class="olay">${olayM}. BU KONU HAKKINDAKİ İFADENİZİ AŞAĞIYA YAZINIZ.</p><div style="height:12mm"></div>
       <p class="b">Savunma alınırken bulunan Ödül ve Disiplin Kurulu Üyeleri</p>
       <div class="uyeler" style="--n:${uy.length + 1}"><div class="imzab">${tarihB}<br>${esc(BUY(bas))}<br>${basT}</div>${uy.map(u => `<div class="imzab"><br>${esc(BUY(u))}<br>Üye</div>`).join('')}</div>
-      <div class="k8">Savunmanızı yazmaya buradan başlayınız. Ön sayfa yetmez ise arka sayfaya geçiniz.<br>Savunmanızın sonuna -BU İFADE BANA AİTTİR- yazıp, adınızı ve soyadınızı yazarak imzalayınız.</div>
+      <div class="k8">Savunmanızı yazmaya buradan başlayınız. Ön sayfa yetmez ise arka sayfaya geçiniz.<br>Savunmanızın sonuna -BU SAVUNMA BANA AİTTİR- yazıp, adınızı ve soyadınızı yazarak imzalayınız.</div>
       <div class="cizgi" style="margin-top:2mm"></div></div>`; }
     if (tur === 'bt_olay') return bt('BİLGİ TOPLAMA FORMU - Olay', `Ödül ve Disiplin Kurulunda görüşülmesi için gönderilen aşağıda açıklaması bulunan olayla ilgili olarak sizden bilgi almamız gerekmektedir. Olayla ilgili bilgi ve görüşlerinizi, adı geçen öğrenciler hakkındaki düşüncelerinizi aşağıya yazmanızı rica ederim.</p><p class="b">OLAY:</p><p class="olay">${olayM}.`,
       [['Olayla İlgili Bilgilerim:', 74], ['Arkadaşım Hakkındaki Görüşlerim:', 74]]);
@@ -1067,9 +1068,7 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
       <div class="ds-iki"><div><label>Olay tarihi</label><input type="date" id="u_ot" value="${esc(v.olay.tarih || '')}"></div><div><label>Yer</label><input id="u_yer" value="${esc(v.olay.yer || '')}"></div></div>
       <label>Davranış</label><textarea id="u_ozet" rows="2">${esc(v.olay.ozet || '')}</textarea>
       <label>Yönetmelik maddesi (kınama gerektiren)</label>${maddeSecici('u_madde', v.madde)}
-      <div class="ds-iki"><div><label>Rehber öğretmen</label><input id="u_rehber" value="${esc(v.uyari.rehber || '')}"></div><div><label>Sınıf rehber öğretmeni</label><input id="u_sinifr" value="${esc(v.uyari.sinif_rehber || '')}"></div></div>
-      <label>Rehberlik değerlendirmesi ve öneri</label><textarea id="u_deger" rows="2">${esc(v.uyari.degerlendirme || '')}</textarea>
-      <div class="ds-iki"><div><label>Uyarı tarihi</label><input type="date" id="u_t" value="${esc(v.uyari.tarih || '')}"></div><div><label>Veli görüşme tarihi</label><input type="date" id="u_g" value="${esc(v.uyari.gorusme || '')}"></div></div>
+      <label>Uyarı tarihi</label><input type="date" id="u_t" value="${esc(v.uyari.tarih || '')}">
       <label>Sosyal sorumluluk çalışması (isteğe bağlı)</label><input id="u_sos" value="${esc(v.uyari.sosyal || '')}">
       <div class="ds-iki"><div><label>Doğum tarihi / yeri (belgede)</label><input id="u_dogum" placeholder="28.11.2010 - Ümraniye" value="${esc(v.uyari.dogum || '')}"></div><div class="ds-iki"><div><label>Uyarı no</label><input id="u_no" type="number" min="1" value="${esc(uNo)}"></div><div><label>Uyarı sayısı</label><input id="u_sayi" placeholder="1 - 29" value="${esc(v.uyari.sayi || (S.ayar.ebys ? S.ayar.ebys + ' - ' + uNo : ''))}"></div></div></div>
       <div class="dugmeler" style="margin-top:14px"><button class="birincil" id="u_kaydet">Kaydet</button></div><div class="kucuk" id="u_bilgi"></div></div>`);
@@ -1080,9 +1079,10 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
       const o = r ? v.ogr : (sec()[0] || null); if (!o) { bil.textContent = 'Öğrenci seçin.'; return; }
       if (!g('u_ozet') || !g('u_t')) { bil.textContent = 'Davranış ve uyarı tarihi gerekli.'; return; }
       if (g('u_madde') && !g('u_madde').startsWith('164/1-')) { bil.textContent = 'Yazılı uyarı yalnız kınama gerektiren davranışlarda (164/1) yapılır.'; return; }
+      if (!r) { const onc = S.L.find(x => x.veri.tur === 'uyari' && String((x.veri.ogr || {}).no) === String(o.no)); if (onc) { bil.textContent = `Bu öğrenciye daha önce yazılı uyarı verilmiş (${tGoster((onc.veri.uyari || {}).tarih)}${(onc.veri.uyari || {}).no ? ', no ' + (onc.veri.uyari || {}).no : ''}). Bir öğrenciye ikinci yazılı uyarı verilemez.`; return; } }
       if (!r && DOS().some(x => x.ogr_no === o.no && ((x.veri.adim || {}).kurul || {}).yaptirim && yap(x.veri.adim.kurul.yaptirim).puan) && !await window.UmalSor.onayla('Bu öğrencinin önceden disiplin cezası var; yazılı uyarı yalnız ilk kez için uygulanır. Yine de kaydedilsin mi?')) return;
       const veri = { tur: 'uyari', ogr: { no: o.no, ad: o.ad, sinif: o.sinif }, olay: { tarih: g('u_ot'), yer: g('u_yer'), ozet: g('u_ozet') }, madde: g('u_madde'),
-        uyari: { tarih: g('u_t'), gorusme: g('u_g'), rehber: g('u_rehber'), sinif_rehber: g('u_sinifr'), degerlendirme: g('u_deger'), sosyal: g('u_sos'), dogum: g('u_dogum'), sayi: g('u_sayi'), no: parseInt(g('u_no'), 10) || uNo }, olusturan: C.eposta };
+        uyari: { tarih: g('u_t'), gorusme: v.uyari.gorusme || '', rehber: v.uyari.rehber || '', sinif_rehber: v.uyari.sinif_rehber || '', degerlendirme: v.uyari.degerlendirme || '', sosyal: g('u_sos'), dogum: g('u_dogum'), sayi: g('u_sayi'), no: parseInt(g('u_no'), 10) || uNo }, olusturan: C.eposta };
       if (r) { r.veri = veri; const { error } = await C.israrla(() => C.sb.from('umal_disiplin').update({ veri, guncel: new Date().toISOString() }).eq('id', r.id)); if (error) { bil.textContent = 'Kaydedilemedi: ' + C.hataYaz(error); return; } }
       else if (!(await satirEkle(veri, 'uyari'))) return;
       C.pencereKapat(); S.ekran = 'uyari'; ciz();
