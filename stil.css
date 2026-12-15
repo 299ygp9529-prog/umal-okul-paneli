@@ -3663,3 +3663,36 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
   .yan #menu .mn-sk .mi { display: grid; place-items: center; width: 18px; height: 18px; flex: none; color: #22e8ff; } .yan #menu .mn-sk .mi svg { width: 18px; height: 18px; }
   .yan #menu .mn-sk span { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 }
+/* 15 Aralık 2026: bilgisayarda tam genişlik (sağ taraf boş kalmaz). Telefon değişmez. */
+@media (min-width: 761px) {
+  .ph-yukle, .ph-sin, .ph-k, .ph-d { max-width: none; }
+  .ph-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-items: start; }
+  .ph-liste > .ph-k, .ph-liste > .ph-bos, .ph-liste > .kart { grid-column: 1 / -1; }
+}
+@media (min-width: 1101px) {
+  .ph-iki { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 16px; align-items: start; }
+  .ph-sol { grid-column: 1; grid-row: 1 / span 2; }
+  .ph-yukle { grid-column: 2; grid-row: 1; margin: 0; }
+  .ph-yukle .ph-btn { max-width: none; }
+  .ph-benim { grid-column: 2; grid-row: 2; background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 16px; padding: 14px 16px 8px; }
+  .ph-benim > .ph-k { margin-top: 0 !important; }
+}
+@media (min-width: 761px) {
+  .du-liste, .rv-liste { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 12px 16px; align-items: start; }
+  .rv-liste > .rv-kart { margin-bottom: 0; }
+  .rv-liste > .rv-gun, .rv-liste > .kart, .du-liste > .kart { grid-column: 1 / -1; }
+  .rv-liste > .rv-gun { margin: 6px 0 -4px; }
+  .rv-liste > .rv-gun:first-child { margin-top: 0; }
+}
+@media (min-width: 761px) {
+  #rpAra { max-width: none; }
+  .rp-sonuclar { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px 12px; }
+  .rp-sonuclar > .soluk { grid-column: 1 / -1; }
+}
+@media (min-width: 761px) {
+  .bilet-cerceve, .bilet, .mini-biletler { max-width: none; }
+}
+@media (min-width: 761px) {
+  #kdKok .kd { max-width: none; }
+  #kdKok .kd-izg { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+}

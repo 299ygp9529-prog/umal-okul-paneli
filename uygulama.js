@@ -5090,7 +5090,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   // K-1098: Atlas Arena — öğretmen yarışma planlar, başlatır, canlı izler (kod yalnız açılınca yüklenir)
   async function arenaBolumu() {
     D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
-    if (!window.UmalArenaOgretmen) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/arena-ogretmen.js?v=202612160100'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlas Arena yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
+    if (!window.UmalArenaOgretmen) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/arena-ogretmen.js?v=202612160300'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlas Arena yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
     await programYukle().catch(() => {});
     const sin = Object.keys((D.program || {}).siniflar || {}).sort((a, b) => a.localeCompare(b, tr, { numeric: true }));
     I.innerHTML = '<div id="arenaKok"></div>';
@@ -7293,14 +7293,14 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const bek = PH.bek.filter(r => r.sinif === PH.s);
       const n = Object.keys(D_).length;
       $('#icerik').innerHTML = `<div class="ust" style="align-items:center"><h1>${D.bolum === 'kus' ? 'Kuşa Gönder' : 'PDF Havuzu'}</h1><span class="soluk">Tahtalardaki kuş · PDF Havuzu · bütün öğretmenler görür</span></div>
-        <div class="ph-yukle"><b>Tahtalara PDF gönder</b><small>Seçtiğiniz sınıf ve klasöre gider; birkaç dakika içinde o sınıfların bütün tahtalarında görünür. En çok 40 MB.</small>
+        <div class="ph-iki"><div class="ph-yukle"><b>Tahtalara PDF gönder</b><small>Seçtiğiniz sınıf ve klasöre gider; birkaç dakika içinde o sınıfların bütün tahtalarında görünür. En çok 40 MB.</small>
           <button class="birincil ph-btn" data-phsec>${'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>'}PDF seç ve gönder</button><input type="file" accept="application/pdf,.pdf" id="phDosya" hidden></div>
-        <div class="ph-sin">${['9', '10', '11', '12'].map(x => `<button class="ph-s ${PH.s === x ? 'secili' : ''}" data-phs="${x}" style="--c:${SEVIYE_RENK[x]}">${x}</button>`).join('')}</div>
+        <div class="ph-sol"><div class="ph-sin">${['9', '10', '11', '12'].map(x => `<button class="ph-s ${PH.s === x ? 'secili' : ''}" data-phs="${x}" style="--c:${SEVIYE_RENK[x]}">${x}</button>`).join('')}</div>
         <div class="soluk ph-not">${PH.s}. Sınıflar · ${n} PDF${PH.zaman ? ' · son eşitleme ' + new Date(PH.zaman).toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' }) : ''}</div>
-        ${bek.length ? `<div class="ph-k" style="color:#ffe14d">Tahtalara gidiyor</div>${bek.map(r => `<div class="ph-d">${PDF_I}<span>${esc(r.ad)}</span><em>${esc(r.klasor || 'klasörsüz')}</em></div>`).join('')}` : ''}
+        <div class="ph-liste">${bek.length ? `<div class="ph-k" style="color:#ffe14d">Tahtalara gidiyor</div>${bek.map(r => `<div class="ph-d">${PDF_I}<span>${esc(r.ad)}</span><em>${esc(r.klasor || 'klasörsüz')}</em></div>`).join('')}` : ''}
         ${kok.map(sat).join('')}${gruplar}
-        ${!n && !bek.length && !klasorler(PH.s).length ? `<div class="kart soluk">${PH.zaman ? 'Bu sınıfın havuzunda henüz PDF yok.' : 'Havuz listesi henüz gelmedi. Öğretmenler odası tahtası açıkken birkaç dakika içinde görünür.'}</div>` : ''}
-        ${PH.benim && PH.benim.length ? `<div class="ph-k" style="margin-top:18px">Gönderdiklerim</div><div class="soluk ph-not" style="margin-top:-2px">Sildiğiniz PDF birkaç dakika içinde bütün tahtalardan kalkar.</div>${PH.benim.map(r => `<div class="ph-d">${PDF_I}<div class="ph-b"><span>${esc(r.ad)}</span><em>${esc(r.sinif)}. Sınıflar${r.klasor ? ' › ' + esc(r.klasor) : ''} · ${r.silinecek ? 'siliniyor' : r.havuzda ? 'tahtalarda' : 'tahtalara gidiyor'}</em></div>${r.silinecek ? '' : `<button class="ph-sil" data-phsil="${esc(r.id)}" title="Sil">Sil</button>`}</div>`).join('')}` : ''}`;
+        ${!n && !bek.length && !klasorler(PH.s).length ? `<div class="kart soluk">${PH.zaman ? 'Bu sınıfın havuzunda henüz PDF yok.' : 'Havuz listesi henüz gelmedi. Öğretmenler odası tahtası açıkken birkaç dakika içinde görünür.'}</div>` : ''}</div></div>
+        ${PH.benim && PH.benim.length ? `<div class="ph-benim"><div class="ph-k" style="margin-top:18px">Gönderdiklerim</div><div class="soluk ph-not" style="margin-top:-2px">Sildiğiniz PDF birkaç dakika içinde bütün tahtalardan kalkar.</div>${PH.benim.map(r => `<div class="ph-d">${PDF_I}<div class="ph-b"><span>${esc(r.ad)}</span><em>${esc(r.sinif)}. Sınıflar${r.klasor ? ' › ' + esc(r.klasor) : ''} · ${r.silinecek ? 'siliniyor' : r.havuzda ? 'tahtalarda' : 'tahtalara gidiyor'}</em></div>${r.silinecek ? '' : `<button class="ph-sil" data-phsil="${esc(r.id)}" title="Sil">Sil</button>`}</div>`).join('')}</div>` : ''}</div>`;
     };
     const gonder = async f => {
       if (!f) return;
