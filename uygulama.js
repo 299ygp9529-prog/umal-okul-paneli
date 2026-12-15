@@ -1941,7 +1941,10 @@
     if (kalan.size) G.push(['diger', 'Diğer', [...kalan]]);
     m_.classList.add('mn-grup');
     m_.innerHTML = G.filter(g => g[2].length).map(([k, ad, I]) => `<div class="mg ${acik.has(k) || I.includes(secId) ? 'acik' : ''}" data-g="${k}"><button type="button" class="mg-bas" aria-expanded="${acik.has(k) || I.includes(secId)}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></i><span>${ad}</span><em>${I.length}</em></button><div class="mg-ic">${I.map(id => oge(bul(id))).join('')}</div></div>`).join('');
-    if (!m_._mgBagli) { m_._mgBagli = true; m_.addEventListener('click', ev => { const h = ev.target.closest('.mg-bas'); if (!h) return; const g = h.parentElement, ac_ = g.classList.toggle('acik'); h.setAttribute('aria-expanded', ac_); const S = menuGrupAcik(); if (ac_) S.add(g.dataset.g); else S.delete(g.dataset.g); try { localStorage.setItem(menuGrupAnahtar(), JSON.stringify([...S])); } catch (e) {} }); }
+    // 15 Aralık 2026: grupların altındaki boş yerde son kullanılan bölümler (bu bilgisayarda, en son basılan en üstte); yer kalmazsa kısayollar alttan düşer
+    m_._sonG = new Map(); G.forEach(([k, ad, I]) => I.forEach(id => m_._sonG.set(id, ad)));
+    m_.insertAdjacentHTML('beforeend', '<div class="mn-son" hidden><div class="mn-son-bas">Son kullanılanlar</div><div class="mn-son-ic"></div></div>'); menuSonYaz();
+    if (!m_._mgBagli) { m_._mgBagli = true; m_.addEventListener('click', ev => { const h = ev.target.closest('.mg-bas'); if (!h) return; const g = h.parentElement, ac_ = g.classList.toggle('acik'); h.setAttribute('aria-expanded', ac_); const S = menuGrupAcik(); if (ac_) S.add(g.dataset.g); else S.delete(g.dataset.g); try { localStorage.setItem(menuGrupAnahtar(), JSON.stringify([...S])); } catch (e) {} menuSonSigdir(); }); }
     try { menuAraKur(); } catch (e) {} }
   function menuGrupMasa() { return [['ders', 'Ders ve sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'kus', 'cikti', 'album']],
     ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'konu', 'sinavhaz', 'testler', 'notlar']],
@@ -1950,6 +1953,16 @@
     ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve idare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'telkur', 'print', 'ozelders', 'acil']]]; }
   function menuGrupAnahtar() { return 'atlasMenuGrup:' + (D.eposta || '') + ':' + (D.rol || ''); }
   function menuGrupAcik() { try { const a = JSON.parse(localStorage.getItem(menuGrupAnahtar()) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } }
+  function menuSonYaz() { const m_ = $('#menu'), k = m_ && m_.querySelector('.mn-son'); if (!k || telefon()) return;
+    const G = m_._sonG || new Map(), sec = (BOLUMLER.find(x => x.id === D.bolum) || {}).ust || D.bolum, t = menuSon();
+    const L = [...G.keys()].filter(id => t[id] && id !== sec).sort((a, b) => t[b] - t[a]).slice(0, 12);
+    k.querySelector('.mn-son-ic').innerHTML = L.map(id => { const b = BOLUMLER.find(x => x.id === id); return b ? `<button type="button" class="mn-sk" data-b="${id}">${menuIk(id)}<span>${b.ad}</span><small>${esc(G.get(id) || '')}</small></button>` : ''; }).join('');
+    menuSonSigdir(); requestAnimationFrame(menuSonSigdir);
+    if (!menuSonYaz.r) { menuSonYaz.r = true; let z = 0; window.addEventListener('resize', () => { clearTimeout(z); z = setTimeout(menuSonSigdir, 150); }); } }
+  function menuSonSigdir() { const m_ = $('#menu'), k = m_ && m_.querySelector('.mn-son'); if (!k) return;
+    const B = [...k.querySelectorAll('.mn-sk')]; B.forEach(x => { x.hidden = false; }); k.hidden = !B.length; let n = B.length;
+    while (n && m_.scrollHeight > m_.clientHeight + 1) B[--n].hidden = true;
+    if (!n) k.hidden = true; }
   // ---------------------------------------------------------------- K-ANLIK (27 Kasım 2026): ekranı kaplayan 3 sn'lik anlık uyarı
   // Kaynaklar: (1) okul sitesinden gelen dilek/öneri/şikâyet (yalnız bas/yonetici; 30 sn'de bir bakılır), (2) panel açıkken gelen her Atlas bildirimi (sw.js iletir).
   // Kurallar: aynı anda birden çok → tek özet kart; 10 dk'da 5'ten fazla → 10 dk köşe sayacı; panel kapalıyken birikenler → tek "siz yokken" kartı;
@@ -2077,7 +2090,7 @@
   function ac(id) {
     const b = BOLUMLER.find(x => x.id === id && bolIzin(x));
     if (!b) return;
-    D.bolum = id; location.hash = id; menuSayArt(id, b.ust);
+    D.bolum = id; location.hash = id; menuSayArt(id, b.ust); try { menuSonYaz(); } catch (e) {}
     document.querySelectorAll('.menu-oge').forEach(m => m.classList.toggle('secili', m.dataset.b === (b.ust || id)));
     const sec = document.querySelector('.menu-oge.secili'); { const g = sec && sec.closest('.mg'); if (g && !g.classList.contains('acik')) { g.classList.add('acik'); const h = g.querySelector('.mg-bas'); if (h) h.setAttribute('aria-expanded', 'true'); } }   // 15 Aralık 2026: gruplu menüde seçilen bölümün grubu açılır
     if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'nearest', inline: 'center' });
