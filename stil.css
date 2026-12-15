@@ -3701,3 +3701,9 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .menu-oge.mn-ogr .mi { color: #ffd43b; }
 #pencere #abKutu .bilet-kapat { display: none; }
 #pencere #abKutu .bilet { margin-top: 4px; }
+
+/* 15 Aralık 2026: Mesajlar listesinde her konuşma ayrı kutu (yalnız öğretmen paneli) */
+.kart.msj-liste { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.msj-liste .msj-sat { padding: 12px 14px; margin: 0 0 10px; border: 1px solid #2c4170; border-radius: 18px; background: linear-gradient(180deg, #1a2843, #15213a); box-shadow: 0 2px 10px #0006; }
+.msj-liste .msj-sat:active { filter: brightness(1.12); }
+.msj-liste .msj-bas { padding: 8px 4px 8px; }
