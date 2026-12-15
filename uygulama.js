@@ -1910,7 +1910,7 @@
     if (telefon() || document.getElementById('menuAra')) return; const m = $('#menu'); if (!m) return;
     m.insertAdjacentHTML('beforebegin', `<div class="mn-ara"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><input id="menuAra" type="search" placeholder="Ne yapmak istersin?" title="Ara (Ctrl+K)" autocomplete="off" aria-label="Atlas'ta ara"><kbd>Ctrl K</kbd></div>`);
     const i = $('#menuAra');
-    const yaz = () => { const q = i.value.trim(); m.classList.toggle('mn-arama', !!q); if (!q) { menuYaz(); return; } const L = araSonuc(q);
+    const yaz = () => { const q = i.value.trim(); m.classList.toggle('mn-arama', !!q); if (!q) { menuYaz(); return; } m.classList.remove('mn-grup'); const L = araSonuc(q);
       m.innerHTML = L.length ? L.map((b, k) => `<button class="menu-oge mn-sonuc ${k === 0 ? 'mn-ilk' : ''}" data-b="${b.id}"${b.hedef ? ` data-hedef="${b.hedef}"` : ''}>${menuIk(b.ust || b.id)}<span class="mn-yazi"><span class="mad">${esc(b.ad)}</span><small class="mn-ack">${esc(b.alt || araAlt(b.id))}</small></span></button>`).join('') : '<div class="soluk kucuk" style="padding:8px 12px">Bulunamadı. Başka bir kelime deneyin.</div>'; };
     i.addEventListener('input', yaz);
     i.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const b = m.querySelector('.mn-sonuc'); if (b) { b.click(); } } else if (ev.key === 'Escape') { i.value = ''; m.classList.remove('mn-arama'); menuYaz(); i.blur(); } });
@@ -1931,7 +1931,25 @@
   const bolIzin = b => b.roller.includes(D.rol) && (!b.kosul || b.kosul());   // K-808: bazı bölümler yalnız koşul varken (ör. açık Gezi Telsizi)
   function menuYaz() { let sira = BOLUMLER.filter(b => bolIzin(b) && !b.ust && !b.menudeYok);   // menudeYok: bölüm açılır, menüde satırı yok
     if (telefon()) { const m = menuSay(), ac_ = sira.filter(b => b.id === 'acil'); sira = sira.filter(b => b.id !== 'acil').map((b, i) => [b, i]).sort((a, c) => (m[c[0].id] || 0) - (m[a[0].id] || 0) || a[1] - c[1]).map(x => x[0]).concat(ac_); }
-    $('#menu').innerHTML = sira.map(b => `<button class="menu-oge ${b.sinif || ''} ${b.id === D.bolum ? 'secili' : ''}" data-b="${b.id}">${menuIk(b.id)}<span class="mad">${b.ad}</span></button>`).join(''); try { menuAraKur(); } catch (e) {} }
+    const oge = b => `<button class="menu-oge ${b.sinif || ''} ${b.id === D.bolum ? 'secili' : ''}" data-b="${b.id}">${menuIk(b.id)}<span class="mad">${b.ad}</span></button>`;
+    const m_ = $('#menu');
+    if (telefon()) { m_.classList.remove('mn-grup'); m_.innerHTML = sira.map(oge).join(''); try { menuAraKur(); } catch (e) {} return; }
+    // 15 Aralık 2026: bilgisayarda menü başlıklar altında gruplu; başlığa tıklayınca açılır/kapanır, açık gruplar bu bilgisayarda hatırlanır, bulunulan bölümün grubu açık gelir. Telefon değişmez.
+    const secId = (BOLUMLER.find(x => x.id === D.bolum) || {}).ust || D.bolum, acik = menuGrupAcik();
+    const kalan = new Set(sira.map(b => b.id)), bul = id => sira.find(b => b.id === id);
+    const G = menuGrupMasa().map(([k, ad, L]) => { const I = L.filter(id => kalan.has(id)); I.forEach(id => kalan.delete(id)); return [k, typeof ad === 'function' ? ad(I) : ad, I]; });
+    if (kalan.size) G.push(['diger', 'Diğer', [...kalan]]);
+    m_.classList.add('mn-grup');
+    m_.innerHTML = G.filter(g => g[2].length).map(([k, ad, I]) => `<div class="mg ${acik.has(k) || I.includes(secId) ? 'acik' : ''}" data-g="${k}"><button type="button" class="mg-bas" aria-expanded="${acik.has(k) || I.includes(secId)}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></i><span>${ad}</span><em>${I.length}</em></button><div class="mg-ic">${I.map(id => oge(bul(id))).join('')}</div></div>`).join('');
+    if (!m_._mgBagli) { m_._mgBagli = true; m_.addEventListener('click', ev => { const h = ev.target.closest('.mg-bas'); if (!h) return; const g = h.parentElement, ac_ = g.classList.toggle('acik'); h.setAttribute('aria-expanded', ac_); const S = menuGrupAcik(); if (ac_) S.add(g.dataset.g); else S.delete(g.dataset.g); try { localStorage.setItem(menuGrupAnahtar(), JSON.stringify([...S])); } catch (e) {} }); }
+    try { menuAraKur(); } catch (e) {} }
+  function menuGrupMasa() { return [['ders', 'Ders ve sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'kus', 'cikti', 'album']],
+    ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'konu', 'sinavhaz', 'testler', 'notlar']],
+    ['ogrenci', 'Öğrenci ve veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'gezikayit', 'telsiz', 'arena']],
+    ['rehberlik', 'Rehberlik', ['rehberlik', 'mektup', 'mesajsikayet']],
+    ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve idare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'telkur', 'print', 'ozelders', 'acil']]]; }
+  function menuGrupAnahtar() { return 'atlasMenuGrup:' + (D.eposta || '') + ':' + (D.rol || ''); }
+  function menuGrupAcik() { try { const a = JSON.parse(localStorage.getItem(menuGrupAnahtar()) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } }
   // ---------------------------------------------------------------- K-ANLIK (27 Kasım 2026): ekranı kaplayan 3 sn'lik anlık uyarı
   // Kaynaklar: (1) okul sitesinden gelen dilek/öneri/şikâyet (yalnız bas/yonetici; 30 sn'de bir bakılır), (2) panel açıkken gelen her Atlas bildirimi (sw.js iletir).
   // Kurallar: aynı anda birden çok → tek özet kart; 10 dk'da 5'ten fazla → 10 dk köşe sayacı; panel kapalıyken birikenler → tek "siz yokken" kartı;
@@ -2061,7 +2079,8 @@
     if (!b) return;
     D.bolum = id; location.hash = id; menuSayArt(id, b.ust);
     document.querySelectorAll('.menu-oge').forEach(m => m.classList.toggle('secili', m.dataset.b === (b.ust || id)));
-    const sec = document.querySelector('.menu-oge.secili'); if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const sec = document.querySelector('.menu-oge.secili'); { const g = sec && sec.closest('.mg'); if (g && !g.classList.contains('acik')) { g.classList.add('acik'); const h = g.querySelector('.mg-bas'); if (h) h.setAttribute('aria-expanded', 'true'); } }   // 15 Aralık 2026: gruplu menüde seçilen bölümün grubu açılır
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'nearest', inline: 'center' });
     clearInterval(yenileZamanlayici); $('#icerik').onclick = null;
     $('#icerik').classList.remove('salon-acik', 'sinif-acik', 'reh-acik', 'k-ekran', 'sm-sikisik', 'tk-s1', 'tk-s2', 'tk-s3', 'gz-adimli'); $('#icerik').style.minHeight = ''; delete $('#icerik').dataset.mh;
     $('#icerik').innerHTML = '<div class="soluk">Yükleniyor…</div>';

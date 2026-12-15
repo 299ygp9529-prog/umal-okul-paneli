@@ -3634,3 +3634,19 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
   .yan .kullanici .mod-sec { display: flex; width: 100%; box-sizing: border-box; }
   .yan .kullanici .mod-sec button { flex: 1 1 auto; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; padding: 6px 8px; letter-spacing: 0; }
 }
+
+/* 15 Aralık 2026: bilgisayarda yan menü başlıklar altında gruplu (açılır/kapanır). Telefon değişmez. */
+@media (min-width: 761px) {
+  .yan #menu.mn-grup { display: flex; flex-direction: column; gap: 8px; }
+  .yan #menu .mg { border: 1px solid #1d3150; border-radius: 12px; background: rgba(19,35,58,.35); flex: none; }
+  .yan #menu .mg-bas { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: none; border: 0; color: #cfe0f5; font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; border-radius: 12px; }
+  .yan #menu .mg-bas:hover { color: #e9fdff; }
+  .yan #menu .mg-bas span { flex: 1; min-width: 0; }
+  .yan #menu .mg-bas em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #9fb3cc; border: 1px solid #2a4468; border-radius: 999px; padding: 0 7px; }
+  .yan #menu .mg-bas i { width: 14px; height: 14px; display: grid; place-items: center; color: #9fb3cc; transition: transform .15s; }
+  .yan #menu .mg-bas i svg { width: 14px; height: 14px; }
+  .yan #menu .mg.acik .mg-bas i { transform: rotate(90deg); }
+  .yan #menu .mg-ic { display: none; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 8px 8px; }
+  .yan #menu .mg.acik .mg-ic { display: grid; }
+  .yan #menu .mg:not(.acik):has(.mk-sayi) .mg-bas em { border-color: #22e8ff; color: #7ff6ff; }
+}
