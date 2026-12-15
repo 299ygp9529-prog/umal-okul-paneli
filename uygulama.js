@@ -1956,7 +1956,7 @@
   function menuSonYaz() { const m_ = $('#menu'), k = m_ && m_.querySelector('.mn-son'); if (!k || telefon()) return;
     const G = m_._sonG || new Map(), sec = (BOLUMLER.find(x => x.id === D.bolum) || {}).ust || D.bolum, t = menuSon();
     const L = [...G.keys()].filter(id => t[id] && id !== sec).sort((a, b) => t[b] - t[a]).slice(0, 12);
-    k.querySelector('.mn-son-ic').innerHTML = L.map(id => { const b = BOLUMLER.find(x => x.id === id); return b ? `<button type="button" class="mn-sk" data-b="${id}">${menuIk(id)}<span>${b.ad}</span><small>${esc(G.get(id) || '')}</small></button>` : ''; }).join('');
+    k.querySelector('.mn-son-ic').innerHTML = L.map(id => { const b = BOLUMLER.find(x => x.id === id); return b ? `<button type="button" class="mn-sk" data-b="${id}">${menuIk(id)}<span>${b.ad}</span></button>` : ''; }).join('');
     menuSonSigdir(); requestAnimationFrame(menuSonSigdir);
     if (!menuSonYaz.r) { menuSonYaz.r = true; let z = 0; window.addEventListener('resize', () => { clearTimeout(z); z = setTimeout(menuSonSigdir, 150); }); } }
   function menuSonSigdir() { const m_ = $('#menu'), k = m_ && m_.querySelector('.mn-son'); if (!k) return;

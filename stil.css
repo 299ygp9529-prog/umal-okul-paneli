@@ -3661,6 +3661,5 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
   .yan #menu .mn-sk { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid #1d3150; border-radius: 12px; background: rgba(19,35,58,.35); color: #cfe0f5; font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
   .yan #menu .mn-sk:hover { border-color: rgba(34,232,255,.6); color: #e9fdff; }
   .yan #menu .mn-sk .mi { display: grid; place-items: center; width: 18px; height: 18px; flex: none; color: #22e8ff; } .yan #menu .mn-sk .mi svg { width: 18px; height: 18px; }
-  .yan #menu .mn-sk span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .yan #menu .mn-sk small { flex: none; max-width: 42%; font-size: 10.5px; color: #6f819c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .yan #menu .mn-sk span { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 }
