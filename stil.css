@@ -3586,3 +3586,38 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
   body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk::before { top: 50% !important; right: 12px !important; width: 8px !important; height: 8px !important; border-right-width: 2px !important; border-top-width: 2px !important; border-color: #6f88aa !important; margin-top: -4px; }
   body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk .mk-sayi { top: 8px !important; right: 8px !important; }
 }
+
+/* 15 Aralık 2026: Atlas Sınıf listesi kart düzeni — bilgi kutusu, yatay üst düğmeler, tür süzgeci, açılma çubuğu, simgeli sayı kutuları */
+.dd-bilgi { position: relative; margin-top: 6px; padding: 10px 12px 10px 36px; border-radius: 14px; background: rgba(34,232,255,.06); border: 1px solid rgba(34,232,255,.22); color: #b9cde5 !important; line-height: 1.45; }
+.dd-bilgi::before { content: 'i'; position: absolute; left: 11px; top: 11px; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #5cc8ff; color: #5cc8ff; font: 700 11px/14px Inter, sans-serif; text-align: center; font-style: italic; }
+.dd-arac .dd-kare { flex-direction: row !important; justify-content: flex-start !important; gap: 12px !important; min-height: 76px !important; padding: 10px 14px; text-align: left; }
+.dd-arac .dd-kare > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 15px; font-weight: 700; color: #fff; }
+.dd-arac .dd-kare > span small { font-size: 11.5px; font-weight: 500; color: #9fb3cf; line-height: 1.3; }
+.dd-arac .dd-kare i { flex: none; width: 40px !important; height: 40px !important; border-radius: 12px; }
+.dd-arac .dd-yeni i { background: linear-gradient(150deg, #1fb5c9, #12808f); color: #fff; box-shadow: none; }
+.dd-arac.uc .dd-kare { padding: 10px; gap: 8px !important; } .dd-arac.uc .dd-kare i { width: 34px !important; height: 34px !important; } .dd-arac.uc .dd-kare > span { font-size: 13.5px; }
+.dd-suzgec { display: flex; gap: 8px; overflow-x: auto; margin: 0 -2px 12px; padding: 2px; scrollbar-width: none; } .dd-suzgec::-webkit-scrollbar { display: none; }
+.dd-sz { flex: none; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: #111e34; color: #b9cde5; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.dd-sz small { font-size: 12px; color: #7f93b0; margin-left: 2px; } .dd-sz small::before { content: '('; } .dd-sz small::after { content: ')'; }
+.dd-sz.secili { background: #1b2d4a; color: #fff; border-color: rgba(159,179,207,.6); } .dd-sz.secili small { color: #cfe0f5; }
+.dd-liste { gap: 12px; }
+.dd-satir.dd-kart2 { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 14px 16px 12px; border-radius: 18px; background: linear-gradient(180deg, #172944, #111e34); border: 1px solid #22385a; }
+.dd-kart2 .dd-k-ust { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.dd-kart2 .dd-tur { height: auto; min-width: 0; padding: 4px 10px; border-radius: 8px; font-size: 12px; letter-spacing: .4px; background: transparent !important; border: 1px solid currentColor; }
+.dd-kart2 .dd-tur.dd-pdf { color: #ff7b72; background: rgba(217,71,61,.16) !important; } .dd-kart2 .dd-tur.dd-duyuru { color: #f0a94a; background: rgba(224,123,42,.16) !important; } .dd-kart2 .dd-tur.dd-video { color: #f06292; background: rgba(194,24,91,.16) !important; }
+.dd-kart2 .dd-tur.dd-link { color: #5fd3a3; background: rgba(47,143,106,.16) !important; } .dd-kart2 .dd-tur.dd-test { color: #b49af0; background: rgba(138,92,214,.16) !important; } .dd-kart2 .dd-tur.dd-resim { color: #6fb6ef; background: rgba(47,127,196,.16) !important; } .dd-kart2 .dd-tur.dd-dosya { color: #8fb0e0; background: rgba(59,111,176,.16) !important; }
+.dd-kart2 .dd-k-bas { font-size: 17px; font-weight: 700; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
+.dd-kart2 .dd-k-meta { grid-column: 1 / -1; color: var(--soluk); font-size: 13px; line-height: 1.5; margin-top: -2px; }
+.dd-kart2 .dd-k-cubuk { height: 8px; border-radius: 99px; background: #26364f; overflow: hidden; } .dd-kart2 .dd-k-cubuk i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22b8d8, #45d6ec); min-width: 2px; }
+.dd-kart2 .dd-k-yuzde { font-size: 13px; font-weight: 700; color: #b9cde5; }
+.dd-kart2 .dd-k-kutular { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dd-kart2 .dd-k-kutular > .dd-k-kutu:nth-child(4) { grid-column: 1 / -1; } .dd-kart2 .dd-k-kutular > .dd-k-kutu:nth-child(4) > span { flex-direction: row; align-items: baseline; gap: 8px; }
+.dd-k-kutu { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(8,15,28,.35); color: #9fb3cf; }
+.dd-k-kutu > svg { flex: none; width: 20px; height: 20px; } .dd-k-kutu > span { display: flex; flex-direction: column; min-width: 0; }
+.dd-k-kutu b { font-size: 17px; color: #fff; line-height: 1.15; white-space: nowrap; } .dd-k-kutu small { font-size: 12px; color: #8fa5c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-k-kutu.iyi { border-color: rgba(61,220,132,.45); background: rgba(61,220,132,.1); color: #3ddc84; } .dd-k-kutu.iyi b { color: #3ddc84; }
+.dd-k-kutu.uyari { border-color: rgba(255,184,103,.5); background: rgba(255,184,103,.08); color: #ffb867; } .dd-k-kutu.uyari b, .dd-k-kutu.uyari small { color: #ffb867; }
+.dd-kart2 .dd-k-git { grid-column: 1 / -1; justify-self: end; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: #e6eef9; }
+.dd-kart2 .dd-k-git svg { width: 16px; height: 16px; color: #9fb3cf; }
+.dd-kart2 .dd-al { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 760px) { .dd-satir.dd-kart2 { flex-wrap: nowrap; } .dd-k-kutu { padding: 8px 10px; gap: 8px; } .dd-k-kutu > svg { width: 18px; height: 18px; } .dd-k-kutu b { font-size: 16px; } }
