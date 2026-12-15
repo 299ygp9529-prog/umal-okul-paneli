@@ -1885,6 +1885,18 @@
       for (const k of kel) { if (ad.startsWith(k)) p += 6; else if (adK.some(w => w.startsWith(k))) p += 5; else if (ad.includes(k)) p += 3; else if (ekK.some(w => w.startsWith(k))) p += 2; else if (ek.includes(k)) p += 1; else return null; }
       return [b, p - (b.ust ? .5 : 0)]; }).filter(Boolean).concat(araIdari(kel), araAtlas(kel)).sort((a, c) => c[1] - a[1]).map(x => x[0]).slice(0, 12);
   }
+  // 15 Aralık 2026: arama kutusuna yalnız rakam yazılırsa okul numarasıdır; o öğrenci en üstte çıkar, Enter ya da tıklama öğrenci kartını açar. Bölüm araması aynen sürer.
+  const ARA_OGR_ROL = ['bas', 'yonetici', 'rehberlik', 'ogretmen'];
+  function araOgr(q, yeniden) {
+    if (!/^\d{1,5}$/.test(q) || !ARA_OGR_ROL.includes(D.rol)) return [];
+    if (!D.ogrenciler.length) { ogrencileriYukle().then(() => { if (D.ogrenciler.length) yeniden(); }).catch(() => {}); return []; }
+    const t = D.ogrenciler.find(o => String(o.no) === q);
+    return (t ? [t] : []).concat(D.ogrenciler.filter(o => String(o.no) !== q && String(o.no).startsWith(q)).slice(0, t ? 3 : 5));
+  }
+  function araOgrHtml(L, tel) { MENU_IK.araOgr = MENU_IK.araOgr || '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>';
+    return L.map(o => tel ? `<button class="tm-gk" style="--g:#ffd43b" data-ogrno="${esc(o.no)}">${menuIk('araOgr')}<span class="tm-yazi"><span class="tm-gad">${esc(baslik(o.ad))}</span><small>No ${esc(o.no)} · ${esc(o.sinif)}</small></span></button>`
+      : `<button class="menu-oge mn-sonuc mn-ogr" data-ogrno="${esc(o.no)}">${menuIk('araOgr')}<span class="mn-yazi"><span class="mad">${esc(baslik(o.ad))}</span><small class="mn-ack">No ${esc(o.no)} · ${esc(o.sinif)}</small></span></button>`).join(''); }
+  const araOgrAc = no => ogrencileriYukle().then(() => ogrenciKarti(D.ogrenciler.find(o => String(o.no) === no))).catch(() => {});
   // 27 Kasım 2026: İdari İşlemler içindeki paneller de aranır; sonuca basınca doğrudan o panel açılır (disiplin.js window.UMAL_IDARI_HEDEF'i okur)
   const ARA_IDARI = [['site', 'Okul İnternet Sitesi', 'okul internet sitesi web site duyuru etkinlik takvim video kadro öğretmen müdür mesajı kulüp mezun yerleşim'], ['dilek', 'Dilek ve Şikâyetler', 'dilek şikayet öneri teşekkür site mesaj'],
     ['devam', 'Devamsızlık', 'devamsızlık özürsüz özürlü veli bildirim'], ['dyk', 'DYK Programı', 'dyk kurs destekleme yetiştirme ek ders'], ['zumre', 'Zümre Tutanakları', 'zümre toplantı tutanak'], ['evrak', 'Evraklar', 'evrak izin belgesi faaliyet geç kalan dönem sonu kayıt dosyası zaman çizelgesi'],
@@ -1910,9 +1922,10 @@
     if (telefon() || document.getElementById('menuAra')) return; const m = $('#menu'); if (!m) return;
     m.insertAdjacentHTML('beforebegin', `<div class="mn-ara"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><input id="menuAra" type="search" placeholder="Ne yapmak istersin?" title="Ara (Ctrl+K)" autocomplete="off" aria-label="Atlas'ta ara"><kbd>Ctrl K</kbd></div>`);
     const i = $('#menuAra');
-    const yaz = () => { const q = i.value.trim(); m.classList.toggle('mn-arama', !!q); if (!q) { menuYaz(); return; } m.classList.remove('mn-grup'); const L = araSonuc(q);
-      m.innerHTML = L.length ? L.map((b, k) => `<button class="menu-oge mn-sonuc ${k === 0 ? 'mn-ilk' : ''}" data-b="${b.id}"${b.hedef ? ` data-hedef="${b.hedef}"` : ''}>${menuIk(b.ust || b.id)}<span class="mn-yazi"><span class="mad">${esc(b.ad)}</span><small class="mn-ack">${esc(b.alt || araAlt(b.id))}</small></span></button>`).join('') : '<div class="soluk kucuk" style="padding:8px 12px">Bulunamadı. Başka bir kelime deneyin.</div>'; };
+    const yaz = () => { const q = i.value.trim(); m.classList.toggle('mn-arama', !!q); if (!q) { menuYaz(); return; } m.classList.remove('mn-grup'); const L = araSonuc(q), O = araOgr(q, yaz);
+      m.innerHTML = (L.length || O.length) ? araOgrHtml(O) + L.map((b, k) => `<button class="menu-oge mn-sonuc ${k === 0 ? 'mn-ilk' : ''}" data-b="${b.id}"${b.hedef ? ` data-hedef="${b.hedef}"` : ''}>${menuIk(b.ust || b.id)}<span class="mn-yazi"><span class="mad">${esc(b.ad)}</span><small class="mn-ack">${esc(b.alt || araAlt(b.id))}</small></span></button>`).join('') : '<div class="soluk kucuk" style="padding:8px 12px">Bulunamadı. Başka bir kelime deneyin.</div>'; m.querySelectorAll('.mn-sonuc').forEach((b, k) => b.classList.toggle('mn-ilk', !k)); };
     i.addEventListener('input', yaz);
+    m.addEventListener('click', ev => { const o = ev.target.closest('[data-ogrno]'); if (o && m.contains(o)) { ev.stopPropagation(); araOgrAc(o.dataset.ogrno); } });
     i.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const b = m.querySelector('.mn-sonuc'); if (b) { b.click(); } } else if (ev.key === 'Escape') { i.value = ''; m.classList.remove('mn-arama'); menuYaz(); i.blur(); } });
     m.addEventListener('click', ev => { if (ev.target.closest('.mn-sonuc') && i.value) setTimeout(() => { i.value = ''; m.classList.remove('mn-arama'); menuYaz(); }, 0); }, true);
     document.addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k' && !document.querySelector('.yh-tamekran')) { ev.preventDefault(); i.focus(); i.select(); } });
@@ -1924,8 +1937,9 @@
     if (D._araQ) i.value = D._araQ;
     const yaz = () => { const q = i.value.trim(); D._araQ = q; const diger = [...d.children].filter(x => !x.classList.contains('tm-ara') && !x.classList.contains('tm-ara-sonuc'));
       diger.forEach(x => { x.style.display = q ? 'none' : ''; }); so.classList.toggle('gizli', !q); if (!q) { so.innerHTML = ''; return; }
-      const L = araSonuc(q); so.innerHTML = L.length ? `<div class="tm-gruplar">${L.map(b => `<button class="tm-gk" style="--g:#22e8ff" data-tb="${b.id}"${b.hedef ? ` data-hedef="${b.hedef}"` : ''}>${menuIk(b.ust || b.id)}<span class="tm-yazi"><span class="tm-gad">${esc(b.ad)}</span><small>${esc(b.alt || araAlt(b.id))}</small></span></button>`).join('')}</div>` : '<div class="soluk" style="padding:14px">Bulunamadı. Başka bir kelime deneyin.</div>'; };
+      const L = araSonuc(q), O = araOgr(q, yaz); so.innerHTML = (L.length || O.length) ? `<div class="tm-gruplar">${araOgrHtml(O, true)}${L.map(b => `<button class="tm-gk" style="--g:#22e8ff" data-tb="${b.id}"${b.hedef ? ` data-hedef="${b.hedef}"` : ''}>${menuIk(b.ust || b.id)}<span class="tm-yazi"><span class="tm-gad">${esc(b.ad)}</span><small>${esc(b.alt || araAlt(b.id))}</small></span></button>`).join('')}</div>` : '<div class="soluk" style="padding:14px">Bulunamadı. Başka bir kelime deneyin.</div>'; };
     i.addEventListener('input', yaz); i.addEventListener('click', ev => ev.stopPropagation());
+    so.addEventListener('click', ev => { const o = ev.target.closest('[data-ogrno]'); if (o) { ev.stopPropagation(); const no = o.dataset.ogrno; tumuKapat(); araOgrAc(no); } });
     if (i.value) yaz();
   }
   const bolIzin = b => b.roller.includes(D.rol) && (!b.kosul || b.kosul());   // K-808: bazı bölümler yalnız koşul varken (ör. açık Gezi Telsizi)
