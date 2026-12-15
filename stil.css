@@ -3699,3 +3699,5 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 
 /* 15 Aralık 2026: arama kutusunda numarayla bulunan öğrenci */
 .menu-oge.mn-ogr .mi { color: #ffd43b; }
+#pencere #abKutu .bilet-kapat { display: none; }
+#pencere #abKutu .bilet { margin-top: 4px; }

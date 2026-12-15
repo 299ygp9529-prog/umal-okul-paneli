@@ -1896,7 +1896,14 @@
   function araOgrHtml(L, tel) { MENU_IK.araOgr = MENU_IK.araOgr || '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>';
     return L.map(o => tel ? `<button class="tm-gk" style="--g:#ffd43b" data-ogrno="${esc(o.no)}">${menuIk('araOgr')}<span class="tm-yazi"><span class="tm-gad">${esc(baslik(o.ad))}</span><small>No ${esc(o.no)} · ${esc(o.sinif)}</small></span></button>`
       : `<button class="menu-oge mn-sonuc mn-ogr" data-ogrno="${esc(o.no)}">${menuIk('araOgr')}<span class="mn-yazi"><span class="mad">${esc(baslik(o.ad))}</span><small class="mn-ack">No ${esc(o.no)} · ${esc(o.sinif)}</small></span></button>`).join(''); }
-  const araOgrAc = no => ogrencileriYukle().then(() => ogrenciKarti(D.ogrenciler.find(o => String(o.no) === no))).catch(() => {});
+  // 15 Aralık 2026: numarayla açılan öğrenci, sınav yeri aramasındaki uçak bileti olarak gelir (aynı bilet; diğer sınavları altında, "Planda gör" sınav ekranına götürür)
+  const araOgrAc = no => Promise.all([ogrencileriYukle(), planlariYukle(), programYukle()]).then(() => {
+    const o = D.ogrenciler.find(k => String(k.no) === no); if (!o) return;
+    pencereAc('<input type="hidden" id="abGir"><div id="abKutu"></div>'); $('#pencere .pencere-ic').classList.add('genis');
+    const g = $('#abGir'), k = $('#abKutu');
+    biletArama(g, k, (pi, salon, n) => { const p = D.planlar[pi]; $('#pencere').classList.add('gizli'); D.git = { tarih: p.tarih, ders: p.ders, salon, no: n }; ac('sinav'); });
+    g.value = String(o.no); g.oninput();
+  }).catch(() => {});
   // 27 Kasım 2026: İdari İşlemler içindeki paneller de aranır; sonuca basınca doğrudan o panel açılır (disiplin.js window.UMAL_IDARI_HEDEF'i okur)
   const ARA_IDARI = [['site', 'Okul İnternet Sitesi', 'okul internet sitesi web site duyuru etkinlik takvim video kadro öğretmen müdür mesajı kulüp mezun yerleşim'], ['dilek', 'Dilek ve Şikâyetler', 'dilek şikayet öneri teşekkür site mesaj'],
     ['devam', 'Devamsızlık', 'devamsızlık özürsüz özürlü veli bildirim'], ['dyk', 'DYK Programı', 'dyk kurs destekleme yetiştirme ek ders'], ['zumre', 'Zümre Tutanakları', 'zümre toplantı tutanak'], ['evrak', 'Evraklar', 'evrak izin belgesi faaliyet geç kalan dönem sonu kayıt dosyası zaman çizelgesi'],
