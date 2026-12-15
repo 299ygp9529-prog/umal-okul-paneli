@@ -3572,7 +3572,8 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
   .ust-dug > #yenileDug, .ust-dug > #cikis { background: radial-gradient(circle at 50% 38%, #1c2f52, #0d1830) !important; box-shadow: 0 0 10px rgba(34, 232, 255, .10) !important; }
   .ust-dug > #yenileDug { border: 1px solid rgba(92, 200, 255, .45) !important; }
   .ust-dug > #cikis { border-color: rgba(255, 212, 59, .5) !important; color: #ffd43b !important; }
-  body.ogt-alt #ogtAlt { background: rgba(12, 22, 40, .9); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); box-shadow: 0 10px 34px rgba(0, 0, 0, .5), 0 -18px 26px 2px rgba(7, 14, 26, .85); }
+  body.ogt-alt:not(.hafif) #ogtAlt { background: rgba(12, 22, 40, .9); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); box-shadow: 0 10px 34px rgba(0, 0, 0, .5), 0 -18px 26px 2px rgba(7, 14, 26, .85); }
+  body.ogt-alt.hafif #ogtAlt { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* 15 Aralık 2026: yavaş telefonda (hafif mod) bulanıklık yok — kaydırmayı ağırlaştırıyordu */
 }
 
 /* 15 Aralık 2026 (öğleden sonra): öğretmen telefon menüsü öğrenci ana sayfasındaki kart düzeninde — simge solda, ad ve açıklama yanında, ok sağda, kısa kart */
