@@ -152,7 +152,7 @@
   }
   async function bilgiAc() {
     if (mesgul) return; zamanSil(); ekran = 'bilgi';
-    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/bilgi.js?v=202612152345'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
+    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/bilgi.js?v=202612160100'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
     if (ekran !== 'bilgi') return;
     window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: C.no, kod: C.kod, uyar: C.uyar, onayla: C.onayla, geri: () => { ekran = 'liste'; kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Yükleniyor…</div></div>`; bagla(); listeYukle(); } });
   }

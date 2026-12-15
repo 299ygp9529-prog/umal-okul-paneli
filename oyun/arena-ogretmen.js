@@ -34,6 +34,12 @@
 .ao-kut b{font-size:16px;font-weight:800}.ao-kut small{color:#9fb3cc;font-size:13px;font-weight:600}
 .ao-kut-alt{align-self:stretch;display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #1d3150;color:#cfe0f5;font-size:13px;font-weight:700}.ao-kut-alt span{display:inline-flex;align-items:center;gap:4px}
 .ao-pn .ao-bos{border:1px dashed #2a4468;border-radius:16px;padding:18px}
+.ao.ao-pn{max-width:none}.ao-pn .ao-oyun{gap:16px}
+.ao-pn .ao-kut{flex-direction:row;align-items:center;gap:16px;padding:18px}
+.ao-pn .ao-kut i{width:64px;height:64px;flex:none;border-radius:18px;margin:0}.ao-pn .ao-kut i svg{width:32px;height:32px}
+.ao-kut-ic{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ao-pn .ao-kut b{font-size:17px}
+.ao-kut-cip{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ao-kut-cip span{border:1px solid #2a4468;background:#0f1c2e;border-radius:999px;padding:3px 10px;color:#cfe0f5;font-size:12.5px;font-weight:700;white-space:nowrap}
+.ao-kut-cip span.rk{color:#ffd77a;border-color:#6b5520}.ao-kut-ok{flex:none;color:#9fb3cc;display:grid;place-items:center}
 .ao-pan{border-radius:22px;padding:20px;background:radial-gradient(90% 50% at 0% 0%,#1d3a7a55,transparent 60%),linear-gradient(160deg,#0f1b36,#0a1328);border:1px solid #24345a;margin-bottom:14px}
 .ao-alan{margin-top:16px}.ao-alan>label{display:block;color:#8ea3c0;font-size:11.5px;font-weight:800;margin-bottom:8px;letter-spacing:.12em;text-transform:uppercase}
 .ao-tur{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ao-tur button{text-align:left;border-radius:16px;padding:14px;border:1px solid #2a3d5e;background:#ffffff06;color:#fff}
@@ -80,11 +86,12 @@
   function bilgiKart() {
     const ust = kok.querySelector('.ao-ust'); if (!ust) return;
     if (pn()) {
-      let ks = ''; try { ks = localStorage.getItem('umal_bq_konu_sayi') || ''; } catch (e) {}
+      let ks = '', rk = ''; try { ks = localStorage.getItem('umal_bq_konu_sayi') || ''; rk = localStorage.getItem('umal_bq_rekor') || ''; } catch (e) {}
       const BIK = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>';
       const DIK = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="#fff" fill-opacity=".35"/></svg>';
-      const kut = (a, ik, renk, sinir, ad, alt, sol) => `<button ${a} class="ao-kut" style="border-color:${sinir}"><i style="background:${renk}">${ik}</i><b>${ad}</b><small>${alt}</small><span class="ao-kut-alt"><span>${sol}</span><span>Aç ${OK_SAG}</span></span></button>`;
-      ust.insertAdjacentHTML('afterend', `<div class="ao-sb">Oyunlar</div><div class="ao-oyun">${kut('data-bilgioyun', BIK, 'linear-gradient(150deg,#ff5f6d,#a35cff)', '#5b3fa0', 'Bilgi yarışması', 'Tek başına ya da bir öğretmen arkadaşınla', ks ? ks + ' konu' : 'Tek başına · Meydan oku')}${kut('data-dunyaoyun', DIK, 'linear-gradient(150deg,#ffcc33,#e8710a)', '#7a5a12', 'Dünya Turu', 'Haritada ülkeleri bul, bayrağını öğren', '3 mod')}</div><div class="ao-sb">Yarışmalarım</div>`);
+      // 15 Aralık 2026: tam genişlik; büyük yatay kart, solda simge, altta bilgi çipleri, sağda ok
+      const kut = (a, ik, renk, sinir, ad, alt, cip) => `<button ${a} class="ao-kut" style="border-color:${sinir}"><i style="background:${renk}">${ik}</i><span class="ao-kut-ic"><b>${ad}</b><small>${alt}</small><span class="ao-kut-cip">${cip}</span></span><span class="ao-kut-ok">${OK_SAG}</span></button>`;
+      ust.insertAdjacentHTML('afterend', `<div class="ao-sb">Oyunlar</div><div class="ao-oyun">${kut('data-bilgioyun', BIK, 'linear-gradient(150deg,#ff5f6d,#a35cff)', '#5b3fa0', 'Bilgi yarışması', 'Tek başına ya da bir öğretmen arkadaşınla', `<span>${ks ? ks + ' konu' : 'Tek başına · Meydan oku'}</span>${rk && +rk > 0 ? `<span class="rk">Rekor ${+rk}</span>` : ''}`)}${kut('data-dunyaoyun', DIK, 'linear-gradient(150deg,#ffcc33,#e8710a)', '#7a5a12', 'Dünya Turu', 'Haritada ülkeleri bul, bayrağını öğren', '<span>3 mod</span>')}</div><div class="ao-sb">Yarışmalarım</div>`);
       kok.querySelector('[data-bilgioyun]').onclick = bilgiAc;
       kok.querySelector('[data-dunyaoyun]').onclick = dunyaAc;
       return;
@@ -106,7 +113,7 @@
   }
   async function bilgiAc() {
     clearInterval(izZ); izZ = 0;
-    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612152345'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
+    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612160100'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
     if (!kok.isConnected) return;
     window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: () => '', kod: () => '', uyar: C.uyar, onayla: C.onayla, ogretmen: true, panel: true, kokYol: 'oyun/', geri: () => liste() });
   }

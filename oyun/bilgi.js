@@ -137,21 +137,27 @@
 .bq-sik .bq-kes{font-size:1.12em}.bq-sik .bq-kok{font-size:1.08em}
 .bq-gir{animation:bqGir .35s ease-out both}@keyframes bqGir{from{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bq *{animation:none!important;transition:none!important}}
-.bq.bq-pn{max-width:760px;margin:0 0 18px;padding:0;border:0;border-radius:0;background:none;min-height:0;overflow:visible}
+.bq.bq-pn{max-width:none;margin:0 0 18px;padding:0;border:0;border-radius:0;background:none;min-height:0;overflow:visible}
 .bqp-yol{color:#6f819c;font-size:12.5px;font-weight:600;margin:0 0 6px}.bqp-yol b{color:#7ff6ff;font-weight:700}
 .bqp-hd{display:flex;align-items:center;gap:12px;margin:0 0 4px}.bqp-hd h1{margin:0;font-size:22px;font-weight:800;flex:1;min-width:0;color:#fff;line-height:1.2}
 .bqp-gr{width:36px;height:36px;flex:none;border-radius:11px;border:1px solid #2a4468;background:#13233a;color:#7ff6ff;display:grid;place-items:center;cursor:pointer;padding:0;font:inherit}.bqp-gr svg{width:18px;height:18px}
 .bqp-cip{border:1px solid #2a4468;background:#13233a;border-radius:999px;padding:6px 12px;color:#cfe0f5;font-size:13px;font-weight:700;white-space:nowrap}
 .bqp-sb{color:#9fb3cc;font-size:12.5px;font-weight:700;letter-spacing:.04em;margin:16px 0 8px}
-.bq-pn .bq-iki{gap:14px;margin-top:0}.bq-pn .bq-mod{border-radius:20px;min-height:116px}
+.bq-pn .bq-iki{gap:16px;margin-top:0}.bq-pn .bq-mod{border-radius:20px;min-height:116px}
 .bq-pn .bq-sat{border-radius:14px;margin-top:8px}.bq-pn .bqp-sb+.bq-sat{margin-top:0}
-.bqp-rek{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.bqp-rek{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .bqp-rek div{border-radius:16px;border:1px solid #2a4468;background:#13233a;padding:12px 14px;min-width:0}
 .bqp-rek small{display:block;color:#9fb3cc;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqp-rek b{display:block;font-size:22px;font-weight:800;color:#ffd77a;font-variant-numeric:tabular-nums;margin-top:2px}
 .bqp-not{color:#9fb3cc;font-size:12.5px;line-height:1.5;margin-top:16px}
-.bq-pn .bq-konu{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:0}.bq-pn .bqp-ka{grid-template-columns:1fr;margin-top:16px}
+.bq-pn .bq-konu{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
 .bq-pn .bq-konu button{flex-direction:row;align-items:center;gap:12px;border-radius:16px;border:1px solid #2a4468;background:#13233a;padding:12px 14px;font-size:14.5px;min-width:0}
-.bq-pn .bq-konu button.ka{grid-column:auto;border-color:#22e8ff;background:#13233a}
+.bq-pn .bq-konu button{min-height:66px}.bq-pn .bq-konu button.ka{grid-column:span 2;border-color:#22e8ff;background:#14304a}
+.bqp-iki{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start;margin-top:16px}.bqp-iki>div>.bqp-sb:first-child{margin-top:0}
+.bqp-yan{border-radius:16px;border:1px solid #2a4468;background:#13233a;padding:16px;min-width:0}
+.bqp-yan-ust{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:#9fb3cc;font-size:12.5px;font-weight:700}
+.bqp-yan-puan{text-align:right;color:#ffd77a;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.bqp-yan .bq-sat{background:#0f1c2e}.bqp-yan .bqp-not{border-top:1px solid #1d3150;margin-top:14px;padding-top:12px}
+@media (max-width:1100px){.bqp-iki{grid-template-columns:1fr}}
 .bqk-ik{width:22px;height:22px;flex:none;color:#7ff6ff}
 .bqk-ad{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow:hidden;text-overflow:ellipsis}
 .bqk-rz{flex:none;font-size:11.5px;font-weight:800;color:#ffd77a;border:1px solid #6b5520;border-radius:999px;padding:2px 8px;white-space:nowrap}
@@ -199,15 +205,20 @@
     if (pn()) {
       const benH = (o.hafta || []).find(x => x.ben), K = (o.konular || []).filter(k => k.n >= 10);
       try { localStorage.setItem('umal_bq_konu_sayi', String(K.length)); } catch (e) {}
-      kok.innerHTML = `<div class="${kab()}">${ust('BİLGİ YARIŞMASI', C.geri ? 'Atlas Arena' : '', benH ? `Bu hafta ${benH.puan} puan` : '')}
+      try { const m = Math.max(0, ...rek.map(x => +x[1] || 0)); if (m) localStorage.setItem('umal_bq_rekor', String(m)); } catch (e) {}
+      // 15 Aralık 2026: bilgisayarda sayfa tam genişlik; solda oyun ve rekorlar, sağda haftalık sıralama paneli
+      kok.innerHTML = `<div class="${kab()}">${ust('BİLGİ YARIŞMASI', C.geri ? 'Atlas Arena' : '')}
+        <div class="bqp-iki"><div>
         <div class="bqp-sb">Nasıl oynamak istersin</div>
         <div class="bq-iki"><button class="bq-mod t" data-tek><i>${IK.tek}</i><span><b>Tek başına</b><small>10 soru · her soru 15 sn</small></span></button>
         <button class="bq-mod d" data-meydan><i>${IK.duello}</i><span><b>Meydan oku</b><small>${ogr() ? 'Bir öğretmen arkadaşınla' : 'Bir sınıf arkadaşınla'} aynı 10 soru</small></span></button></div>
         ${gelen ? `<div class="bqp-sb">Sana meydan okuyanlar</div>${gelen}` : ''}
         <div class="bqp-sb">Rekorların</div>${rek.length ? `<div class="bqp-rek">${rek.sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div><small>${esc(k)}</small><b>${v}</b></div>`).join('')}</div>` : '<div class="bq-bos">Tek başına oynadıkça her konudaki en yüksek puanın burada görünür.</div>'}
-        <div class="bqp-sb">${esc(sinifAd)} · bu hafta</div>${hafta || '<div class="bq-bos">Bu hafta henüz kimse oynamadı. İlk sen ol.</div>'}
         ${(o.duellolar || []).length ? `<div class="bqp-sb">Düellolar</div>${o.duellolar.map(duelloSatir).join('')}` : ''}
-        <div class="bqp-not">Doğru ve hızlı cevap 500 ile 1000 puan getirir. Üst üste doğrulara ek puan var; yanlış cevap puan götürmez.</div></div>`;
+        </div><div class="bqp-yan"><div class="bqp-yan-ust"><span>${esc(sinifAd)} · bu hafta</span>${benH ? '<span>Senin puanın</span>' : ''}</div>
+        ${benH ? `<div class="bqp-yan-puan">${benH.puan}</div>` : ''}
+        ${hafta || '<div class="bq-bos">Bu hafta henüz kimse oynamadı. İlk sen ol.</div>'}
+        <div class="bqp-not">Doğru ve hızlı cevap 500 ile 1000 puan getirir. Üst üste doğrulara ek puan var; yanlış cevap puan götürmez.</div></div></div></div>`;
       bagla({ geri: geriDon, tek: () => konuCiz(null), meydan: () => konuCiz('duello'), kabul: id => kabul(id, true), reddet: id => kabul(id, false), devam: id => devam(id) });
       return;
     }
@@ -230,9 +241,7 @@
       const rz = ad => O.rekor && O.rekor[ad] ? `<span class="bqk-rz">${tur ? '' : 'Rekor '}${O.rekor[ad]}</span>` : '';
       const dg = (ad, alt, cls) => `<button class="bq-gir${cls || ''}" data-konu="${esc(ad)}">${kik(ad)}<span class="bqk-ad">${esc(ad)}<small>${esc(alt)}</small></span>${rz(ad)}</button>`;
       kok.innerHTML = `<div class="${kab()}">${ust('Konu seç', 'Geri', tur ? '10 soru' : '10 soru · 15 sn', ['Atlas Arena', 'Bilgi yarışması', tur ? 'Meydan oku' : 'Tek başına'])}
-        <div class="bq-konu bqp-ka">${dg('Karışık', 'Bütün konulardan', ' ka')}</div>
-        <div class="bqp-sb">Konular</div>
-        <div class="bq-konu">${K.map(k => dg(k.ad, k.n + ' soru')).join('')}</div></div>`;
+        <div class="bq-konu">${dg('Karışık', 'Bütün konulardan', ' ka')}${K.map(k => dg(k.ad, k.n + ' soru')).join('')}</div></div>`;
       bagla({ geri: anaCiz, konu: k => (tur ? rakipCiz(k) : baslat(k, null)) });
       return;
     }
