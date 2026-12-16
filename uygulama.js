@@ -1918,20 +1918,25 @@
     return [[{ id: 'atlasSor', ad: "Atlas'a sor", alt: 'yapay zekâ asistanı' }, p]];
   }
   document.addEventListener('click', ev => { const h = ev.target.closest && ev.target.closest('[data-b="atlasSor"], [data-tb="atlasSor"]'); if (!h) return; ev.stopPropagation(); ev.preventDefault(); if (window.UmalAtlasSor) window.UmalAtlasSor(); }, true);
+  // 16 Aralık 2026: Evraklar içindeki sekmeler de aranır (sonuca basınca Evraklar o sekmeyle açılır; idari.js window.UMAL_IDARI_EVSEK'i okur)
+  const ARA_EVSEK = [['rehber', 'Sınıf Rehberlik Listesi', 'rehber öğretmen sınıf rehberlik evrak'], ['izin', 'İzin Belgesi', 'veli beyan izin dilekçe'], ['faaliyet', 'Faaliyetli Öğrenci Belgesi', 'faaliyet görev uygunluk etkinlik'], ['gec', 'Geç Kalan Öğrenci Çizelgesi', 'geç kalan gecikme çizelge'], ['donem', 'Dönem Sonu İş ve İşlemleri', 'dönem sonu karne takvim'], ['kayit', 'Öğrenci Kayıt Dosyası', 'kayıt dosya'], ['zaman', 'Ders Zaman Çizelgesi', 'ders saatleri zil çizelge'], ['meclis', 'Okul Meclisi', 'meclis öğrenci meclisi seçim'], ['egzersiz', 'Egzersiz Çalışmaları', 'egzersiz çalışma yönetmelik']];
   function araIdari(kel) {
     const b0 = BOLUMLER.find(b => b.id === 'disiplin'); if (!b0 || !bolIzin(b0)) return [];
     return ARA_IDARI.map(([h, ad0, ek0]) => { const ad = araNorm(ad0), adK = ad.split(/\s+/), ekK = araNorm(ek0).split(/\s+/); let p = 0;
       for (const k of kel) { if (ad.startsWith(k)) p += 6; else if (adK.some(w => w.startsWith(k))) p += 5; else if (ad.includes(k)) p += 3; else if (ekK.some(w => w.startsWith(k))) p += 2; else return null; }
-      return [{ id: 'disiplin', ust: 'disiplin', ad: ad0, hedef: h, alt: 'İdari İşlemler' }, p]; }).filter(Boolean);
+      return [{ id: 'disiplin', ust: 'disiplin', ad: ad0, hedef: h, alt: 'İdari İşlemler' }, p]; }).filter(Boolean)
+      .concat(ARA_EVSEK.map(([k, ad0, ek0]) => { const ad = araNorm(ad0), adK = ad.split(/\s+/), ekK = araNorm(ek0).split(/\s+/); let p = 0;
+        for (const kl of kel) { if (ad.startsWith(kl)) p += 6; else if (adK.some(w => w.startsWith(kl))) p += 5; else if (ad.includes(kl)) p += 3; else if (ekK.some(w => w.startsWith(kl))) p += 2; else return null; }
+        return [{ id: 'disiplin', ust: 'disiplin', ad: ad0, hedef: 'evrak', evsek: k, alt: 'İdari İşlemler › Evraklar' }, p - 0.5]; }).filter(Boolean));
   }
-  document.addEventListener('click', ev => { const h = ev.target.closest && ev.target.closest('[data-hedef]'); if (h) window.UMAL_IDARI_HEDEF = h.dataset.hedef; }, true);
+  document.addEventListener('click', ev => { const h = ev.target.closest && ev.target.closest('[data-hedef]'); if (h) { window.UMAL_IDARI_HEDEF = h.dataset.hedef; window.UMAL_IDARI_EVSEK = h.dataset.evsek || ''; } }, true);
   const araAlt = id => { const t = (ARA_EK[id] || '').split(' ').slice(0, 5).join(', '); return t; };
   function menuAraKur() {   // masaüstü: menünün üstünde arama kutusu
     if (telefon() || document.getElementById('menuAra')) return; const m = $('#menu'); if (!m) return;
     m.insertAdjacentHTML('beforebegin', `<div class="mn-ara"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><input id="menuAra" type="search" placeholder="Ne yapmak istersin?" title="Ara (Ctrl+K)" autocomplete="off" aria-label="Atlas'ta ara"><kbd>Ctrl K</kbd></div>`);
     const i = $('#menuAra');
     const yaz = () => { const q = i.value.trim(); m.classList.toggle('mn-arama', !!q); if (!q) { menuYaz(); return; } m.classList.remove('mn-grup'); const L = araSonuc(q), O = araOgr(q, yaz);
-      m.innerHTML = (L.length || O.length) ? araOgrHtml(O) + L.map((b, k) => `<button class="menu-oge mn-sonuc ${k === 0 ? 'mn-ilk' : ''}" data-b="${b.id}"${b.hedef ? ` data-hedef="${b.hedef}"` : ''}>${menuIk(b.ust || b.id)}<span class="mn-yazi"><span class="mad">${esc(b.ad)}</span><small class="mn-ack">${esc(b.alt || araAlt(b.id))}</small></span></button>`).join('') : '<div class="soluk kucuk" style="padding:8px 12px">Bulunamadı. Başka bir kelime deneyin.</div>'; m.querySelectorAll('.mn-sonuc').forEach((b, k) => b.classList.toggle('mn-ilk', !k)); };
+      m.innerHTML = (L.length || O.length) ? araOgrHtml(O) + L.map((b, k) => `<button class="menu-oge mn-sonuc ${k === 0 ? 'mn-ilk' : ''}" data-b="${b.id}"${b.hedef ? ` data-hedef="${b.hedef}"` : ''}${b.evsek ? ` data-evsek="${b.evsek}"` : ''}>${menuIk(b.ust || b.id)}<span class="mn-yazi"><span class="mad">${esc(b.ad)}</span><small class="mn-ack">${esc(b.alt || araAlt(b.id))}</small></span></button>`).join('') : '<div class="soluk kucuk" style="padding:8px 12px">Bulunamadı. Başka bir kelime deneyin.</div>'; m.querySelectorAll('.mn-sonuc').forEach((b, k) => b.classList.toggle('mn-ilk', !k)); };
     i.addEventListener('input', yaz);
     m.addEventListener('click', ev => { const o = ev.target.closest('[data-ogrno]'); if (o && m.contains(o)) { ev.stopPropagation(); araOgrAc(o.dataset.ogrno); } });
     i.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const b = m.querySelector('.mn-sonuc'); if (b) { b.click(); } } else if (ev.key === 'Escape') { i.value = ''; m.classList.remove('mn-arama'); menuYaz(); i.blur(); } });
@@ -1945,7 +1950,7 @@
     if (D._araQ) i.value = D._araQ;
     const yaz = () => { const q = i.value.trim(); D._araQ = q; const diger = [...d.children].filter(x => !x.classList.contains('tm-ara') && !x.classList.contains('tm-ara-sonuc'));
       diger.forEach(x => { x.style.display = q ? 'none' : ''; }); so.classList.toggle('gizli', !q); if (!q) { so.innerHTML = ''; return; }
-      const L = araSonuc(q), O = araOgr(q, yaz); so.innerHTML = (L.length || O.length) ? `<div class="tm-gruplar">${araOgrHtml(O, true)}${L.map(b => `<button class="tm-gk" style="--g:#22e8ff" data-tb="${b.id}"${b.hedef ? ` data-hedef="${b.hedef}"` : ''}>${menuIk(b.ust || b.id)}<span class="tm-yazi"><span class="tm-gad">${esc(b.ad)}</span><small>${esc(b.alt || araAlt(b.id))}</small></span></button>`).join('')}</div>` : '<div class="soluk" style="padding:14px">Bulunamadı. Başka bir kelime deneyin.</div>'; };
+      const L = araSonuc(q), O = araOgr(q, yaz); so.innerHTML = (L.length || O.length) ? `<div class="tm-gruplar">${araOgrHtml(O, true)}${L.map(b => `<button class="tm-gk" style="--g:#22e8ff" data-tb="${b.id}"${b.hedef ? ` data-hedef="${b.hedef}"` : ''}${b.evsek ? ` data-evsek="${b.evsek}"` : ''}>${menuIk(b.ust || b.id)}<span class="tm-yazi"><span class="tm-gad">${esc(b.ad)}</span><small>${esc(b.alt || araAlt(b.id))}</small></span></button>`).join('')}</div>` : '<div class="soluk" style="padding:14px">Bulunamadı. Başka bir kelime deneyin.</div>'; };
     i.addEventListener('input', yaz); i.addEventListener('click', ev => ev.stopPropagation());
     so.addEventListener('click', ev => { const o = ev.target.closest('[data-ogrno]'); if (o) { ev.stopPropagation(); const no = o.dataset.ogrno; tumuKapat(); araOgrAc(no); } });
     if (i.value) yaz();
@@ -7784,7 +7789,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   const idariBaglam = () => ({ sb, eposta: D.eposta, rol: D.rol, foto, fotolariYukle, ogrencileriYukle, belgeOnizle, baslik, seviyeRenk, hataYaz, israrla, pencereAc,
     pencereKapat: () => $('#pencere').classList.add('gizli'), logo: new URL('okul-logo.png', location.href).href, programYukle, takvimAl, raporYazdir, raporBant, fotolar: () => D.fotolar, ogrenciler: () => D.ogrenciler, xlsxSatirlar, xlsSatirlar });
   async function idariAc(id, geri) {
-    if (!window.UmalIdari) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/idari.js?v=202612160630'; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
+    if (!window.UmalIdari) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/idari.js?v=202612160820'; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
     await ogrencileriYukle().catch(() => []); window.UmalIdari.ac(id, $('#icerik'), idariBaglam(), geri);
   }
   async function dersDosyalariBolumu() {   // K-716
@@ -7821,7 +7826,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const yukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => red(new Error('Disiplin paneli yüklenemedi')); document.head.appendChild(sc); });
     if (!window.UMAL_DISIPLIN_MADDE) await yukle('disiplin/maddeler.js?v=202612121600');
     if (!window.UmalDisiplin) await yukle('disiplin/disiplin.js?v=202612160630');
-    if (!window.UmalIdari) await yukle('disiplin/idari.js?v=202612160630');   // K-625: idari işlemler
+    if (!window.UmalIdari) await yukle('disiplin/idari.js?v=202612160820');   // K-625: idari işlemler
     await ogrencileriYukle().catch(() => []);
     window.UmalDisiplin.ac($('#icerik'), { sb, eposta: D.eposta, rol: D.rol, foto, fotolariYukle, ogrencileriYukle, belgeOnizle, baslik, seviyeRenk, hataYaz, israrla, pencereAc,
       pencereKapat: () => $('#pencere').classList.add('gizli'), logo: new URL('okul-logo.png', location.href).href, programYukle, takvimAl, raporYazdir, raporBant, fotolar: () => D.fotolar, ogrenciler: () => D.ogrenciler, xlsxSatirlar, xlsSatirlar });
@@ -8794,7 +8799,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           let eklenen = 0; L.forEach(r => { const sv = {}; Object.entries(r.sv).forEach(([v, ad]) => { sv[v] = { ad, yer: 'kelebek', fark: {}, dahil: new Set(sinifSv(v)), senaryo: '' }; });
             if (E.sinavlar.some(x => x.tarih === r.tarih && x.n === r.n)) { const x = E.sinavlar.find(x => x.tarih === r.tarih && x.n === r.n); Object.assign(x.sv, sv); } else E.sinavlar.push({ id: nid++, tarih: r.tarih, n: r.n, sv }); eklenen++; });
           degisti = true; ciz(); const tb = $('#tdBilgi'); if (tb) tb.innerHTML = `<span class="yeşil">${eklenen} sınav aktarıldı — kontrol edip Kaydet deyin</span>`; };
-        try { if (!window.UmalIdari) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/idari.js?v=202612160630'; sc.onload = ok; sc.onerror = () => red(new Error('okuyucu yüklenemedi')); document.head.appendChild(sc); }); } catch (e) { uyar(e.message); return; }
+        try { if (!window.UmalIdari) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/idari.js?v=202612160820'; sc.onload = ok; sc.onerror = () => red(new Error('okuyucu yüklenemedi')); document.head.appendChild(sc); }); } catch (e) { uyar(e.message); return; }
         if (b.id === 'tdYapistir') { pencereAc(`<h2 style="margin-top:0">Takvimi yapıştır</h2><div class="soluk kucuk" style="margin-bottom:8px">Excel'de takvim tablosunu başlık satırıyla birlikte seçip kopyalayın, buraya yapıştırın.</div><textarea id="tdYap" rows="10" style="width:100%;box-sizing:border-box" data-bicim="yok"></textarea><div class="dugmeler"><button class="birincil" id="tdYapOk">Aktar</button></div>`);
           $('#tdYapOk').onclick = () => { const t = $('#tdYap').value; $('#pencere').classList.add('gizli'); isle(window.UmalIdari.tabloOku(t)); }; return; }
         const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xls,.docx,.pdf,.csv,.txt';

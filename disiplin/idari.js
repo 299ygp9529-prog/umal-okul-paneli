@@ -2926,7 +2926,9 @@ ${L.map((x, i) => { const teb = (DV.M.teb || {})[x.no] || {}, tb = Object.keys(t
   async function evrak() {
     kok.innerHTML = '<div class="soluk">Yükleniyor…</div>';
     try { EV.M = (await oku('evrak:rehber')) || {}; } catch (e) { kok.innerHTML = bas('Evraklar') + `<div class="kart">${kurulumHata(e)}</div>`; return; }
-    EV.M.so = EV.M.so || {}; EV.M.okul = EV.M.okul || {}; EV.M.yil = EV.M.yil || egitimYili(); EV.degisti = false; evCiz();
+    EV.M.so = EV.M.so || {}; EV.M.okul = EV.M.okul || {}; EV.M.yil = EV.M.yil || egitimYili(); EV.degisti = false;
+    if (window.UMAL_IDARI_EVSEK) { EV.sek = window.UMAL_IDARI_EVSEK; window.UMAL_IDARI_EVSEK = ''; }   // 16 Aralık 2026: menü aramasından doğrudan sekme
+    evCiz();
   }
   function evCiz() {
     if (EV.sek === 'izin') return izCiz();
