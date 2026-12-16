@@ -3841,3 +3841,11 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .k-dg-iz .k-dg-tam { grid-column: 1 / -1; }
 @media (max-width: 760px) { .k-dg { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 @media (min-width: 761px) { .k-dg { grid-template-columns: 2fr 2fr 3fr; } .k-dg-grup:last-child .k-dg-iz { grid-template-columns: repeat(3, minmax(0, 1fr)); } .k-dg-iz .k-dg-tam { grid-column: auto; } }
+/* 16 Aralık 2026 (Ahmet): Tahta Kontrol düğmelerinde basma etkisi */
+.k-dg-iz button, #kSiniflar .k-hizli, .ot-r-dug, #pencereIcerik .dugmeler button { -webkit-tap-highlight-color: transparent; transition: transform .08s ease, background-color .15s ease, filter .15s ease; }
+.k-dg-iz button:active, #kSiniflar .k-hizli:active, .ot-r-dug:active, #pencereIcerik .dugmeler button:active { transform: scale(.95); filter: brightness(1.35); }
+.k-dg-iz button.k-dug-gonder { background: rgba(34,232,255,.18); filter: none; transform: none; opacity: 1; }
+.k-dg-iz button.k-dug-ok { background: rgba(47,191,113,.2) !important; border-color: #2fbf71 !important; color: #5ee69a !important; opacity: 1; }
+.k-dg-iz button.k-dug-hata { background: rgba(226,75,74,.2) !important; border-color: #e24b4a !important; color: #ff8a8a !important; opacity: 1; }
+.k-dug-don { width: 14px; height: 14px; margin-right: 7px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: k-don .7s linear infinite; }
+@keyframes k-don { to { transform: rotate(360deg); } }

@@ -10084,13 +10084,20 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       }
       return { sinif: 'ok', yazi: 'açık (eski sürüm)', k };
     };
+    // 16 Aralık 2026 (Ahmet): üst düğmelerde basma etkisi — Gönderiliyor… → Gönderildi (yeşil) / Gönderilemedi (kırmızı), sonra eski hâli
+    const dugBasla = () => { const b = D._kDug && Date.now() - D._kDug.t < 20000 ? D._kDug.b : null; D._kDug = null; if (!b || !document.body.contains(b)) return null;
+      clearTimeout(b._dT); if (!b.dataset.ilk) b.dataset.ilk = b.innerHTML; b.classList.remove('k-dug-ok', 'k-dug-hata'); b.classList.add('k-dug-gonder'); b.disabled = true; b.innerHTML = '<span class="k-dug-don"></span>Gönderiliyor…'; return b; };
+    const dugBitir = (b, ok) => { if (!b) return; b.classList.remove('k-dug-gonder'); b.classList.add(ok ? 'k-dug-ok' : 'k-dug-hata'); b.innerHTML = ok ? '✓ Gönderildi' : 'Gönderilemedi';
+      b._dT = setTimeout(() => { b.classList.remove('k-dug-ok', 'k-dug-hata'); b.disabled = false; if (b.dataset.ilk) { b.innerHTML = b.dataset.ilk; delete b.dataset.ilk; } if (b.id === 'kGuncelleEski') ciz(); }, 2000); };
     const gonderKarar = async (islem, hedef, bitis) => {
+      const dug_ = dugBasla();
       const simdi = Math.floor(Date.now() / 1000), id = new Date().toISOString().replace(/\D/g, '').slice(2, 14) + '-' + Math.random().toString(16).slice(2, 6);
       const ISLEM_AD = { ac: 'Tahta açıldı', kilitle: 'Tahta kilitlendi', bosders: 'Boş ders: tahta kilitli', normal: 'Tahta normale döndü', kapat: 'Tahta kapatılıyor', oyun: 'Teneffüslerde yalnız oyunlar' };
       const veri = { id, tur: 'erisim', islem, hedef, zaman: simdi, bitis, kim: ROL_AD[D.rol] || 'İdare', eposta: D.eposta || '',
         baslik: 'Tahta Kontrol', metin: `${ISLEM_AD[islem] || islem} · ${hedef.includes('*') ? 'tüm tahtalar' : hedef.join(', ')}` };   // DersMap UmalMesaj baslik/metin/bitis bekler
       const { error } = await sb.from('umal_mesajlar').insert({ id, tur: 'erisim', veri, bitis: new Date(bitis * 1000).toISOString() });
       $('#kBilgi').innerHTML = error ? `<span class="kirmizi">Gönderilemedi: ${esc(hataYaz(error))}</span>` : '<span class="yeşil">Gönderildi. Tahtalar en geç 20 saniyede uygular.</span>';
+      dugBitir(dug_, !error);
       await yukle(); ciz();
     };
     const gunSonu = () => { const d = new Date(); d.setHours(23, 59, 0, 0); return Math.floor(d.getTime() / 1000); };
@@ -10138,7 +10145,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       const simdi = Math.floor(Date.now() / 1000), bitis = simdi + 86400, damga = new Date().toISOString().replace(/\D/g, '').slice(2, 14);
       const satir = L.map(s => { const id = 'gn-' + damga + '-' + Math.random().toString(16).slice(2, 6);
         return { id, tur: 'komut', veri: { id, tur: 'komut', komut: 'guncelle', hedef: [s], cihaz: tahtalar[s].cihaz, zaman: simdi, bitis, kim: ROL_AD[D.rol] || 'İdare', eposta: D.eposta || '', baslik: 'Tahta Kontrol', metin: `Tahtayı güncelle · ${s}` }, bitis: new Date(bitis * 1000).toISOString() }; });
-      const { error } = await sb.from('umal_mesajlar').insert(satir);
+      const dug_ = dugBasla(); const { error } = await sb.from('umal_mesajlar').insert(satir); dugBitir(dug_, !error);
       $('#kBilgi').innerHTML = error ? `<span class="kirmizi">Gönderilemedi: ${esc(hataYaz(error))}</span>` : `<span class="yeşil">Güncelleme isteği gönderildi (${L.length} tahta: ${esc(L.join(', '))}). Tahta yeni sürümü indirip kurar; kurulum Atlas'ın güncelleme kurallarına uyar.</span>`;
     };
     // K-545: tahtanın sınıfı yalnız buradan değiştirilir (tahtada ilk seçimden sonra kilitli). Komut yalnız o cihaza gider; kapalıysa açılınca uygulanır.
@@ -10227,6 +10234,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
         <div class="k-dg-grup"><div class="k-dg-bas">KİLİTLE</div><div class="k-dg-iz"><button class="tehlike" id="kKilit">Tümünü kilitle<br>bugün</button><button class="ikincil k-oyun-d" id="kOyun" title="Bugün her teneffüste ve öğle arasında tahtalarda yalnız Oyunlar köşesi açık; ders başlayınca normal ders düzeni. Normale döndür ile biter.">Teneffüste yalnız<br>oyunlar · bugün</button></div></div>
         <div class="k-dg-grup"><div class="k-dg-bas">DİĞER</div><div class="k-dg-iz"><button class="ikincil" id="kNormal">Hepsini normale<br>döndür</button><button class="ikincil k-gun-d" id="kGuncelleEski">Eski sürümleri<br>güncelle</button><button class="tehlike k-dg-tam" id="kKapatHepsi">⏻ Açık tüm tahtaları kapat</button></div></div></div><div class="kucuk" id="kBilgi"></div></div>
       <div class="kart"><h2 style="margin-top:0">Sınıflar <span class="soluk kucuk">· tahtaya dokunun: Aç / Kilitle / Boş ders</span></h2><div id="kSiniflar"></div></div><div id="kTakvim"></div>`;
+    $('.k-dg').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return; D._kDug = { b, t: Date.now() }; try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }, true);   // 16 Aralık 2026: hangi düğmeye basıldı (basma etkisi için)
     $('#kAcTen').onclick = () => { const zd = zilDurumu(); gonderKarar('ac', ['*'], zd.tur === 'teneffus' ? zd.bitis : Math.floor(Date.now() / 1000) + 15 * 60); };
     $('#kAcGun').onclick = () => gonderKarar('ac', ['*'], gunSonu());
     $('#kOyun').onclick = () => gonderKarar('oyun', ['*'], gunSonu());   // 11 Aralık 2026: tahta 5-mega15 ve sonrası tanır
