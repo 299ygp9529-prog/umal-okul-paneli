@@ -8632,7 +8632,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     // takvim açılınca adlar programdaki adlarla aynı yazılır: aynı ders iki kez görünmez
     const adDuz = (v, a) => String(a).split(' / ').map(z => z.trim()).filter(Boolean).map(z => { const d = esle(v, z); return d ? d.ad : z; }).filter((z, i, L) => L.findIndex(y => dersAnahtar(y) === dersAnahtar(z)) === i).join(' / ');
     E.sinavlar.forEach(x => Object.entries(x.sv).forEach(([v, r]) => { r.ad = adDuz(v, r.ad); for (const z of Object.keys(r.fark)) { r.fark[z] = adDuz(v, r.fark[z]); if (dersAnahtar(r.fark[z]) === dersAnahtar(r.ad)) delete r.fark[z]; } }));
-    const kullanilan = (v, haric) => new Set(E.sinavlar.flatMap(x => x.sv[v] && x !== haric ? [x.sv[v].ad, ...Object.values(x.sv[v].fark)].flatMap(a => String(a).split(' / ')) : []).map(a => esAn(v, a)).filter(Boolean));
+    const kullanilan = (v, haric, yalnizSabit) => new Set((yalnizSabit ? E.sinavlar.filter(x => x.sabit) : E.sinavlar).flatMap(x => x.sv[v] && x !== haric ? [x.sv[v].ad, ...Object.values(x.sv[v].fark)].flatMap(a => String(a).split(' / ')) : []).map(a => esAn(v, a)).filter(Boolean));
     // K-630: bütün dersler görünür — takvimde olanlar ve sınav yapılmayanlar ayrı grupta (mevcut takvimden başlayınca liste boş kalmasın)
     function secPanel(x, v) {
       const r = x.sv[v], tum = sinifSv(v).length, bu = new Set(String(r.ad).split(' / ').concat(Object.values(r.fark).flatMap(a => String(a).split(' / '))).map(a => esAn(v, a)).filter(Boolean));
@@ -8672,11 +8672,12 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     // K-1110: Kalan dersleri otomatik ata — programda olup takvimde olmayan sınavlı dersleri tarih aralığına dağıtır. Aynı adlı ders seviyeler arasında aynı oturuma konur;
     // hafta sonu, tatil ve takvimde sınavı olan günler atlanır; bir seviyeye günde en çok KA.sinir sınav. Önce önizleme, "Takvime ekle" ile kartlara yazılır.
     const KA = { acik: false, bas: '', bit: '', saat: [3, 4, 5, 6], sinir: 2, on: null, tum: false };   // K-1124: tum → takvimdeki bütün sınavlar yerine programdaki bütün sınavlı dersler
+    const KS = { sv: 'tum', ders: '', tarih: '', n: '' };   // 16 Aralık 2026: Sabit dersler formu
     const isoG = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const kalanHesap = async () => {
       if (!TATIL) await tatilYukle();
       const K = new Map();
-      for (const v of SV) { const U = KA.tum ? new Set() : kullanilan(v, null); for (const d of prgDersler(v)) { if (d.sinavsiz) continue; const k = dersAnahtar(d.ad); if (U.has(k)) continue; (K.get(k) || K.set(k, {}).get(k))[v] = d; } }
+      for (const v of SV) { const U = KA.tum ? kullanilan(v, null, true) : kullanilan(v, null); for (const d of prgDersler(v)) { if (d.sinavsiz) continue; const k = dersAnahtar(d.ad); if (U.has(k)) continue; (K.get(k) || K.set(k, {}).get(k))[v] = d; } }
       // K-1125: 12. sınıfın T.C. İnkılap Tarihi, Tarih sınavının oturumuna (12'de Tarih yerine o derste ne varsa ayrı oturuma)
       const ink = K.get('inkılap tarihi'); if (ink && ink['12']) { const t = K.get('tarih') || K.set('tarih', {}).get('tarih'), eski = t['12']; t['12'] = ink['12']; delete ink['12']; if (!Object.keys(ink).length) K.delete('inkılap tarihi'); if (eski) K.set('§12|tarih', { '12': eski }); }
       // K-1125: aynı seviyede yalnız bazı şubelerin aldığı seçmeli dersler (hiçbir seviyede bütün şubelerin almadığı) tek oturumda: şubeleri çakışmayanlar bir pakette,
@@ -8705,9 +8706,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         const x = E.sinavlar.find(x => x.tarih && !x.sv[v] && !birles.some(b => b.x === x && b.v === v) && gunSay(x.tarih, v) < KA.sinir && Object.entries(x.sv).some(([w, r]) => w !== v && String(r.ad).split(' / ').some(a => esAn(w, a) === k)));
         if (x) { birles.push({ x, v, d: g[v] }); delete g[v]; } }
       G = G.filter(g => Object.keys(g).length);
-      const doluGun = new Set(KA.tum ? [] : E.sinavlar.map(x => x.tarih).filter(Boolean)), gunler = [];
+      const doluGun = new Set(KA.tum ? [] : E.sinavlar.filter(x => !x.sabit).map(x => x.tarih).filter(Boolean)), gunler = [];
       for (let d = new Date(KA.bas + 'T12:00:00'); KA.bas && KA.bit && isoG(d) <= KA.bit; d.setDate(d.getDate() + 1)) { const t = isoG(d); if (d.getDay() === 0 || d.getDay() === 6 || tatilOf(t) || doluGun.has(t)) continue; gunler.push(t); }
       const saat = [...KA.saat].sort((a, b) => a - b), yuk = new Map(), dolu = new Set(), yer = [], kalan = [];
+      for (const x of E.sinavlar) if (x.sabit && x.tarih) for (const v of Object.keys(x.sv)) { yuk.set(x.tarih + ':' + v, (yuk.get(x.tarih + ':' + v) || 0) + 1); dolu.add(`${x.tarih}:${x.n}:${v}`); }   // sabit dersler günü ve saati doldurur
       for (const g of G) { const V = Object.keys(g); let en = null;
         for (const t of gunler) { const m = Math.max(...V.map(v => yuk.get(t + ':' + v) || 0)); if (m >= KA.sinir) continue;
           const n = saat.find(n => V.every(v => !dolu.has(`${t}:${n}:${v}`))); if (n == null) continue;
@@ -8716,19 +8718,39 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         V.forEach(v => { yuk.set(en.t + ':' + v, (yuk.get(en.t + ':' + v) || 0) + 1); dolu.add(`${en.t}:${en.n}:${v}`); }); yer.push({ tarih: en.t, n: en.n, g }); }
       yer.sort((a, b) => a.tarih.localeCompare(b.tarih) || a.n - b.n);
       KA.on = { yer, birles, kalan, gunSay: gunler.length, paketBirles }; };
-    const kalanEkle = () => { let say = 0; if (KA.tum) E.sinavlar = [];   // K-1124: bütün takvim yeniden kurulur
+    const kalanEkle = () => { let say = 0; if (KA.tum) E.sinavlar = E.sinavlar.filter(x => x.sabit);   // K-1124: bütün takvim yeniden kurulur (sabit dersler kalır)
       for (const p of KA.on.yer) { let x = E.sinavlar.find(y => y.tarih === p.tarih && y.n === p.n); if (!x) E.sinavlar.push(x = { id: nid++, tarih: p.tarih, n: p.n, sv: {} });
         for (const [v, d] of Object.entries(p.g)) { x.sv[v] = { ad: d.ad, yer: 'kelebek', fark: Object.assign({}, d.fark || {}), dahil: new Set(d.sube.keys()), senaryo: '' }; say++; } }
       for (const b of KA.on.paketBirles || []) if (E.sinavlar.includes(b.x) && b.x.sv[b.v]) { const r = b.x.sv[b.v]; b.d.sube.forEach((_, z) => { r.fark[z] = b.d.ad; r.dahil.add(z); }); say++; }   // K-1125
       for (const b of KA.on.birles) if (E.sinavlar.includes(b.x) && !b.x.sv[b.v]) { b.x.sv[b.v] = { ad: b.d.ad, yer: 'kelebek', fark: {}, dahil: new Set(b.d.sube.keys()), senaryo: '' }; say++; }
       return say; };
+    const sabitEkle = () => {
+      const ad = KS.ders.trim(), t = KS.tarih; if (!ad || !t) { uyar('Dersi ve günü seçin.'); return; }
+      const V = KS.sv === 'tum' ? SV : [KS.sv], bul_ = []; let var_ = 0;
+      for (const v of V) { const d = esle(v, ad); if (!d) continue; if (kullanilan(v, null).has(dersAnahtar(d.ad))) { var_++; continue; } bul_.push([v, d]); }
+      if (!bul_.length) { uyar(var_ ? 'Bu ders takvimde zaten var. Önce takvimdeki sınavı silin ya da değiştirin.' : 'Bu ders seçilen sınıf düzeylerinin ders programında yok.'); return; }
+      const bos = n => bul_.every(([v]) => !E.sinavlar.some(y => y.tarih === t && y.n === n && y.sv[v])), n = (KS.n ? [+KS.n] : [...KA.saat].sort((a, b) => a - b)).find(bos);
+      if (n == null) { uyar('Seçilen günde uygun ders saati yok.'); return; }
+      let x = E.sinavlar.find(y => y.tarih === t && y.n === n); if (!x) E.sinavlar.push(x = { id: nid++, tarih: t, n, sv: {} }); x.sabit = true;
+      for (const [v, d] of bul_) x.sv[v] = { ad: d.ad, yer: 'kelebek', fark: {}, dahil: new Set(d.sube.keys()), senaryo: '' };
+      degisti = true; KA.on = null; KS.ders = ''; ciz(); const tb = $('#tdBilgi'); if (tb) tb.innerHTML = `<span class="yeşil">${bul_.length} ders ${n}. ders saatine sabitlendi — kontrol edip Kaydet deyin</span>`; };
+    function sabitKart() {
+      if (!Object.keys((D.program || {}).siniflar || {}).length) return '';
+      const L = E.sinavlar.filter(x => x.sabit && x.tarih).slice().sort((a, b) => a.tarih.localeCompare(b.tarih) || a.n - b.n).flatMap(x => Object.entries(x.sv).map(([v, r]) => ({ x, v, r }))), adlar = [...new Set(SV.flatMap(v => dersOneri(v)))].sort((a, b) => a.localeCompare(b, tr));
+      return `<div class="kart td-sabit"><b>Sabit dersler</b><small class="soluk kucuk">MEB'in verdiği günler. Burada girilen ders seçilen güne kilitlenir; otomatik dağıtım yalnız günü girilmeyen dersleri yerleştirir. "Tüm dersleri ata" bu dersleri silmez.</small>
+        <div class="td-sabit-f"><label>Sınıf<select data-tdsf="sv"><option value="tum" ${KS.sv === 'tum' ? 'selected' : ''}>Tüm düzeyler</option>${SV.map(v => `<option value="${v}" ${KS.sv === v ? 'selected' : ''}>${v}. sınıflar</option>`).join('')}</select></label>
+          <label>Ders<input data-tdsf="ders" list="tdSabitL" value="${esc(KS.ders)}" placeholder="Ders adı" maxlength="80" autocomplete="off" data-bicim="yok"></label><datalist id="tdSabitL">${adlar.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+          <label>Gün<input type="date" data-tdsf="tarih" value="${esc(KS.tarih)}"></label>
+          <label>Ders saati<select data-tdsf="n"><option value="" ${KS.n === '' ? 'selected' : ''}>Otomatik</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${String(KS.n) === String(n) ? 'selected' : ''}>${n}. ders</option>`).join('')}</select></label>
+          <button class="birincil" data-tdsa="ekle">+ Sabitle</button></div>
+        ${L.length ? `<div class="td-sabit-l">${L.map(({ x, v, r }) => `<span class="td-sabit-c" style="--sv:${SEVIYE_RENK[v]}"><b>${v}</b>${esc(r.ad)} · ${esc(new Date(x.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' }))} · ${x.n}. ders<button type="button" data-tdsx="${x.id}:${v}" title="Sabitlemeyi kaldır (sınav takvimden de çıkar)">✕</button></span>`).join('')}</div>` : ''}</div>`; }
     function kalanKart() {
       if (!Object.keys((D.program || {}).siniflar || {}).length) return '';
-      if (!KA.acik) return `<div class="kart td-aktar"><div><b>Kalan dersleri otomatik ata</b><small>MEB'in ana dersleri takvime yerleştikten sonra, ders programında olup takvimde olmayan sınavlı dersleri seçtiğiniz tarih aralığına dağıtır. Önce önizleme gösterir; onaylamadan takvime yazmaz.</small></div><div class="dugmeler" style="margin:0"><button class="birincil" data-tdka="ac">Kalan dersleri ata</button></div></div>`
+      if (!KA.acik) return sabitKart() + `<div class="kart td-aktar"><div><b>Kalan dersleri otomatik ata</b><small>MEB'in ana dersleri takvime yerleştikten sonra, ders programında olup takvimde olmayan sınavlı dersleri seçtiğiniz tarih aralığına dağıtır. Önce önizleme gösterir; onaylamadan takvime yazmaz.</small></div><div class="dugmeler" style="margin:0"><button class="birincil" data-tdka="ac">Kalan dersleri ata</button></div></div>`
         + `<div class="kart td-aktar"><div><b>Tüm dersleri otomatik ata</b><small>Ders programındaki bütün sınavlı dersleri (ana dersler dahil) seçtiğiniz tarih aralığına baştan dağıtır. Aynı adlı ders seviyelerde aynı oturuma konur. Önce önizleme gösterir; "Takvime yaz" deyince takvimdeki mevcut sınavların yerine geçer.</small></div><div class="dugmeler" style="margin:0"><button class="birincil" data-tdka="tum">Tüm dersleri ata</button></div></div>`;
       const gun = t => new Date(t + 'T12:00:00').toLocaleDateString(tr, { weekday: 'short', day: 'numeric', month: 'short' }), on = KA.on;
-      return `<div class="kart td-ka"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:15px">${KA.tum ? 'Tüm dersleri otomatik ata' : 'Kalan dersleri otomatik ata'}</b><button class="bag" data-tdka="kapat" style="margin-left:auto">Kapat</button></div>
-        <div class="soluk kucuk">${KA.tum ? `Ders programındaki bütün sınavlı dersler bu aralığa baştan dağıtılır; takvimdeki ${E.sinavlar.length} oturum yerine geçer.` : 'Ders programında olup takvimde olmayan sınavlı dersler bu aralığa dağıtılır.'} Aynı adlı ders seviyelerde aynı oturuma konur; hafta sonu, tatil${KA.tum ? '' : ' ve takvimde sınavı olan'} günler atlanır. Yer "Kelebek" olarak eklenir, sonra kartta değiştirebilirsiniz.</div>
+      return sabitKart() + `<div class="kart td-ka"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:15px">${KA.tum ? 'Tüm dersleri otomatik ata' : 'Kalan dersleri otomatik ata'}</b><button class="bag" data-tdka="kapat" style="margin-left:auto">Kapat</button></div>
+        <div class="soluk kucuk">${KA.tum ? `Ders programındaki bütün sınavlı dersler bu aralığa baştan dağıtılır; takvimdeki ${E.sinavlar.filter(x => !x.sabit).length} oturum yerine geçer${E.sinavlar.some(x => x.sabit) ? '; sabit dersler korunur' : ''}.` : 'Ders programında olup takvimde olmayan sınavlı dersler bu aralığa dağıtılır.'} Aynı adlı ders seviyelerde aynı oturuma konur; hafta sonu, tatil${KA.tum ? '' : ' ve takvimde sınavı olan'} günler atlanır. Yer "Kelebek" olarak eklenir, sonra kartta değiştirebilirsiniz.</div>
         <div class="td-ka-alan"><label>Başlangıç<input type="date" data-tdkf="bas" value="${esc(KA.bas)}"></label><label>Bitiş<input type="date" data-tdkf="bit" value="${esc(KA.bit)}"></label>
           <label>Bir seviyeye günde en çok<input type="number" min="1" max="4" data-tdkf="sinir" value="${KA.sinir}" style="width:80px"></label>
           <div class="td-ka-saat"><span>Ders saatleri</span><div class="cipler">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button class="cip ${KA.saat.includes(n) ? 'secili' : ''}" data-tdks="${n}">${n}.</button>`).join('')}</div></div>
@@ -8817,6 +8839,8 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       if (ds.tdtar) { const x = bul(ds.tdtar); ayTakvimi(b, x.tarih, t => { x.tarih = t; degisti = true; ciz(); }, new Map(E.sinavlar.filter(y => y.tarih && y !== x).map(y => [y.tarih, 'sınav var']))); return; }   // K-634
       if (ds.tdprgk) { secAcik = null; ciz(); return; }
       if (ds.tdotog) { otoGeriAl(bul(ds.tdotog)); degisti = true; ciz(); return; }   // K-1110
+      if (ds.tdsa === 'ekle') { sabitEkle(); return; }
+      if (ds.tdsx) { const [i, v] = ds.tdsx.split(':'), x = bul(i); if (x) { delete x.sv[v]; if (!Object.keys(x.sv).length) E.sinavlar = E.sinavlar.filter(y => y !== x); degisti = true; KA.on = null; ciz(); } return; }
       if (ds.tdks) { const n = +ds.tdks, k = KA.saat.indexOf(n); k >= 0 ? KA.saat.splice(k, 1) : KA.saat.push(n); KA.on = null; ciz(); return; }
       if (ds.tdka) { const a = ds.tdka;
         if (a === 'tum' || a === 'ac') { if (KA.tum !== (a === 'tum')) KA.on = null; KA.tum = a === 'tum'; }   // K-1124
@@ -8825,7 +8849,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           if (!KA.bas) KA.bas = isoG(b0); if (!KA.bit) { const b1 = new Date(KA.bas + 'T12:00:00'); b1.setDate(b1.getDate() + 13); KA.bit = isoG(b1); } KA.acik = true; ciz(); return; }
         if (a === 'kapat') { KA.acik = false; KA.on = null; ciz(); return; }
         if (a === 'on') { if (!KA.bas || !KA.bit || KA.bit < KA.bas) { uyar('Başlangıç ve bitiş tarihini seçin (bitiş başlangıçtan önce olamaz).'); return; } if (!KA.saat.length) { uyar('En az bir ders saati seçin.'); return; } await kalanHesap(); ciz(); return; }
-        if (a === 'ekle' && KA.tum && E.sinavlar.length && !await onayla(`Takvimdeki ${E.sinavlar.length} oturum silinip yerine önizlemedeki sınavlar yazılsın mı? Kaydet demeden kalıcı olmaz; Vazgeç ile geri dönebilirsiniz.`)) return;
+        if (a === 'ekle' && KA.tum && E.sinavlar.some(x => !x.sabit) && !await onayla(`Takvimdeki ${E.sinavlar.filter(x => !x.sabit).length} oturum silinip yerine önizlemedeki sınavlar yazılsın mı? Kaydet demeden kalıcı olmaz; Vazgeç ile geri dönebilirsiniz.`)) return;
         if (a === 'ekle') { const n = kalanEkle(); KA.acik = false; KA.on = null; degisti = true; ciz(); const tb = $('#tdBilgi'); if (tb) tb.innerHTML = `<span class="yeşil">${n} sınav ${KA.tum ? 'yazıldı' : 'eklendi'} — kontrol edip Kaydet deyin</span>`; KA.tum = false; return; } }
       if (ds.tdprg) { const [i, v] = ds.tdprg.split(':'); secAcik = secAcik && secAcik.id === +i && secAcik.v === v && !secAcik.ek ? null : { id: +i, v, ek: false }; ciz(); return; }
       if (ds.tdpd) { const [i, v, ...a] = ds.tdpd.split(':'); const kay = document.querySelector(`[data-tdi="${i}"] .td-prg-kay`), st = kay ? kay.scrollTop : 0, wy = window.scrollY; prgSec(bul(i), v, a.join(':')); if (v === '9') otoSeviye(bul(i)); else { delete bul(i).sv[v].oto; delete bul(i).otoGeri; } degisti = true; ciz(); window.scrollTo(0, wy); const k2 = document.querySelector(`[data-tdi="${i}"] .td-prg-kay`); if (k2) k2.scrollTop = st; return; }
@@ -8836,7 +8860,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         const s = t[1] + '-' + t[2].toLocaleUpperCase('tr'); if (t[1] !== v || !sinifSv(v).includes(s)) { uyar(`${s} şubesi ${v}. sınıflarda bulunamadı.`); return; }
         bul(i).sv[v].fark[s] = t[3]; bul(i).sv[v].dahil.add(s); degisti = true; ciz(); return; }
     };
-    $('#icerik').oninput = ev => { const t = ev.target; degisti = true;
+    $('#icerik').oninput = ev => { const t = ev.target; if (t.dataset.tdsf) { KS[t.dataset.tdsf] = t.value; return; } degisti = true;
       if (t.dataset.tdad) { const [i, v] = t.dataset.tdad.split(':'); bul(i).sv[v].ad = t.value; prgSuz(i, v, t.value); if (v !== '9') { delete bul(i).sv[v].oto; delete bul(i).otoGeri; } }
       if (t.dataset.tdkf) { const f = t.dataset.tdkf; KA[f] = f === 'sinir' ? Math.max(1, Math.min(4, parseInt(t.value, 10) || 1)) : t.value; KA.on = null; }   // K-1110
       if (t.dataset.tdsen) { const [i, v] = t.dataset.tdsen.split(':'); bul(i).sv[v].senaryo = t.value; }
@@ -8965,7 +8989,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const fk = fark(), otoSv = [...new Set([...oto].map(seviye))];
       const kisiAd = no => { const o = ogrBul(no); return o ? `${baslik(o.ad)} · ${o.sinif}` : no; };
       $('#kbIc').innerHTML = `
-        <div class="kart"><div class="kb-adim"><b>1</b> Sınav</div><div class="cipler">${sinavlar.length ? sinavlar.map((s, i) => `<button class="cip ${s === sec ? 'secili' : ''}" data-sn="${i}">${esc(new Date(s.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'short' }))} · ${esc(/ders/i.test(s.ders) ? s.ders : s.ders + '. Ders')}</button>`).join('') : '<span class="soluk">Takvimde yaklaşan sınav yok.</span>'}</div>${sinavlar.length || !['bas', 'yonetici', 'ogretmen'].includes(D.rol) ? '' : '<div class="kb-bos-dugme"><button type="button" class="ikincil" data-kbek="ekle">+ Sınav ekle</button><button type="button" class="ikincil" data-kbek="git">Sınav Takvimi\'ne git<ok-r class="t"></ok-r></button></div>'}
+        <div class="kart"><div class="kb-adim"><b>1</b> Sınav</div><div class="cipler">${sinavlar.length ? sinavlar.map((s, i) => `<button class="cip ${s === sec ? 'secili' : ''}" data-sn="${i}">${esc(new Date(s.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'short' }))} · ${esc(/ders/i.test(s.ders) ? s.ders : s.ders + '. Ders')}</button>`).join('') : '<span class="soluk">Takvimde yaklaşan sınav yok.</span>'}</div>${!['bas', 'yonetici', 'ogretmen'].includes(D.rol) ? '' : '<div class="kb-bos-dugme">' + (sinavlar.length ? '' : '<button type="button" class="ikincil" data-kbek="ekle">+ Sınav ekle</button>') + ((tk.sinavlar || []).length ? '<button type="button" class="ikincil" data-kbek="git">Sınav Takvimi\'ne git<ok-r class="t"></ok-r></button>' : '') + '</div>'}
           ${sec ? `<div class="kb-dersler">${Object.entries(dersler).sort((a, b) => b[1] - a[1]).map(([d, n]) => `<span class="tk-cip" style="--sv:#5cc8ff"><b>${n}</b>${esc(d)}</span>`).join('')}</div>` : ''}
           ${sinavlar.length ? `<div class="kb-dg">${sinavlar.filter(salonDegisen).length ? `<button class="birincil tam" id="kbSalonDuz">12-D ve 12-I değişti: ${sinavlar.filter(salonDegisen).length} planı yeniden dağıt</button>` : ''}<button class="birincil" id="kbToplu">Tümünü yerleştir</button><button class="ikincil" id="kbTopluYay">Kaydedilenlerin hepsini yayınla</button><button class="tehlike tam" id="kbTopluKaldir">Hepsini yayından kaldır</button></div>
             ${topluSonuc ? `<div class="kb-toplu">${topluSonuc.map(x => { const p = x.p, sor = p ? (p.yan || 0) + (p.yanD || 0) + (p.arka || 0) + (p.capraz || 0) : 0;

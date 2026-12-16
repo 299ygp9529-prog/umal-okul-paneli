@@ -3748,3 +3748,12 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .kb-bos-dugme { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .kb-bos-dugme button { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; font-weight: 700; }
 .kb-bos-dugme button[data-kbek="ekle"] { border-color: #ffd43b; color: #ffe580; }
+/* 16 Aralık 2026: sınav takvimi düzenleyicisinde Sabit dersler (MEB günleri) */
+.td-sabit { display: flex; flex-direction: column; gap: 10px; }
+.td-sabit-f { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.td-sabit-f label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--soluk, #9fb3cf); }
+.td-sabit-l { display: flex; flex-wrap: wrap; gap: 10px; }
+.td-sabit-c { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--sv); border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 13px; }
+.td-sabit-c b { color: var(--sv); }
+.td-sabit-c button { margin-left: 4px; min-width: 24px; height: 24px; padding: 0; border-radius: 50%; line-height: 1; }
+.kb-bos-dugme:empty { display: none; }
