@@ -1962,16 +1962,18 @@
     const m_ = $('#menu');
     if (telefon()) { m_.classList.remove('mn-grup'); m_.innerHTML = sira.map(oge).join(''); try { menuAraKur(); } catch (e) {} return; }
     // 15 Aralık 2026: bilgisayarda menü başlıklar altında gruplu; başlığa tıklayınca açılır/kapanır, açık gruplar bu bilgisayarda hatırlanır, bulunulan bölümün grubu açık gelir. Telefon değişmez.
-    const secId = (BOLUMLER.find(x => x.id === D.bolum) || {}).ust || D.bolum, acik = menuGrupAcik();
+    const secId = (BOLUMLER.find(x => x.id === D.bolum) || {}).ust || D.bolum, acik0 = menuGrupAcik(), acikSon = [...acik0].pop();   // 16 Aralık 2026: aynı anda tek grup açık (en son açılan)
+    let acik = new Set(acik0.size ? [acikSon] : []);
     const kalan = new Set(sira.map(b => b.id)), bul = id => sira.find(b => b.id === id);
     const G = menuGrupMasa().map(([k, ad, L]) => { const I = L.filter(id => kalan.has(id)); I.forEach(id => kalan.delete(id)); return [k, typeof ad === 'function' ? ad(I) : ad, I]; });
     if (kalan.size) G.push(['diger', 'Diğer', [...kalan]]);
     m_.classList.add('mn-grup');
-    m_.innerHTML = G.filter(g => g[2].length).map(([k, ad, I]) => `<div class="mg ${acik.has(k) || I.includes(secId) ? 'acik' : ''}" data-g="${k}" style="--g:${MG_RENK[k] || MG_RENK.diger}"><button type="button" class="mg-bas" aria-expanded="${acik.has(k) || I.includes(secId)}"><b class="mg-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MG_IK[k] || MG_IK.diger}</svg></b><span>${ad}</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></i></button><div class="mg-ic">${I.map(id => oge(bul(id))).join('')}</div></div>`).join('');
+    { const sg = G.find(g => g[2].includes(secId)); if (sg) acik = new Set([sg[0]]); }
+    m_.innerHTML = G.filter(g => g[2].length).map(([k, ad, I]) => `<div class="mg ${acik.has(k) ? 'acik' : ''}" data-g="${k}" style="--g:${MG_RENK[k] || MG_RENK.diger}"><button type="button" class="mg-bas" aria-expanded="${acik.has(k)}"><b class="mg-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MG_IK[k] || MG_IK.diger}</svg></b><span>${ad}</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></i></button><div class="mg-ic">${I.map(id => oge(bul(id))).join('')}</div></div>`).join('');
     // 15 Aralık 2026: grupların altındaki boş yerde son kullanılan bölümler (bu bilgisayarda, en son basılan en üstte); yer kalmazsa kısayollar alttan düşer
     m_._sonG = new Map(); G.forEach(([k, ad, I]) => I.forEach(id => m_._sonG.set(id, ad)));
     m_.insertAdjacentHTML('beforeend', '<div class="mn-son" hidden><div class="mn-son-bas">Son kullanılanlar</div><div class="mn-son-ic"></div></div>'); menuSonYaz();
-    if (!m_._mgBagli) { m_._mgBagli = true; m_.addEventListener('click', ev => { const h = ev.target.closest('.mg-bas'); if (!h) return; const g = h.parentElement, ac_ = g.classList.toggle('acik'); h.setAttribute('aria-expanded', ac_); const S = menuGrupAcik(); if (ac_) S.add(g.dataset.g); else S.delete(g.dataset.g); try { localStorage.setItem(menuGrupAnahtar(), JSON.stringify([...S])); } catch (e) {} menuSonSigdir(); }); }
+    if (!m_._mgBagli) { m_._mgBagli = true; m_.addEventListener('click', ev => { const h = ev.target.closest('.mg-bas'); if (!h) return; const g = h.parentElement, ac_ = g.classList.toggle('acik'); h.setAttribute('aria-expanded', ac_); const S = menuGrupAcik(); if (ac_) { S.clear(); S.add(g.dataset.g); m_.querySelectorAll('.mg.acik').forEach(o => { if (o !== g) { o.classList.remove('acik'); const b_ = o.querySelector('.mg-bas'); if (b_) b_.setAttribute('aria-expanded', 'false'); } }); } else S.delete(g.dataset.g); try { localStorage.setItem(menuGrupAnahtar(), JSON.stringify([...S])); } catch (e) {} menuSonSigdir(); }); }
     try { menuAraKur(); } catch (e) {} }
   // 16 Aralık 2026: bilgisayar yan menüsünde her grup kendi renginde (telefondaki menüyle aynı görünüm)
   const MG_RENK = { ders: '#6fb2ff', sinav: '#f0b04a', ogrenci: '#3ccf9a', rehberlik: '#b07bff', okul: '#ff6b6b', diger: '#9fb3cf' };
@@ -2125,7 +2127,7 @@
     if (!b) return;
     D.bolum = id; location.hash = id; menuSayArt(id, b.ust); try { menuSonYaz(); } catch (e) {}
     document.querySelectorAll('.menu-oge').forEach(m => m.classList.toggle('secili', m.dataset.b === (b.ust || id)));
-    const sec = document.querySelector('.menu-oge.secili'); { const g = sec && sec.closest('.mg'); if (g && !g.classList.contains('acik')) { g.classList.add('acik'); const h = g.querySelector('.mg-bas'); if (h) h.setAttribute('aria-expanded', 'true'); } }   // 15 Aralık 2026: gruplu menüde seçilen bölümün grubu açılır
+    const sec = document.querySelector('.menu-oge.secili'); { const g = sec && sec.closest('.mg'); if (g && !g.classList.contains('acik')) { g.classList.add('acik'); const h = g.querySelector('.mg-bas'); if (h) h.setAttribute('aria-expanded', 'true'); document.querySelectorAll('#menu .mg.acik').forEach(o => { if (o !== g) { o.classList.remove('acik'); const b_ = o.querySelector('.mg-bas'); if (b_) b_.setAttribute('aria-expanded', 'false'); } }); try { localStorage.setItem(menuGrupAnahtar(), JSON.stringify([g.dataset.g])); } catch (e) {} } }   // 15 Aralık 2026: gruplu menüde seçilen bölümün grubu açılır
     if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'nearest', inline: 'center' });
     clearInterval(yenileZamanlayici); $('#icerik').onclick = null;
     $('#icerik').classList.remove('salon-acik', 'sinif-acik', 'reh-acik', 'k-ekran', 'sm-sikisik', 'tk-s1', 'tk-s2', 'tk-s3', 'gz-adimli'); $('#icerik').style.minHeight = ''; delete $('#icerik').dataset.mh;
