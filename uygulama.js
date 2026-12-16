@@ -8672,7 +8672,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     // K-1110: Kalan dersleri otomatik ata — programda olup takvimde olmayan sınavlı dersleri tarih aralığına dağıtır. Aynı adlı ders seviyeler arasında aynı oturuma konur;
     // hafta sonu, tatil ve takvimde sınavı olan günler atlanır; bir seviyeye günde en çok KA.sinir sınav. Önce önizleme, "Takvime ekle" ile kartlara yazılır.
     const KA = { acik: false, bas: '', bit: '', saat: [3, 4, 5, 6], sinir: 2, on: null, tum: false };   // K-1124: tum → takvimdeki bütün sınavlar yerine programdaki bütün sınavlı dersler
-    const KS = { sv: 'tum', ders: '', tarih: '', n: '' };   // 16 Aralık 2026: Sabit dersler formu
+    const KS = { sv: ['9', '10', '11', '12'], ders: '', tarih: '', n: '' };   // 16 Aralık 2026: Sabit dersler formu
     const isoG = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const kalanHesap = async () => {
       if (!TATIL) await tatilYukle();
@@ -8726,7 +8726,8 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       return say; };
     const sabitEkle = () => {
       const ad = KS.ders.trim(), t = KS.tarih; if (!ad || !t) { uyar('Dersi ve günü seçin.'); return; }
-      const V = KS.sv === 'tum' ? SV : [KS.sv], bul_ = []; let var_ = 0;
+      const V = SV.filter(v => KS.sv.includes(v)), bul_ = []; let var_ = 0;
+      if (!V.length) { uyar('En az bir sınıf düzeyi seçin.'); return; }
       for (const v of V) { const d = esle(v, ad); if (!d) continue; if (kullanilan(v, null).has(dersAnahtar(d.ad))) { var_++; continue; } bul_.push([v, d]); }
       if (!bul_.length) { uyar(var_ ? 'Bu ders takvimde zaten var. Önce takvimdeki sınavı silin ya da değiştirin.' : 'Bu ders seçilen sınıf düzeylerinin ders programında yok.'); return; }
       const bos = n => bul_.every(([v]) => !E.sinavlar.some(y => y.tarih === t && y.n === n && y.sv[v])), n = (KS.n ? [+KS.n] : [...KA.saat].sort((a, b) => a - b)).find(bos);
@@ -8738,7 +8739,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       if (!Object.keys((D.program || {}).siniflar || {}).length) return '';
       const L = E.sinavlar.filter(x => x.sabit && x.tarih).slice().sort((a, b) => a.tarih.localeCompare(b.tarih) || a.n - b.n).flatMap(x => Object.entries(x.sv).map(([v, r]) => ({ x, v, r }))), adlar = [...new Set(SV.flatMap(v => dersOneri(v)))].sort((a, b) => a.localeCompare(b, tr));
       return `<div class="kart td-sabit"><b>Sabit dersler</b><small class="soluk kucuk">MEB'in verdiği günler. Burada girilen ders seçilen güne kilitlenir; otomatik dağıtım yalnız günü girilmeyen dersleri yerleştirir. "Tüm dersleri ata" bu dersleri silmez.</small>
-        <div class="td-sabit-f"><label>Sınıf<select data-tdsf="sv"><option value="tum" ${KS.sv === 'tum' ? 'selected' : ''}>Tüm düzeyler</option>${SV.map(v => `<option value="${v}" ${KS.sv === v ? 'selected' : ''}>${v}. sınıflar</option>`).join('')}</select></label>
+        <div class="td-sabit-f"><label>Sınıf düzeyi<span class="td-sabit-sv">${SV.map(v => `<button type="button" class="cip ${KS.sv.includes(v) ? 'secili' : ''}" style="--sv:${SEVIYE_RENK[v]}" data-tdsl="${v}">${v}</button>`).join('')}</span></label>
           <label>Ders<input data-tdsf="ders" list="tdSabitL" value="${esc(KS.ders)}" placeholder="Ders adı" maxlength="80" autocomplete="off" data-bicim="yok"></label><datalist id="tdSabitL">${adlar.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
           <label>Gün<input type="date" data-tdsf="tarih" value="${esc(KS.tarih)}"></label>
           <label>Ders saati<select data-tdsf="n"><option value="" ${KS.n === '' ? 'selected' : ''}>Otomatik</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${String(KS.n) === String(n) ? 'selected' : ''}>${n}. ders</option>`).join('')}</select></label>
@@ -8839,6 +8840,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       if (ds.tdtar) { const x = bul(ds.tdtar); ayTakvimi(b, x.tarih, t => { x.tarih = t; degisti = true; ciz(); }, new Map(E.sinavlar.filter(y => y.tarih && y !== x).map(y => [y.tarih, 'sınav var']))); return; }   // K-634
       if (ds.tdprgk) { secAcik = null; ciz(); return; }
       if (ds.tdotog) { otoGeriAl(bul(ds.tdotog)); degisti = true; ciz(); return; }   // K-1110
+      if (ds.tdsl) { const k = KS.sv.indexOf(ds.tdsl); k >= 0 ? KS.sv.splice(k, 1) : KS.sv.push(ds.tdsl); ciz(); return; }
       if (ds.tdsa === 'ekle') { sabitEkle(); return; }
       if (ds.tdsx) { const [i, v] = ds.tdsx.split(':'), x = bul(i); if (x) { delete x.sv[v]; if (!Object.keys(x.sv).length) E.sinavlar = E.sinavlar.filter(y => y !== x); degisti = true; KA.on = null; ciz(); } return; }
       if (ds.tdks) { const n = +ds.tdks, k = KA.saat.indexOf(n); k >= 0 ? KA.saat.splice(k, 1) : KA.saat.push(n); KA.on = null; ciz(); return; }
