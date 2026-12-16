@@ -1962,12 +1962,18 @@
     const G = menuGrupMasa().map(([k, ad, L]) => { const I = L.filter(id => kalan.has(id)); I.forEach(id => kalan.delete(id)); return [k, typeof ad === 'function' ? ad(I) : ad, I]; });
     if (kalan.size) G.push(['diger', 'Diğer', [...kalan]]);
     m_.classList.add('mn-grup');
-    m_.innerHTML = G.filter(g => g[2].length).map(([k, ad, I]) => `<div class="mg ${acik.has(k) || I.includes(secId) ? 'acik' : ''}" data-g="${k}"><button type="button" class="mg-bas" aria-expanded="${acik.has(k) || I.includes(secId)}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></i><span>${ad}</span><em>${I.length}</em></button><div class="mg-ic">${I.map(id => oge(bul(id))).join('')}</div></div>`).join('');
+    m_.innerHTML = G.filter(g => g[2].length).map(([k, ad, I]) => `<div class="mg ${acik.has(k) || I.includes(secId) ? 'acik' : ''}" data-g="${k}" style="--g:${MG_RENK[k] || MG_RENK.diger}"><button type="button" class="mg-bas" aria-expanded="${acik.has(k) || I.includes(secId)}"><b class="mg-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MG_IK[k] || MG_IK.diger}</svg></b><span>${ad}</span><em>${I.length}</em><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></i></button><div class="mg-ic">${I.map(id => oge(bul(id))).join('')}</div></div>`).join('');
     // 15 Aralık 2026: grupların altındaki boş yerde son kullanılan bölümler (bu bilgisayarda, en son basılan en üstte); yer kalmazsa kısayollar alttan düşer
     m_._sonG = new Map(); G.forEach(([k, ad, I]) => I.forEach(id => m_._sonG.set(id, ad)));
     m_.insertAdjacentHTML('beforeend', '<div class="mn-son" hidden><div class="mn-son-bas">Son kullanılanlar</div><div class="mn-son-ic"></div></div>'); menuSonYaz();
     if (!m_._mgBagli) { m_._mgBagli = true; m_.addEventListener('click', ev => { const h = ev.target.closest('.mg-bas'); if (!h) return; const g = h.parentElement, ac_ = g.classList.toggle('acik'); h.setAttribute('aria-expanded', ac_); const S = menuGrupAcik(); if (ac_) S.add(g.dataset.g); else S.delete(g.dataset.g); try { localStorage.setItem(menuGrupAnahtar(), JSON.stringify([...S])); } catch (e) {} menuSonSigdir(); }); }
     try { menuAraKur(); } catch (e) {} }
+  // 16 Aralık 2026: bilgisayar yan menüsünde her grup kendi renginde (telefondaki menüyle aynı görünüm)
+  const MG_RENK = { ders: '#6fb2ff', sinav: '#f0b04a', ogrenci: '#3ccf9a', rehberlik: '#b07bff', okul: '#ff6b6b', diger: '#9fb3cf' };
+  const MG_IK = { ders: '<path d="M3 5.500C5.500 4.500 9 4.500 12 6.500c3-2 6.500-2 9-1v13c-2.500-1-6-1-9 1-3-2-6.500-2-9-1Z" fill="currentColor" fill-opacity=".16"/><path d="M12 6.500v13"/>',
+    ogrenci: '<circle cx="9" cy="8.500" r="3" fill="currentColor" fill-opacity=".2"/><circle cx="9" cy="8.500" r="3"/><path d="M3.500 19c.6-3 2.800-4.800 5.500-4.800s4.900 1.800 5.500 4.800"/><circle cx="17" cy="9.500" r="2.400"/><path d="M15.500 14.600c2.600-.4 4.500 1 5 3.900"/>',
+    sinav: GRUP_SVG['Sınav'], rehberlik: GRUP_SVG.Rehberlik, okul: GRUP_SVG.Okul, diger: GRUP_SVG['Diğer'] };
+  const menuGrupRenk = id => { const g = menuGrupMasa().find(x => x[2].includes(id)); return MG_RENK[g ? g[0] : 'diger']; };
   function menuGrupMasa() { return [['ders', 'Ders ve sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'kus', 'cikti', 'album']],
     ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'konu', 'sinavhaz', 'testler', 'notlar']],
     ['ogrenci', 'Öğrenci ve veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'gezikayit', 'telsiz', 'arena']],
@@ -1978,7 +1984,7 @@
   function menuSonYaz() { const m_ = $('#menu'), k = m_ && m_.querySelector('.mn-son'); if (!k || telefon()) return;
     const G = m_._sonG || new Map(), sec = (BOLUMLER.find(x => x.id === D.bolum) || {}).ust || D.bolum, t = menuSon();
     const L = [...G.keys()].filter(id => t[id] && id !== sec).sort((a, b) => t[b] - t[a]).slice(0, 12);
-    k.querySelector('.mn-son-ic').innerHTML = L.map(id => { const b = BOLUMLER.find(x => x.id === id); return b ? `<button type="button" class="mn-sk" data-b="${id}">${menuIk(id)}<span>${b.ad}</span></button>` : ''; }).join('');
+    k.querySelector('.mn-son-ic').innerHTML = L.map(id => { const b = BOLUMLER.find(x => x.id === id); return b ? `<button type="button" class="mn-sk" data-b="${id}" style="--g:${menuGrupRenk(id)}">${menuIk(id)}<span>${b.ad}</span></button>` : ''; }).join('');
     menuSonSigdir(); requestAnimationFrame(menuSonSigdir);
     if (!menuSonYaz.r) { menuSonYaz.r = true; let z = 0; window.addEventListener('resize', () => { clearTimeout(z); z = setTimeout(menuSonSigdir, 150); }); } }
   function menuSonSigdir() { const m_ = $('#menu'), k = m_ && m_.querySelector('.mn-son'); if (!k) return;

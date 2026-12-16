@@ -3725,3 +3725,15 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 /* 16 Aralık 2026: hafta şeridinde ok düğmesi gün kutusuna girmesin (boşluk korunur) */
 .op-serit { grid-template-columns: 36px repeat(5, 1fr) 36px; gap: 8px; }
 .op-serit .op-ok { width: 36px; min-width: 0; height: 40px; min-height: 0; padding: 0; justify-self: center; }
+
+/* 16 Aralık 2026: bilgisayar yan menüsü renkli gruplar (telefondaki menüyle aynı): simge solda, sayı rozeti, ok sağda; açılır/kapanır aynı. Telefon değişmez. */
+@media (min-width: 761px) {
+  .yan #menu .mg { border-radius: 14px; border-color: color-mix(in srgb, var(--g) 42%, transparent); background: linear-gradient(150deg, color-mix(in srgb, var(--g) 16%, #12213a), #101c31); }
+  .yan #menu .mg-bas { gap: 11px; padding: 11px 12px; font-size: 15px; color: #fff; }
+  .yan #menu .mg-bas .mg-ik { width: 28px; height: 28px; display: grid; place-items: center; color: var(--g); flex: none; } .yan #menu .mg-bas .mg-ik svg { width: 24px; height: 24px; }
+  .yan #menu .mg-bas em { border: 0; border-radius: 8px; padding: 2px 8px; font-size: 12.5px; color: #fff; background: color-mix(in srgb, var(--g) 36%, #0d1726); }
+  .yan #menu .mg-bas i { width: 18px; height: 18px; color: #dfe9fb; } .yan #menu .mg-bas i svg { width: 18px; height: 18px; }
+  .yan #menu .mg:not(.acik):has(.mk-sayi) .mg-bas em { border: 0; color: #fff; box-shadow: 0 0 0 1.5px #22e8ff; }
+  .yan #menu .mn-sk { font-size: 14px; font-weight: 700; color: #e8f1fc; padding: 11px 12px; gap: 11px; border-radius: 14px; }
+  .yan #menu .mn-sk .mi { color: var(--g, #22e8ff); width: 22px; height: 22px; } .yan #menu .mn-sk .mi svg { width: 22px; height: 22px; }
+}
