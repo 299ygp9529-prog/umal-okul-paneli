@@ -53,6 +53,12 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
 .giris-sekme .gs { color: var(--soluk) !important; padding-left: 2px !important; padding-right: 2px !important; } .giris-sekme .gs.secili { color: #fff !important; } .giris-sekme .gs:not(.secili) small { color: inherit !important; opacity: .7 !important; }
 .giris-sekme .gs small { white-space: nowrap; }
 .sek { grid-template-columns: repeat(4, 1fr); } @media (max-width: 520px) { .sek { grid-template-columns: 1fr 1fr; } }
+.ekduy { border-color: #ffb867; background: linear-gradient(160deg, rgba(255,184,103,.12), var(--kart) 65%); cursor: pointer; } .ekduy b { display: block; font-size: 16px; margin-bottom: 2px; }
+.ekdurum { display: flex; align-items: center; gap: 14px; } .ekdurum i { width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--soluk); } .ekdurum b { display: block; font-size: 17px; } .ekdurum span { display: block; margin-top: 2px; }
+.ekdurum.iyi { border-color: rgba(62,240,138,.5); } .ekdurum.iyi i { background: var(--yesil); } .ekdurum.kotu { border-color: rgba(255,107,107,.55); } .ekdurum.kotu i { background: var(--kirmizi); }
+.ekbas { font-size: 13px; letter-spacing: .12em; font-weight: 800; color: var(--soluk); margin-bottom: 10px; }
+.ekders { align-items: center; } .ekders .eks { width: 22px; color: var(--neonacik); font-weight: 800; flex: none; } .ekders .ekd { flex: 1; min-width: 0; } .ekders.yoks .ekd { color: var(--kirmizi); }
+.eksin { align-items: center; } .eksin > span:first-child { display: flex; flex-direction: column; flex: none; } .eksin .ekd { flex: 1; text-align: right; min-width: 0; }
 .yenimes { border-color: rgba(34,232,255,.55); } .yenimes.onemli { border-color: #ffb867; background: linear-gradient(160deg, rgba(255,184,103,.12), var(--kart) 65%); } .yenimes b { display: block; font-size: 17px; margin-bottom: 4px; } .yenimes .ikincil { margin-top: 10px; }
 .gb.mes.onemli { border-color: #ffb86799; }
 .bld .bilgi:empty { display: none; } .bld { border-color: rgba(34,232,255,.45); background: linear-gradient(160deg, rgba(34,232,255,.10), var(--kart) 65%); } .bld .bld-ust { display: flex; gap: 12px; align-items: flex-start; }
@@ -111,6 +117,23 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
     try { V = await yukle(no, kod); if (V.gecici) { sifreAc(no, kod); b.textContent = ''; return; } O = { no, kod }; try { localStorage.setItem('umalVeli', JSON.stringify(O)); } catch (e) {} b.textContent = ''; ciz(); }
     catch (e) { b.textContent = e.message; b.classList.add('hata'); } finally { $('#girBtn').disabled = false; } };
   $('#cik').onclick = () => { if (O && window.UmalBildirim) UmalBildirim.kapat({ sb, kim: 'veli', no: O.no }); BLD = null; bldTaze = false; karsilandi = false; try { localStorage.removeItem('umalVeli'); } catch (e) {} O = V = null; $('#ana').classList.add('gizli'); $('#sifre').classList.add('gizli'); $('#giris').classList.remove('gizli'); $('#sekme').classList.remove('gizli'); $('#cik').classList.add('gizli'); };
+  // 16 Aralık 2026 (K-1218): önemli duyuru, bugünün durumu, bugünün dersleri, yaklaşan sınavlar — yalnız eklenir; veri aynı umal_veli_ozet isteğiyle gelir
+  function ekHtml() {
+    let h = '';
+    const dy = (V.duyurular || []).filter(d => d.onemli)[0];
+    if (dy) h += `<div class="kart ekduy" data-s="duy" role="button" tabindex="0"><b>${esc(dy.baslik)}</b><span class="soluk kucuk">Duyurular için dokunun</span></div>`;
+    const B = V.bugun;
+    if (B && !B.hafta_sonu && (B.dersler || []).length) {
+      const L = B.dersler, y = L.filter(x => x.yoklandi), yk = y.filter(x => x.durum === 'yok').length;
+      const c = !y.length ? 'bekle' : yk ? 'kotu' : 'iyi', m = !y.length ? 'Bugün için yoklama henüz alınmadı' : yk ? `Bugün ${yk} derse katılmadı` : 'Bugün okulda, devamsızlık yok';
+      const alt = y.length ? `Yoklaması alınan ${y.length} dersin ${y.length - yk} tanesinde derste` : `Bugün ${L.length} ders var`;
+      h += `<div class="kart ekdurum ${c}"><i></i><div><b>${m}</b><span class="soluk kucuk">${alt}</span></div></div>`
+        + `<div class="kart"><div class="ekbas">BUGÜNÜN DERSLERİ</div>${L.map(x => `<div class="sat ekders ${x.durum === 'yok' ? 'yoks' : ''}"><span class="eks">${esc(x.saat)}</span><span class="ekd">${esc(x.ders || '')}</span><span class="soluk kucuk">${esc(x.bas || '')}</span>${x.durum && x.yoklandi ? `<span class="etk ${x.durum}">${DUR[x.durum] || ''}</span>` : ''}</div>`).join('')}</div>`;
+    }
+    const S = (V.sinavlar || []).slice(0, 6);
+    if (S.length) h += `<div class="kart"><div class="ekbas">YAKLAŞAN SINAVLAR</div>${S.map(x => `<div class="sat eksin"><span><b>${esc(gun(x.tarih))}</b><span class="soluk kucuk">${esc(x.saat || '')}</span></span><span class="ekd">${esc(x.ders || '')}</span></div>`).join('')}</div>`;
+    return h;
+  }
   function ciz() {
     $('#giris').classList.add('gizli'); $('#sekme').classList.add('gizli'); $('#cik').classList.remove('gizli'); const A = $('#ana'); A.classList.remove('gizli');
     const D = V.devam || [], G = V.gb || [], yok = D.filter(x => x.durum === 'yok'), gunler = new Set(yok.map(x => x.tarih)), tb = G.filter(x => x.tur === 'tebrik').length;
@@ -118,6 +141,7 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
     const grup = {}; D.forEach(x => (grup[x.tarih] = grup[x.tarih] || []).push(x));
     A.innerHTML = `<div class="kart cocuk"><span class="av">${esc(bas(V.ad).split(' ').map(w => w[0]).join('').slice(0, 2))}</span><div><b>${esc(bas(V.ad))}</b><span class="soluk">${esc(V.sinif)} · No ${esc(O.no)}</span></div></div>
       <div id="bldKart"></div>${(() => { const m = (V.mesajlar || [])[0]; let g_ = 0; try { g_ = +localStorage.getItem('umalVeliMes') || 0; } catch (e) {} return m && m.id > g_ ? `<div class="kart yenimes ${m.onemli ? 'onemli' : ''}"><b>${esc(m.baslik)}</b><div class="duy">${esc(m.metin)}</div><button class="ikincil" id="mesTamam">Okudum</button></div>` : ''; })()}${bYok.length ? `<div class="kart" style="border-color:#ff6b6b88"><b style="color:#ff6b6b">Bugün ${bYok.length} derse girmedi</b><div class="soluk kucuk">${bYok.map(x => esc(String(x.saat || '').replace('.', '') + '. ders ' + (x.ders || ''))).join(' · ')}</div></div>` : ''}
+      ${ekHtml()}
       <div class="ozet"><div><b style="color:#ff6b6b">${yok.length}</b><span>devamsız ders · 60 gün</span></div><div><b style="color:#3ef08a">${tb}</b><span>tebrik</span></div><div><b style="color:#ffb867">${G.length - tb}</b><span>uyarı</span></div></div>
       <div class="sek">${[['devam', 'Devamsızlık'], ['gb', 'Tebrik · uyarı'], ['mes', 'Mesajlar' + ((V.mesajlar || []).length ? ' · ' + V.mesajlar.length : '')], ['duy', 'Duyurular']].map(([k, a]) => `<button class="${sek === k ? 'secili' : ''}" data-s="${k}">${a}</button>`).join('')}</div>
       <div class="kart">${sek === 'devam' ? (Object.keys(grup).length ? Object.entries(grup).map(([t, L]) => `<div class="gun"><b>${esc(gun(t))}</b>${L.map(x => `<div class="sat"><span>${esc(String(x.saat || '').replace('.', ''))}. ders${x.ders ? ' · ' + esc(x.ders) : ''}</span><span class="etk ${x.durum}">${DUR[x.durum] || ''}</span></div>`).join('')}</div>`).join('') : '<div class="soluk">Son 60 günde devamsızlık yok.</div>')
