@@ -3808,3 +3808,20 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 #kSiniflar .k-tahta small.k-r-uyari { color: #ffcf4a; }
 #kSiniflar .k-hizli.k-hizli-kil { background: #7a1f24; border-color: #e24b4a; }
 #kSiniflar .k-hizli.k-hizli-ac { background: #14532d; border-color: #2fbf71; }
+/* 16 Aralık 2026 (Ahmet): öğretmen Tahta Kontrol — bütün sınıflar renkli, tek dokunuşla kilitle / aç */
+.ot-grup .ot-liste.ot-renkli { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 760px) { .ot-grup .ot-liste.ot-renkli { grid-template-columns: minmax(0, 1fr); } }
+.ot-grup .ot-sat.ot-r { flex-direction: row; align-items: center; gap: 10px; border: 2px solid; border-left-width: 2px; padding: 9px 10px; }
+.ot-grup .ot-sat.ot-r b { min-width: 46px; overflow-wrap: normal; }
+.ot-sat.ot-r .ot-r-yazi { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; flex: 1; min-width: 0; }
+.ot-sat.ot-r .ot-r-durum { display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: 12.5px; }
+.ot-sat.ot-r small { font-size: 11px; display: block; }
+.ot-sat.ot-r-ac { background: #0f2a1b; border-color: #2fbf71; color: #dff7e9; } .ot-sat.ot-r-ac .ot-r-durum { color: #5ee69a; } .ot-sat.ot-r-ac i { background: #2fbf71; } .ot-sat.ot-r-ac small { color: #9fd8b6; }
+.ot-sat.ot-r-kl { background: #2e1216; border-color: #e24b4a; color: #ffe3e3; } .ot-sat.ot-r-kl .ot-r-durum { color: #ff8a8a; } .ot-sat.ot-r-kl i { background: #e24b4a; } .ot-sat.ot-r-kl small { color: #f0a3a3; }
+.ot-sat.ot-r-kp { background: #141c2a; border-color: #2a3446; color: #6f7d93; } .ot-sat.ot-r-kp .ot-r-durum, .ot-sat.ot-r-kp small, .ot-sat.ot-r-kp b { color: #6f7d93; } .ot-sat.ot-r-kp i { background: #4a566a; }
+.ot-sat.ot-r small.ot-r-uyari { color: #ffcf4a; }
+.ot-r-dug { margin-left: auto; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; border: 1px solid; }
+.ot-r-dug svg { width: 19px; height: 19px; } .ot-r-dug:active { transform: scale(.94); }
+.ot-r-dug.ot-r-dug-kil { background: #7a1f24; border-color: #e24b4a; } .ot-r-dug.ot-r-dug-ac { background: #14532d; border-color: #2fbf71; }
+.ot-grup .ot-sat.ot-r.ot-r-ac { border-color: #2fbf71; } .ot-grup .ot-sat.ot-r.ot-r-kl { border-color: #e24b4a; } .ot-grup .ot-sat.ot-r.ot-r-kp { border-color: #2a3446; }
+.ot-sat.ot-r .ot-r-dug { color: #ffffff; }

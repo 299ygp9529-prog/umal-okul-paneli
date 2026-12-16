@@ -988,6 +988,11 @@
     const KOD = e => ({ ders: 'Açık · ders', teneffus: 'Kilitli · teneffüs', bosders: 'Kilitli · boş ders', yonetim: 'Kilitli · ' + (e.kim || 'idare'), izin: 'Açık · ' + (e.kim || 'izin'), okul_disi: 'Kilitli · okul saati dışı', tatil: 'Kilitli · tatil', ertele: 'Açık · kapanış ertelendi' }[e.kod] || (e.durum === 'kilitli' ? 'Kilitli' : 'Açık'));
     const dur = z => !z ? { s: 'kp', y: 'Panele bağlı değil' } : !z.acik ? { s: 'kp', y: 'Tahta kapalı' } : (z.erisim || {}).durum === 'kilitli' ? { s: 'kl', y: KOD(z.erisim || {}) } : { s: 'ac', y: KOD(z.erisim || {}) };
     const ik = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const OT_NEDEN = { ders: 'ders saati', teneffus: 'teneffüs', bosders: 'boş ders', yonetim: 'kilitlendi', izin: 'açıldı', ertele: 'kapanış ertelendi', okul_disi: 'okul saati dışı', tatil: 'tatil', oyun: 'teneffüs · yalnız oyunlar' };
+    D._otBekle = D._otBekle || {};
+    const otBekle = (s_, d) => { const b = D._otBekle[s_]; if (!b) return null;
+      if (Date.now() - b.t > 180000 || (b.hedef === 'kilit' ? d.s === 'kl' : d.s === 'ac')) { delete D._otBekle[s_]; return null; }
+      b.gec = Date.now() - b.t > 60000; return b; };
     let ust = '';
     if (x) { const z = TL.find(q => q.sinif === x.sinif), d = dur(z), kilitli = d.s === 'kl';
       ust = `<div class="ot-kart ot-ben ${d.s}"><div class="ot-et">ŞU AN DERSİNİZ</div><div class="ot-ust"><span class="ot-sinif">${esc(x.sinif)}</span><span class="ot-ders">${x.n}. ders · ${esc(x.ders ? baslik(x.ders) : '')}</span></div>
@@ -1001,7 +1006,20 @@
     I.innerHTML = `<div class="ust"><div><h1>Tahta Kontrol</h1></div></div>${ust}
       ${(() => { const sv = q => (String(q.sinif).match(/^(\d+)/) || [])[1] || 'Diğer', G = {}; diger.forEach(q => (G[sv(q)] = G[sv(q)] || []).push(q));   // K-769: seviyelere göre gruplu
         const sira = Object.keys(G).sort((a, b) => (+a || 99) - (+b || 99)), RNK = { 9: '#22e8ff', 10: '#3ef08a', 11: '#b06bff', 12: '#ffa64d' };
-        return sira.length ? sira.map(k => `<div class="ot-grup ${/^\d+$/.test(k) ? '' : 'ot-diger'}" style="--sv:${RNK[k] || '#8fa3bf'}"><div class="ot-bas">${/^\d+$/.test(k) ? k + '. SINIFLAR' : 'DİĞER'}<small>${G[k].length}</small></div><div class="ot-liste">${G[k].map(q => { const d = dur(q); return `<div class="ot-sat ot-${d.s}"><b>${esc(q.sinif)}</b><span><i></i>${esc(String(d.y).replace(/^Tahta kapalı$/, 'Kapalı'))}</span></div>`; }).join('')}</div></div>`).join('') : '<div class="ot-bas">OKULDAKİ TAHTALAR</div><div class="soluk kucuk" style="padding:10px">Tahta bilgisi yok.</div>'; })()}`;
+        return sira.length ? sira.map(k => `<div class="ot-grup ${/^\d+$/.test(k) ? '' : 'ot-diger'}" style="--sv:${RNK[k] || '#8fa3bf'}"><div class="ot-bas">${/^\d+$/.test(k) ? k + '. SINIFLAR' : 'DİĞER'}<small>${G[k].length}</small></div><div class="ot-liste ot-renkli">${G[k].map(q => { const d = dur(q);   // 16 Aralık 2026 (Ahmet): bütün sınıflar; açık yeşil, kilitli kırmızı, kapalı gri; tek dokunuşla kilitle / aç
+            if (!/^\d/.test(String(q.sinif))) return `<div class="ot-sat ot-${d.s}"><b>${esc(q.sinif)}</b><span><i></i>${esc(String(d.y).replace(/^Tahta kapalı$/, 'Kapalı'))}</span></div>`;
+            const bk = otBekle(q.sinif, d), kil = bk ? bk.hedef === 'kilit' : d.s === 'kl', hz = d.s !== 'kp';
+            const neden = !hz ? (q.acik === false ? 'elektrik kapalı' : 'panele bağlı değil') : bk ? (bk.hedef === 'kilit' ? 'öğretmen kilitledi' : 'öğretmen açtı') : (OT_NEDEN[((q.erisim || {}).kod)] || String(d.y).replace(/^(Açık|Kilitli) · /, ''));
+            return `<div class="ot-sat ot-${d.s} ot-r ${!hz ? 'ot-r-kp' : kil ? 'ot-r-kl' : 'ot-r-ac'}"><b>${esc(q.sinif)}</b><span class="ot-r-yazi"><span class="ot-r-durum"><i></i>${!hz ? 'Tahta kapalı' : kil ? 'Kilitli' : 'Açık'}</span><small>${esc(neden)}</small>${bk && bk.gec ? '<small class="ot-r-uyari">tahta henüz uygulamadı</small>' : ''}</span>${hz ? `<span class="ot-r-dug ${kil ? 'ot-r-dug-ac' : 'ot-r-dug-kil'}" role="button" data-otk="${esc(q.sinif)}" data-hedef="${kil ? 'ac' : 'kilitle'}" aria-label="${kil ? 'Aç' : 'Kilitle'}">${kil ? ik('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/>') : ik('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}</span>` : ''}</div>`; }).join('')}</div></div>`).join('') : '<div class="ot-bas">OKULDAKİ TAHTALAR</div><div class="soluk kucuk" style="padding:10px">Tahta bilgisi yok.</div>'; })()}`;
+    I.querySelectorAll('[data-otk]').forEach(b => b.onclick = async () => {   // 16 Aralık 2026: istediği sınıfın tahtası (umal_tahta_ogretmen_her)
+      const s_ = b.dataset.otk, i = b.dataset.hedef, b0 = D._otBekle[s_]; if (b0 && Date.now() - b0.t < 1500) return;
+      D._otBekle[s_] = { hedef: i === 'kilitle' ? 'kilit' : 'acik', t: Date.now() };
+      const sat = b.closest('.ot-r'); if (sat) { sat.classList.remove('ot-r-ac', 'ot-r-kl'); sat.classList.add(i === 'kilitle' ? 'ot-r-kl' : 'ot-r-ac'); sat.querySelector('.ot-r-durum').innerHTML = `<i></i>${i === 'kilitle' ? 'Kilitli' : 'Açık'}`; sat.querySelector('.ot-r-yazi small').textContent = i === 'kilitle' ? 'öğretmen kilitledi' : 'öğretmen açtı'; b.style.pointerEvents = 'none'; }
+      const { data: r, error: er } = await sb.rpc('umal_tahta_ogretmen_her', { p_sinif: s_, p_islem: i });
+      if (er || !r || !r.ok) { delete D._otBekle[s_]; alert(er ? hataYaz(er) : (r && r.hata) || 'Gönderilemedi'); }
+      if (D.bolum === 'otahta') ogtTahta();
+      clearTimeout(D._otT); const tur = () => { if (D.bolum === 'otahta' && Object.keys(D._otBekle).length) { ogtTahta(); D._otT = setTimeout(tur, 8000); } }; D._otT = setTimeout(tur, 8000);
+    });
     I.querySelectorAll('[data-oti]').forEach(b => b.onclick = async () => { const i = b.dataset.oti;
       if (i === 'kapat' && !await onayla(`${x.sinif} tahtası kapatılsın mı?`)) return;
       b.disabled = true; const { data: r, error: er } = await sb.rpc('umal_tahta_ogretmen', { p_sinif: x.sinif, p_islem: i });
