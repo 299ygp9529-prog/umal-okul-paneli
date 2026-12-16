@@ -3796,3 +3796,15 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .k-tahta small.k-bk-yazi { color: #ffcf4a; }
 .k-tahta small.k-eski { color: #ffcf4a; }
 .k-gun-d { border-color: var(--neon); color: var(--neon); }
+/* 16 Aralık 2026 (Ahmet): Tahta Kontrol renkleri — açık yeşil, kilitli kırmızı, kapalı gri */
+#kSiniflar .k-tahta.k-r-ac { background: #0f2a1b; border: 2px solid #2fbf71; box-shadow: none; color: #dff7e9; opacity: 1; }
+#kSiniflar .k-tahta.k-r-kl { background: #2e1216; border: 2px solid #e24b4a; box-shadow: none; color: #ffe3e3; opacity: 1; }
+#kSiniflar .k-tahta.k-r-kp { background: #141c2a; border: 2px solid #2a3446; box-shadow: none; color: #6f7d93; opacity: 1; }
+#kSiniflar .k-tahta .k-r-durum { display: flex; align-items: center; gap: 5px; font-weight: 600; margin-top: 2px; }
+#kSiniflar .k-r-nokta { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; display: inline-block; }
+#kSiniflar .k-r-ac .k-r-durum { color: #5ee69a; } #kSiniflar .k-r-ac .k-r-nokta { background: #2fbf71; } #kSiniflar .k-r-ac .k-r-neden { color: #9fd8b6; }
+#kSiniflar .k-r-kl .k-r-durum { color: #ff8a8a; } #kSiniflar .k-r-kl .k-r-nokta { background: #e24b4a; } #kSiniflar .k-r-kl .k-r-neden { color: #f0a3a3; }
+#kSiniflar .k-r-kp .k-r-durum, #kSiniflar .k-r-kp .k-r-neden { color: #6f7d93; } #kSiniflar .k-r-kp .k-r-nokta { background: #4a566a; }
+#kSiniflar .k-tahta small.k-r-uyari { color: #ffcf4a; }
+#kSiniflar .k-hizli.k-hizli-kil { background: #7a1f24; border-color: #e24b4a; }
+#kSiniflar .k-hizli.k-hizli-ac { background: #14532d; border-color: #2fbf71; }

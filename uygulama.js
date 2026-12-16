@@ -10062,7 +10062,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       const k = karar(s);
       if (e && e.kod) {
         const ad = { ders: 'ders · açık', teneffus: 'kilitli (teneffüs)', bosders: 'kilitli · boş ders', yonetim: 'kilitli · ' + (e.kim || 'idare'), izin: 'açık · ' + (e.kim || 'izin'), ertele: 'açık · kapanış ertelendi', okul_disi: 'kilitli (okul saati dışı)', tatil: 'kilitli (tatil)', oyun: 'teneffüs · yalnız oyunlar' }[e.kod] || e.kod;
-        return { sinif: e.durum === 'kilitli' ? (e.kod === 'bosders' ? 'bs' : 'kl') : (e.kod === 'ders' ? 'ok' : 'ac'), yazi: ad, k };
+        return { sinif: e.durum === 'kilitli' ? (e.kod === 'bosders' ? 'bs' : 'kl') : (e.kod === 'ders' ? 'ok' : 'ac'), yazi: ad, k, kod: e.kod, kim: e.kim || '' };
       }
       return { sinif: 'ok', yazi: 'açık (eski sürüm)', k };
     };
@@ -10087,8 +10087,8 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     const bekleyen = (s, d) => {
       const b = D._kBekle[s]; if (!b) return null;
       const kilitli = d.sinif === 'kl' || d.sinif === 'bs';
-      if (Date.now() - b.t > 90000 || (b.hedef === 'kilit' ? kilitli : (d.sinif === 'ok' || d.sinif === 'ac'))) { delete D._kBekle[s]; return null; }
-      return b;
+      if (Date.now() - b.t > 180000 || (b.hedef === 'kilit' ? kilitli : (d.sinif === 'ok' || d.sinif === 'ac'))) { delete D._kBekle[s]; return null; }
+      b.gec = Date.now() - b.t > 60000; return b;
     };
     const hizliYenile = () => {
       clearTimeout(D._kHizliT);
@@ -10102,8 +10102,10 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     const hizliKilit = s => {
       const d = etkili(s, zilDurumu()), zd = zilDurumu(), simdi = Math.floor(Date.now() / 1000);
       if (d.sinif === 'kp' || d.sinif === 'oda') return;
-      const kilitli = d.sinif === 'kl' || d.sinif === 'bs';
-      D._kBekle[s] = { hedef: kilitli ? 'acik' : 'kilit', t: Date.now() };
+      const b0 = D._kBekle[s]; if (b0 && Date.now() - b0.t < 1500) return;   // çift dokunuş
+      const kilitli = b0 ? b0.hedef === 'kilit' : (d.sinif === 'kl' || d.sinif === 'bs');
+      D._kBekle[s] = { hedef: kilitli ? 'acik' : 'kilit', t: Date.now(), ders: zd.tur === 'ders' };
+      ciz();   // anında görünür
       if (kilitli) {   // açar: teneffüste bu teneffüs boyunca; derste ve öteki saatlerde normale döner (ders açık)
         if (zd.tur === 'ders') gonderKarar('normal', [s], gunSonu());
         else gonderKarar('ac', [s], zd.tur === 'teneffus' ? zd.bitis : simdi + 15 * 60);
@@ -10165,11 +10167,15 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       const kisa = window.innerWidth > 760 && odalar.length ? sv4.slice().sort((a, b) => a[1].length - b[1].length)[0] : null;
       const yan = kisa && kisa[1].length + 3 <= 9 ? kisa[0] : null;
       const satirlar = sv4.map(([sv, ss]) => `<div class="k-sat"><div class="k-sev" style="background:${SEVIYE_RENK[sv]}">${sv}</div>${ss.map(s => { const d = durumlar[s];
-          const bk = bekleyen(s, d), kil = d.sinif === 'kl' || d.sinif === 'bs', hz = d.sinif !== 'kp';
-          const yazi = bk ? `<small class="k-bk-yazi" title="Tahta uyguluyor (en geç yarım dakika)">${bk.hedef === 'kilit' ? 'Kilitleniyor…' : 'Açılıyor…'}</small>` : `<small>${kil ? '🔒 ' : d.sinif === 'ac' ? '🔓 ' : ''}${esc(d.yazi)}</small>`;
+          // 16 Aralık 2026 (Ahmet): açık yeşil, kilitli kırmızı, kapalı gri; dokununca kart hemen yeni durumda görünür
+          const bk = bekleyen(s, d), hz = d.sinif !== 'kp', kil = bk ? bk.hedef === 'kilit' : (d.sinif === 'kl' || d.sinif === 'bs');
+          const NEDEN = { ders: 'ders saati', teneffus: 'teneffüs', bosders: 'boş ders', yonetim: 'idare kilitledi', izin: 'idare açtı', ertele: 'kapanış ertelendi', okul_disi: 'okul saati dışı', tatil: 'tatil', oyun: 'teneffüs · yalnız oyunlar' };
+          const neden = !hz ? 'elektrik kapalı' : bk ? (bk.hedef === 'kilit' ? (bk.ders ? 'boş ders' : 'teneffüs') : (bk.ders ? 'ders saati' : 'idare açtı')) : (NEDEN[d.kod] || d.yazi);
+          const renk = !hz ? 'k-r-kp' : kil ? 'k-r-kl' : 'k-r-ac';
+          const yazi = `<small class="k-r-durum"><i class="k-r-nokta"></i>${!hz ? 'Tahta kapalı' : kil ? 'Kilitli' : 'Açık'}</small><small class="k-r-neden">${esc(neden)}</small>${bk && bk.gec ? '<small class="k-r-uyari">tahta henüz uygulamadı</small>' : ''}`;
           const ver = eskiMi(s) ? `<small class="k-eski">${esc(((tahtalar[s] || {}).durum || {}).surum)} · eski</small>` : '';
-          const dug = hz ? `<span class="k-hizli${kil ? ' k-hizli-kl' : ''}${bk ? ' k-hizli-bk' : ''}" role="button" data-hizli="${esc(s)}" aria-label="${kil ? 'Aç' : 'Kilitle'}" title="${kil ? 'Aç' : 'Kilitle'} (tek dokunuş)">${kil ? KILIT_SVG : ACIK_SVG}</span>` : '';
-          return `<button class="k-tahta k-${d.sinif}${hz ? ' k-hz' : ''}${bk ? ' k-bk' : ''}" data-k="${esc(s)}"><span class="k-hz-yazi"><b>${esc(s)}</b>${yazi}${ver}</span>${dug}</button>`; }).join('')}${sv === yan ? `<span class="k-oda-yer" style="grid-column:${2 + 9 - 2} / span 2">${odaKutu}</span>` : ''}</div>`).join('');
+          const dug = hz ? `<span class="k-hizli ${kil ? 'k-hizli-ac' : 'k-hizli-kil'}" role="button" data-hizli="${esc(s)}" aria-label="${kil ? 'Aç' : 'Kilitle'}" title="${kil ? 'Aç' : 'Kilitle'} (tek dokunuş)">${kil ? ACIK_SVG : KILIT_SVG}</span>` : '';
+          return `<button class="k-tahta k-${d.sinif} ${renk}${hz ? ' k-hz' : ''}" data-k="${esc(s)}"><span class="k-hz-yazi"><b>${esc(s)}</b>${yazi}${ver}</span>${dug}</button>`; }).join('')}${sv === yan ? `<span class="k-oda-yer" style="grid-column:${2 + 9 - 2} / span 2">${odaKutu}</span>` : ''}</div>`).join('');
       const eskiler = siniflar.filter(s => eskiMi(s) && Date.now() - new Date((tahtalar[s] || {}).gorulme) < 6 * 60000);
       if ($('#kGuncelleEski')) { $('#kGuncelleEski').textContent = `Eski sürümdeki tahtaları güncelle (${eskiler.length})`; $('#kGuncelleEski').dataset.l = JSON.stringify(eskiler); }
       $('#kSiniflar').innerHTML = satirlar + (odalar.length && !yan ? `<div class="k-sat"><div class="k-sev k-oda-sev" title="Öğretmenler Odası">${ODA_SIMGE}</div>${odaKutu}</div>` : '');
