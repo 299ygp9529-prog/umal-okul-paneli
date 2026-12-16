@@ -3766,3 +3766,5 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .td-sabit-sv { display: flex; gap: 8px; height: 44px; align-items: center; }
 .td-sabit-sv .cip { flex: 1; min-width: 0; height: 44px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
 .td-sabit-sv .cip.secili { border-color: var(--sv); color: var(--sv); background: color-mix(in srgb, var(--sv) 16%, transparent); }
+.td-sabit-g { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.td-sabit-g input { width: 18px; height: 18px; margin: 0; }
