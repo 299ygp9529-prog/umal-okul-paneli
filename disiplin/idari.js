@@ -3683,6 +3683,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     if (d.dnk && r) { r[d.dnk] = r[d.dnk] === d.v ? '' : d.v; dnSecGoster('dnk', d.dnk, r[d.dnk]); DN.degisti = true; return; }
     if (d.dnsaat && r) { r.saat = d.dnsaat; const s = kok.querySelector('[data-dnf="saat"]'); if (s) s.value = r.saat; dnProgDoldur(r); DN.degisti = true; return; }
     if (d.dnzh) { const T = DN.M.T, H = T.haric = T.haric || []; const i = H.indexOf(d.dnzh); if (i < 0) H.push(d.dnzh); else H.splice(i, 1); DN.degisti = true; dnTakvimCiz(); return; }
+    if (d.dnss) { const T = DN.M.T, H = T.saatKapali = T.saatKapali || [], n = +d.dnss, i = H.indexOf(n); if (i < 0) H.push(n); else H.splice(i, 1); DN.degisti = true; dnTakvimCiz(); return; }
     if (d.dnzk) { const T = DN.M.T; T.kapali = (T.kapali || []).filter(x => x !== d.dnzk); DN.degisti = true; dnTakvimCiz(); return; }
     if (d.dnsw != null) return dnTakas(+d.dnsw);
     if (d.dnh != null) { const p = DN.M.T.plan[+d.dnh]; if (p) { p.h = !p.h; DN.degisti = true; dnTakvimCiz(); } return; }
@@ -3710,7 +3711,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     if (x === 'ozbu' && r) { C.belgeOnizle(dnOzBelge(r), 'Öz Değerlendirme Formu · ' + (r.ogr || '')); return; }
     if (x === 'rapor') { belgeGoster(dnRapor(), `Ders Denetimi ${DN.don}. Dönem Raporu`, false); return; }
     if (x === 'kilavuz') { try { const y = await fetch('disiplin/denetim-kilavuz.html?v=202612161200'); if (!y.ok) throw new Error(y.status); C.belgeOnizle(dnResmi('Ders Denetimi Kılavuzu', await y.text()), 'Ders Denetimi Kılavuzu'); } catch (e) { uyar('Kılavuz açılamadı: ' + (e.message || e)); } return; }
-    if (x === 'olustur') { const T = DN.M.T; if ((T.plan || []).length && !await onayla('Mevcut takvim silinip yeniden oluşturulsun mu? Habersiz işaretleri ve elle yaptığınız değişiklikler kaybolur.')) return; dnOlustur(); DN.degisti = true; dnTakvimCiz(); return; }
+    if (x === 'olustur') { const T = DN.M.T; if ((T.saatKapali || []).length >= dnSaatSay()) { uyar('Bütün ders saatleri kapalı. En az bir saati açın.'); return; } if ((T.plan || []).length && !await onayla('Mevcut takvim silinip yeniden oluşturulsun mu? Habersiz işaretleri ve elle yaptığınız değişiklikler kaybolur.')) return; dnOlustur(); DN.degisti = true; dnTakvimCiz(); return; }
     if (x === 'kapat') { const el = kok.querySelector('#dnKapaliT'), T = DN.M.T; if (!el || !el.value) { uyar('Kapatılacak günü seçin.'); return; } T.kapali = [...new Set([...(T.kapali || []), el.value])].sort(); DN.degisti = true; dnTakvimCiz(); return; }
     if (x === 'tkaydet') { if (await dnKaydet()) { dnTakvimCiz(); bilgi('Takvim kaydedildi.', 'yesil'); } return; }
     if (x === 'tyazdir') { if (!(DN.M.T.plan || []).length) { uyar('Önce takvimi oluşturun.'); return; } belgeGoster(dnTakvimBelge(), 'Ders Denetim Takvimi', false); return; }
@@ -3723,9 +3724,11 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     if (!T.bit) T.bit = dnGunEk(T.bas, 32);
     if (!T.gunde) T.gunde = 2; if (T.atla == null) T.atla = true;
     T.sira = (T.sira || []).filter(z => Z.includes(z)).concat(Z.filter(z => !(T.sira || []).includes(z)));
-    T.haric = T.haric || []; T.kapali = T.kapali || []; T.plan = T.plan || [];
+    T.haric = T.haric || []; T.kapali = T.kapali || []; T.plan = T.plan || []; T.saatKapali = T.saatKapali || [];
     return T;
   }
+  const dnAcik = (T, L) => L.filter(x => !(T.saatKapali || []).includes(x.saat));
+  const dnSaatSay = () => Math.max((((PRG && PRG.zil) || {}).normal || []).length, 8);
   const dnYapildi = p => (DN.M.D || []).some(r => r.ogr === p.o && (r.tk === `${p.t}|${p.o}` || r.tarih === p.t));
   const dnKapaliMi = (T, t) => (T.kapali || []).includes(t) || DY_RESMI.includes(t.slice(5));
   function dnOlustur() {
@@ -3738,7 +3741,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
       const kul = new Set(); let n = 0;
       while (n < T.gunde && Q.length) {
         const on = Q[0].z, grup = Q.filter(q => q.z === on);
-        const aday = L => { for (const q of L) { const S_ = dnDersleri(q.o, t).filter(x => !kul.has(x.saat)); if (S_.length) return [q, S_]; } return null; };
+        const aday = L => { for (const q of L) { const S_ = dnAcik(T, dnDersleri(q.o, t)).filter(x => !kul.has(x.saat)); if (S_.length) return [q, S_]; } return null; };
         let bul = aday(grup); if (!bul) bul = aday(Q.filter(q => q.z !== on));
         if (!bul) break;
         const [q, S_] = bul, x = S_.slice().sort((a, b) => ((sv[seviye(a.sinif)] || 0) - (sv[seviye(b.sinif)] || 0)) || (Math.abs(a.saat - 4) - Math.abs(b.saat - 4)))[0];
@@ -3752,7 +3755,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     const P = DN.M.T.plan, a = P[i]; if (!a) return;
     if (DN.sec == null) { DN.sec = i; dnTakvimCiz(); return; }
     const j = DN.sec; DN.sec = null; if (j === i) { dnTakvimCiz(); return; }
-    const b = P[j], yer = (p, o, t, diger) => { const L = dnDersleri(o, t).filter(x => !P.some(q => q !== p && q !== diger && q.t === t && q.saat === x.saat)); return L.find(x => x.saat === p.saat) || L[0]; };
+    const b = P[j], yer = (p, o, t, diger) => { const L = dnAcik(DN.M.T, dnDersleri(o, t)).filter(x => !P.some(q => q !== p && q !== diger && q.t === t && q.saat === x.saat)); return L.find(x => x.saat === p.saat) || L[0]; };
     const xa = yer(a, b.o, a.t, b), xb = yer(b, a.o, b.t, a);
     if (!xa || !xb) { uyar(`${!xa ? b.o + ', ' + dnTarih(a.t) : a.o + ', ' + dnTarih(b.t)} günü ders programında uygun dersi olmadığı için yer değiştirilemedi.`); dnTakvimCiz(); return; }
     [a.o, b.o] = [b.o, a.o]; [a.z, b.z] = [b.z, a.z];
@@ -3767,13 +3770,15 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
         <label>Günde kaç öğretmen<input type="number" min="1" max="6" data-dnt="gunde" value="${T.gunde}"></label>
         <label>Kapalı gün ekle (sınav, gezi, tatil)<span class="id-satir"><input type="date" id="dnKapaliT"><button class="ikincil" data-dnx="kapat">Kapat</button></span></label></div>
         ${T.kapali.length ? `<div class="id-satir" style="margin-top:8px"><span class="soluk kucuk">Kapalı günler:</span>${T.kapali.map(t => `<button class="cip mini" data-dnzk="${t}" title="Kaldır">${dnTarih(t)} ✕</button>`).join('')}</div>` : ''}
+        <span class="id-et">Denetime açık ders saatleri · dokununca kapanır / açılır</span>
+        <div class="id-satir">${Array.from({ length: dnSaatSay() }, (_, i) => { const n = i + 1, ka = T.saatKapali.includes(n); return `<button type="button" class="cip${ka ? '' : ' secili'}" data-dnss="${n}" title="${esc(dnZil(n))}">${ka ? '✕ ' : ''}${n}. ders</button>`; }).join('')}</div>
         <span class="id-et">Zümre sırası · sürükleyip bırakın; dokununca takvime alınır / çıkarılır</span>
         <div class="dn-zm" id="dnZm">${T.sira.map((z, i) => { const ha = T.haric.includes(z); return `<button type="button" class="dn-zc${ha ? ' haric' : ''}" draggable="true" data-dnzh="${esc(z)}" data-dnsira="${i}"><i>${ha ? '' : i + 1 - T.sira.slice(0, i).filter(y => T.haric.includes(y)).length}</i>${esc(z)} · ${(Zm.get(z) || []).length}</button>`; }).join('')}</div>
-        <div class="soluk kucuk" style="margin-top:8px">Bir zümre bitmeden sonrakine geçilmez (o gün zümrede dersi olan öğretmen kalmadıysa sıradaki zümreden alınır) · öğretmenin o gün dersi olan saat seçilir · aynı gün iki gözlem aynı saate düşmez · sınıf düzeyleri dağıtılır${T.atla ? ' · bu dönem denetlenmiş öğretmenler atlanır' : ''}.</div>
+        <div class="soluk kucuk" style="margin-top:8px">Bir zümre bitmeden sonrakine geçilmez (o gün zümrede dersi olan öğretmen kalmadıysa sıradaki zümreden alınır) · öğretmenin o gün dersi olan saat seçilir · aynı gün iki gözlem aynı saate düşmez${T.saatKapali.length ? ' · kapalı saatlere (' + T.saatKapali.slice().sort((a, b) => a - b).map(n => n + '.').join(', ') + ' ders) gözlem konmaz' : ''} · sınıf düzeyleri dağıtılır${T.atla ? ' · bu dönem denetlenmiş öğretmenler atlanır' : ''}.</div>
         <div class="dugmeler" style="justify-content:flex-start;margin:12px 0 0;flex-wrap:wrap"><button class="birincil" data-dnx="olustur">Takvimi oluştur</button><button class="ikincil" data-dnx="tyazdir">Yazdır (öğretmenler odası panosu)</button><button class="ikincil" data-dnx="duyuru">Duyuru metni</button></div><div id="idBilgi" class="id-bilgi"></div></div>` +
       (P.length ? `<div class="kart"><div class="soluk kucuk" style="margin-bottom:8px">${P.length} gözlem · ${gunler.length} gün${DN.sec != null ? ' · <b style="color:var(--neon)">yer değiştirilecek ikinci öğretmene dokunun</b>' : ' · yer değiştirmek için iki öğretmenin adına sırayla dokunun'}</div><div class="id-kaydir"><table class="ds-tablo dn-tk"><tr><th>Gün</th><th>Zümre</th>${Array.from({ length: en }, (_, i) => `<th>${i + 1}. gözlem</th>`).join('')}</tr>
         ${gunler.map(t => { const G = P.map((p, i) => [p, i]).filter(([p]) => p.t === t), zs = [...new Set(G.map(([p]) => p.z))].join(' → ');
-          return `<tr><td style="white-space:nowrap"><b>${dnTarih(t)}</b><div class="soluk kucuk">${dnGunAd(t)}</div></td><td>${esc(zs)}</td>${G.map(([p, i]) => { const L = dnDersleri(p.o, p.t), ok = dnYapildi(p);
+          return `<tr><td style="white-space:nowrap"><b>${dnTarih(t)}</b><div class="soluk kucuk">${dnGunAd(t)}</div></td><td>${esc(zs)}</td>${G.map(([p, i]) => { const L = dnDersleri(p.o, p.t).filter(x => x.saat === p.saat || !(T.saatKapali || []).includes(x.saat)), ok = dnYapildi(p);
             return `<td class="dn-hc${DN.sec === i ? ' sec' : ''}"><button type="button" class="dn-ad" data-dnsw="${i}">${ok ? '✓ ' : ''}${esc(p.o)}</button>
               <select data-dnsl="${i}">${L.map(x => `<option value="${x.saat}|${esc(x.sinif)}|${esc(x.ders)}" ${x.saat === p.saat ? 'selected' : ''}>${x.saat}. ders · ${esc(x.sinif)} · ${esc(x.ders)}</option>`).join('') || `<option>${p.saat}. ders · ${esc(p.sinif)}</option>`}</select>
               <div class="id-satir" style="margin-top:4px"><button type="button" class="cip mini${p.h ? ' secili' : ''}" data-dnh="${i}">habersiz</button>${ok ? '<span class="soluk kucuk">denetlendi</span>' : `<button type="button" class="cip mini" data-dnbas="${i}">Denetime başla</button>`}</div></td>`; }).join('')}${'<td></td>'.repeat(en - G.length)}</tr>`; }).join('')}</table></div>
