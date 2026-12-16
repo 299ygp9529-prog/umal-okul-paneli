@@ -21,6 +21,7 @@ main { max-width: 640px; margin: 0 auto; padding: 22px 16px 60px; }
 @font-face { font-family: 'UMAL Cormorant'; src: url('../fontlar/cormorant.woff') format('woff'); font-weight: 300 700; font-display: swap; }
 .ust { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; } .ust img { width: 54px; height: 54px; border-radius: 50%; box-shadow: 0 0 16px rgba(34,232,255,.45); }
 .oa1 { display: block; font-family: 'UMAL Marcellus', Georgia, serif; font-size: 11.5px; letter-spacing: .2em; color: var(--neonacik); } .oa2 { display: block; font-family: 'UMAL Cormorant', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.05; }
+.ust #yen { order: 1; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; margin-left: auto; margin-right: 10px; flex: none; } .ust #cik { order: 2; margin-left: 0; } #cik.gizli ~ #yen { display: none; } #yen.doner svg { animation: yenDon .8s linear infinite; } @keyframes yenDon { to { transform: rotate(360deg); } }
 .ust small { color: var(--soluk); font-size: 13px; } .ust .cik { margin-left: auto; }
 .kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
 h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 17px; margin: 0 0 10px; }
@@ -68,7 +69,7 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
 </head>
 <body>
 <main>
-  <div class="ust"><img src="../okul-logo.png" alt=""><div><span class="oa1">ÜMRANİYE MERKEZ</span><span class="oa2">Anadolu Lisesi</span><small>Veli</small></div><button class="ikincil cik gizli" id="cik">Çıkış</button></div>
+  <div class="ust"><img src="../okul-logo.png" alt=""><div><span class="oa1">ÜMRANİYE MERKEZ</span><span class="oa2">Anadolu Lisesi</span><small>Veli</small></div><button class="ikincil cik gizli" id="cik">Çıkış</button><button class="ikincil yen" id="yen" type="button" aria-label="Yenile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8f6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.6h-4.6"/></svg></button></div>
   <nav id="sekme" class="giris-sekme" data-p="2" aria-label="Giriş türü"><i class="gs-kayan"></i>
       <a class="gs" data-i="0" href="/" onclick="var n=this.parentNode;n.dataset.p=this.dataset.i;n.querySelectorAll('.gs').forEach(function(a){a.classList.toggle('secili',a===this)},this);var h=this.getAttribute('href');setTimeout(function(){location.href=h},230);return false"><b>Yönetim</b><small>E-posta ve şifre</small></a>
       <a class="gs" data-i="1" href="/ogrenci/" onclick="var n=this.parentNode;n.dataset.p=this.dataset.i;n.querySelectorAll('.gs').forEach(function(a){a.classList.toggle('secili',a===this)},this);var h=this.getAttribute('href');setTimeout(function(){location.href=h},230);return false"><b>Öğrenci</b><small>Okul no ve kod</small></a>
@@ -116,6 +117,9 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
     $('#girBtn').disabled = true; b.textContent = 'Kontrol ediliyor…';
     try { V = await yukle(no, kod); if (V.gecici) { sifreAc(no, kod); b.textContent = ''; return; } O = { no, kod }; try { localStorage.setItem('umalVeli', JSON.stringify(O)); } catch (e) {} b.textContent = ''; ciz(); }
     catch (e) { b.textContent = e.message; b.classList.add('hata'); } finally { $('#girBtn').disabled = false; } };
+  // 17 Aralık 2026: Yenile — sayfa kodu ve veri önbelleği atlanarak baştan yüklenir (oturum açık kalır)
+  try { if (location.search.indexOf('?y=') === 0) history.replaceState(null, '', location.pathname); } catch (e) {}
+  $('#yen').onclick = () => { $('#yen').classList.add('doner'); location.replace(location.pathname + '?y=' + Date.now()); };
   $('#cik').onclick = () => { if (O && window.UmalBildirim) UmalBildirim.kapat({ sb, kim: 'veli', no: O.no }); BLD = null; bldTaze = false; karsilandi = false; try { localStorage.removeItem('umalVeli'); } catch (e) {} O = V = null; $('#ana').classList.add('gizli'); $('#sifre').classList.add('gizli'); $('#giris').classList.remove('gizli'); $('#sekme').classList.remove('gizli'); $('#cik').classList.add('gizli'); };
   // 16 Aralık 2026 (K-1218): önemli duyuru, bugünün durumu, bugünün dersleri, yaklaşan sınavlar — yalnız eklenir; veri aynı umal_veli_ozet isteğiyle gelir
   function ekHtml() {
