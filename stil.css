@@ -3737,3 +3737,10 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   .yan #menu .mn-sk { font-size: 14px; font-weight: 700; color: #e8f1fc; padding: 11px 12px; gap: 11px; border-radius: 14px; }
   .yan #menu .mn-sk .mi { color: var(--g, #22e8ff); width: 22px; height: 22px; } .yan #menu .mn-sk .mi svg { width: 22px; height: 22px; }
 }
+
+/* 16 Aralık 2026: grup başlıkları tek satır, öğe sayısı rozeti yok; okunmamış bildirimi olan kapalı grup parlar */
+@media (min-width: 761px) {
+  .yan #menu .mg-bas { font-size: 14.5px; }
+  .yan #menu .mg-bas span { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .yan #menu .mg:not(.acik):has(.mk-sayi) { border-color: var(--g); box-shadow: 0 0 12px color-mix(in srgb, var(--g) 45%, transparent); }
+}

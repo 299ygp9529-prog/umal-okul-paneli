@@ -1962,7 +1962,7 @@
     const G = menuGrupMasa().map(([k, ad, L]) => { const I = L.filter(id => kalan.has(id)); I.forEach(id => kalan.delete(id)); return [k, typeof ad === 'function' ? ad(I) : ad, I]; });
     if (kalan.size) G.push(['diger', 'Diğer', [...kalan]]);
     m_.classList.add('mn-grup');
-    m_.innerHTML = G.filter(g => g[2].length).map(([k, ad, I]) => `<div class="mg ${acik.has(k) || I.includes(secId) ? 'acik' : ''}" data-g="${k}" style="--g:${MG_RENK[k] || MG_RENK.diger}"><button type="button" class="mg-bas" aria-expanded="${acik.has(k) || I.includes(secId)}"><b class="mg-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MG_IK[k] || MG_IK.diger}</svg></b><span>${ad}</span><em>${I.length}</em><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></i></button><div class="mg-ic">${I.map(id => oge(bul(id))).join('')}</div></div>`).join('');
+    m_.innerHTML = G.filter(g => g[2].length).map(([k, ad, I]) => `<div class="mg ${acik.has(k) || I.includes(secId) ? 'acik' : ''}" data-g="${k}" style="--g:${MG_RENK[k] || MG_RENK.diger}"><button type="button" class="mg-bas" aria-expanded="${acik.has(k) || I.includes(secId)}"><b class="mg-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MG_IK[k] || MG_IK.diger}</svg></b><span>${ad}</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></i></button><div class="mg-ic">${I.map(id => oge(bul(id))).join('')}</div></div>`).join('');
     // 15 Aralık 2026: grupların altındaki boş yerde son kullanılan bölümler (bu bilgisayarda, en son basılan en üstte); yer kalmazsa kısayollar alttan düşer
     m_._sonG = new Map(); G.forEach(([k, ad, I]) => I.forEach(id => m_._sonG.set(id, ad)));
     m_.insertAdjacentHTML('beforeend', '<div class="mn-son" hidden><div class="mn-son-bas">Son kullanılanlar</div><div class="mn-son-ic"></div></div>'); menuSonYaz();
@@ -1974,11 +1974,11 @@
     ogrenci: '<circle cx="9" cy="8.500" r="3" fill="currentColor" fill-opacity=".2"/><circle cx="9" cy="8.500" r="3"/><path d="M3.500 19c.6-3 2.800-4.800 5.500-4.800s4.900 1.800 5.500 4.800"/><circle cx="17" cy="9.500" r="2.400"/><path d="M15.500 14.600c2.600-.4 4.500 1 5 3.900"/>',
     sinav: GRUP_SVG['Sınav'], rehberlik: GRUP_SVG.Rehberlik, okul: GRUP_SVG.Okul, diger: GRUP_SVG['Diğer'] };
   const menuGrupRenk = id => { const g = menuGrupMasa().find(x => x[2].includes(id)); return MG_RENK[g ? g[0] : 'diger']; };
-  function menuGrupMasa() { return [['ders', 'Ders ve sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'kus', 'cikti', 'album']],
+  function menuGrupMasa() { return [['ders', 'Ders ve Sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'kus', 'cikti', 'album']],
     ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'konu', 'sinavhaz', 'testler', 'notlar']],
-    ['ogrenci', 'Öğrenci ve veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'gezikayit', 'telsiz', 'arena']],
+    ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'gezikayit', 'telsiz', 'arena']],
     ['rehberlik', 'Rehberlik', ['rehberlik', 'mektup', 'mesajsikayet']],
-    ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve idare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'telkur', 'print', 'ozelders', 'acil']]]; }
+    ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve İdare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'telkur', 'print', 'ozelders', 'acil']]]; }
   function menuGrupAnahtar() { return 'atlasMenuGrup:' + (D.eposta || '') + ':' + (D.rol || ''); }
   function menuGrupAcik() { try { const a = JSON.parse(localStorage.getItem(menuGrupAnahtar()) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } }
   function menuSonYaz() { const m_ = $('#menu'), k = m_ && m_.querySelector('.mn-son'); if (!k || telefon()) return;
