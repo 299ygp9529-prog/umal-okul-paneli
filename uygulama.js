@@ -10196,7 +10196,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
           const dug = hz ? `<span class="k-hizli ${kil ? 'k-hizli-ac' : 'k-hizli-kil'}" role="button" data-hizli="${esc(s)}" aria-label="${kil ? 'Aç' : 'Kilitle'}" title="${kil ? 'Kilidi aç' : 'Kilitle'} (tek dokunuş)">${kil ? ACIK_SVG : KILIT_SVG}<span class="k-hizli-ad">${kil ? 'Kilidi aç' : 'Kilitle'}</span></span>` : '';   // 16 Aralık 2026 (Ahmet): düğmede ne yapacağı yazar
           return `<button class="k-tahta k-${d.sinif} ${renk}${hz ? ' k-hz' : ''}" data-k="${esc(s)}"><span class="k-hz-yazi"><b>${esc(s)}</b>${yazi}${ver}</span>${dug}</button>`; }).join('')}${sv === yan ? `<span class="k-oda-yer" style="grid-column:${2 + 9 - 2} / span 2">${odaKutu}</span>` : ''}</div>`).join('');
       const eskiler = siniflar.filter(s => eskiMi(s) && Date.now() - new Date((tahtalar[s] || {}).gorulme) < 6 * 60000);
-      if ($('#kGuncelleEski')) { $('#kGuncelleEski').textContent = `Eski sürümdeki tahtaları güncelle (${eskiler.length})`; $('#kGuncelleEski').dataset.l = JSON.stringify(eskiler); }
+      if ($('#kGuncelleEski')) { $('#kGuncelleEski').innerHTML = `Eski sürümleri<br>güncelle (${eskiler.length})`; $('#kGuncelleEski').dataset.l = JSON.stringify(eskiler); }
       $('#kSiniflar').innerHTML = satirlar + (odalar.length && !yan ? `<div class="k-sat"><div class="k-sev k-oda-sev" title="Öğretmenler Odası">${ODA_SIMGE}</div>${odaKutu}</div>` : '');
       const tk = takvim || {};
       $('#kTakvim').innerHTML = `<div class="k-iki"><div class="kart"><h2 style="margin-top:0">Açılış · kapanış</h2>
@@ -10222,9 +10222,10 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     };
     if (D.bolum !== 'kontrol') return;
     $('#icerik').classList.add('k-ekran'); $('#icerik').innerHTML = `<h1>Tahta Kontrol</h1><div class="soluk">Teneffüste ve öğle arasında sınıf tahtalarında yalnız Atlas açık (oyunlar, Günün soruları, Atlas). Ders saatinde açık; dersi boş sınıf buradan kilitlenir. Öğretmenler Odası kilitlenmez.</div>
-      <div class="kart" style="margin-top:12px"><div id="kUst"></div><div class="dugmeler" style="justify-content:flex-start">
-        <button class="birincil" id="kAcTen">Tüm tahtaları aç · bu teneffüs</button><button class="ikincil" id="kAcGun">Tüm tahtaları aç · bugün</button><button class="ikincil k-oyun-d" id="kOyun" title="Bugün her teneffüste ve öğle arasında tahtalarda yalnız Oyunlar köşesi açık; ders başlayınca normal ders düzeni. Normale döndür ile biter.">Teneffüslerde yalnız oyunlar · bugün</button>
-        <button class="tehlike" id="kKilit">Tümünü kilitle · bugün</button><button class="ikincil" id="kNormal">Hepsini normale döndür</button><button class="tehlike" id="kKapatHepsi">⏻ Açık tüm tahtaları kapat</button><button class="ikincil k-gun-d" id="kGuncelleEski">Eski sürümdeki tahtaları güncelle</button></div><div class="kucuk" id="kBilgi"></div></div>
+      <div class="kart" style="margin-top:12px"><div id="kUst"></div><div class="k-dg">
+        <div class="k-dg-grup"><div class="k-dg-bas">AÇ</div><div class="k-dg-iz"><button class="birincil" id="kAcTen">Tümünü aç<br>bu teneffüs</button><button class="ikincil" id="kAcGun">Tümünü aç<br>bugün</button></div></div>
+        <div class="k-dg-grup"><div class="k-dg-bas">KİLİTLE</div><div class="k-dg-iz"><button class="tehlike" id="kKilit">Tümünü kilitle<br>bugün</button><button class="ikincil k-oyun-d" id="kOyun" title="Bugün her teneffüste ve öğle arasında tahtalarda yalnız Oyunlar köşesi açık; ders başlayınca normal ders düzeni. Normale döndür ile biter.">Teneffüste yalnız<br>oyunlar · bugün</button></div></div>
+        <div class="k-dg-grup"><div class="k-dg-bas">DİĞER</div><div class="k-dg-iz"><button class="ikincil" id="kNormal">Hepsini normale<br>döndür</button><button class="ikincil k-gun-d" id="kGuncelleEski">Eski sürümleri<br>güncelle</button><button class="tehlike k-dg-tam" id="kKapatHepsi">⏻ Açık tüm tahtaları kapat</button></div></div></div><div class="kucuk" id="kBilgi"></div></div>
       <div class="kart"><h2 style="margin-top:0">Sınıflar <span class="soluk kucuk">· tahtaya dokunun: Aç / Kilitle / Boş ders</span></h2><div id="kSiniflar"></div></div><div id="kTakvim"></div>`;
     $('#kAcTen').onclick = () => { const zd = zilDurumu(); gonderKarar('ac', ['*'], zd.tur === 'teneffus' ? zd.bitis : Math.floor(Date.now() / 1000) + 15 * 60); };
     $('#kAcGun').onclick = () => gonderKarar('ac', ['*'], gunSonu());

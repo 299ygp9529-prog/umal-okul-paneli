@@ -3833,3 +3833,11 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .ot-sat.ot-r .ot-r-dug { width: auto; padding: 0 12px; gap: 6px; font-size: 13.5px; font-weight: 600; }
 .ot-sat.ot-r .ot-r-dug svg { width: 17px; height: 17px; }
 .ot-sat.ot-r .ot-r-dug .ot-r-ad { display: inline; color: #ffffff; font-size: 13.5px; }
+/* 16 Aralık 2026 (Ahmet): Tahta Kontrol üst düğmeleri gruplu, eşit boy (Aç · Kilitle · Diğer) */
+.k-dg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+.k-dg-bas { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #8fa3bf; margin: 0 0 6px 2px; }
+.k-dg-iz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.k-dg-iz button { min-height: 54px; margin: 0; padding: 6px 8px; line-height: 1.25; display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; }
+.k-dg-iz .k-dg-tam { grid-column: 1 / -1; }
+@media (max-width: 760px) { .k-dg { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+@media (min-width: 761px) { .k-dg { grid-template-columns: 2fr 2fr 3fr; } .k-dg-grup:last-child .k-dg-iz { grid-template-columns: repeat(3, minmax(0, 1fr)); } .k-dg-iz .k-dg-tam { grid-column: auto; } }
