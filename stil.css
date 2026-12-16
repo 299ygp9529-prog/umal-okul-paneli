@@ -3783,3 +3783,16 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .td-sabit-y button { margin: 0; padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #9fb3cf; }
 .td-sabit-y button.sec { border-color: #22e8ff; color: #22e8ff; background: rgba(34,232,255,.12); }
 .td-sabit-y button.sec[data-tdsy$="@sinif"] { border-color: #ff9a3a; color: #ff9a3a; background: rgba(255,154,58,.14); }
+
+/* 16 Aralık 2026: Tahta Kontrol — hızlı kilit düğmesi, bekleyen durum, eski sürüm, güncelle düğmesi */
+.k-tahta.k-hz { display: flex; align-items: center; gap: 6px; }
+.k-hz-yazi { flex: 1; min-width: 0; display: block; }
+.k-hizli { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: #1d3150; border: 1px solid #2a4468; color: #eef4ff; cursor: pointer; }
+.k-hizli svg { width: 18px; height: 18px; }
+.k-hizli:hover { background: #2a4468; } .k-hizli:active { transform: scale(.94); }
+.k-hizli.k-hizli-kl { background: rgba(226,75,74,.18); border-color: var(--kirmizi); }
+.k-hizli.k-hizli-bk { opacity: .55; pointer-events: none; }
+.k-tahta.k-bk { border-color: #ffcf4a; border-style: dashed; box-shadow: none; }
+.k-tahta small.k-bk-yazi { color: #ffcf4a; }
+.k-tahta small.k-eski { color: #ffcf4a; }
+.k-gun-d { border-color: var(--neon); color: var(--neon); }

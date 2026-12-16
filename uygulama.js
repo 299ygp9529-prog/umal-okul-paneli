@@ -10076,6 +10076,51 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       await yukle(); ciz();
     };
     const gunSonu = () => { const d = new Date(); d.setHours(23, 59, 0, 0); return Math.floor(d.getTime() / 1000); };
+    // 16 Aralık 2026: hızlı kilit (kartın sağındaki tek dokunuşluk düğme), bekleyen durum ve "Tahtayı güncelle".
+    // Kart, tahta kararı uygulayana dek "… tahta uyguluyor" yazar; bu sürede panel 5 sn'de bir yenilenir (en çok 90 sn). Tahta tarafı değişmedi.
+    const KILIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const ACIK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></svg>';
+    const surumNo = v => { v = String(v || ''); const m = v.match(/^(\d+)-[a-z]+\s*(\d+)/i); return m ? (+m[1]) * 100000 + (+m[2]) : (/ultra\s*(\d+)/i.test(v) ? 400000 + +v.match(/ultra\s*(\d+)/i)[1] : 0); };
+    const enYeniSurum = () => Object.values(tahtalar).reduce((a, t) => { const v = ((t.durum || {}).surum) || ''; return surumNo(v) > surumNo(a) ? v : a; }, '');
+    const eskiMi = s => { const v = ((tahtalar[s] || {}).durum || {}).surum || '', y = enYeniSurum(); return !!(v && y && surumNo(v) && surumNo(v) < surumNo(y)); };
+    D._kBekle = D._kBekle || {};
+    const bekleyen = (s, d) => {
+      const b = D._kBekle[s]; if (!b) return null;
+      const kilitli = d.sinif === 'kl' || d.sinif === 'bs';
+      if (Date.now() - b.t > 90000 || (b.hedef === 'kilit' ? kilitli : (d.sinif === 'ok' || d.sinif === 'ac'))) { delete D._kBekle[s]; return null; }
+      return b;
+    };
+    const hizliYenile = () => {
+      clearTimeout(D._kHizliT);
+      const tur = async () => {
+        if (D.bolum !== 'kontrol' || !Object.keys(D._kBekle).length) return;
+        try { await yukle(); ciz(); } catch (e) { /* bir sonraki turda yeniden */ }
+        if (Object.keys(D._kBekle).length) D._kHizliT = setTimeout(tur, 5000);
+      };
+      D._kHizliT = setTimeout(tur, 5000);
+    };
+    const hizliKilit = s => {
+      const d = etkili(s, zilDurumu()), zd = zilDurumu(), simdi = Math.floor(Date.now() / 1000);
+      if (d.sinif === 'kp' || d.sinif === 'oda') return;
+      const kilitli = d.sinif === 'kl' || d.sinif === 'bs';
+      D._kBekle[s] = { hedef: kilitli ? 'acik' : 'kilit', t: Date.now() };
+      if (kilitli) {   // açar: teneffüste bu teneffüs boyunca; derste ve öteki saatlerde normale döner (ders açık)
+        if (zd.tur === 'ders') gonderKarar('normal', [s], gunSonu());
+        else gonderKarar('ac', [s], zd.tur === 'teneffus' ? zd.bitis : simdi + 15 * 60);
+      } else {   // kilitler: derste boş ders (ders bitene kadar); teneffüste izin kalkar, teneffüs kilidi geri gelir
+        if (zd.tur === 'ders') gonderKarar('bosders', [s], zd.bitis || simdi + 40 * 60);
+        else gonderKarar('normal', [s], gunSonu());
+      }
+      hizliYenile();
+    };
+    const guncelleGonder = async hedefler => {
+      const L = hedefler.filter(s => tahtalar[s] && tahtalar[s].cihaz); if (!L.length) { $('#kBilgi').innerHTML = '<span class="soluk">Güncellenecek açık tahta yok.</span>'; return; }
+      const simdi = Math.floor(Date.now() / 1000), bitis = simdi + 86400, damga = new Date().toISOString().replace(/\D/g, '').slice(2, 14);
+      const satir = L.map(s => { const id = 'gn-' + damga + '-' + Math.random().toString(16).slice(2, 6);
+        return { id, tur: 'komut', veri: { id, tur: 'komut', komut: 'guncelle', hedef: [s], cihaz: tahtalar[s].cihaz, zaman: simdi, bitis, kim: ROL_AD[D.rol] || 'İdare', eposta: D.eposta || '', baslik: 'Tahta Kontrol', metin: `Tahtayı güncelle · ${s}` }, bitis: new Date(bitis * 1000).toISOString() }; });
+      const { error } = await sb.from('umal_mesajlar').insert(satir);
+      $('#kBilgi').innerHTML = error ? `<span class="kirmizi">Gönderilemedi: ${esc(hataYaz(error))}</span>` : `<span class="yeşil">Güncelleme isteği gönderildi (${L.length} tahta: ${esc(L.join(', '))}). Tahta yeni sürümü indirip kurar; kurulum Atlas'ın güncelleme kurallarına uyar.</span>`;
+    };
     // K-545: tahtanın sınıfı yalnız buradan değiştirilir (tahtada ilk seçimden sonra kilitli). Komut yalnız o cihaza gider; kapalıysa açılınca uygulanır.
     const SUBELER = { 9: 'ABCD', 10: 'ABCDEFGH', 11: 'ABCDEFGHI', 12: 'ABCDEFGHI' };
     const sinifKomutu = s => { const v = String(((tahtalar[s] || {}).durum || {}).surum || ''), m = v.match(/ultra\s*(\d+)/i); return !!(m && +m[1] >= 3) || /mega\s*\d+/i.test(v) || +(v.match(/^(\d+)-/) || [])[1] >= 5; };   // 9 Aralık 2026: ultra'dan sonraki 5-megaN sürümleri de tanır   // tahtadaki Atlas Ultra 3 ve sonrası bu komutu tanır
@@ -10120,7 +10165,13 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       const kisa = window.innerWidth > 760 && odalar.length ? sv4.slice().sort((a, b) => a[1].length - b[1].length)[0] : null;
       const yan = kisa && kisa[1].length + 3 <= 9 ? kisa[0] : null;
       const satirlar = sv4.map(([sv, ss]) => `<div class="k-sat"><div class="k-sev" style="background:${SEVIYE_RENK[sv]}">${sv}</div>${ss.map(s => { const d = durumlar[s];
-          return `<button class="k-tahta k-${d.sinif}" data-k="${esc(s)}"><b>${esc(s)}</b><small>${d.sinif === 'kl' || d.sinif === 'bs' ? '🔒 ' : d.sinif === 'ac' ? '🔓 ' : ''}${esc(d.yazi)}</small></button>`; }).join('')}${sv === yan ? `<span class="k-oda-yer" style="grid-column:${2 + 9 - 2} / span 2">${odaKutu}</span>` : ''}</div>`).join('');
+          const bk = bekleyen(s, d), kil = d.sinif === 'kl' || d.sinif === 'bs', hz = d.sinif !== 'kp';
+          const yazi = bk ? `<small class="k-bk-yazi" title="Tahta uyguluyor (en geç yarım dakika)">${bk.hedef === 'kilit' ? 'Kilitleniyor…' : 'Açılıyor…'}</small>` : `<small>${kil ? '🔒 ' : d.sinif === 'ac' ? '🔓 ' : ''}${esc(d.yazi)}</small>`;
+          const ver = eskiMi(s) ? `<small class="k-eski">${esc(((tahtalar[s] || {}).durum || {}).surum)} · eski</small>` : '';
+          const dug = hz ? `<span class="k-hizli${kil ? ' k-hizli-kl' : ''}${bk ? ' k-hizli-bk' : ''}" role="button" data-hizli="${esc(s)}" aria-label="${kil ? 'Aç' : 'Kilitle'}" title="${kil ? 'Aç' : 'Kilitle'} (tek dokunuş)">${kil ? KILIT_SVG : ACIK_SVG}</span>` : '';
+          return `<button class="k-tahta k-${d.sinif}${hz ? ' k-hz' : ''}${bk ? ' k-bk' : ''}" data-k="${esc(s)}"><span class="k-hz-yazi"><b>${esc(s)}</b>${yazi}${ver}</span>${dug}</button>`; }).join('')}${sv === yan ? `<span class="k-oda-yer" style="grid-column:${2 + 9 - 2} / span 2">${odaKutu}</span>` : ''}</div>`).join('');
+      const eskiler = siniflar.filter(s => eskiMi(s) && Date.now() - new Date((tahtalar[s] || {}).gorulme) < 6 * 60000);
+      if ($('#kGuncelleEski')) { $('#kGuncelleEski').textContent = `Eski sürümdeki tahtaları güncelle (${eskiler.length})`; $('#kGuncelleEski').dataset.l = JSON.stringify(eskiler); }
       $('#kSiniflar').innerHTML = satirlar + (odalar.length && !yan ? `<div class="k-sat"><div class="k-sev k-oda-sev" title="Öğretmenler Odası">${ODA_SIMGE}</div>${odaKutu}</div>` : '');
       const tk = takvim || {};
       $('#kTakvim').innerHTML = `<div class="k-iki"><div class="kart"><h2 style="margin-top:0">Açılış · kapanış</h2>
@@ -10148,7 +10199,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     $('#icerik').classList.add('k-ekran'); $('#icerik').innerHTML = `<h1>Tahta Kontrol</h1><div class="soluk">Teneffüste ve öğle arasında sınıf tahtalarında yalnız Atlas açık (oyunlar, Günün soruları, Atlas). Ders saatinde açık; dersi boş sınıf buradan kilitlenir. Öğretmenler Odası kilitlenmez.</div>
       <div class="kart" style="margin-top:12px"><div id="kUst"></div><div class="dugmeler" style="justify-content:flex-start">
         <button class="birincil" id="kAcTen">Tüm tahtaları aç · bu teneffüs</button><button class="ikincil" id="kAcGun">Tüm tahtaları aç · bugün</button><button class="ikincil k-oyun-d" id="kOyun" title="Bugün her teneffüste ve öğle arasında tahtalarda yalnız Oyunlar köşesi açık; ders başlayınca normal ders düzeni. Normale döndür ile biter.">Teneffüslerde yalnız oyunlar · bugün</button>
-        <button class="tehlike" id="kKilit">Tümünü kilitle · bugün</button><button class="ikincil" id="kNormal">Hepsini normale döndür</button><button class="tehlike" id="kKapatHepsi">⏻ Açık tüm tahtaları kapat</button></div><div class="kucuk" id="kBilgi"></div></div>
+        <button class="tehlike" id="kKilit">Tümünü kilitle · bugün</button><button class="ikincil" id="kNormal">Hepsini normale döndür</button><button class="tehlike" id="kKapatHepsi">⏻ Açık tüm tahtaları kapat</button><button class="ikincil k-gun-d" id="kGuncelleEski">Eski sürümdeki tahtaları güncelle</button></div><div class="kucuk" id="kBilgi"></div></div>
       <div class="kart"><h2 style="margin-top:0">Sınıflar <span class="soluk kucuk">· tahtaya dokunun: Aç / Kilitle / Boş ders</span></h2><div id="kSiniflar"></div></div><div id="kTakvim"></div>`;
     $('#kAcTen').onclick = () => { const zd = zilDurumu(); gonderKarar('ac', ['*'], zd.tur === 'teneffus' ? zd.bitis : Math.floor(Date.now() / 1000) + 15 * 60); };
     $('#kAcGun').onclick = () => gonderKarar('ac', ['*'], gunSonu());
@@ -10157,19 +10208,26 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     $('#kNormal').onclick = () => gonderKarar('normal', ['*'], gunSonu());
     const kapatGonder = hedef => gonderKarar('kapat', hedef, Math.floor(Date.now() / 1000) + 600);   // K-378: tahta 2 dk uyarıyla kapanır ("30 dk ertele" var)
     $('#kKapatHepsi').onclick = async () => { if (await onayla('Açık bütün tahtalar (Öğretmenler odası dahil) 2 dakika uyarıyla kapanacak. Emin misiniz?')) kapatGonder(['*']); };
+    $('#kGuncelleEski').onclick = async () => {
+      const L = JSON.parse($('#kGuncelleEski').dataset.l || '[]');
+      if (!L.length) { $('#kBilgi').innerHTML = '<span class="soluk">Açık tahtaların hepsi güncel.</span>'; return; }
+      if (await onayla(`${L.length} tahtaya güncelleme isteği gidecek: ${L.join(', ')}. Emin misiniz?`)) guncelleGonder(L);
+    };
     $('#kSiniflar').onclick = ev => {
+      const hz = ev.target.closest('[data-hizli]'); if (hz) { ev.stopPropagation(); hizliKilit(hz.dataset.hizli); return; }   // 16 Aralık 2026: tek dokunuşla kilitle / aç
       const b = ev.target.closest('[data-k]'); if (!b) return; const s = b.dataset.k, zd = zilDurumu();
       if (odaMi(s)) pencereAc(`<h2 style="margin-top:0">${esc(s)}</h2><div class="soluk">Bu tahta kilitlenmez. İsterseniz kapatabilirsiniz (2 dk uyarı, "30 dk ertele" var).</div>
-        <div class="dugmeler" style="justify-content:flex-start;margin-top:14px"><button class="tehlike" data-i="kapat">⏻ Tahtayı kapat</button>${(D.rol === 'bas' || D.rol === 'yonetici') && sinifKomutu(s) ? '<button class="ikincil" data-i="sinif">Sınıfı değiştir</button>' : ''}</div>`);
+        <div class="dugmeler" style="justify-content:flex-start;margin-top:14px"><button class="tehlike" data-i="kapat">⏻ Tahtayı kapat</button>${tahtalar[s] && tahtalar[s].cihaz ? '<button class="ikincil k-gun-d" data-i="guncelle">Tahtayı güncelle</button>' : ''}${(D.rol === 'bas' || D.rol === 'yonetici') && sinifKomutu(s) ? '<button class="ikincil" data-i="sinif">Sınıfı değiştir</button>' : ''}</div>`);
       else pencereAc(`<h2 style="margin-top:0">${esc(s)} tahtası</h2><div class="soluk">Şu an: ${esc(zd.ad)} ${esc(zd.saat || zd.sonraki || '')}</div>
         <div class="dugmeler" style="flex-wrap:wrap;justify-content:flex-start;margin-top:14px">
         <button class="birincil" data-i="ac-ten">Aç · bu teneffüs</button><button class="ikincil" data-i="ac-gun">Aç · bugün</button><button class="ikincil k-oyun-d" data-i="oyun">Teneffüste yalnız oyunlar · bugün</button>
         ${zd.tur === 'ders' ? '<button class="tehlike" data-i="bos">Boş ders: kilitle (ders bitene kadar)</button>' : ''}<button class="tehlike" data-i="kil">Kilitle · bugün</button>
-        <button class="ikincil" data-i="normal">Normale döndür</button><button class="tehlike" data-i="kapat">⏻ Tahtayı kapat</button>${(D.rol === 'bas' || D.rol === 'yonetici') && sinifKomutu(s) ? '<button class="ikincil" data-i="sinif">Sınıfı değiştir</button>' : ''}</div>
+        <button class="ikincil" data-i="normal">Normale döndür</button><button class="tehlike" data-i="kapat">⏻ Tahtayı kapat</button>${tahtalar[s] && tahtalar[s].cihaz ? '<button class="ikincil k-gun-d" data-i="guncelle">Tahtayı güncelle</button>' : ''}${(D.rol === 'bas' || D.rol === 'yonetici') && sinifKomutu(s) ? '<button class="ikincil" data-i="sinif">Sınıfı değiştir</button>' : ''}</div>
         <div class="soluk kucuk" style="margin-top:10px">Kapat: tahta 2 dakika uyarı verir, sınıftaki "30 dk ertele" diyebilir. 16.30–07.00 arası açık kalan sınıf tahtası zaten kendiliğinden kapanır.</div>`);
       $('#pencereIcerik').onclick = ev2 => {
         const x = ev2.target.closest('[data-i]'); if (!x) return;
         if (x.dataset.i === 'sinif') return sinifDegistir(s);
+        if (x.dataset.i === 'guncelle') { $('#pencere').classList.add('gizli'); return guncelleGonder([s]); }
         $('#pencere').classList.add('gizli');
         const i = x.dataset.i, zd2 = zilDurumu();
         if (i === 'ac-ten') gonderKarar('ac', [s], zd2.tur === 'teneffus' ? zd2.bitis : Math.floor(Date.now() / 1000) + 15 * 60);
