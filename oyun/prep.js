@@ -124,7 +124,7 @@
         <div class="pp-mod"><button class="${T.aktif ? '' : 's'}" data-mod="0">Tek oyuncu</button><button class="${T.aktif ? 's' : ''}" data-mod="1">İki takım</button></div></div>
       <div class="pp-alt">${U.c.length} expressions · ${U.s.length} questions</div>
       <div class="pp-ogr">${Object.keys(OYUN).map(k => { const o = OYUN[k]; return `<button class="pp-btn" data-o="${k}"><i style="background:${o.renk};color:${o.yazi}">${o.h}</i><div><b>${o.ad}</b><small>${o.alt}</small></div></button>`; }).join('')}</div>
-      <div class="pp-alt2"><span>${KITAP} · Sınıf modu: puanlar kaydedilmez</span><button class="pp-geri" style="margin:0" data-x="liste">Diğer üniteler ›</button></div></div>`;
+      <div class="pp-alt2"><span>${KITAP} · Sınıf modu: puanlar kaydedilmez</span><button class="pp-geri" style="margin:0" data-x="liste">Diğer üniteler <ok-r class=t></ok-r></button></div></div>`;
     window.scrollTo(0, 0);
   }
   function menu() {

@@ -190,7 +190,7 @@
   }
   function trnKurallar() {
     ekran = 'kurallar'; const t = trn || { lig_tur: 5, eleme_kisi: 16 };
-    kok.innerHTML = `<div class="oy"><button class="oy-kucuk-btn" data-x="lobi">‹ Oyunlar</button><h2 style="margin:12px 0 10px">Turnuva nasıl oynanır?</h2>
+    kok.innerHTML = `<div class="oy"><button class="oy-kucuk-btn" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button><h2 style="margin:12px 0 10px">Turnuva nasıl oynanır?</h2>
       <div class="oy-kart"><ol class="oy-kural">
         <li><b>Kayıt.</b> Oyunlar sayfasındaki turnuva kartından "Turnuvaya katıl" dersin. Kayıt süresince kaydını geri alabilirsin.</li>
         <li><b>Lig (${t.lig_tur} tur).</b> Kimse elenmez. Her turda puanı sana yakın biriyle eşleşirsin. Galibiyet 1, beraberlik ½ puan. Tek sayıda oyuncu varsa biri o tur rakipsiz kalır ve 1 puan alır.</li>
@@ -204,7 +204,7 @@
     ekran = 'turnuva'; const t = trn; if (!t) { ekran = 'lobi'; return lobiCiz(); }
     const E = trnEleme(t), turlar = [...new Set(E.map(m => m.tur))].sort((a, b) => a - b), benM = (t.maclar || []).filter(m => m.ben && m.asama === 'lig');
     const kisi = (k, s) => k ? `<span>${esc(k.ad)} <small class="soluk">${esc(k.sinif || '')}</small></span>${s}` : '<span class="soluk">—</span>';
-    kok.innerHTML = `<div class="oy"><button class="oy-kucuk-btn" data-x="lobi">‹ Oyunlar</button><h2 style="margin:12px 0 2px">${esc(t.ad)}</h2><div class="oy-alt">${esc(AD[t.tur])} · ${t.kayitli} katılımcı${t.durum === 'lig' || t.durum === 'eleme' ? ' · ' + esc(trnTurAd(t)) : t.durum === 'bitti' ? ' · bitti' : ''}</div>
+    kok.innerHTML = `<div class="oy"><button class="oy-kucuk-btn" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button><h2 style="margin:12px 0 2px">${esc(t.ad)}</h2><div class="oy-alt">${esc(AD[t.tur])} · ${t.kayitli} katılımcı${t.durum === 'lig' || t.durum === 'eleme' ? ' · ' + esc(trnTurAd(t)) : t.durum === 'bitti' ? ' · bitti' : ''}</div>
       ${t.durum === 'bitti' ? `<div class="oy-kart oy-trn"><b>Şampiyon: ${esc(t.sampiyon ? t.sampiyon.ad + ' · ' + t.sampiyon.sinif : '—')}</b>${(t.seviye || []).length ? `<div class="soluk kucuk" style="margin-top:6px">Sınıf seviyelerinin en iyileri: ${t.seviye.map(x => `${esc(x.seviye)}. sınıflar ${esc(x.ad)} (${esc(x.sinif)})`).join(' · ')}</div>` : ''}</div>` : ''}
       ${E.length ? `<div class="oy-kart"><b>Eleme tablosu</b><div class="oy-agac" style="margin-top:8px">${turlar.map(tu => `<div>${E.filter(m => m.tur === tu).map(m => `<div class="m ${m.ben ? 'ben' : ''}"><div class="${m.sonuc === 'a' ? 'k' : ''}">${kisi(m.a, m.sonuc === 'a' ? '✓' : '')}</div><div class="${m.sonuc === 'b' ? 'k' : ''}">${kisi(m.b, m.sonuc === 'b' ? '✓' : '')}</div></div>`).join('')}</div>`).join('')}</div></div>` : ''}
       ${benM.length ? `<div class="oy-kart"><b>Lig maçlarım</b><table class="oy-tablo">${benM.map(m => { const ben_a = m.a && m.a.no === C.no(), r = ben_a ? m.b : m.a; const s = m.b === null ? 'bay · 1 puan' : m.sonuc === 'berabere' ? 'berabere' : m.sonuc ? ((m.sonuc === 'a') === ben_a ? 'kazandın' : 'kaybettin') : m.odurum === 'suruyor' ? 'sürüyor' : '—';
@@ -224,7 +224,7 @@
   let davetQ = '', davetSinif = true, davetL = [], davetZ = 0;
   function davetCiz() {
     ekran = 'davet';
-    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi">‹ Oyunlar</button><h2 style="margin:0 0 4px">Arkadaşını davet et</h2><div class="oy-alt">${AD[tur]} · yalnız okulumuzun öğrencileri</div>
+    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button><h2 style="margin:0 0 4px">Arkadaşını davet et</h2><div class="oy-alt">${AD[tur]} · yalnız okulumuzun öğrencileri</div>
       <input class="oy-girdi" id="oyAra" placeholder="Ad ya da sınıf yaz (ör. mert, 10-b)" value="${esc(davetQ)}" autocomplete="off">
       <div class="oy-cip" style="margin-bottom:10px"><button class="${davetSinif && !davetQ ? 's' : ''}" data-x="sinifim">Sınıfım</button></div>
       <div class="oy-kart" id="oyListe" style="padding:4px 14px">${davetListe()}</div></div>`;
@@ -252,7 +252,7 @@
   }
   function kodCiz() {
     ekran = 'kod';
-    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi">‹ Oyunlar</button><h2 style="margin:0 0 4px">Kodla oyna</h2><div class="oy-alt">${AD[tur]} · yan yana oynayanlar için</div>
+    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button><h2 style="margin:0 0 4px">Kodla oyna</h2><div class="oy-alt">${AD[tur]} · yan yana oynayanlar için</div>
       <div class="oy-kart"><b>Kod oluştur</b><div class="soluk kucuk" style="margin:4px 0 10px">Ekranında 4 haneli bir kod çıkar, arkadaşın kendi telefonunda girer.</div><button class="oy-kucuk-btn oy-evet" data-x="kodac">Kod oluştur</button><div id="oyKodAlan"></div></div>
       <div class="oy-kart"><b>Arkadaşının kodunu gir</b><input class="oy-girdi" id="oyKodGir" inputmode="numeric" maxlength="4" placeholder="4 haneli kod" style="margin-top:10px;letter-spacing:.3em;font-weight:800;text-align:center"><button class="oy-kucuk-btn oy-evet" data-x="kodgir">Oyuna katıl</button></div></div>`;
   }
@@ -326,7 +326,7 @@
     let tahta = '', durumYazi = '';
     if (g.tur === 'satranc') { const s = satrancCiz(); tahta = s.h; durumYazi = s.d; } else { const m = mangalaCiz(); tahta = m.h; durumYazi = m.d; }
     const bitti = g.durum === 'bitti';
-    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi">‹ Oyunlar</button>${oyuncuSatir('rakip')}${tahta}${oyuncuSatir('ben')}
+    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button>${oyuncuSatir('rakip')}${tahta}${oyuncuSatir('ben')}
       <div class="oy-durum ${bitti ? 'son' : benim ? 'sen' : ''}">${bitti ? esc(sonucYazi()) : esc(durumYazi)}</div>
       <div class="oy-cip">${IFADE.map((t, i) => `<button data-ifade="${i}">${t}</button>`).join('')}</div>
       <div class="oy-alt-dug">${bitti ? '<button class="oy-kucuk-btn oy-evet" data-x="rovans">Rövanş iste</button>' : '<button class="oy-kucuk-btn oy-hayir" data-x="teslim" style="color:#ff8a8a!important;border-color:rgba(255,59,78,.4)!important">Teslim ol</button>'}<button class="oy-kucuk-btn oy-hayir" data-x="engelle" style="margin-left:auto">Engelle</button></div>

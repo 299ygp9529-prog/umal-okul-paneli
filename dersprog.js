@@ -66,7 +66,7 @@
   }
   let ICE_BEKLE = false;
   async function disaridanAc() {   // 27 Kasım 2026: dışarıda hazırlanmış programı Excel'den taslak olarak al (dp-ice.js)
-    try { if (!window.UmalDPIce) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dp-ice.js?v=202611271000'; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
+    try { if (!window.UmalDPIce) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dp-ice.js?v=202612160630'; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
       window.UmalDPIce.ac(X, $('#dpIc'), () => taslakCiz()); } catch (e) { X.uyar('Açılamadı: ' + X.hataYaz(e)); } }
   async function istekleriYukle() { const { data } = await X.sb.rpc('umal_dp_istekler'); ISTEK = (data && data.ok && data.liste) || []; }
   function ciz() {

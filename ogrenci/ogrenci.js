@@ -219,7 +219,7 @@
   // ---- form listesi
   function listeCiz() {
     ustBilgi();
-    $('#formlar').innerHTML = S.formlar.length ? S.formlar.map((f, i) => `<button class="form-satir ${f.doldu ? 'doldu' : ''}" data-i="${i}"><div><b>${esc(f.ad)}</b><small><span class="etiket ${f.mahrem !== false ? 'mahrem' : 'anket'}">${f.mahrem !== false ? 'Özel' : 'Genel'}</span>${(f.sorular || []).length} soru${f.bitis && f.bitis < '9999' ? ' · son gün ' + esc(new Date(f.bitis + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' })) : ''}</small></div>${f.doldu ? '<span class="sag tamam" title="Doldurdun · dokunup düzeltebilirsin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#04210f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.3 4.3L18.5 8"/></svg></span>' : '<span class="sag">Doldur ›</span>'}</button>`).join('')
+    $('#formlar').innerHTML = S.formlar.length ? S.formlar.map((f, i) => `<button class="form-satir ${f.doldu ? 'doldu' : ''}" data-i="${i}"><div><b>${esc(f.ad)}</b><small><span class="etiket ${f.mahrem !== false ? 'mahrem' : 'anket'}">${f.mahrem !== false ? 'Özel' : 'Genel'}</span>${(f.sorular || []).length} soru${f.bitis && f.bitis < '9999' ? ' · son gün ' + esc(new Date(f.bitis + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' })) : ''}</small></div>${f.doldu ? '<span class="sag tamam" title="Doldurdun · dokunup düzeltebilirsin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#04210f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.3 4.3L18.5 8"/></svg></span>' : '<span class="sag">Doldur <ok-r class=t></ok-r></span>'}</button>`).join('')
       : '<div class="soluk">Şu an sana açık bir anket ya da form yok. Açılınca burada görünür.</div>';
     $('#formlar').onclick = ev => { const b = ev.target.closest('[data-i]'); if (b) formAc(S.formlar[+b.dataset.i]); };
     goster('s-anket'); window.scrollTo(0, 0);
@@ -520,14 +520,14 @@
   // 27 Kasım 2026: Oyunlar (satranç, mangala) — kod yalnız ilk açılışta yüklenir
   // 6 Aralık 2026: kitap tekrar oyunları (PREPOSITIONS) — kitaptaki QR: /ogrenci/#git=pp&u=<ünite>
   async function ppAc(u) {
-    if (!window.UmalPrep) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/prep.js?v=202612070100'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalPrep) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/prep.js?v=202612160630'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     if (window.UmalOyun) window.UmalOyun.kapat();
     goster('s-pp'); window.scrollTo(0, 0);
     const g = $('#s-pp [data-ana]'); if (g && !g.dataset.pp) { g.dataset.pp = '1'; g.addEventListener('click', () => window.UmalPrep && window.UmalPrep.kapat(), true); }
     window.UmalPrep.ac({ sb, kok: $('#ppKok'), no: () => S.no, kod: () => S.kod, uyar }, u);
   }
   async function oyunAc() {
-    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612062130'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612160630'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-oyun'); window.scrollTo(0, 0);
     const g = $('#s-oyun [data-ana]'); if (g && !g.dataset.oy) { g.dataset.oy = '1'; g.addEventListener('click', () => window.UmalOyun && window.UmalOyun.kapat(), true); }
     window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla, prep: () => ppAc() });
@@ -955,7 +955,7 @@
         + `<div class="sn-bak">${Array.from({ length: n + 1 }, (_, j) => `<button type="button" data-snbak="${esc(x.k)}:${j}" class="${j === b ? 'sec' : ''}">${j ? j + '. senaryo' : 'Ortalama'}</button>`).join('')}</div>`;
       return SEN.harita(x.t, b || null, o); };
     const ilk = L[0].e ? L[0] : null, dig = ilk ? L.slice(1) : L, A = S.hrAcik || (S.hrAcik = new Set());
-    const kat = x => `<details class="sn-kat" data-hk="${esc(x.k)}"${A.has(x.k) ? ' open' : ''}><summary><div><b>${esc(ad(x))}</b><small>${x.e ? zaman(x.e) : x.son ? 'sınavı bitti' : 'takvimde tarihi yok'} · ${durum(x)}</small></div><i aria-hidden="true">›</i></summary>${kart(x)}</details>`;
+    const kat = x => `<details class="sn-kat" data-hk="${esc(x.k)}"${A.has(x.k) ? ' open' : ''}><summary><div><b>${esc(ad(x))}</b><small>${x.e ? zaman(x.e) : x.son ? 'sınavı bitti' : 'takvimde tarihi yok'} · ${durum(x)}</small></div><i aria-hidden="true"><ok-r></ok-r></i></summary>${kart(x)}</details>`;
     el.innerHTML = (ilk ? `<div class="hafta">SIRADAKİ SINAV · ${zaman(ilk.e)}</div>${kart(ilk)}` : '')
       + (dig.length ? `<div class="hafta">${ilk ? 'DİĞER SINAVLAR' : 'DERSLER'}</div>${dig.map(kat).join('')}` : '')
       + '<div class="soluk kucuk" style="margin:4px 2px 14px">Öğretmenlerin seçtiği senaryoya göre hangi konudan kaç soru çıkacağı burada. Çalıştığın konuyu işaretle; ilerlemen bu cihazda saklanır.</div>';
@@ -1060,7 +1060,7 @@
       const roz = bt ? 'bitti' : gk === 0 ? 'bugün' : gk === 1 ? 'yarın' : gk + ' gün kaldı';
       const bas_ = h !== son ? `<div class="hafta">${h}</div>` : ''; son = h;
       return `${bas_}<div class="sv ${bt ? 'bitti' : ''} ${yakin ? 'yakin' : ''}" data-svbil="1"><div class="t"><b>${x.d.getDate()}</b><span>${AYK[x.d.getMonth()]}</span></div><div><h3>${esc(x.ad)}</h3><div class="s">${GUN[gunIdx(x.d)]} · ${esc(x.ders)} · ${x.bas.replace(':', '.')} – ${x.bit.replace(':', '.')}</div>${x.senaryo ? `<div class="n" style="color:var(--neonacik)">${esc(x.senaryo)}</div>` : ''}
-        ${x.yer ? `<div class="y">${svg('yer', '#ffb867')} Sınav yerin: Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}</div>` : (!bt ? (x.sinifta ? '<div class="n">Bu sınav kendi sınıfında yapılır.</div>' : '<div class="n">Sınav yerin kelebek planı yayınlanınca burada görünür.</div>') : '')}${(k_ => k_ ? `<details class="sv-konu" ${yakin ? 'open' : ''}><summary>Sınav konuları</summary><ul>${k_.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => `<li>${esc(l.replace(/^[-•*]\s*/, ''))}</li>`).join('')}</ul></details>` : '')(konuBul(x))}<div class="ob-ip">Biletini görmek için dokun ›</div></div><span class="rozet">${roz}</span></div><div class="ob-sv" hidden>${sinavBileti(x)}</div>`;
+        ${x.yer ? `<div class="y">${svg('yer', '#ffb867')} Sınav yerin: Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}</div>` : (!bt ? (x.sinifta ? '<div class="n">Bu sınav kendi sınıfında yapılır.</div>' : '<div class="n">Sınav yerin kelebek planı yayınlanınca burada görünür.</div>') : '')}${(k_ => k_ ? `<details class="sv-konu" ${yakin ? 'open' : ''}><summary>Sınav konuları</summary><ul>${k_.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => `<li>${esc(l.replace(/^[-•*]\s*/, ''))}</li>`).join('')}</ul></details>` : '')(konuBul(x))}<div class="ob-ip">Biletini görmek için dokun <ok-r class=t></ok-r></div></div><span class="rozet">${roz}</span></div><div class="ob-sv" hidden>${sinavBileti(x)}</div>`;
     }).join('') : '<div class="kart soluk">Bu takvimde sınıfının sınavı yok.</div>');
   }
   let PGUN = null;
@@ -1531,7 +1531,7 @@
     const bugun = iso(PL.hafta) === iso(pzt(simdi())) ? gunIdx(simdi()) : -1;
     const bos = d !== 'tam' ? [...Array(7).keys()].filter(g => g !== gi && !gunGorevleri(hk, g).length) : [];   // K-592: haftanın bütün boş günleri
     return `<div class="pl-gorev d-${d || 'bos'} ${x.rh ? 'rh' : ''} ${ac ? 'acik' : ''}" style="--r:${dersRenk(x.ders)}" data-pac="${key}"><span class="pl-tik d-${d || 'bos'}">${ik}</span><i class="nokta"></i>
-      <div class="ic"><b>${esc(x.ders)}${x.rh ? '' : plTurEt(x)}${x.rh ? `<em class="et-rh">${RHAD()}</em>` : ''}${x.degisti ? `<em class="et-dg">${x.telafi ? 'taşındı' : 'değiştirdin'}</em>` : ''}</b><small>${gAlt(x)}</small>${x.kisa ? `<small class="kisa">Kötü günde: ${esc(x.kisa)}</small>` : ''}${d === 'yok' && x.n ? `<small class="neden">${esc(x.n)}</small>` : ''}</div><span class="ok-ac">›</span></div>
+      <div class="ic"><b>${esc(x.ders)}${x.rh ? '' : plTurEt(x)}${x.rh ? `<em class="et-rh">${RHAD()}</em>` : ''}${x.degisti ? `<em class="et-dg">${x.telafi ? 'taşındı' : 'değiştirdin'}</em>` : ''}</b><small>${gAlt(x)}</small>${x.kisa ? `<small class="kisa">Kötü günde: ${esc(x.kisa)}</small>` : ''}${d === 'yok' && x.n ? `<small class="neden">${esc(x.n)}</small>` : ''}</div><span class="ok-ac"><ok-r></ok-r></span></div>
       ${ac ? `<div class="pl-sheet"><div class="pl-dur">${Object.entries(DURUM).filter(([k_]) => k_ !== 'yok' && (k_ !== 'kisa' || x.kisa)).map(([k_, [ad]]) => `<button data-pd="${k_}" class="d-${k_} ${d === k_ ? 'secili' : ''}">${ad}</button>`).join('')}</div>
         ${d === 'yok' ? `<div class="pl-neden"><small>Neden yapamadın?</small><div class="pl-cip">${NEDEN.map(n => `<button data-pn="${esc(n)}" class="${x.n === n ? 'secili' : ''}">${esc(n)}</button>`).join('')}</div></div>` : ''}
         ${PL.bosAc === key ? `<div class="pl-serbest"><small>Hangi boş gününe taşınsın?</small>${bos.length ? `<div class="pl-cip">${bos.map(g => `<button data-ptel="${g}">${GUN[g]}</button>`).join('')}</div>` : '<div class="soluk kucuk">Bu hafta boş gün yok.</div>'}</div>` : ''}<div class="pl-alt">${d !== 'tam' ? `<button data-pbos="1" class="${PL.bosAc === key ? 'secili' : ''}">Boş günüme taşı</button>` : ''}<button data-pdz="1">${x.rh ? 'Taşı / kısalt' : 'Düzenle'}</button>${d ? '<button data-pgeri="1">İşareti kaldır</button>' : ''}<button data-psil2="1" class="sil">${x.rh ? 'Bu hafta çıkar' : 'Sil'}</button></div></div>` : ''}`;
@@ -1898,7 +1898,7 @@
     const da = new Date(a + 'T12:00'), db = new Date(b + 'T12:00');
     const baslik_ = SO.per === 'gun' ? (a === bugun ? 'Bugün · ' : '') + `${da.getDate()} ${AY[da.getMonth()]} ${GUN[gunIdx(da)]}` : SO.per === 'hafta' ? `${da.getDate()} ${da.getMonth() !== db.getMonth() ? AY[da.getMonth()] + ' ' : ''}– ${db.getDate()} ${AY[db.getMonth()]}` : `${AY[da.getMonth()]} ${da.getFullYear()}`;
     $('#soDonem').innerHTML = `<div class="so-sek">${[['gun', 'Günlük'], ['hafta', 'Haftalık'], ['ay', 'Aylık']].map(([k, t]) => `<button class="${SO.per === k ? 'secili' : ''}" data-sper="${k}">${t}</button>`).join('')}</div>
-      <div class="so-nav"><button class="ikincil" data-snav="-1" aria-label="Önceki">‹</button><b>${baslik_}</b><button class="ikincil" data-snav="1" aria-label="Sonraki" ${b >= bugun ? 'disabled' : ''}>›</button></div>`;
+      <div class="so-nav"><button class="ikincil" data-snav="-1" aria-label="Önceki"><ok-s></ok-s></button><b>${baslik_}</b><button class="ikincil" data-snav="1" aria-label="Sonraki" ${b >= bugun ? 'disabled' : ''}><ok-r></ok-r></button></div>`;
     const fark = (v, w, f) => w ? (v >= w ? `<small class="art">▲ ${f(v - w)} ${SO.per === 'gun' ? 'düne' : SO.per === 'hafta' ? 'geçen haftaya' : 'geçen aya'} göre</small>` : `<small class="aza">▼ ${f(w - v)} ${SO.per === 'gun' ? 'düne' : SO.per === 'hafta' ? 'geçen haftaya' : 'geçen aya'} göre</small>`) : '';
     $('#soKartlar').innerHTML = `<div class="so-k"><b>${s.n.toLocaleString(tr)}</b><span>çözülen soru</span>${fark(s.n, o.n, v => v.toLocaleString(tr))}</div><div class="so-k"><b>${sayi1(s.net)}</b><span>net</span>${fark(s.net, o.net, sayi1)}</div>
       <div class="so-k"><b>%${s.acc}</b><span>doğruluk · ${s.d} D · ${s.y} Y · ${s.b} B</span></div><div class="so-k"><b>${s.gun.size}</b><span>${SO.per === 'gun' ? 'ders' : 'gün çalıştın'}${SO.per !== 'gun' ? ` · günlük ort. ${s.gun.size ? Math.round(s.n / s.gun.size) : 0}` : ''}</span></div>`;
@@ -2132,10 +2132,10 @@
         ${oz ? '' : `<button class="ay-sat" data-ay="bildirim">${ayIk('zil', '#22e8ff')}<span class="m"><b>Telefon bildirimleri</b><small>${esc(BD[2])}</small></span><span class="ay-rozet ${BD[1]}">${esc(BD[0])}</span></button>`}
         <button class="ay-sat" data-ay="ses">${ayIk('ses', '#ffd166')}<span class="m"><b>Uyarı sesi</b><small>${oz ? 'Öğretmeninden yeni mesaj gelince kısa ses' : 'Yeni mesaj ve duyuruda kısa ses'}</small></span><span class="ay-sw ${SES.kapali ? '' : 'acik'}"></span></button></div>
       ${S.no !== '1907' ? `<div class="ay-grup">Hesap</div><div class="ay-liste">
-        ${S.no !== '1907' ? `<button class="ay-sat" data-ay="sifre">${ayIk('anahtar', '#c99bff')}<span class="m"><b>Şifremi değiştir</b><small>6 haneli yeni şifre</small></span><span class="ok">›</span></button>` : ''}</div>` : ''}
+        ${S.no !== '1907' ? `<button class="ay-sat" data-ay="sifre">${ayIk('anahtar', '#c99bff')}<span class="m"><b>Şifremi değiştir</b><small>6 haneli yeni şifre</small></span><span class="ok"><ok-r></ok-r></span></button>` : ''}</div>` : ''}
       <div class="ay-grup">Uygulama</div><div class="ay-liste">
-        ${oz ? '' : `<button class="ay-sat" data-ay="sira">${ayIk('izgara', '#7fb2ff')}<span class="m"><b>Ana sayfa sırasını sıfırla</b><small>Kutular ilk düzenine döner</small></span><span class="ok">›</span></button>`}
-        <button class="ay-sat" data-ay="oneri">${ayIk('oneri', '#c99bff')}<span class="m"><b>Öneri ya da hata bildir</b><small>${bdYeni() ? (bdYeni() > 1 ? bdYeni() + ' yanıt geldi' : 'Yanıt geldi') : 'Hata, istek, öneri · Atlas ekibine yaz'}</small></span>${bdYeni() ? `<span class="ay-rozet y">${bdYeni()} yeni</span>` : '<span class="ok">›</span>'}</button></div>
+        ${oz ? '' : `<button class="ay-sat" data-ay="sira">${ayIk('izgara', '#7fb2ff')}<span class="m"><b>Ana sayfa sırasını sıfırla</b><small>Kutular ilk düzenine döner</small></span><span class="ok"><ok-r></ok-r></span></button>`}
+        <button class="ay-sat" data-ay="oneri">${ayIk('oneri', '#c99bff')}<span class="m"><b>Öneri ya da hata bildir</b><small>${bdYeni() ? (bdYeni() > 1 ? bdYeni() + ' yanıt geldi' : 'Yanıt geldi') : 'Hata, istek, öneri · Atlas ekibine yaz'}</small></span>${bdYeni() ? `<span class="ay-rozet y">${bdYeni()} yeni</span>` : '<span class="ok"><ok-r></ok-r></span>'}</button></div>
       <div class="ay-liste" style="margin-top:16px"><button class="ay-sat kirmizi" data-ay="cikis">${ayIk('cikis', '#ff6b72')}<span class="m"><b>Çıkış yap</b><small>Bu cihazdaki oturumu kapatır</small></span></button></div>
       ${v ? `<div class="ay-surum">Atlas · sürüm ${esc(v)}</div>` : ''}`;
   }

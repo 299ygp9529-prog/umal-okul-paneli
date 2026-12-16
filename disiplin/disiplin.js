@@ -803,7 +803,7 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
   function cizIdari() {
     const acik = DOS().filter(r => durumKod(r.veri) !== 'kesin').length, isS = isler().length;
     kok.innerHTML = `<div class="ds-ust"><div><h1>İdari İşlemler</h1><span class="soluk">Ümraniye Merkez Anadolu Lisesi · ${esc(S.yil)}</span></div></div>
-      <div class="ia-izgara">${IDARI.map(([k, ad, alt]) => `<button data-ekran="${k}" class="ia-kart"><i>${ikon(k === 'ana' ? 'disiplinPanel' : k, 30)}</i><span><b>${ad}</b><small>${alt}</small></span>${k === 'ana' && (acik || isS) ? `<u>${acik} açık dosya${isS ? ' · ' + isS + ' iş' : ''}</u>` : ''}<em>›</em></button>`).join('')}</div>`;
+      <div class="ia-izgara">${IDARI.map(([k, ad, alt]) => `<button data-ekran="${k}" class="ia-kart"><i>${ikon(k === 'ana' ? 'disiplinPanel' : k, 30)}</i><span><b>${ad}</b><small>${alt}</small></span>${k === 'ana' && (acik || isS) ? `<u>${acik} açık dosya${isS ? ' · ' + isS + ' iş' : ''}</u>` : ''}<em><ok-r></ok-r></em></button>`).join('')}</div>`;
   }
   function ciz() {
     const E = { idari: cizIdari, ana: cizAna, dosyalar: cizDosyalar, ogrenciler: cizOgrenciler, kartlar: cizKartlar, olayaEkle: cizOlayaEkle, uyari: cizUyari, cagri: () => cizBelgeListe('cagri'), kurulcagri: () => cagriPusulasi(true), formlar: () => cizBelgeListe('formlar'),
@@ -866,7 +866,7 @@ table.t{width:100%;border-collapse:collapse;font-size:8.6pt}table.t td{border:.3
         <button data-ekran="teblig" class="${tebligBek ? 'uyari' : ''}"><b>${tebligBek}</b><span>tebliğ bekliyor</span></button><button data-ekran="dosyalar"><b>${itiraz}</b><span>itiraz süresi sürüyor (5 iş günü)</span></button></div>
       ${S.son ? `<div class="ds-son"><span>✓ ${esc(S.son.yazi)}</span><button class="bag" data-geri="1">Geri al</button><button class="bag" data-sonkapat="1">Kapat</button></div>` : ''}
       <section class="ds-isler"><h2>Sıradaki işler <small>${I.length ? I.length + ' dosya · tek dokunuşla ilerletin' : ''}</small></h2>${I.length ? I.map(isSatir).join('') : '<div class="ds-bos">Bekleyen iş yok. Yeni olay için “+ Olay girişi”.</div>'}</section>
-      <div class="ds-katman">${KATMAN.map(([bas, L]) => `<section><h2>${bas}</h2>${L.map(([k, ad, alt]) => `<button data-ekran="${k}"><i>${ikon(k)}</i><span><b>${ad}</b><small>${alt}</small></span>${rozet[k] ? `<u class="${rozet[k][1]}">${esc(rozet[k][0])}</u>` : ''}<em>›</em></button>`).join('')}</section>`).join('')}</div>`;
+      <div class="ds-katman">${KATMAN.map(([bas, L]) => `<section><h2>${bas}</h2>${L.map(([k, ad, alt]) => `<button data-ekran="${k}"><i>${ikon(k)}</i><span><b>${ad}</b><small>${alt}</small></span>${rozet[k] ? `<u class="${rozet[k][1]}">${esc(rozet[k][0])}</u>` : ''}<em><ok-r></ok-r></em></button>`).join('')}</section>`).join('')}</div>`;
     C.fotolariYukle(I.map(x => x.r.ogr_no));
     hizAraBagla();
   }

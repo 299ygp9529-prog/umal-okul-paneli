@@ -179,7 +179,7 @@
     let SON = null, ad = '';
     const ciz = () => {
       const z = SON && SON.ozet;
-      kok.innerHTML = `<div class="kart"><div class="dp-bas"><b>Dışarıdan program yükle</b><button class="ikincil kucuk" id="dpiGeri" style="text-transform:none">‹ Taslak ve yayın</button></div>
+      kok.innerHTML = `<div class="kart"><div class="dp-bas"><b>Dışarıdan program yükle</b><button class="ikincil kucuk" id="dpiGeri" style="text-transform:none"><ok-s class=t></ok-s> Taslak ve yayın</button></div>
         <div class="soluk kucuk" style="margin:6px 0 10px">Başka bir programda (aSc, e-Okul, Excel ile elle…) hazırlanmış ders programını Excel olarak seçin. Liste, sınıf/öğretmen tabloları ve gün×saat çizelgesi biçimlerini kendiliğinden tanır; birden çok sayfa olabilir. Okunan program önce <b>taslak</b> olur; denetimden geçince yayınlarsınız, şu anki program yedeklenir.</div>
         <div class="dugmeler" style="justify-content:flex-start;margin:0"><label class="birincil" style="cursor:pointer;text-transform:none">Excel dosyası seç<input type="file" id="dpiDosya" accept=".xlsx,.xls,.xlsm,.csv,.htm,.html,.xml,.txt" hidden></label><button class="ikincil" id="dpiSablon" style="text-transform:none">Boş şablon indir</button></div>
         <div id="dpiBilgi" class="kucuk" style="margin-top:8px"></div></div>

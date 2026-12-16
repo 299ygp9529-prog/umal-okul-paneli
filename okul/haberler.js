@@ -14,7 +14,7 @@
     var on = kok.getAttribute('data-haberler') || '';
     if (!document.getElementById('hbStil')) { var st = document.createElement('style'); st.id = 'hbStil'; st.textContent = CSS; document.head.appendChild(st); }
     kok.innerHTML = '<div class="hb">' + HABERLER.map(function (h) {
-      return '<a href="' + on + h.adres + '"><img src="' + on + h.gorsel + '" alt="" loading="lazy"><div><small>' + h.tarih + '</small><b>' + h.baslik + '</b><p>' + h.ozet + '</p><span>Haberi oku ›</span></div></a>';
+      return '<a href="' + on + h.adres + '"><img src="' + on + h.gorsel + '" alt="" loading="lazy"><div><small>' + h.tarih + '</small><b>' + h.baslik + '</b><p>' + h.ozet + '</p><span>Haberi oku <ok-r class=t></ok-r></span></div></a>';
     }).join('') + '</div>';
   }
   function hepsi() { document.querySelectorAll('[data-haberler]').forEach(kur); }

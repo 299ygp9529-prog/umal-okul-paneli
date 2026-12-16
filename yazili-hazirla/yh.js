@@ -1459,7 +1459,7 @@ body.yh-acik #pencere{z-index:70}
     const K = { doc: null, sayfa: 1, kutu: null, olcek: 1, cv: null, resim: null, tur: 'acik' };
     modal(`<h2>Kitaptan / PDF'ten soru al</h2>
       <div class="yh-dugmeler" style="margin-top:0;align-items:center"><label class="yh-d n" style="cursor:pointer">${ik('dosya', 18)}PDF ya da resim seç<input type="file" id="kpDosya" accept="application/pdf,image/*" hidden></label>
-        <button class="yh-d" id="kpOnce" disabled>‹</button><span id="kpSayfa" style="color:var(--soluk);font-size:12.5px">—</span><button class="yh-d" id="kpSonra" disabled>›</button>
+        <button class="yh-d" id="kpOnce" disabled><ok-s></ok-s></button><span id="kpSayfa" style="color:var(--soluk);font-size:12.5px">—</span><button class="yh-d" id="kpSonra" disabled><ok-r></ok-r></button>
         <span style="flex:1"></span><span style="font-size:12px;color:var(--soluk)">Soru türü:</span><button class="yh-cip on" data-kt="acik">Açık uçlu</button><button class="yh-cip" data-kt="coktan">Test (şıklar resimde)</button></div>
       <div id="kpAlan" style="position:relative;margin-top:10px;background:#0b1626;border:1px solid var(--cizgi);border-radius:12px;min-height:300px;max-height:62vh;overflow:auto;display:flex;justify-content:center;align-items:flex-start;touch-action:none">
         <div class="yh-not" id="kpBos" style="padding:60px 20px;text-align:center">Kitabın ya da denemenin PDF'ini (veya sayfa fotoğrafını) seçin. Sonra sorunun çevresine parmağınızla ya da fareyle kutu çizin.<br>Dosya bilgisayarınızdan çıkmaz.</div>

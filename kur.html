@@ -35,6 +35,14 @@ ol li b { color: #fff; }
 .sonra { margin-top: 18px; color: var(--soluk); }
 a.geri { color: var(--neon); font-weight: 700; text-decoration: none; display: inline-block; margin-top: 22px; }
 @media (max-width: 520px) { .sekmeler { grid-template-columns: repeat(2, 1fr); } }
+
+/* 16 Aralık 2026: tek ok biçimi — ince, uçları yuvarlak chevron; sola ve sağa aynı (metin karakteri ok kullanılmaz) */
+ok-s, ok-r { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.28em; background: currentColor; -webkit-mask: var(--ok-m) center / contain no-repeat; mask: var(--ok-m) center / contain no-repeat; flex: none; }
+ok-s { --ok-m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 5.5 8 12l6.5 6.5'/%3E%3C/svg%3E"); } ok-r { --ok-m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 5.5 16 12l-6.5 6.5'/%3E%3C/svg%3E"); }
+ok-s.t { margin-right: .1em; } ok-r.t { margin-left: .1em; }
+button:has(> ok-s:not(.t)), button:has(> ok-r:not(.t)) { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 8px; border-radius: 14px; background: linear-gradient(160deg, #25375c, #18253f); border: 1px solid #3a5088; color: #eaf2ff; box-shadow: 0 2px 8px #0006; }
+button:has(> ok-s:not(.t)) > ok-s, button:has(> ok-r:not(.t)) > ok-r { width: 22px; height: 22px; vertical-align: 0; }
+button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 </style>
 </head>
 <body>
@@ -93,7 +101,7 @@ a.geri { color: var(--neon); font-weight: 700; text-decoration: none; display: i
   </div>
 
   <div class="sonra">Simge eklendikten sonra: simgeye dokunun → e-postanızı yazın → gelen kodu girin. Bu cihazda bir daha kod sorulmaz (Çıkış'a basmadıkça).</div>
-  <a class="geri" href="./">← Panele git</a>
+  <a class="geri" href="./"><ok-s class=t></ok-s> Panele git</a>
 </div>
 <script>
 (function () {

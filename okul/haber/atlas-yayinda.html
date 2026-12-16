@@ -42,10 +42,18 @@ footer{background:var(--koyu);color:#c7cfdd;text-align:center;padding:22px;font-
 .klip-perde{position:fixed;inset:0;z-index:50;background:rgba(5,10,22,.92);display:none;align-items:center;justify-content:center;padding:20px}
 .klip-perde.acik{display:flex}.klip-perde video{width:min(100%,calc((100vh - 40px) * 16 / 9));aspect-ratio:16/9;border-radius:14px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .klip-kapat{position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:400 28px/44px Inter,sans-serif;cursor:pointer}.klip-kapat:hover{background:rgba(255,255,255,.22)}
+
+/* 16 Aralık 2026: tek ok biçimi — ince, uçları yuvarlak chevron; sola ve sağa aynı (metin karakteri ok kullanılmaz) */
+ok-s, ok-r { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.28em; background: currentColor; -webkit-mask: var(--ok-m) center / contain no-repeat; mask: var(--ok-m) center / contain no-repeat; flex: none; }
+ok-s { --ok-m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 5.5 8 12l6.5 6.5'/%3E%3C/svg%3E"); } ok-r { --ok-m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 5.5 16 12l-6.5 6.5'/%3E%3C/svg%3E"); }
+ok-s.t { margin-right: .1em; } ok-r.t { margin-left: .1em; }
+button:has(> ok-s:not(.t)), button:has(> ok-r:not(.t)) { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 8px; border-radius: 14px; background: linear-gradient(160deg, #25375c, #18253f); border: 1px solid #3a5088; color: #eaf2ff; box-shadow: 0 2px 8px #0006; }
+button:has(> ok-s:not(.t)) > ok-s, button:has(> ok-r:not(.t)) > ok-r { width: 22px; height: 22px; vertical-align: 0; }
+button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 </style>
 </head>
 <body>
-<header class="ust"><div class="ust-ic"><a class="marka" href="../../"><img src="../../ogrenci/img/atlas-govde.png" alt="" style="object-fit:contain;background:none;border-radius:0"><b>Atlas</b></a><a class="geri" href="../../#osHaber">‹ Bütün haberler</a></div></header>
+<header class="ust"><div class="ust-ic"><a class="marka" href="../../"><img src="../../ogrenci/img/atlas-govde.png" alt="" style="object-fit:contain;background:none;border-radius:0"><b>Atlas</b></a><a class="geri" href="../../#osHaber"><ok-s class=t></ok-s> Bütün haberler</a></div></header>
 <main>
   <div class="tarih">26 KASIM 2026</div>
   <h1>Atlas artık yayında</h1>

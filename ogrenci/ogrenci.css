@@ -914,3 +914,11 @@ html.hafif #yenileUst, html.hafif .ust2-yen { box-shadow: inset 0 0 0 1px rgba(2
 #ozOyun > button > .k-ok { grid-column: 3; grid-row: 1 / 3; align-self: center; color: #6f88aa; width: 10px; height: 10px; }
 #ozOyun > button > .zarf:not(.etiket) { top: 9px !important; right: 9px !important; left: auto !important; width: 10px !important; height: 10px !important; min-width: 0 !important; padding: 0 !important; border-radius: 50% !important; background: #ff3b47 !important; box-shadow: 0 0 0 2px #14233c, 0 0 8px rgba(255,59,71,.6) !important; } #ozOyun > button > .zarf:not(.etiket) svg { display: none; }
 #ozOyun > button > .zarf.etiket { top: 6px !important; right: 6px !important; transform: scale(.85); transform-origin: top right; }
+
+/* 16 Aralık 2026: tek ok biçimi — ince, uçları yuvarlak chevron; sola ve sağa aynı (metin karakteri ok kullanılmaz) */
+ok-s, ok-r { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.28em; background: currentColor; -webkit-mask: var(--ok-m) center / contain no-repeat; mask: var(--ok-m) center / contain no-repeat; flex: none; }
+ok-s { --ok-m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 5.5 8 12l6.5 6.5'/%3E%3C/svg%3E"); } ok-r { --ok-m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 5.5 16 12l-6.5 6.5'/%3E%3C/svg%3E"); }
+ok-s.t { margin-right: .1em; } ok-r.t { margin-left: .1em; }
+button:has(> ok-s:not(.t)), button:has(> ok-r:not(.t)) { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 8px; border-radius: 14px; background: linear-gradient(160deg, #25375c, #18253f); border: 1px solid #3a5088; color: #eaf2ff; box-shadow: 0 2px 8px #0006; }
+button:has(> ok-s:not(.t)) > ok-s, button:has(> ok-r:not(.t)) > ok-r { width: 22px; height: 22px; vertical-align: 0; }
+button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }

@@ -62,7 +62,7 @@
     await yukle();
     el.innerHTML = `<div class="sh-ana">
       <div class="kart sh-pdf"><div class="sh-arac"><label class="ikincil sh-dosya">${ik('dosya')}PDF aç<input type="file" id="shDosya" accept="application/pdf" multiple hidden></label><select id="shDosyaSec"></select>
-          <span class="sh-sayfa"><button class="bag" id="shOnce" title="Önceki sayfa">‹</button>Sayfa <input id="shGit" type="number" min="1" value="1" title="Sayfa numarası yazıp Enter"><span id="shSayfaYazi">/ —</span><button class="bag" id="shSonra" title="Sonraki sayfa">›</button><button class="ikincil" id="shGitBtn">Sayfaya git</button></span>
+          <span class="sh-sayfa"><button class="bag" id="shOnce" title="Önceki sayfa"><ok-s></ok-s></button>Sayfa <input id="shGit" type="number" min="1" value="1" title="Sayfa numarası yazıp Enter"><span id="shSayfaYazi">/ —</span><button class="bag" id="shSonra" title="Sonraki sayfa"><ok-r></ok-r></button><button class="ikincil" id="shGitBtn">Sayfaya git</button></span>
           <button class="ikincil" id="shHepsi" title="Bu sayfada bulunan bütün soruları işaretle">Sayfadakileri işaretle</button><button class="birincil" id="shEkle" disabled>${ik('arti')}Soru ekle</button></div>
         <div class="sh-gorunum" id="shGorunum"><div class="sh-bos" id="shBos"><b>Kitap ya da deneme PDF'ini buraya sürükleyin</b><span>ya da "PDF aç". Dosya bilgisayarınızdan çıkmaz.</span><span class="kucuk">Soruya tıklayın (Atlas soruyu kendisi bulur) ya da fareyle kutu çizin; sonra "Soru ekle". Sayfa boşalır, sonraki sayfaya geçebilirsiniz.</span></div><div class="sh-sahne gizli" id="shSahne"><canvas id="shTuval"></canvas><div class="sh-kat" id="shKat"></div></div></div></div>
       <div class="sh-yan">
