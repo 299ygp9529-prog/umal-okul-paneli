@@ -3825,3 +3825,11 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .ot-r-dug.ot-r-dug-kil { background: #7a1f24; border-color: #e24b4a; } .ot-r-dug.ot-r-dug-ac { background: #14532d; border-color: #2fbf71; }
 .ot-grup .ot-sat.ot-r.ot-r-ac { border-color: #2fbf71; } .ot-grup .ot-sat.ot-r.ot-r-kl { border-color: #e24b4a; } .ot-grup .ot-sat.ot-r.ot-r-kp { border-color: #2a3446; }
 .ot-sat.ot-r .ot-r-dug { color: #ffffff; }
+/* 16 Aralık 2026 (Ahmet): kilit düğmesinde ne yapacağı yazar (Kilitle / Kilidi aç) */
+#kSiniflar .k-tahta.k-hz { flex-wrap: wrap; align-items: stretch; }
+#kSiniflar .k-tahta.k-hz .k-hz-yazi { flex: 1 1 100%; }
+#kSiniflar .k-hizli { width: 100%; height: 30px; gap: 5px; margin-top: 4px; font-size: 12px; font-weight: 600; }
+#kSiniflar .k-hizli svg { width: 15px; height: 15px; }
+.ot-sat.ot-r .ot-r-dug { width: auto; padding: 0 12px; gap: 6px; font-size: 13.5px; font-weight: 600; }
+.ot-sat.ot-r .ot-r-dug svg { width: 17px; height: 17px; }
+.ot-sat.ot-r .ot-r-dug .ot-r-ad { display: inline; color: #ffffff; font-size: 13.5px; }
