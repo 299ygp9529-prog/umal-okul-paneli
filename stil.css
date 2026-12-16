@@ -3744,3 +3744,7 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   .yan #menu .mg-bas span { white-space: nowrap; overflow: hidden; text-overflow: clip; }
   .yan #menu .mg:not(.acik):has(.mk-sayi) { border-color: var(--g); box-shadow: 0 0 12px color-mix(in srgb, var(--g) 45%, transparent); }
 }
+/* 16 Aralık 2026: Kelebek, sınav yokken "Sınav ekle" ve "Sınav Takvimi'ne git" düğmeleri */
+.kb-bos-dugme { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.kb-bos-dugme button { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; font-weight: 700; }
+.kb-bos-dugme button[data-kbek="ekle"] { border-color: #ffd43b; color: #ffe580; }

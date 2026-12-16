@@ -8575,6 +8575,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     return L;
   }
   async function takvimDuzenle(tk) {
+    const donKb = !!window.UMAL_KB_DON; window.UMAL_KB_DON = false;   // Kelebek'ten açıldıysa kaydet/vazgeç Kelebek'e döner
     await ogrencileriYukle();
     await programYukle();
     const evren = new Set([...D.ogrenciler.map(o => o.sinif), ...Object.keys((D.program || {}).siniflar || {}), ...(tk.subeler || []).flatMap(y => Object.keys(y.subeler || {}))].filter(s => /^\d+-[A-ZÇĞİÖŞÜ]$/.test(s)));
@@ -8784,7 +8785,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           let h = 0; for (const z of sil) { const a = await sb.from('umal_ayarlar').delete().eq('anahtar', z.k), c = await sb.from('umal_sinav_plan').delete().eq('tarih', z.t).eq('ders', z.d); if (a.error || c.error) h++; }
           D._kb = null; if (h) uyar(`${h} Kelebek planı silinemedi (yetki). Kelebek ekranından kontrol edin.`); }
       } catch (e) { console.warn('kelebek planları:', e); }
-      degisti = false; await takvim();
+      degisti = false; if (donKb) ac('kelebek'); else await takvim();
       const u = document.querySelector('#icerik .ust'); if (u) u.insertAdjacentHTML('beforeend', '<span class="yeşil kucuk" style="align-self:center">✓ Takvim kaydedildi; Kelebek, Sınav Konuları ve öğrenci paneli bu takvimi kullanır.</span>');
     };
     const prgSuz = (id, v, q) => { q = String(q || '').trim().toLocaleLowerCase(tr); const L = q.split(' / ').pop().trim();
@@ -8793,7 +8794,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const gi = ev.target.closest('input[data-tdad]');   // K-630: ders kutusuna tıklayınca ders programı seçicisi açılır (Safari'de datalist oku boş kalıyordu)
       if (gi) { const [i, v] = gi.dataset.tdad.split(':'); if (!(secAcik && secAcik.id === +i && secAcik.v === v)) { secAcik = { id: +i, v, ek: false }; const pos = gi.selectionStart; ciz(); const g = document.querySelector(`[data-tdad="${i}:${v}"]`); if (g) { g.focus(); try { g.setSelectionRange(pos, pos); } catch (e) {} } } return; }
       const b = ev.target.closest('button'); if (!b) return; const ds = b.dataset;
-      if (b.id === 'tdGeri' || b.id === 'tdVazgec') { if (degisti && !await onayla('Kaydedilmemiş değişiklikler silinsin mi?')) return; takvim(); return; }
+      if (b.id === 'tdGeri' || b.id === 'tdVazgec') { if (degisti && !await onayla('Kaydedilmemiş değişiklikler silinsin mi?')) return; if (donKb) ac('kelebek'); else takvim(); return; }
       if (b.id === 'tdKaydet') return kaydet();
       if (b.id === 'tdEskiSil') { const n = E.sinavlar.filter(x => x.tarih && x.tarih < bugunISO()).length; if (!await onayla(`Tarihi geçmiş ${n} sınav listeden çıkarılsın mı? (Kaydet deyince takvimden kalkar; geçmiş sınavların telafi ve not kayıtları silinmez.)`)) return; E.sinavlar = E.sinavlar.filter(x => !x.tarih || x.tarih >= bugunISO()); degisti = true; ciz(); return; }
       if (b.id === 'tdDosya' || b.id === 'tdYapistir') {   // K-760: takvimi dosyadan / yapıştırarak aktar
@@ -8964,7 +8965,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const fk = fark(), otoSv = [...new Set([...oto].map(seviye))];
       const kisiAd = no => { const o = ogrBul(no); return o ? `${baslik(o.ad)} · ${o.sinif}` : no; };
       $('#kbIc').innerHTML = `
-        <div class="kart"><div class="kb-adim"><b>1</b> Sınav</div><div class="cipler">${sinavlar.length ? sinavlar.map((s, i) => `<button class="cip ${s === sec ? 'secili' : ''}" data-sn="${i}">${esc(new Date(s.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'short' }))} · ${esc(/ders/i.test(s.ders) ? s.ders : s.ders + '. Ders')}</button>`).join('') : '<span class="soluk">Takvimde yaklaşan sınav yok.</span>'}</div>
+        <div class="kart"><div class="kb-adim"><b>1</b> Sınav</div><div class="cipler">${sinavlar.length ? sinavlar.map((s, i) => `<button class="cip ${s === sec ? 'secili' : ''}" data-sn="${i}">${esc(new Date(s.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'short' }))} · ${esc(/ders/i.test(s.ders) ? s.ders : s.ders + '. Ders')}</button>`).join('') : '<span class="soluk">Takvimde yaklaşan sınav yok.</span>'}</div>${sinavlar.length || !['bas', 'yonetici', 'ogretmen'].includes(D.rol) ? '' : '<div class="kb-bos-dugme"><button type="button" class="ikincil" data-kbek="ekle">+ Sınav ekle</button><button type="button" class="ikincil" data-kbek="git">Sınav Takvimi\'ne git<ok-r class="t"></ok-r></button></div>'}
           ${sec ? `<div class="kb-dersler">${Object.entries(dersler).sort((a, b) => b[1] - a[1]).map(([d, n]) => `<span class="tk-cip" style="--sv:#5cc8ff"><b>${n}</b>${esc(d)}</span>`).join('')}</div>` : ''}
           ${sinavlar.length ? `<div class="kb-dg">${sinavlar.filter(salonDegisen).length ? `<button class="birincil tam" id="kbSalonDuz">12-D ve 12-I değişti: ${sinavlar.filter(salonDegisen).length} planı yeniden dağıt</button>` : ''}<button class="birincil" id="kbToplu">Tümünü yerleştir</button><button class="ikincil" id="kbTopluYay">Kaydedilenlerin hepsini yayınla</button><button class="tehlike tam" id="kbTopluKaldir">Hepsini yayından kaldır</button></div>
             ${topluSonuc ? `<div class="kb-toplu">${topluSonuc.map(x => { const p = x.p, sor = p ? (p.yan || 0) + (p.yanD || 0) + (p.arka || 0) + (p.capraz || 0) : 0;
@@ -9005,6 +9006,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     $('#icerik').innerHTML = `<div class="ust"><h1>Kelebek Sistemi</h1><span class="soluk kucuk" style="align-self:center">Aynı sınıf seviyesinden öğrenciler yan yana oturmaz · aynı ders yan yana ve ön-arka da en aza indirilir</span></div><div id="kbIc"></div>`;
     $('#kbIc').onclick = async ev => {
       const t = ev.target;
+      const kbe = t.closest('[data-kbek]'); if (kbe) { if (kbe.dataset.kbek === 'ekle') { window.UMAL_KB_DON = true; takvimDuzenle(tk); } else ac('takvim'); return; }   // 16 Aralık 2026: sınav yokken Kelebek'ten sınav ekle / takvime git
       const sn = t.closest('[data-sn]'); if (sn) { sec = sinavlar[+sn.dataset.sn]; acikSalon = null; yukleTaslak(); ciz(); return; }
       const sl = t.closest('[data-sal]'); if (sl) { const s = sl.dataset.sal; kapali.has(s) ? kapali.delete(s) : kapali.add(s); ciz(); return; }
       const ac = t.closest('[data-ac]'); if (ac) { acikSalon = acikSalon === ac.dataset.ac ? null : ac.dataset.ac; ciz(); return; }
