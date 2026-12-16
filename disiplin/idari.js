@@ -3734,7 +3734,9 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
   function dnOlustur() {
     const T = dnTakvimVars(), Zm = new Map(zmZumreler().map(z => [z.ad, z.O])), don = dnDonem(T.bas);
     const den = new Set(T.atla ? DN.M.D.filter(r => dnDonem(r.tarih) === don).map(r => r.ogr) : []);
-    const Q = T.sira.filter(z => !T.haric.includes(z)).flatMap(z => (Zm.get(z) || []).filter(o => !den.has(o)).map(o => ({ o, z })));
+    const Q0 = T.sira.filter(z => !T.haric.includes(z)).flatMap(z => (Zm.get(z) || []).filter(o => !den.has(o)).map(o => ({ o, z })));
+    const hafta = Array.from({ length: 7 }, (_, k) => dnGunEk(T.bas, k)), dersVar = o => hafta.some(t => dnAcik(T, dnDersleri(o, t)).length);
+    const Q = Q0.filter(q => dersVar(q.o)), dersiz = Q0.filter(q => !dersVar(q.o));
     const sv = {}, plan = [];
     for (let t = T.bas; t <= T.bit && Q.length; t = dnGunEk(t, 1)) {
       const g = new Date(t + 'T12:00').getDay(); if (g === 0 || g === 6 || dnKapaliMi(T, t)) continue;
@@ -3742,14 +3744,14 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
       while (n < T.gunde && Q.length) {
         const on = Q[0].z, grup = Q.filter(q => q.z === on);
         const aday = L => { for (const q of L) { const S_ = dnAcik(T, dnDersleri(q.o, t)).filter(x => !kul.has(x.saat)); if (S_.length) return [q, S_]; } return null; };
-        let bul = aday(grup); if (!bul) bul = aday(Q.filter(q => q.z !== on));
+        const bul = aday(grup);
         if (!bul) break;
         const [q, S_] = bul, x = S_.slice().sort((a, b) => ((sv[seviye(a.sinif)] || 0) - (sv[seviye(b.sinif)] || 0)) || (Math.abs(a.saat - 4) - Math.abs(b.saat - 4)))[0];
         sv[seviye(x.sinif)] = (sv[seviye(x.sinif)] || 0) + 1; kul.add(x.saat); Q.splice(Q.indexOf(q), 1); n++;
         plan.push({ t, z: q.z, o: q.o, saat: x.saat, sinif: x.sinif, ders: x.ders, h: false });
       }
     }
-    T.plan = plan; T.kalan = Q.map(q => q.o); T.olusturma = bugun();
+    T.plan = plan; T.kalan = Q.map(q => q.o).concat(dersiz.map(q => q.o)); T.olusturma = bugun();
   }
   function dnTakas(i) {
     const P = DN.M.T.plan, a = P[i]; if (!a) return;
@@ -3774,7 +3776,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
         <div class="id-satir">${Array.from({ length: dnSaatSay() }, (_, i) => { const n = i + 1, ka = T.saatKapali.includes(n); return `<button type="button" class="cip${ka ? '' : ' secili'}" data-dnss="${n}" title="${esc(dnZil(n))}">${ka ? '✕ ' : ''}${n}. ders</button>`; }).join('')}</div>
         <span class="id-et">Zümre sırası · sürükleyip bırakın; dokununca takvime alınır / çıkarılır</span>
         <div class="dn-zm" id="dnZm">${T.sira.map((z, i) => { const ha = T.haric.includes(z); return `<button type="button" class="dn-zc${ha ? ' haric' : ''}" draggable="true" data-dnzh="${esc(z)}" data-dnsira="${i}"><i>${ha ? '' : i + 1 - T.sira.slice(0, i).filter(y => T.haric.includes(y)).length}</i>${esc(z)} · ${(Zm.get(z) || []).length}</button>`; }).join('')}</div>
-        <div class="soluk kucuk" style="margin-top:8px">Bir zümre bitmeden sonrakine geçilmez (o gün zümrede dersi olan öğretmen kalmadıysa sıradaki zümreden alınır) · öğretmenin o gün dersi olan saat seçilir · aynı gün iki gözlem aynı saate düşmez${T.saatKapali.length ? ' · kapalı saatlere (' + T.saatKapali.slice().sort((a, b) => a - b).map(n => n + '.').join(', ') + ' ders) gözlem konmaz' : ''} · sınıf düzeyleri dağıtılır${T.atla ? ' · bu dönem denetlenmiş öğretmenler atlanır' : ''}.</div>
+        <div class="soluk kucuk" style="margin-top:8px">Zümreler sırayla denetlenir: bir zümrenin bütün öğretmenleri planlanmadan sonraki zümreye geçilmez (o gün zümrede uygun dersi olan öğretmen kalmadıysa o gün eksik planlanır) · öğretmenin o gün dersi olan saat seçilir · aynı gün iki gözlem aynı saate düşmez${T.saatKapali.length ? ' · kapalı saatlere (' + T.saatKapali.slice().sort((a, b) => a - b).map(n => n + '.').join(', ') + ' ders) gözlem konmaz' : ''} · sınıf düzeyleri dağıtılır${T.atla ? ' · bu dönem denetlenmiş öğretmenler atlanır' : ''}.</div>
         <div class="dugmeler" style="justify-content:flex-start;margin:12px 0 0;flex-wrap:wrap"><button class="birincil" data-dnx="olustur">Takvimi oluştur</button><button class="ikincil" data-dnx="tyazdir">Yazdır (öğretmenler odası panosu)</button><button class="ikincil" data-dnx="duyuru">Duyuru metni</button></div><div id="idBilgi" class="id-bilgi"></div></div>` +
       (P.length ? `<div class="kart"><div class="soluk kucuk" style="margin-bottom:8px">${P.length} gözlem · ${gunler.length} gün${DN.sec != null ? ' · <b style="color:var(--neon)">yer değiştirilecek ikinci öğretmene dokunun</b>' : ' · yer değiştirmek için iki öğretmenin adına sırayla dokunun'}</div><div class="id-kaydir"><table class="ds-tablo dn-tk"><tr><th>Gün</th><th>Zümre</th>${Array.from({ length: en }, (_, i) => `<th>${i + 1}. gözlem</th>`).join('')}</tr>
         ${gunler.map(t => { const G = P.map((p, i) => [p, i]).filter(([p]) => p.t === t), zs = [...new Set(G.map(([p]) => p.z))].join(' → ');
