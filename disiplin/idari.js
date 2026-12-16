@@ -42,11 +42,12 @@
     mezun: 'M2.5 9 12 4.5 21.5 9 12 13.5zM6.5 11v5c2.5 2.2 8.5 2.2 11 0v-5M21.5 9v5',
     site: 'M3.5 5h17v14h-17zM3.5 9h17M7 7h0M10 7h0M7 12.5h6M7 15.5h10',
     sok: 'M4 4.5h11l5 5V19.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1ZM15 4.5V9.5h5M7 13h4M7 16.5h7M14.5 13.5l1.4 1.4 2.6-2.8',
+    denetim: 'M9 4h6v3H9zM7 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-1M8.5 12.5l2 2 4.5-4.5M8.5 18h7',
     veli: 'M8 4.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM16.5 7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM2.5 20c0-3.4 2.4-6 5.5-6s5.5 2.6 5.5 6M13.5 20c.2-2.8 1.5-4.8 3.6-5.2 2.4-.4 4.2 1.6 4.4 5.2',
   };
   const ikon = (k, b = 22) => `<svg viewBox="0 0 24 24" width="${b}" height="${b}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${IK[k] || ''}"/></svg>`;
   const MODULLER = [['sorumluluk', 'Sorumluluk ve Beceri Sınavı', 'öğrenci ve ders, dağıtım, raporlar'], ['telafi', 'Telafi Sınavı', 'takvimden aktar, gün gün düzenle'], ['kurul', 'Kurul ve Komisyonlar', 'branşa göre öneri, yazdırma'],
-    ['sinifOlustur', 'Sınıf Oluşturma', 'dengeli şube dağılımı'], ['veli', 'Veli Toplantısı', 'davet, katılım, tutanak'], ['sok', 'Şube Öğretmenler Kurulu', 'ŞÖK dosyası: tutanak, imza, değerlendirme'], ['evrak', 'Evraklar', 'sınıf rehberlik listesi, izin belgesi, faaliyetli öğrenci belgesi, geç kalan çizelgesi, dönem sonu iş ve işlemleri, öğrenci kayıt dosyası, ders zaman çizelgesi'], ['zumre', 'Zümre Tutanakları', 'eylül, şubat, haziran toplantıları · MEB yazısından gündem'], ['devam', 'Devamsızlık', 'e-Okul listesinden uyarılar, veli bildirimi (md. 36)'], ['dyk', 'DYK Programı', 'okul dersleri sonrası kurs programı, öğretmen programları'], ['dilek', 'Dilek ve Şikâyetler', 'okul sitesinden gelen mesajlar'], ['site', 'Okul İnternet Sitesi', 'duyuru, etkinlik takvimi, videolar, müdür mesajı, kadro, kulüpler'], ['evde', 'Evde Eğitim Alan Öğrenciler', 'resmî yazıdan öğrenci, dersler ve öğretmenler'], ['sosyal', 'Sosyal Etkinlikler', 'kulüpler, etkinlikler, fotoğraf, belgeler'], ['turnuva', 'Okul Turnuvası', 'satranç / mangala: kayıt, lig, eleme, belgeler'], ['sorumluOgr', 'Öğrenci Sorumluları', 'turnuva / yarışma düzenleyen öğrencilere tahta şifresi'], ['tahliye', 'Tahliye Yoklaması', 'tatbikat ve acil durumda sınıf sınıf sayım'], ['ariza', 'Arıza ve Bakım', 'fotoğraflı bildirim, yapıldı takibi'], ['kutuphane', 'Kütüphane', 'kitaplar, ödünç, geciken'], ['ziyaretci', 'Ziyaretçi Kaydı', 'giriş-çıkış, kimi görmeye geldi'], ['demirbas', 'Demirbaş', 'yer yer liste, sayım'], ['mezun', 'Mezunlar', 'yerleşme, yıllara göre başarı']];
+    ['sinifOlustur', 'Sınıf Oluşturma', 'dengeli şube dağılımı'], ['veli', 'Veli Toplantısı', 'davet, katılım, tutanak'], ['sok', 'Şube Öğretmenler Kurulu', 'ŞÖK dosyası: tutanak, imza, değerlendirme'], ['evrak', 'Evraklar', 'sınıf rehberlik listesi, izin belgesi, faaliyetli öğrenci belgesi, geç kalan çizelgesi, dönem sonu iş ve işlemleri, öğrenci kayıt dosyası, ders zaman çizelgesi'], ['zumre', 'Zümre Tutanakları', 'eylül, şubat, haziran toplantıları · MEB yazısından gündem'], ['devam', 'Devamsızlık', 'e-Okul listesinden uyarılar, veli bildirimi (md. 36)'], ['dyk', 'DYK Programı', 'okul dersleri sonrası kurs programı, öğretmen programları'], ['dilek', 'Dilek ve Şikâyetler', 'okul sitesinden gelen mesajlar'], ['site', 'Okul İnternet Sitesi', 'duyuru, etkinlik takvimi, videolar, müdür mesajı, kadro, kulüpler'], ['evde', 'Evde Eğitim Alan Öğrenciler', 'resmî yazıdan öğrenci, dersler ve öğretmenler'], ['sosyal', 'Sosyal Etkinlikler', 'kulüpler, etkinlikler, fotoğraf, belgeler'], ['turnuva', 'Okul Turnuvası', 'satranç / mangala: kayıt, lig, eleme, belgeler'], ['sorumluOgr', 'Öğrenci Sorumluları', 'turnuva / yarışma düzenleyen öğrencilere tahta şifresi'], ['tahliye', 'Tahliye Yoklaması', 'tatbikat ve acil durumda sınıf sınıf sayım'], ['ariza', 'Arıza ve Bakım', 'fotoğraflı bildirim, yapıldı takibi'], ['kutuphane', 'Kütüphane', 'kitaplar, ödünç, geciken'], ['ziyaretci', 'Ziyaretçi Kaydı', 'giriş-çıkış, kimi görmeye geldi'], ['demirbas', 'Demirbaş', 'yer yer liste, sayım'], ['mezun', 'Mezunlar', 'yerleşme, yıllara göre başarı'], ['denetim', 'Ders Denetimi', 'müdür ders gözlem formu, denetim takvimi, dönem raporu']];
 
   // ---------------------------------------------------------------- veri
   async function oku(anahtar) {
@@ -3546,9 +3547,512 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     if (d.evx === 'yazdir') { belgeGoster(evBelge(), 'Sınıf Rehberlik Listesi', false); return; }
   }
 
+  // ---------------------------------------------------------------- 16 Aralık 2026: Ders Denetimi (okul müdürü ders gözlem ve denetim formu, denetim takvimi)
+  // Form, okulun "Öğretmen Ders Denetimi Kılavuz, Form ve Duyuru (Revize 3)" belgesindendir. Veri: umal_idari 'denetim:<yıl>' → { D: [denetimler], T: takvim }
+  // Takvim: zümre zümre, günde N öğretmen; saat ve sınıf ders programından; habersiz işaretli satırlar panoya asılan çıktıda yazılmaz.
+  const DN_B = ['Ünitelendirilmiş yıllık plan', 'Günlük ders planı / ders işleme planı', 'Ders defteri / sınıf defteri (e-Okul kayıtları dahil)', 'e-Okul not ve devamsızlık kayıtları', 'Ders programı, nöbet çizelgesi ve nöbet defteri',
+    'Sınav belgeleri (belirtke tablosu, cevap anahtarı, puanlama ölçeği, sınav analizi)', 'Performans/proje görevleri ve rubrikler', 'Öğrenci ürün dosyaları, çalışma kâğıtları, ödev ve defter kontrolleri', 'Zümre toplantısı tutanakları ve kararların uygulanması',
+    'Ders materyalleri ve dijital içerikler (EBA, akıllı tahta vb.)', 'Destekleme ve yetiştirme kursu / telafi planları ve yoklamaları', 'BEP ve kaynaştırma öğrencilerine ilişkin belgeler', 'Sınıf rehber öğretmeni belgeleri', 'Kulüp, komisyon ve diğer görev belgeleri', 'Hizmet içi eğitim ve gelişim belgeleri'];
+  const DN_C = [['Planlama ve Hazırlık', ['Ders, yıllık plandaki yerine uygun ilerlemekte ve günlük plandaki akışla uyumlu yürütülmektedir', 'Ders, öğretim programındaki öğrenme çıktılarına (kazanımlara) uygun yürütülmektedir', 'Ders materyalleri ve araç-gereçler önceden hazırlanmış, derste hazır kullanılmıştır', 'Ders, önceki derslerle ve zümre ortak planıyla süreklilik göstermektedir']],
+    ['Öğretim Süreci', ['Derse etkili giriş yapılmış, önceki öğrenmelerle bağ kurulmuştur', 'Dersin amacı ve öğrenme çıktısı öğrencilerle paylaşılmıştır', 'Konu anlatımı doğru, açık ve öğrenci düzeyine uygundur', 'Yöntem ve teknikler çeşitli, konuya uygun ve öğrenci merkezlidir', 'Alan becerileri, kavramsal beceriler ve okuryazarlık becerileri derste işe koşulmuştur', 'Bilgiler günlük yaşamla ilişkilendirilmiş, üst düzey düşünme desteklenmiştir', 'Ders zamanı verimli kullanılmış, ders özet / kapanışla tamamlanmıştır']],
+    ['Sınıf Yönetimi ve İletişim', ['Fiziksel ortam ve oturma düzeni öğrenmeye uygundur', 'Öğrencilerin katılımı sağlanmış, söz hakkı dengeli dağıtılmıştır', 'Öğretmen-öğrenci iletişimi saygılı, olumlu ve destekleyicidir', 'Olumsuz davranışlar etkili ve yapıcı biçimde yönetilmiştir', 'Beden dili, ses tonu ve hitap uygundur', 'Farklı öğrenme ihtiyaçlarına (kaynaştırma/BEP, hız, ilgi) göre farklılaştırma yapılmıştır']],
+    ['Ölçme ve Değerlendirme', ['Ders sürecinde soru-cevap ve yoklama etkinlikleri kullanılmıştır', 'Öğrencilere anlık ve yapıcı geri bildirim verilmiştir', 'Öğrenme kanıtı toplanmış (etkinlik, soru, çıkış kartı vb.) ve ders akışı buna göre düzenlenmiştir', 'Ödev ve çalışmalar planlı verilmekte, izlenmekte ve geri bildirimle desteklenmektedir']],
+    ['Öğretmen Tutumu ve Teknoloji Kullanımı', ['Derse zamanında girilmiş ve çıkılmış, ders süresi tam kullanılmıştır', 'Kılık-kıyafet ve davranışlar mevzuata ve öğretmenlik meslek etiğine uygundur', 'Akıllı tahta, EBA ve dijital kaynaklar amaca uygun kullanılmıştır', 'Değerler eğitimi ve eğilimler derse yansıtılmıştır']]]
+    .map(([ad, L], i) => [ad, L.map((m, j) => [`${i + 1}.${j + 1}`, m])]);
+  const DN_TUR = ['Planlı', 'Ön bilgilendirmeli', 'Habersiz', 'Takip', 'İsteğe bağlı'];
+  const DN_GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const DN = { M: null, ekran: 'liste', r: null, degisti: false, don: null, sec: null, surukle: null };
+  const dnAnahtar = () => 'denetim:' + egitimYili();
+  const dnDonem = t => { const m = +String(t || bugun()).slice(5, 7); return m >= 8 || m === 1 ? 1 : 2; };
+  const dnTarih = t => t ? `${t.slice(8, 10)}.${t.slice(5, 7)}.${t.slice(0, 4)}` : '';
+  const dnGunAd = t => DN_GUN[new Date(t + 'T12:00').getDay()];
+  const dnGunEk = (t, n) => { const d = new Date(t + 'T12:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const dnZil = s => { const z = (((PRG && PRG.zil) || {}).normal || [])[s - 1]; return z ? `${z.bas} – ${z.bit}` : ''; };
+  const dnYuzde = x => x == null ? '' : '%' + (Math.round(x * 10) / 10).toLocaleString(tr);
+  const dnDuzey = x => x == null ? '' : x >= 85 ? 'Çok iyi' : x >= 70 ? 'İyi' : x >= 50 ? 'Orta' : 'Yetersiz';
+  const dnRenk = d => ({ 'Çok iyi': '#3ef08a', 'İyi': '#6cc9ff', 'Orta': '#ffcf5a', 'Yetersiz': '#ff6b6b' }[d] || 'var(--soluk)');
+  function dnHesap(r) {
+    const C_ = (r && r.C) || {}, A = DN_C.map(([ad, L]) => { let n = 0, al = 0; for (const [no] of L) { const v = +C_[no]; if (v >= 1 && v <= 4) { n++; al += v; } } return { ad, say: L.length, n, al, az: n * 4 }; });
+    const n = A.reduce((s, a) => s + a.n, 0), al = A.reduce((s, a) => s + a.al, 0), az = n * 4, y = az ? al / az * 100 : null;
+    const bir = Object.values(C_).some(v => +v === 1), duzey = dnDuzey(y);
+    return { A, n, al, az, y, duzey, bir, takipGerek: bir || duzey === 'Orta' || duzey === 'Yetersiz' };
+  }
+  const dnBransi = ad => { const o = ogretmenler().find(x => x.ad === ad); return o ? zmBrans(o.brans) : ''; };
+  function dnDersleri(o, t) {
+    const g = (new Date(t + 'T12:00').getDay() + 6) % 7, M = new Map();
+    if (g > 4) return [];
+    for (const [s, H] of Object.entries((PRG && PRG.siniflar) || {})) for (const [k, h] of Object.entries(H || {})) {
+      const [gg, sa] = k.split('-').map(Number); if (gg !== g || !sa || !h || !h.ders || !(h.ogretmen || []).includes(o) || /rehberlik|sosyal etkinlik/i.test(h.ders)) continue;
+      if (!M.has(sa)) M.set(sa, { saat: sa, sinif: s, ders: h.ders }); }
+    return [...M.values()].sort((a, b) => a.saat - b.saat);
+  }
+  const dnYeni = (x = {}) => Object.assign({ id: '', yil: egitimYili(), ogr: '', brans: '', sinif: '', ders: '', konu: '', tarih: bugun(), saat: '', sure: '', tur: 'Planlı', ongorusme: '', yapan: MUDUR, unvan: 'Okul Müdürü', mevcut: '', bulunan: '',
+    B: {}, Ba: {}, Beksik: '', Bnot: '', C: {}, N: {}, guclu: '', gelisim: '', oneri: '', ozdeg: false, gorus: '', kabul: '', gorTarih: '', gorSure: '', gorKarar: '', takip: '', takipTarih: '' }, x);
+  const dnTakipBekler = r => r.takip === 'e' && !(DN.M.D || []).some(x => x !== r && x.ogr === r.ogr && x.tur === 'Takip' && x.tarih > r.tarih);
+  async function denetim() {
+    dnStil();
+    if (!DN.M) { kok.innerHTML = bas('Ders Denetimi') + '<div class="soluk">Yükleniyor…</div>';
+      try { DN.M = (await oku(dnAnahtar())) || {}; } catch (e) { kok.innerHTML = bas('Ders Denetimi') + `<div class="kart">${kurulumHata(e)}</div>`; return; } }
+    DN.M.D = DN.M.D || []; DN.M.T = DN.M.T || {}; if (!DN.don) DN.don = dnDonem();
+    dnCiz();
+  }
+  function dnCiz() { if (rkCiz()) return; if (DN.ekran === 'form' && DN.r) return dnFormCiz(); if (DN.ekran === 'takvim') return dnTakvimCiz(); return dnListeCiz(); }
+  function dnListeCiz() {
+    const D = DN.M.D.filter(r => dnDonem(r.tarih) === DN.don).sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''));
+    const H = D.map(r => dnHesap(r)), Y = H.filter(h => h.y != null), ogrS = ogretmenler().length, den = new Set(D.map(r => r.ogr));
+    const ort = Y.length ? Y.reduce((s, h) => s + h.y, 0) / Y.length : null;
+    kok.innerHTML = bas('Ders Denetimi', `Okul müdürü ders gözlem ve denetim formu · ${esc(egitimYili())} · yalnız idare görür`, `<button class="birincil" data-dnx="yeni">+ Yeni denetim</button><button class="ikincil" data-dnx="takvim">Denetim takvimi</button>`) + rkSekme('liste') +
+      `<div class="kart"><div class="id-satir" style="margin-bottom:10px">${[1, 2].map(d => `<button class="cip${DN.don === d ? ' secili' : ''}" data-dndon="${d}">${d}. dönem</button>`).join('')}<span style="flex:1"></span>
+        <button class="ikincil" data-dnx="bos">Boş form yazdır</button><button class="ikincil" data-dnx="oz">Öz değerlendirme formu (C bölümü)</button><button class="ikincil" data-dnx="rapor">Dönem raporu</button><button class="ikincil" data-dnx="kilavuz">Kılavuz</button></div>
+        <div class="id-say"><div><b>${den.size}${ogrS ? ' / ' + ogrS : ''}</b><span>öğretmen denetlendi</span></div><div><b>${ort == null ? '—' : dnYuzde(ort)}</b><span>okul ortalaması</span></div>
+          <div><b>${D.filter(dnTakipBekler).length}</b><span>takip denetimi bekliyor</span></div><div><b>${D.filter(r => !r.gorTarih).length}</b><span>geri bildirim görüşmesi girilmedi</span></div></div>
+        ${D.length ? `<div class="id-kaydir"><table class="ds-tablo"><tr><th>Tarih</th><th>Öğretmen</th><th>Branş</th><th>Sınıf · ders</th><th>Tür</th><th>Puan</th><th>Düzey</th><th>Takip</th><th>Görüşme</th></tr>
+          ${D.map((r, i) => { const h = H[i]; return `<tr class="dn-sat" data-dnac="${esc(r.id)}"><td>${dnTarih(r.tarih)}</td><td><b>${esc(r.ogr)}</b></td><td>${esc(r.brans)}</td><td>${esc([r.sinif, r.ders].filter(Boolean).join(' · '))}</td><td>${esc(r.tur)}</td>
+            <td>${h.y == null ? '—' : dnYuzde(h.y)}</td><td><span class="dn-duz" style="--r:${dnRenk(h.duzey)}">${esc(h.duzey || '—')}</span></td><td>${r.takip === 'e' ? (dnTakipBekler(r) ? dnTarih(r.takipTarih) || 'evet' : 'yapıldı') : '—'}</td><td>${r.gorTarih ? dnTarih(r.gorTarih) : '<span class="soluk">girilmedi</span>'}</td></tr>`; }).join('')}</table></div>`
+          : '<div class="soluk">Bu dönemde denetim kaydı yok. "+ Yeni denetim" ya da "Denetim takvimi" ile başlayın.</div>'}<div id="idBilgi" class="id-bilgi"></div></div>`;
+  }
+  const dnSeg = (ad, k, sec, L) => `<span class="dn-seg">${L.map(([v, y]) => `<button type="button" data-${ad}="${esc(k)}" data-v="${v}" class="${String(sec) === String(v) ? 'secili' : ''}">${y}</button>`).join('')}</span>`;
+  const dnIn = (f, et, v, tip = 'text', ek = '') => `<label>${et}<input type="${tip}" data-dnf="${f}" value="${esc(v ?? '')}" ${ek}></label>`;
+  function dnPuanHtml(r) {
+    const h = dnHesap(r);
+    return `<h3>D. Puan tablosu</h3><table class="dn-pt"><tr><th>Alan</th><th>Puan</th></tr>${h.A.map((a, i) => `<tr><td>${i + 1}. ${esc(a.ad)}</td><td>${a.n ? `${a.al}/${a.az}` : '—'}${a.n < a.say ? ` <span class="soluk">(${a.say - a.n} boş/–)</span>` : ''}</td></tr>`).join('')}
+      <tr><td><b>Toplam</b></td><td><b>${h.n ? `${h.al}/${h.az}` : '—'}</b></td></tr></table><div style="margin-top:8px;font-size:20px;font-weight:800;color:${dnRenk(h.duzey)}">${h.y == null ? '—' : dnYuzde(h.y) + ' · ' + h.duzey}</div>
+      <div class="soluk kucuk" style="margin-top:4px">${h.n}/25 ölçüt puanlandı.</div>${h.takipGerek ? `<div class="id-uyari" style="margin-top:8px">${h.bir ? '1 puan verilen ölçüt var' : 'Genel düzey ' + h.duzey}: gelişim hedefi ve takip denetimi tarihi (H bölümü) girilmeli.</div>` : ''}`;
+  }
+  function dnFormCiz() {
+    const r = DN.r, O = ogretmenler(), zil = (((PRG && PRG.zil) || {}).normal || []), ns = Math.max(zil.length, 8);
+    kok.innerHTML = bas(r.id ? 'Ders denetimi · ' + r.ogr : 'Yeni ders denetimi', 'Öğretmen ders gözlem ve denetim formu', `<button class="birincil" data-dnx="kaydet">Kaydet</button><button class="ikincil" data-dnx="yazdir">Formu yazdır (2 nüsha)</button><button class="ikincil" data-dnx="ozbu">Öz değerlendirme formu</button>${r.id ? '<button class="bag" style="color:var(--kirmizi)" data-dnx="sil">Sil</button>' : ''}<button class="ikincil" data-dnx="liste">Listeye dön</button>`) +
+      `<div class="dn-iz"><div>
+      <div class="kart"><h3 class="dn-h">A. Genel bilgiler</h3><div class="id-form">
+        ${dnIn('ogr', 'Öğretmenin adı soyadı', r.ogr, 'text', 'list="dnOgrL" autocomplete="off"')}<datalist id="dnOgrL">${O.map(o => `<option value="${esc(o.ad)}">`).join('')}</datalist>
+        ${dnIn('brans', 'Branşı', r.brans)}${dnIn('tarih', 'Tarih', r.tarih, 'date')}
+        <label>Ders saati<select data-dnf="saat"><option value="">—</option>${Array.from({ length: ns }, (_, i) => `<option value="${i + 1}" ${+r.saat === i + 1 ? 'selected' : ''}>${i + 1}. ders${dnZil(i + 1) ? ' (' + dnZil(i + 1) + ')' : ''}</option>`).join('')}</select></label>
+        ${dnIn('sinif', 'Sınıf / şube', r.sinif, 'text', 'list="dnSinL"')}<datalist id="dnSinL">${siniflar().map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+        ${dnIn('ders', 'Dersin adı', r.ders)}${dnIn('konu', 'Konu / öğrenme çıktısı', r.konu)}
+        <label>Denetim türü<select data-dnf="tur">${DN_TUR.map(t => `<option ${r.tur === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        ${dnIn('sure', 'Gözlem süresi (dakika)', r.sure, 'number', 'min="0" max="200"')}
+        <label>Ön görüşme<select data-dnf="ongorusme"><option value="">—</option>${['Yapıldı', 'Yapılmadı'].map(t => `<option ${r.ongorusme === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        ${dnIn('mevcut', 'Sınıf mevcudu', r.mevcut, 'number', 'min="0"')}${dnIn('bulunan', 'Derste bulunan', r.bulunan, 'number', 'min="0"')}${dnIn('yapan', 'Denetimi yapan', r.yapan)}${dnIn('unvan', 'Unvanı', r.unvan)}</div>
+        <div class="soluk kucuk" id="dnPrgNot" style="margin-top:8px">${dnPrgNot(r)}</div></div>
+      <div class="kart"><h3 class="dn-h">B. Denetime esas belgelerin incelenmesi <span class="soluk kucuk">(puana dahil değil)</span></h3><table class="dn-t">${DN_B.map((b, i) => { const k = 'B' + (i + 1); return `<tr><td class="soluk">${k}</td><td>${esc(b)}</td><td>${dnSeg('dnb', k, r.B[k], [['u', 'Uygun'], ['e', 'Eksik'], ['i', 'İlgili değil']])}</td><td><input data-dnba="${k}" value="${esc(r.Ba[k] || '')}" placeholder="Açıklama"></td></tr>`; }).join('')}</table>
+        <div class="id-form" style="margin-top:8px"><label class="genis">Eksik / güncel olmayan belgeler ve tamamlama için verilen süre<textarea rows="2" data-dnf="Beksik">${esc(r.Beksik)}</textarea></label><label class="genis">Belge incelemesine ilişkin genel not<textarea rows="2" data-dnf="Bnot">${esc(r.Bnot)}</textarea></label></div></div>
+      <div class="kart"><h3 class="dn-h">C. Değerlendirme</h3><div class="soluk kucuk">4 Çok iyi · 3 İyi · 2 Orta · 1 Yetersiz · – Gözlenemedi (hesaba katılmaz). Her ölçüt için gözlenen somut kanıtı not edin.</div>
+        ${DN_C.map(([ad, L], i) => `<div class="dn-alan">${i + 1}. ${esc(ad)}</div><table class="dn-t">${L.map(([no, m]) => `<tr><td class="soluk">${no}</td><td>${esc(m)}</td><td>${dnSeg('dnc', no, r.C[no], [[4, '4'], [3, '3'], [2, '2'], [1, '1'], ['g', '–']])}</td><td><input data-dnn="${no}" value="${esc(r.N[no] || '')}" placeholder="Gözlem notu (kanıt)"></td></tr>`).join('')}</table>`).join('')}</div>
+      <div class="kart"><h3 class="dn-h">E. Gözlem notları</h3><div class="id-form"><label class="genis">Dersin güçlü yönleri<textarea rows="3" data-dnf="guclu">${esc(r.guclu)}</textarea></label><label class="genis">Gelişime açık yönler<textarea rows="3" data-dnf="gelisim">${esc(r.gelisim)}</textarea></label><label class="genis">Öneriler / gelişim hedefleri ve takip tarihi<textarea rows="3" data-dnf="oneri">${esc(r.oneri)}</textarea></label></div></div>
+      <div class="kart"><h3 class="dn-h">F. Öğretmenin görüşü</h3><button type="button" class="id-tik${r.ozdeg ? ' secili' : ''}" data-dnx="ozdeg"><i></i>Öz değerlendirmemi yaptım ve görüşmeye getirdim.</button>
+        <div class="id-form"><label class="genis">Öğretmenin görüşü<textarea rows="3" data-dnf="gorus">${esc(r.gorus)}</textarea></label></div><div style="margin-top:8px">${dnSeg('dnk', 'kabul', r.kabul, [['k', 'Değerlendirmeyi kabul ediyorum'], ['r', 'Değerlendirmeye katılmıyorum']])}</div></div>
+      <div class="kart"><h3 class="dn-h">G. Geri bildirim görüşmesi</h3><div class="soluk kucuk">Gözlemden sonra en geç 5 iş günü içinde, bireysel ve özel bir ortamda.</div><div class="id-form">${dnIn('gorTarih', 'Görüşme tarihi', r.gorTarih, 'date')}${dnIn('gorSure', 'Süre (dakika)', r.gorSure, 'number', 'min="0"')}<label class="genis">Görüşmede birlikte varılan kararlar<textarea rows="3" data-dnf="gorKarar">${esc(r.gorKarar)}</textarea></label></div></div>
+      <div class="kart"><h3 class="dn-h">H. Sonuç ve takip</h3><div class="id-satir">Takip denetimi gerekli mi? ${dnSeg('dnk', 'takip', r.takip, [['e', 'Evet'], ['h', 'Hayır']])}<label style="display:flex;gap:6px;align-items:center">Planlanan tarih <input type="date" data-dnf="takipTarih" value="${esc(r.takipTarih)}"></label></div><div id="idBilgi" class="id-bilgi"></div></div>
+      </div><div class="dn-yan" id="dnPuan">${dnPuanHtml(r)}</div></div>`;
+  }
+  function dnPrgNot(r) {
+    if (!r.ogr || !r.tarih) return 'Öğretmeni ve tarihi seçince o günkü dersleri ders programından gösterilir.';
+    const L = dnDersleri(r.ogr, r.tarih);
+    return L.length ? `${dnGunAd(r.tarih)} günü dersleri (seçmek için dokunun): ` + L.map(x => `<button type="button" class="cip mini" data-dnsaat="${x.saat}">${x.saat}. ders · ${esc(x.sinif)} · ${esc(x.ders)}</button>`).join(' ') : `${esc(dnGunAd(r.tarih))} günü ders programında dersi görünmüyor.`;
+  }
+  function dnProgDoldur(r) {
+    const x = dnDersleri(r.ogr, r.tarih).find(z => z.saat === +r.saat); if (!x) return;
+    r.sinif = x.sinif; r.ders = x.ders; r.mevcut = String(OGR.filter(o => o.sinif === x.sinif).length || r.mevcut || '');
+    for (const f of ['sinif', 'ders', 'mevcut']) { const el = kok.querySelector(`[data-dnf="${f}"]`); if (el) el.value = r[f]; }
+  }
+  function dnGirdi(ev) {
+    if (rkGirdi(ev)) return;
+    const t = ev.target, d = t.dataset || {}, r = DN.r;
+    if (DN.ekran === 'takvim') { const T = DN.M.T;
+      if (d.dnt) { T[d.dnt] = t.type === 'number' ? Math.max(1, Math.min(6, +t.value || 2)) : t.value; DN.degisti = true; }
+      if (d.dnsl != null) { const p = T.plan[+d.dnsl], [sa, s, ...ds] = t.value.split('|'); if (p) { p.saat = +sa; p.sinif = s; p.ders = ds.join('|'); DN.degisti = true; } }
+      return; }
+    if (!r) return;
+    if (d.dnf) { r[d.dnf] = t.value; DN.degisti = true;
+      if (d.dnf === 'ogr' && ogretmenler().some(o => o.ad === t.value)) { r.brans = dnBransi(t.value); const b = kok.querySelector('[data-dnf="brans"]'); if (b) b.value = r.brans; }
+      if (['ogr', 'tarih', 'saat'].includes(d.dnf)) { dnProgDoldur(r); const n = kok.querySelector('#dnPrgNot'); if (n) n.innerHTML = dnPrgNot(r); } }
+    if (d.dnn) { r.N[d.dnn] = t.value; DN.degisti = true; }
+    if (d.dnba) { r.Ba[d.dnba] = t.value; DN.degisti = true; }
+  }
+  const dnSecGoster = (ad, k, v) => kok.querySelectorAll(`[data-${ad}="${k}"]`).forEach(b => b.classList.toggle('secili', b.dataset.v === String(v)));
+  async function dnKaydet() {
+    try { await yaz(dnAnahtar(), DN.M); DN.degisti = false; return true; } catch (e) { bilgi('Kaydedilemedi: ' + C.hataYaz(e), 'kirmizi'); uyar('Kaydedilemedi: ' + C.hataYaz(e)); return false; }
+  }
+  async function dnTik(ev) {
+    if (await rkTik(ev)) return;
+    const b = ev.target.closest('button, tr[data-dnac]'); if (!b) return; const d = b.dataset, r = DN.r;
+    if (d.dnac) { const x = DN.M.D.find(z => z.id === d.dnac); if (x) { DN.r = JSON.parse(JSON.stringify(dnYeni(x))); DN.ekran = 'form'; DN.degisti = false; dnCiz(); window.scrollTo(0, 0); } return; }
+    if (d.dndon) { DN.don = +d.dndon; dnCiz(); return; }
+    if (d.dnb && r) { r.B[d.dnb] = r.B[d.dnb] === d.v ? '' : d.v; dnSecGoster('dnb', d.dnb, r.B[d.dnb]); DN.degisti = true; return; }
+    if (d.dnc && r) { const v = d.v === 'g' ? 'g' : +d.v; r.C[d.dnc] = r.C[d.dnc] === v ? '' : v; dnSecGoster('dnc', d.dnc, r.C[d.dnc]); kok.querySelector('#dnPuan').innerHTML = dnPuanHtml(r); DN.degisti = true; return; }
+    if (d.dnk && r) { r[d.dnk] = r[d.dnk] === d.v ? '' : d.v; dnSecGoster('dnk', d.dnk, r[d.dnk]); DN.degisti = true; return; }
+    if (d.dnsaat && r) { r.saat = d.dnsaat; const s = kok.querySelector('[data-dnf="saat"]'); if (s) s.value = r.saat; dnProgDoldur(r); DN.degisti = true; return; }
+    if (d.dnzh) { const T = DN.M.T, H = T.haric = T.haric || []; const i = H.indexOf(d.dnzh); if (i < 0) H.push(d.dnzh); else H.splice(i, 1); DN.degisti = true; dnTakvimCiz(); return; }
+    if (d.dnzk) { const T = DN.M.T; T.kapali = (T.kapali || []).filter(x => x !== d.dnzk); DN.degisti = true; dnTakvimCiz(); return; }
+    if (d.dnsw != null) return dnTakas(+d.dnsw);
+    if (d.dnh != null) { const p = DN.M.T.plan[+d.dnh]; if (p) { p.h = !p.h; DN.degisti = true; dnTakvimCiz(); } return; }
+    if (d.dnbas != null) { const p = DN.M.T.plan[+d.dnbas]; if (!p) return; if (DN.degisti && !await dnKaydet()) return;
+      DN.r = dnYeni({ ogr: p.o, brans: dnBransi(p.o) || p.z, tarih: p.t, saat: String(p.saat || ''), sinif: p.sinif || '', ders: p.ders || '', tur: p.h ? 'Habersiz' : 'Planlı', tk: `${p.t}|${p.o}`, mevcut: String(OGR.filter(o => o.sinif === p.sinif).length || '') });
+      DN.ekran = 'form'; DN.degisti = true; dnCiz(); window.scrollTo(0, 0); return; }
+    const x = d.dnx; if (!x) return;
+    if (x === 'yeni') { if (DN.degisti && DN.ekran === 'takvim' && !await onayla('Takvimde kaydedilmemiş değişiklik var. Kaydetmeden geçilsin mi?')) return; DN.r = dnYeni(); DN.ekran = 'form'; DN.degisti = false; dnCiz(); return; }
+    if (x === 'liste' || x === 'takvim') { if (DN.degisti && !await onayla('Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?')) return; if (DN.degisti && DN.ekran === 'takvim') { DN.M = null; await denetim(); }
+      DN.ekran = x; DN.r = null; DN.degisti = false; DN.sec = null; dnCiz(); window.scrollTo(0, 0); return; }
+    if (x === 'ozdeg' && r) { r.ozdeg = !r.ozdeg; b.classList.toggle('secili', r.ozdeg); DN.degisti = true; return; }
+    if (x === 'kaydet' && r) {
+      if (!r.ogr.trim()) { uyar('Öğretmenin adını yazın.'); return; } if (!r.tarih) { uyar('Denetim tarihini girin.'); return; }
+      const h = dnHesap(r); if (h.takipGerek && !(r.takip === 'e' && r.takipTarih)) { uyar(`${h.bir ? '1 puan verilen ölçüt var' : 'Genel düzey ' + h.duzey}. Kılavuza göre gelişim hedefi belirlenir ve takip denetimi planlanır: H bölümünde "Evet" seçip planlanan tarihi girin.`); return; }
+      if (!r.id) r.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      r.yuzde = h.y == null ? null : Math.round(h.y * 10) / 10; r.duzey = h.duzey; r.guncel = new Date().toISOString();
+      const i = DN.M.D.findIndex(z => z.id === r.id), kopya = JSON.parse(JSON.stringify(r)), eski = DN.M.D.slice();
+      if (i < 0) DN.M.D.push(kopya); else DN.M.D[i] = kopya;
+      if (await dnKaydet()) { dnFormCiz(); bilgi('Kaydedildi.', 'yesil'); } else DN.M.D = eski; return; }
+    if (x === 'sil' && r && r.id) { if (!await onayla(`${r.ogr} için ${dnTarih(r.tarih)} tarihli denetim kaydı silinsin mi?`)) return; const eski = DN.M.D.slice(); DN.M.D = DN.M.D.filter(z => z.id !== r.id);
+      if (await dnKaydet()) { DN.ekran = 'liste'; DN.r = null; dnCiz(); } else DN.M.D = eski; return; }
+    if (x === 'yazdir' && r) { C.belgeOnizle(dnBelge(r, 2), 'Ders Denetim Formu · ' + (r.ogr || '')); return; }
+    if (x === 'bos') { C.belgeOnizle(dnBelge(null, 1), 'Ders Denetim Formu (boş)'); return; }
+    if (x === 'oz') { C.belgeOnizle(dnOzBelge(null), 'Öz Değerlendirme Formu'); return; }
+    if (x === 'ozbu' && r) { C.belgeOnizle(dnOzBelge(r), 'Öz Değerlendirme Formu · ' + (r.ogr || '')); return; }
+    if (x === 'rapor') { belgeGoster(dnRapor(), `Ders Denetimi ${DN.don}. Dönem Raporu`, false); return; }
+    if (x === 'kilavuz') { try { const y = await fetch('disiplin/denetim-kilavuz.html?v=202612161200'); if (!y.ok) throw new Error(y.status); C.belgeOnizle(dnResmi('Ders Denetimi Kılavuzu', await y.text()), 'Ders Denetimi Kılavuzu'); } catch (e) { uyar('Kılavuz açılamadı: ' + (e.message || e)); } return; }
+    if (x === 'olustur') { const T = DN.M.T; if ((T.plan || []).length && !await onayla('Mevcut takvim silinip yeniden oluşturulsun mu? Habersiz işaretleri ve elle yaptığınız değişiklikler kaybolur.')) return; dnOlustur(); DN.degisti = true; dnTakvimCiz(); return; }
+    if (x === 'kapat') { const el = kok.querySelector('#dnKapaliT'), T = DN.M.T; if (!el || !el.value) { uyar('Kapatılacak günü seçin.'); return; } T.kapali = [...new Set([...(T.kapali || []), el.value])].sort(); DN.degisti = true; dnTakvimCiz(); return; }
+    if (x === 'tkaydet') { if (await dnKaydet()) { dnTakvimCiz(); bilgi('Takvim kaydedildi.', 'yesil'); } return; }
+    if (x === 'tyazdir') { if (!(DN.M.T.plan || []).length) { uyar('Önce takvimi oluşturun.'); return; } belgeGoster(dnTakvimBelge(), 'Ders Denetim Takvimi', false); return; }
+    if (x === 'duyuru') { C.belgeOnizle(dnDuyuru(), 'Ders Denetimi Duyurusu'); return; }
+  }
+  // ------- takvim
+  function dnTakvimVars() {
+    const T = DN.M.T, Z = zmZumreler().map(z => z.ad);
+    if (!T.bas) { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); T.bas = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    if (!T.bit) T.bit = dnGunEk(T.bas, 32);
+    if (!T.gunde) T.gunde = 2; if (T.atla == null) T.atla = true;
+    T.sira = (T.sira || []).filter(z => Z.includes(z)).concat(Z.filter(z => !(T.sira || []).includes(z)));
+    T.haric = T.haric || []; T.kapali = T.kapali || []; T.plan = T.plan || [];
+    return T;
+  }
+  const dnYapildi = p => (DN.M.D || []).some(r => r.ogr === p.o && (r.tk === `${p.t}|${p.o}` || r.tarih === p.t));
+  const dnKapaliMi = (T, t) => (T.kapali || []).includes(t) || DY_RESMI.includes(t.slice(5));
+  function dnOlustur() {
+    const T = dnTakvimVars(), Zm = new Map(zmZumreler().map(z => [z.ad, z.O])), don = dnDonem(T.bas);
+    const den = new Set(T.atla ? DN.M.D.filter(r => dnDonem(r.tarih) === don).map(r => r.ogr) : []);
+    const Q = T.sira.filter(z => !T.haric.includes(z)).flatMap(z => (Zm.get(z) || []).filter(o => !den.has(o)).map(o => ({ o, z })));
+    const sv = {}, plan = [];
+    for (let t = T.bas; t <= T.bit && Q.length; t = dnGunEk(t, 1)) {
+      const g = new Date(t + 'T12:00').getDay(); if (g === 0 || g === 6 || dnKapaliMi(T, t)) continue;
+      const kul = new Set(); let n = 0;
+      while (n < T.gunde && Q.length) {
+        const on = Q[0].z, grup = Q.filter(q => q.z === on);
+        const aday = L => { for (const q of L) { const S_ = dnDersleri(q.o, t).filter(x => !kul.has(x.saat)); if (S_.length) return [q, S_]; } return null; };
+        let bul = aday(grup); if (!bul) bul = aday(Q.filter(q => q.z !== on));
+        if (!bul) break;
+        const [q, S_] = bul, x = S_.slice().sort((a, b) => ((sv[seviye(a.sinif)] || 0) - (sv[seviye(b.sinif)] || 0)) || (Math.abs(a.saat - 4) - Math.abs(b.saat - 4)))[0];
+        sv[seviye(x.sinif)] = (sv[seviye(x.sinif)] || 0) + 1; kul.add(x.saat); Q.splice(Q.indexOf(q), 1); n++;
+        plan.push({ t, z: q.z, o: q.o, saat: x.saat, sinif: x.sinif, ders: x.ders, h: false });
+      }
+    }
+    T.plan = plan; T.kalan = Q.map(q => q.o); T.olusturma = bugun();
+  }
+  function dnTakas(i) {
+    const P = DN.M.T.plan, a = P[i]; if (!a) return;
+    if (DN.sec == null) { DN.sec = i; dnTakvimCiz(); return; }
+    const j = DN.sec; DN.sec = null; if (j === i) { dnTakvimCiz(); return; }
+    const b = P[j], yer = (p, o, t, diger) => { const L = dnDersleri(o, t).filter(x => !P.some(q => q !== p && q !== diger && q.t === t && q.saat === x.saat)); return L.find(x => x.saat === p.saat) || L[0]; };
+    const xa = yer(a, b.o, a.t, b), xb = yer(b, a.o, b.t, a);
+    if (!xa || !xb) { uyar(`${!xa ? b.o + ', ' + dnTarih(a.t) : a.o + ', ' + dnTarih(b.t)} günü ders programında uygun dersi olmadığı için yer değiştirilemedi.`); dnTakvimCiz(); return; }
+    [a.o, b.o] = [b.o, a.o]; [a.z, b.z] = [b.z, a.z];
+    Object.assign(a, { saat: xa.saat, sinif: xa.sinif, ders: xa.ders }); Object.assign(b, { saat: xb.saat, sinif: xb.sinif, ders: xb.ders });
+    DN.degisti = true; dnTakvimCiz();
+  }
+  function dnTakvimCiz() {
+    const T = dnTakvimVars(), Zm = new Map(zmZumreler().map(z => [z.ad, z.O])), P = T.plan;
+    const gunler = [...new Set(P.map(p => p.t))].sort(), en = Math.max(T.gunde, ...gunler.map(t => P.filter(p => p.t === t).length));
+    kok.innerHTML = bas('Denetim takvimi', 'zümre zümre · saatler ders programından · tatil ve kapalı günler atlanır', `<button class="birincil" data-dnx="tkaydet">Kaydet</button><button class="ikincil" data-dnx="liste">Denetim listesi</button>`) + rkSekme('takvim') +
+      `<div class="kart"><div class="id-form">${['bas', 'bit'].map(k => `<label>${k === 'bas' ? 'Başlangıç' : 'Bitiş (en geç)'}<input type="date" data-dnt="${k}" value="${esc(T[k])}"></label>`).join('')}
+        <label>Günde kaç öğretmen<input type="number" min="1" max="6" data-dnt="gunde" value="${T.gunde}"></label>
+        <label>Kapalı gün ekle (sınav, gezi, tatil)<span class="id-satir"><input type="date" id="dnKapaliT"><button class="ikincil" data-dnx="kapat">Kapat</button></span></label></div>
+        ${T.kapali.length ? `<div class="id-satir" style="margin-top:8px"><span class="soluk kucuk">Kapalı günler:</span>${T.kapali.map(t => `<button class="cip mini" data-dnzk="${t}" title="Kaldır">${dnTarih(t)} ✕</button>`).join('')}</div>` : ''}
+        <span class="id-et">Zümre sırası · sürükleyip bırakın; dokununca takvime alınır / çıkarılır</span>
+        <div class="dn-zm" id="dnZm">${T.sira.map((z, i) => { const ha = T.haric.includes(z); return `<button type="button" class="dn-zc${ha ? ' haric' : ''}" draggable="true" data-dnzh="${esc(z)}" data-dnsira="${i}"><i>${ha ? '' : i + 1 - T.sira.slice(0, i).filter(y => T.haric.includes(y)).length}</i>${esc(z)} · ${(Zm.get(z) || []).length}</button>`; }).join('')}</div>
+        <div class="soluk kucuk" style="margin-top:8px">Bir zümre bitmeden sonrakine geçilmez (o gün zümrede dersi olan öğretmen kalmadıysa sıradaki zümreden alınır) · öğretmenin o gün dersi olan saat seçilir · aynı gün iki gözlem aynı saate düşmez · sınıf düzeyleri dağıtılır${T.atla ? ' · bu dönem denetlenmiş öğretmenler atlanır' : ''}.</div>
+        <div class="dugmeler" style="justify-content:flex-start;margin:12px 0 0;flex-wrap:wrap"><button class="birincil" data-dnx="olustur">Takvimi oluştur</button><button class="ikincil" data-dnx="tyazdir">Yazdır (öğretmenler odası panosu)</button><button class="ikincil" data-dnx="duyuru">Duyuru metni</button></div><div id="idBilgi" class="id-bilgi"></div></div>` +
+      (P.length ? `<div class="kart"><div class="soluk kucuk" style="margin-bottom:8px">${P.length} gözlem · ${gunler.length} gün${DN.sec != null ? ' · <b style="color:var(--neon)">yer değiştirilecek ikinci öğretmene dokunun</b>' : ' · yer değiştirmek için iki öğretmenin adına sırayla dokunun'}</div><div class="id-kaydir"><table class="ds-tablo dn-tk"><tr><th>Gün</th><th>Zümre</th>${Array.from({ length: en }, (_, i) => `<th>${i + 1}. gözlem</th>`).join('')}</tr>
+        ${gunler.map(t => { const G = P.map((p, i) => [p, i]).filter(([p]) => p.t === t), zs = [...new Set(G.map(([p]) => p.z))].join(' → ');
+          return `<tr><td style="white-space:nowrap"><b>${dnTarih(t)}</b><div class="soluk kucuk">${dnGunAd(t)}</div></td><td>${esc(zs)}</td>${G.map(([p, i]) => { const L = dnDersleri(p.o, p.t), ok = dnYapildi(p);
+            return `<td class="dn-hc${DN.sec === i ? ' sec' : ''}"><button type="button" class="dn-ad" data-dnsw="${i}">${ok ? '✓ ' : ''}${esc(p.o)}</button>
+              <select data-dnsl="${i}">${L.map(x => `<option value="${x.saat}|${esc(x.sinif)}|${esc(x.ders)}" ${x.saat === p.saat ? 'selected' : ''}>${x.saat}. ders · ${esc(x.sinif)} · ${esc(x.ders)}</option>`).join('') || `<option>${p.saat}. ders · ${esc(p.sinif)}</option>`}</select>
+              <div class="id-satir" style="margin-top:4px"><button type="button" class="cip mini${p.h ? ' secili' : ''}" data-dnh="${i}">habersiz</button>${ok ? '<span class="soluk kucuk">denetlendi</span>' : `<button type="button" class="cip mini" data-dnbas="${i}">Denetime başla</button>`}</div></td>`; }).join('')}${'<td></td>'.repeat(en - G.length)}</tr>`; }).join('')}</table></div>
+        ${(T.kalan || []).length ? `<div class="id-uyari">Takvime sığmayan ya da bu aralıkta programında dersi bulunmayan öğretmenler (${T.kalan.length}): ${T.kalan.map(esc).join(', ')}. Bitiş tarihini ileri alıp yeniden oluşturabilirsiniz.</div>` : ''}</div>`
+        : '<div class="kart soluk">Henüz takvim yok. Tarihleri ve zümre sırasını seçip "Takvimi oluştur"a basın.</div>');
+    const zm = kok.querySelector('#dnZm');
+    if (zm) { zm.ondragstart = e => { const c = e.target.closest('[data-dnsira]'); if (c) { DN.surukle = +c.dataset.dnsira; e.dataTransfer.effectAllowed = 'move'; } };
+      zm.ondragover = e => { if (DN.surukle != null) e.preventDefault(); };
+      zm.ondrop = e => { e.preventDefault(); const c = e.target.closest('[data-dnsira]'); if (!c || DN.surukle == null) return; const S_ = T.sira, [z] = S_.splice(DN.surukle, 1); S_.splice(+c.dataset.dnsira, 0, z); DN.surukle = null; DN.degisti = true; dnTakvimCiz(); }; }
+  }
+  // ------- çıktılar
+  const DN_RCSS = `@page{size:A4;margin:12mm 13mm}body{font-family:"Times New Roman",Times,serif;font-size:10pt;color:#000;margin:0;padding:12mm 13mm}@media print{body{padding:0}}
+h1{font-size:12pt;text-align:center;margin:0 0 3mm}h2{font-size:10.5pt;margin:4mm 0 1.5mm}h3{font-size:10pt;margin:3mm 0 1mm}p{margin:1.2mm 0}table{width:100%;border-collapse:collapse;margin:1mm 0 2mm}
+td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:left;font-size:9pt}th{background:#eee}.o{text-align:center;width:6mm}.k{font-size:8.5pt}.nu{page-break-before:always;break-before:page}
+.sat{border-bottom:.25mm dotted #000;height:6.5mm}.imza td{border:none;width:50%;padding:1mm 4mm;font-size:9.5pt}tr{page-break-inside:avoid}.ust{text-align:center;font-weight:bold;font-size:11pt;line-height:1.35;margin-bottom:3mm}h2,h3{page-break-after:avoid;break-after:avoid}.blok{page-break-inside:avoid;break-inside:avoid}`;
+  const dnResmi = (baslik, govde) => `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${esc(baslik)}</title><style>${DN_RCSS}</style></head><body>${govde}</body></html>`;
+  const dnKut = a => a ? '☒' : '☐';
+  const dnSat = (n, metin) => metin ? `<p style="white-space:pre-wrap;border-bottom:.25mm dotted #000;min-height:${n * 6.5}mm">${esc(metin)}</p>` : '<div class="sat"></div>'.repeat(n);
+  function dnBelge(r, nusha) {
+    const bos = !r; r = r || dnYeni({ tarih: '', yapan: '', unvan: '' }); const h = dnHesap(r), ti = r.tarih ? dnTarih(r.tarih).replace(/\./g, '/') : '…/…/20….';
+    const don = r.tarih ? dnDonem(r.tarih) : '', yil = r.tarih ? (r.yil || egitimYili()).replace('-', ' – ') : '20…. – 20….';
+    const sat = (a, b) => `<tr><th style="width:38%">${a}</th><td>${b}</td></tr>`;
+    const tek = `<div class="ust">ÜMRANİYE MERKEZ ANADOLU LİSESİ MÜDÜRLÜĞÜ<br>ÖĞRETMEN DERS GÖZLEM VE DENETİM FORMU</div>
+      <h2>A. Genel Bilgiler</h2><table>${sat('Eğitim-Öğretim Yılı / Dönem', `${esc(yil)} / ${don || '…..'} . Dönem`)}${sat('Öğretmenin Adı Soyadı', esc(r.ogr))}${sat('Branşı', esc(r.brans))}${sat('Sınıf / Şube', esc(r.sinif))}${sat('Dersin Adı', esc(r.ders))}${sat('Konu / Öğrenme Çıktısı', esc(r.konu))}
+        ${sat('Tarih ve Ders Saati', `${ti} ${r.saat ? r.saat + '. ders' : '….. . ders'} (${dnZil(+r.saat) || '…:… – …:…'})`)}${sat('Gözlem Süresi', `${esc(r.sure || '……')} dakika`)}${sat('Denetim Türü', DN_TUR.map(t => `${dnKut(r.tur === t && !bos)} ${t}`).join('&nbsp; '))}
+        ${sat('Ön Görüşme', `${dnKut(r.ongorusme === 'Yapıldı')} Yapıldı &nbsp; ${dnKut(r.ongorusme === 'Yapılmadı')} Yapılmadı`)}${sat('Denetimi Yapan', esc(r.yapan))}${sat('Sınıf Mevcudu / Derste Bulunan', `${esc(r.mevcut || '……')} / ${esc(r.bulunan || '……')}`)}</table>
+      <h2>B. Denetime Esas Belgelerin İncelenmesi</h2><p class="k">Belgeler Kılavuz Madde 1.7'ye göre incelenir. Bu bölüm puana dahil edilmez; bulgular C bölümündeki ölçütlerin gözlem notunda gerekçe olarak anılabilir.</p>
+      <table><tr><th style="width:7mm">No</th><th>Belge</th><th class="o" style="width:15mm">Mevcut ve uygun</th><th class="o" style="width:15mm">Eksik / güncel değil</th><th class="o" style="width:13mm">İlgili değil</th><th style="width:34mm">Açıklama</th></tr>
+        ${DN_B.map((b, i) => { const k = 'B' + (i + 1), v = r.B[k]; return `<tr><td>${k}</td><td>${esc(b)}</td><td class="o">${dnKut(v === 'u')}</td><td class="o">${dnKut(v === 'e')}</td><td class="o">${dnKut(v === 'i')}</td><td>${esc(r.Ba[k] || '')}</td></tr>`; }).join('')}</table>
+      <p>Eksik / güncel olmayan belgeler ve tamamlama için verilen süre:</p>${dnSat(1, r.Beksik)}<p>Belge incelemesine ilişkin genel not:</p>${dnSat(1, r.Bnot)}
+      <h2>C. Değerlendirme</h2><p class="k">Puan ölçeği: 4 Çok iyi, 3 İyi, 2 Orta, 1 Yetersiz, – Gözlenemedi. Puanlamada Kılavuz Madde 1.10'daki düzey tanımları esas alınır. Her ölçüt için gözlenen somut kanıt “Gözlem notu” sütununa yazılır.</p>
+      ${DN_C.map(([ad, L], i) => `<h3>${i + 1}. ${ad}</h3><table><tr><th style="width:8mm">No</th><th>Ölçüt</th>${['4', '3', '2', '1', '–'].map(x => `<th class="o">${x}</th>`).join('')}<th style="width:42mm">Gözlem notu (kanıt)</th></tr>
+        ${L.map(([no, m]) => { const v = r.C[no]; return `<tr><td>${no}</td><td>${esc(m)}</td>${[4, 3, 2, 1, 'g'].map(x => `<td class="o">${dnKut(v === x || String(v) === String(x))}</td>`).join('')}<td>${esc(r.N[no] || '')}</td></tr>`; }).join('')}</table>`).join('')}
+      <h2>D. Puan Tablosu</h2><table><tr><th>Alan</th><th>Ölçüt sayısı</th><th>Puanlanan ölçüt sayısı</th><th>Alınan puan</th><th>Azami puan (puanlanan × 4)</th></tr>
+        ${h.A.map((a, i) => `<tr><td>${i + 1}. ${a.ad}</td><td>${a.say}</td><td>${bos ? '' : a.n}</td><td>${bos ? '' : a.al}</td><td>${bos ? '' : a.az}</td></tr>`).join('')}<tr><th>TOPLAM</th><th>25</th><th>${bos ? '' : h.n}</th><th>${bos ? '' : h.al}</th><th>${bos ? '' : h.az}</th></tr></table>
+      <p>Başarı yüzdesi: (Toplam alınan puan ÷ Toplam azami puan) × 100 = % ${h.y == null ? '……' : (Math.round(h.y * 10) / 10).toLocaleString(tr)}</p>
+      <p>Genel düzey: ${[['Çok iyi', '%85+'], ['İyi', '%70–84'], ['Orta', '%50–69'], ['Yetersiz', '%50 altı']].map(([d, a]) => `${dnKut(h.duzey === d)} ${d} (${a})`).join('&nbsp; ')}</p>
+      <h2>E. Gözlem Notları</h2><p>Dersin güçlü yönleri:</p>${dnSat(2, r.guclu)}<p>Gelişime açık yönler:</p>${dnSat(2, r.gelisim)}<p>Öneriler / gelişim hedefleri ve takip tarihi:</p>${dnSat(2, r.oneri)}
+      <h2>F. Öğretmenin Görüşü</h2><p>${dnKut(r.ozdeg)} Öz değerlendirmemi yaptım ve görüşmeye getirdim.</p>${dnSat(2, r.gorus)}
+      <p>${dnKut(r.kabul === 'k')} Değerlendirmeyi kabul ediyorum &nbsp; ${dnKut(r.kabul === 'r')} Değerlendirmeye katılmıyorum (gerekçe yukarıda; itiraz için Kılavuz Madde 1.14)</p>
+      <h2>G. Geri Bildirim Görüşmesi</h2><p>Görüşme tarihi: ${r.gorTarih ? dnTarih(r.gorTarih).replace(/\./g, '/') : '…/…/20….'} &nbsp; Süre: ${esc(r.gorSure || '……')} dakika</p><p>Görüşmede birlikte varılan kararlar:</p>${dnSat(2, r.gorKarar)}
+      <div class="blok"><h2>H. Sonuç ve Takip</h2><p>Takip denetimi gerekli mi? ${dnKut(r.takip === 'e')} Evet (planlanan tarih: ${r.takipTarih ? dnTarih(r.takipTarih).replace(/\./g, '/') : '…/…/20….'}) &nbsp; ${dnKut(r.takip === 'h')} Hayır</p><h2>I. İmzalar</h2><table class="imza"><tr><td><b>Denetimi Yapan</b></td><td><b>Öğretmen</b></td></tr><tr><td>Adı Soyadı: ${esc(r.yapan) || '…………………'}</td><td>Adı Soyadı: ${esc(r.ogr) || '…………………'}</td></tr>
+        <tr><td>Unvanı: ${esc(r.unvan) || '…………………'}</td><td>Branşı: ${esc(r.brans) || '…………………'}</td></tr><tr><td>Tarih: …/…/20….</td><td>Tarih: …/…/20….</td></tr><tr><td style="height:12mm">İmza:</td><td>İmza:</td></tr></table>
+      <p class="k">Bu form iki nüsha düzenlenir; bir nüshası öğretmene verilir, diğeri okul müdürlüğünde Kılavuz Madde 1.15'e göre saklanır. Öğretmenin imzası, formun kendisine tebliğ edildiğini gösterir; değerlendirmeyi kabul anlamına gelmez.</p></div>`;
+    return dnResmi('Ders Denetim Formu', Array.from({ length: nusha }, (_, i) => `<div class="${i ? 'nu' : ''}">${tek}</div>`).join(''));
+  }
+  function dnOzBelge(r) {
+    const sat = (a, b) => `<tr><th style="width:38%">${a}</th><td>${b}</td></tr>`;
+    return dnResmi('Öz Değerlendirme Formu', `<div class="ust">ÜMRANİYE MERKEZ ANADOLU LİSESİ MÜDÜRLÜĞÜ<br>ÖĞRETMEN ÖZ DEĞERLENDİRME FORMU</div><p class="k" style="text-align:center">(Ders Denetim Formu C bölümü · öz değerlendirme puana dahil edilmez; geri bildirim görüşmesinde iki bakış açısı karşılaştırılır)</p>
+      <table>${sat('Öğretmenin Adı Soyadı', esc(r ? r.ogr : ''))}${sat('Branşı', esc(r ? r.brans : ''))}${sat('Sınıf / Şube · Ders', esc(r ? [r.sinif, r.ders].filter(Boolean).join(' · ') : ''))}${sat('Gözlem tarihi', r && r.tarih ? dnTarih(r.tarih) : '…/…/20….')}</table>
+      <p class="k">Puan ölçeği: 4 Çok iyi, 3 İyi, 2 Orta, 1 Yetersiz, – Gözlenemedi.</p>
+      ${DN_C.map(([ad, L], i) => `<h3>${i + 1}. ${ad}</h3><table><tr><th style="width:8mm">No</th><th>Ölçüt</th>${['4', '3', '2', '1', '–'].map(x => `<th class="o">${x}</th>`).join('')}<th style="width:46mm">Kendi gözlemim</th></tr>${L.map(([no, m]) => `<tr><td>${no}</td><td>${esc(m)}</td>${'<td class="o">☐</td>'.repeat(5)}<td></td></tr>`).join('')}</table>`).join('')}
+      <p>Dersimde güçlü bulduğum yönler:</p>${dnSat(2)}<p>Geliştirmek istediğim yönler:</p>${dnSat(2)}<table class="imza" style="margin-top:4mm"><tr><td></td><td>Öğretmen<br>Adı Soyadı / İmza<br><br></td></tr></table>`);
+  }
+  function dnRapor() {
+    const D = DN.M.D.filter(r => dnDonem(r.tarih) === DN.don), H = D.map(dnHesap), Y = H.filter(h => h.y != null);
+    const ort = L => L.length ? L.reduce((s, x) => s + x, 0) / L.length : null;
+    const olc = DN_C.flatMap(([ad, L]) => L.map(([no, m]) => { const V = D.map(r => +r.C[no]).filter(v => v >= 1 && v <= 4); return { no, m, ad, n: V.length, o: ort(V) }; })).filter(x => x.n);
+    const sira = olc.slice().sort((a, b) => b.o - a.o), dz = ['Çok iyi', 'İyi', 'Orta', 'Yetersiz'].map(d => [d, H.filter(h => h.duzey === d).length]);
+    const eks = DN_B.map((b, i) => [b, D.filter(r => r.B['B' + (i + 1)] === 'e').length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+    const t = (x, b) => `<tr><td>${x.no}</td><td>${esc(x.m)}</td><td>${(Math.round(x.o * 100) / 100).toLocaleString(tr)}</td><td>${x.n}</td></tr>`;
+    const govde = `<p class="k">Kişisel bilgi içermez (Kılavuz Aşama 7). ${egitimYili()} eğitim-öğretim yılı ${DN.don}. dönem.</p>
+      <table><tr><th>Yapılan denetim</th><th>Denetlenen öğretmen</th><th>Okul ortalaması</th><th>Takip denetimi planlanan</th></tr><tr><td>${D.length}</td><td>${new Set(D.map(r => r.ogr)).size}</td><td>${ort(Y.map(h => h.y)) == null ? '—' : dnYuzde(ort(Y.map(h => h.y)))}</td><td>${D.filter(r => r.takip === 'e').length}</td></tr></table>
+      <h2>Genel düzey dağılımı</h2><table><tr>${dz.map(([d]) => `<th>${d}</th>`).join('')}</tr><tr>${dz.map(([, n]) => `<td>${n}</td>`).join('')}</tr></table>
+      <h2>Alanlara göre ortalama</h2><table><tr><th>Alan</th><th>Ortalama başarı</th></tr>${DN_C.map(([ad], i) => { const A = H.map(h => h.A[i]).filter(a => a.n); const al = A.reduce((s, a) => s + a.al, 0), az = A.reduce((s, a) => s + a.az, 0); return `<tr><td>${i + 1}. ${ad}</td><td>${az ? dnYuzde(al / az * 100) : '—'}</td></tr>`; }).join('')}</table>
+      ${sira.length ? `<h2>Okul genelinde güçlü yönler (en yüksek ortalamalı ölçütler)</h2><table><tr><th>No</th><th>Ölçüt</th><th>Ortalama (4)</th><th>Puanlanan</th></tr>${sira.slice(0, 5).map(t).join('')}</table>
+      <h2>Ortak gelişim alanları ve önerilen hizmet içi eğitim konuları (en düşük ortalamalı ölçütler)</h2><table><tr><th>No</th><th>Ölçüt</th><th>Ortalama (4)</th><th>Puanlanan</th></tr>${sira.slice(-5).reverse().map(t).join('')}</table>` : '<p>Bu dönemde puanlanmış denetim yok.</p>'}
+      ${eks.length ? `<h2>En sık eksik / güncel olmayan belgeler</h2><table><tr><th>Belge</th><th>Eksik bulunan denetim</th></tr>${eks.map(([b, n]) => `<tr><td>${esc(b)}</td><td>${n}</td></tr>`).join('')}</table>` : ''}
+      <div class="imza"><div>${esc(MUDUR)}<br>Okul Müdürü</div></div>`;
+    return belgeKabuk(`Ders Denetimi ${DN.don}. Dönem Genel Değerlendirme Raporu`, govde);
+  }
+  function dnTakvimBelge() {
+    const T = DN.M.T, P = T.plan.filter(p => !p.h), gunler = [...new Set(P.map(p => p.t))].sort();
+    const govde = `<p class="k">${dnTarih(T.bas)} – ${dnTarih(T.bit)} · Denetim türü: planlı. Habersiz denetimler bu çizelgede yer almaz. Öğretmenlerimizin gözlem günlerinde Kılavuz Madde 1.7'de sayılan belgeleri hazır bulundurmaları rica olunur.</p>
+      <table><tr><th>Tarih</th><th>Gün</th><th>Zümre</th><th>Öğretmen</th><th>Ders saati</th><th>Sınıf</th><th>Ders</th></tr>${gunler.map(t => P.filter(p => p.t === t).sort((a, b) => a.saat - b.saat).map(p => `<tr><td>${dnTarih(t)}</td><td>${dnGunAd(t)}</td><td>${esc(p.z)}</td><td>${esc(p.o)}</td><td>${p.saat}. ders${dnZil(p.saat) ? ' (' + dnZil(p.saat) + ')' : ''}</td><td>${esc(p.sinif)}</td><td>${esc(p.ders)}</td></tr>`).join('')).join('')}</table>
+      <div class="imza"><div>${esc(MUDUR)}<br>Okul Müdürü</div></div>`;
+    return belgeKabuk('Öğretmen Ders Denetim Takvimi', govde);
+  }
+  function dnDuyuru() {
+    const T = dnTakvimVars(), P = T.plan, b = P.length ? P[0].t : T.bas, s = P.length ? P[P.length - 1].t : T.bit, y = egitimYili(), sl = t => dnTarih(t).replace(/\./g, '/');
+    return dnResmi('Ders Denetimi Duyurusu', `<div style="font-size:11.5pt;line-height:1.5"><p style="text-align:center"><b>ÜMRANİYE MERKEZ ANADOLU LİSESİ MÜDÜRLÜĞÜ</b></p><p style="text-align:center"><b>DUYURU</b></p>
+      <p>Tarih: ${sl(bugun())}</p><p>Sayı: ………………</p><p>Konu: ${y} Eğitim-Öğretim Yılı Öğretmen Ders Denetimi</p><p style="margin-top:4mm">Sayın Öğretmenlerimiz,</p>
+      <p style="text-align:justify">Eğitim-öğretim faaliyetlerinin kalitesinin artırılması, öğretim programlarının etkili biçimde uygulanması ve öğretmenlerimizin gelişimlerine rehberlik edilmesi amacıyla; okulumuzda ${y} eğitim-öğretim yılı ${dnDonem(b)}. döneminde ders gözlemi ve denetim çalışması yürütülecektir.</p>
+      <ol style="text-align:justify"><li>Denetim, ilgili mevzuat ve okulumuz Ders Denetimi Kılavuzu çerçevesinde, tüm branş öğretmenlerimizi kapsayacak şekilde yapılacaktır.</li>
+        <li>Gözlemler, ${sl(b)} – ${sl(s)} tarihleri arasında okul müdürü tarafından gerçekleştirilecektir. Denetim takvimi ekte sunulmuş olup öğretmenler odası panosunda da ilan edilmiştir.</li>
+        <li>Denetimler planlı, ön bilgilendirmeli ya da habersiz olarak yapılabilecektir. Habersiz denetimlerin tarihi önceden bildirilmeyecektir.</li>
+        <li>Değerlendirmede, Ders Denetim Formu'ndaki beş alan (planlama ve hazırlık, öğretim süreci, sınıf yönetimi ve iletişim, ölçme ve değerlendirme, öğretmen tutumu ve teknoloji kullanımı) ile Kılavuz'daki ölçüt düzey tanımları esas alınacaktır.</li>
+        <li>Öğretmenlerimizin denetim günlerinde Kılavuz'un 1.7 maddesinde sayılan belgeleri (yıllık plan, günlük plan, ders defteri/e-Okul kayıtları, sınav belgeleri, zümre tutanakları, ders materyalleri vb.) hazır bulundurmaları gerekmektedir.</li>
+        <li>Gözlemin ardından öğretmenlerimizden, dersleri için kısa bir öz değerlendirme yapmaları istenecek; her öğretmenimizle bireysel geri bildirim görüşmesi yapılarak güçlü yönler ve gelişim alanları birlikte değerlendirilecektir.</li>
+        <li>Değerlendirme sonuçları gizlilik esasına göre muhafaza edilecek ve yalnızca ilgili öğretmen ve yetkili makamlarla paylaşılacaktır. Öğretmenlerimiz, katılmadıkları değerlendirmelere Kılavuz'un 1.14 maddesine göre itiraz edebilecektir.</li></ol>
+      <p style="text-align:justify">Denetim çalışmasının amacı, kusur aramak değil, ders uygulamalarımızı birlikte geliştirmek ve iyi örnekleri okulumuza yaymaktır. Bu süreçte göstereceğiniz iş birliği ve katkı için teşekkür eder, çalışmalarınızda başarılar dilerim.</p>
+      <p style="margin:10mm 0 0 110mm;text-align:center">${esc(MUDUR)}<br>Okul Müdürü</p><p><b>Ekler:</b></p><p>1) Ders Denetimi Kılavuzu (ölçüt düzey tanımları dahil)</p><p>2) Ders Denetim Formu</p><p>3) Denetim Takvimi</p></div>`);
+  }
+  function dnStil() {
+    if (document.getElementById('dnStil')) return;
+    const s = document.createElement('style'); s.id = 'dnStil';
+    s.textContent = `.dn-iz{display:grid;grid-template-columns:1fr 280px;gap:14px;align-items:start}.dn-yan{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:12px 14px;position:sticky;top:10px}.dn-yan h3{margin:0 0 6px;font-size:14px}
+.dn-h{margin:0 0 8px;font-size:15px}.dn-alan{font-weight:800;margin:12px 0 4px;color:var(--neon)}.dn-t{width:100%;border-collapse:collapse}.dn-t td{padding:5px 6px;border-bottom:1px solid var(--cizgi);vertical-align:middle;font-size:13.5px}.dn-t td:nth-child(3){white-space:nowrap}.dn-t td:last-child{width:32%}.dn-t input{width:100%;box-sizing:border-box;padding:5px 8px;font-size:12.5px}
+.dn-seg{display:inline-flex}.dn-seg button{min-width:32px;padding:5px 9px;border:1px solid var(--cizgi);background:var(--koyu);color:#a9bcd8;font-weight:800;cursor:pointer;margin-left:-1px}.dn-seg button:first-child{border-radius:8px 0 0 8px}.dn-seg button:last-child{border-radius:0 8px 8px 0}.dn-seg button.secili{background:var(--neon);border-color:var(--neon);color:#04222b}
+.dn-pt{width:100%;font-size:13px;border-collapse:collapse}.dn-pt td,.dn-pt th{padding:4px 4px;border-bottom:1px solid var(--cizgi);text-align:left}.dn-sat{cursor:pointer}.dn-sat:hover td{background:rgba(34,232,255,.06)}.dn-duz{color:var(--r);font-weight:800}
+.dn-zm{display:flex;flex-wrap:wrap;gap:6px}.dn-zc{display:inline-flex;align-items:center;gap:7px;background:var(--koyu);border:1px solid var(--cizgi);border-radius:10px;padding:6px 10px;color:inherit;cursor:grab;font-weight:700;font-size:13px}.dn-zc i{font-style:normal;display:grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:var(--neon);color:#04222b;font-size:11.5px}.dn-zc.haric{opacity:.45}.dn-zc.haric i{background:none;border:1.5px solid #5c7699}
+.dn-tk td{vertical-align:top}.dn-hc select{width:100%;margin-top:4px;font-size:12.5px;padding:4px 6px}.dn-hc.sec{outline:2px solid var(--neon);outline-offset:-2px}.dn-ad{background:none;border:0;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:0;text-align:left}
+@media (max-width:900px){.dn-iz{grid-template-columns:1fr}.dn-yan{position:static}.dn-t td:last-child{width:auto}}`;
+    document.head.appendChild(s);
+  }
+  // ---------------------------------------------------------------- rehberlik ve kulüp denetimi
+  // Kayıt: aynı denetim:<yıl> belgesinde R (rehberlik) ve K (kulüp) dizileri · ölçütler OÖKY, RPDHY ve SEY maddelerine dayanır
+  const RK_R = [["Rehberlik ve Psikolojik Danışma Servisi",[["Servis öğrenci, veli ve öğretmenin kolayca ulaşabileceği konumda, uygun fiziki koşullarda ve gerekli araç-gereçle donatılmıştır; başka amaçla kullanılmamaktadır.","RPDHY 15/2; OÖKY 16/2"],["Öğrencilerin rehberlik ihtiyaçları mayıs ayında test ve test dışı tekniklerle belirlenmiştir (ihtiyaç analizi).","RPDHY 8"],["Okul rehberlik ve psikolojik danışma programı genel, yerel ve özel hedeflere göre hazırlanmış; en geç ekim ayının ilk haftasında e-Rehberlik sistemi üzerinden onaylanmıştır.","RPDHY 10, 18/ğ, 21/4-b-1"],["Rehber öğretmenin haftalık programı e-Rehberlik sistemi üzerinden hazırlanmıştır.","RPDHY 21/4-b-2"],["Okul risk haritası kasım ayında sınıf rehber öğretmenlerinden gelen verilerle oluşturulmuş ve rehberlik ve araştırma merkezine ulaştırılmıştır.","RPDHY 18/m, 21/4-b-3"],["Yürütülen çalışmalar düzenli olarak e-Rehberlik sistemine işlenmektedir; elektronik ortama işlenemeyen çalışmalar dosyalanıp saklanmaktadır.","RPDHY 18/ı, 21/4-b-4"],["Danışan dosyaları gizlilik esasına uygun tutulmakta ve saklanmaktadır.","RPDHY 3/ç, 21/4-b-4"],["Bireyi tanıma teknikleri uygulanmış, değerlendirmeleri raporlaştırılarak öğrencilere ve ilgililere geri bildirim verilmiştir.","RPDHY 21/2-b"],["Bilgi verme, yöneltme ve izleme çalışmaları (eğitsel ve mesleki yönlendirme, tercih dönemleri) yürütülmüştür.","RPDHY 21/2-c, 21/2-ç"],["Bireysel ve grupla psikolojik danışma ile psikoeğitim çalışmaları yapılmaktadır.","RPDHY 11/2, 21/3-a"],["Psikososyal destek, danışmanlık tedbiri ve sevk çalışmaları usulüne uygun yürütülmektedir.","RPDHY 18/n, 21/3-b, 21/3-c"],["Sınıf rehber öğretmenlerine sınıf rehberlik programının hazırlanması ve uygulanmasında müşavirlik yapılmaktadır.","RPDHY 21/4-a"],["Zararlı alışkanlıklar ve şiddetten korunmaya yönelik okul merkezli önleme çalışmaları yapılmaktadır.","OÖKY 17"],["Ders saatinde yürütülen çalışmalarda öğrencinin devamsız görünmemesi için okul yönetimi ve ders öğretmeniyle iş birliği yapılmaktadır.","RPDHY 21/4-d"],["Okul rehberlik ve psikolojik danışma programının etkililiği ders yılı sonunda kanıta dayalı olarak değerlendirilmektedir.","RPDHY 11/3, 21/4-b-5"]]],["Rehberlik ve Psikolojik Danışma Hizmetleri Yürütme Komisyonu",[["Komisyon müdür başkanlığında, müdür yardımcıları, rehber öğretmen, her sınıf düzeyinden sınıf rehber öğretmeni, disiplin kurulu temsilcisi ve okul-aile birliği temsilcisiyle oluşturulmuştur.","RPDHY 16/2, 16/5"],["İlk toplantı öğretmenler kurulundan itibaren en geç bir ay içinde yapılmıştır; komisyon birinci dönem başı, ikinci dönem başı ve ders yılı sonunda toplanmaktadır.","RPDHY 16/6, 16/7"],["Gündem ve toplantı tarihi bir hafta önce yazılı olarak duyurulmaktadır.","RPDHY 16/8"],["Alınan kararlar tutanağa bağlanmış ve okul personeline yazılı olarak duyurulmuştur.","RPDHY 16/9, 16/10"],["Komisyon okulun özel hedeflerine ve okul rehberlik programına görüş bildirmiş, uygulama için önlemleri karara bağlamıştır.","RPDHY 17/a, 17/b"]]]];
+  const RK_S = [["Sınıf rehberlik planı en geç ekim ayının ikinci haftasında müdüre onaylatılmış, bir örneği rehberlik servisine verilmiştir.","RPDHY 23/a, 18/j"],["Sınıf rehberlik programı etkinlikleri sınıfta uygulanmaktadır.","RPDHY 23/b"],["Risk altındaki öğrencilere ait veriler kasım ayında rehberlik servisine iletilmiştir.","RPDHY 23/d"],["Öğrenciler ilgi ve yeteneklerine göre kulüplere, seçmeli derslere ve sosyal etkinliklere yöneltilmiştir.","RPDHY 23/g"],["Sınıfla ilgili rehberlik çalışmaları raporu dönem sonunda müdüre sunulmuştur.","RPDHY 23/ı"]];
+  const RK_K = [["Kurulum ve planlama",[["Kulüp, öğretmenler kurulu kararıyla kurulmuş; danışman öğretmen görevlendirilmiştir.","SEY 8/1, 4/b"],["Öğrenci Kulübü Sosyal Etkinlik Yıllık Çalışma Planı (EK-7/b) öğrencilerle birlikte hazırlanmış ve müdür onayına sunulmuştur.","SEY 16/g, 14/2-b"],["Plan, sosyal etkinlikler kurulunun planlama ve kararları ile kulübe verilen belirli gün ve haftalarla uyumludur.","SEY 6/5, 18/1-b"],["Kulübe katılan öğrencilerin listesi sosyal etkinlikler kuruluna verilmiştir.","SEY 16/a"],["Kulübe seçilen öğrenciler kulübün amaçları ve çalışmaları hakkında bilgilendirilmiştir.","SEY 8/3, 16/b"],["Üye öğrenciler aralarından kulüp temsilcisini seçmiştir.","SEY 4/e, 17"]]],["Yürütme ve kayıtlar",[["Çalışmalar planlanan şekilde, danışman öğretmenin gözetiminde öğrencilerce yürütülmektedir.","SEY 8/2, 16/ç"],["Çalışmalar öncelikle ders saatleri dışında yapılmaktadır.","SEY 5/3"],["Kulüp karar defteri tutulmaktadır.","SEY 17/1-b, 20"],["Kulüp evrak dosyası ve toplantı tutanakları düzenli tutulmaktadır.","SEY 20"],["Öğrencilerin kulübü, çalışmaları ve belgeleri e-Okul Sosyal Etkinlik Modülüne işlenmiştir.","SEY 8/5, 16/e; OÖKY 80/ö"],["Katılım ve başarı belgeleri (EK-1, EK-2) düzenlenmiş ve modüle işlenmiştir.","SEY 7/3, 16/e"],["Etkinlikler için veli izin belgeleri (EK-5) alınmıştır.","SEY 16/ğ, 10/2-a"],["Kulüp yazışmaları danışman öğretmen koordinasyonunda yürütülmektedir.","SEY 16/f, 17/1-b"]]],["Toplum hizmeti ve dış destek",[["Toplum hizmeti çalışmaları sosyal etkinlikler kurulu kararlarına uygun, gönüllülük esasıyla ve danışman öğretmenin gözetiminde yapılmaktadır.","SEY 9/2, 9/5; OÖKY 115"],["Okul dışından sağlanan destekler kurula bildirilmiş, belgeleri müdür onayına sunulmuştur.","SEY 16/d"],["Gelir-gider iş ve işlemleri okul-aile birliği eliyle yürütülmektedir.","SEY 5/8, 8/6"],["Kulüp yayını varsa Eser İnceleme ve Seçme Kurulundan geçmiş; örnekleri 2 yıl saklanmaktadır.","SEY 12/2"]]]];
+  const RK_SEG = [['u', 'Uygun'], ['e', 'Eksik'], ['i', 'İlgili değil']];
+  const rkAnahtarlar = (B, harf) => B.flatMap((b, i) => b[1].map((_, j) => harf[i] + (j + 1)));
+  const rkSR = s => ((DN.ek.ev.so || {})[s] != null ? DN.ek.ev.so[s] : evProgRehber(s));
+  const rkId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const rkTarihB = t => t ? dnTarih(t).replace(/\./g, '/') : '…/…/20….';
+  function rkSay(r, tip) {
+    const L = rkAnahtarlar(tip === 'r' ? RK_R : RK_K, tip === 'r' ? 'BC' : 'BCD'); let u = 0, e = 0;
+    for (const k of L) { if (r.B[k] === 'u') u++; if (r.B[k] === 'e') e++; }
+    if (tip === 'r') for (const x of Object.values(r.S || {})) for (const v of Object.values(x.d || {})) { if (v === 'u') u++; if (v === 'e') e++; }
+    return { u, e, n: L.length };
+  }
+  const rkYeniR = (x = {}) => Object.assign({ id: '', yil: egitimYili(), tarih: bugun(), rehber: '', ogrSay: '', yapan: MUDUR, unvan: 'Okul Müdürü', B: {}, Ba: {}, S: {}, guclu: '', eksik: '', takip: '', takipTarih: '' }, x);
+  const rkYeniK = (x = {}) => Object.assign({ id: '', yil: egitimYili(), kulup: '', ad: '', danisman: '', temsilci: '', uye: '', tarih: bugun(), yapan: MUDUR, unvan: 'Okul Müdürü', B: {}, Ba: {}, etk: [], guclu: '', eksik: '', takip: '', takipTarih: '' }, x);
+  async function rkYukle() {
+    if (DN.ek) return; const ek = { ev: {}, se: { kulupler: [], etkinlikler: [] } };
+    try { ek.ev = (await oku('evrak:rehber')) || {}; } catch (e) { ek.ev = {}; }
+    try { ek.se = Object.assign({ kulupler: [], etkinlikler: [] }, (await oku('sosyal:' + egitimYili())) || {}); } catch (e) { ek.se = { kulupler: [], etkinlikler: [] }; }
+    DN.ek = ek;
+  }
+  function rkSekme(akt) {
+    return `<div class="id-satir" style="margin:0 0 12px">${[['liste', 'Ders denetimi'], ['rehber', 'Rehberlik denetimi'], ['kulup', 'Kulüp denetimi'], ['takvim', 'Denetim takvimi']].map(([k, a]) => `<button class="cip${akt === k ? ' secili' : ''}" data-dnx="${k}">${a}</button>`).join('')}</div>`;
+  }
+  function rkCiz() {
+    if (!['rehber', 'rform', 'kulup', 'kform'].includes(DN.ekran)) return false;
+    if (!DN.ek) { rkYukle().then(() => dnCiz()); kok.innerHTML = bas('Ders Denetimi') + '<div class="soluk">Yükleniyor…</div>'; return true; }
+    if (DN.ekran === 'rform' && DN.r) rkRForm(); else if (DN.ekran === 'kform' && DN.r) rkKForm(); else if (DN.ekran === 'kulup') rkKListe(); else rkRListe();
+    return true;
+  }
+  const rkDonCip = () => [1, 2].map(d => `<button class="cip${DN.don === d ? ' secili' : ''}" data-dndon="${d}">${d}. dönem</button>`).join('');
+  function rkRListe() {
+    DN.ekran = 'rehber'; const D = (DN.M.R || []).filter(r => dnDonem(r.tarih) === DN.don).sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''));
+    kok.innerHTML = bas('Ders Denetimi', `Rehberlik ve psikolojik danışma hizmetleri denetimi · ${esc(egitimYili())} · yalnız idare görür`, '<button class="birincil" data-dnx="ryeni">+ Yeni rehberlik denetimi</button>') + rkSekme('rehber') +
+      `<div class="kart"><div class="id-satir" style="margin-bottom:10px">${rkDonCip()}<span style="flex:1"></span><button class="ikincil" data-dnx="rbos">Boş form yazdır</button></div>
+        <div class="soluk kucuk" style="margin-bottom:10px">Ölçütler: Rehberlik ve Psikolojik Danışma Hizmetleri Yönetmeliği (RPDHY) 8, 10, 11, 15–18, 21, 23 ve Ortaöğretim Kurumları Yönetmeliği 16, 17, 78/(4)-h.</div>
+        ${D.length ? `<div class="id-kaydir"><table class="ds-tablo"><tr><th>Tarih</th><th>Rehber öğretmen</th><th>Uygun</th><th>Eksik</th><th>Takip</th></tr>
+          ${D.map(r => { const s = rkSay(r, 'r'); return `<tr class="dn-sat" data-rkac="r:${esc(r.id)}"><td>${dnTarih(r.tarih)}</td><td><b>${esc(r.rehber || '—')}</b></td><td>${s.u}</td><td>${s.e ? `<b style="color:var(--kirmizi)">${s.e}</b>` : 0}</td><td>${r.takip === 'e' ? dnTarih(r.takipTarih) || 'evet' : r.takip === 'h' ? 'gerekmiyor' : '—'}</td></tr>`; }).join('')}</table></div>`
+          : '<div class="soluk">Bu dönemde rehberlik denetimi kaydı yok. "+ Yeni rehberlik denetimi" ile başlayın.</div>'}<div id="idBilgi" class="id-bilgi"></div></div>`;
+  }
+  const rkSatir = (r, k, m, day) => `<tr><td class="soluk">${k}</td><td>${esc(m)} <span class="soluk kucuk">(${esc(day)})</span></td><td>${dnSeg('rkb', k, r.B[k], RK_SEG)}</td><td><input data-rka="${k}" value="${esc(r.Ba[k] || '')}" placeholder="Açıklama"></td></tr>`;
+  const rkBolum = (r, B, harf) => B.map(([ad, L], i) => `<div class="kart"><h3 class="dn-h">${harf[i]}. ${esc(ad)}</h3><table class="dn-t">${L.map(([m, day], j) => rkSatir(r, harf[i] + (j + 1), m, day)).join('')}</table></div>`).join('');
+  const rkSonuc = (r, h) => `<div class="kart"><h3 class="dn-h">${h}. Genel değerlendirme</h3><div class="id-form"><label class="genis">Güçlü yönler<textarea rows="3" data-rkf="guclu">${esc(r.guclu)}</textarea></label><label class="genis">Eksikler ve giderilmesi için öneriler (süre)<textarea rows="3" data-rkf="eksik">${esc(r.eksik)}</textarea></label></div>
+    <div class="id-satir" style="margin-top:8px">Takip denetimi gerekli mi? ${dnSeg('rkk', 'takip', r.takip, [['e', 'Evet'], ['h', 'Hayır']])}<label style="display:flex;gap:6px;align-items:center">Planlanan tarih <input type="date" data-rkf="takipTarih" value="${esc(r.takipTarih)}"></label></div><div id="idBilgi" class="id-bilgi"></div></div>`;
+  const rkIn = (f, et, v, tip = 'text', ek = '') => `<label>${et}<input type="${tip}" data-rkf="${f}" value="${esc(v ?? '')}" ${ek}></label>`;
+  function rkRForm() {
+    const r = DN.r;
+    kok.innerHTML = bas(r.id ? 'Rehberlik denetimi · ' + dnTarih(r.tarih) : 'Yeni rehberlik denetimi', 'Rehberlik ve psikolojik danışma hizmetleri denetim formu', `<button class="birincil" data-dnx="rkaydet">Kaydet</button><button class="ikincil" data-dnx="ryazdir">Formu yazdır (2 nüsha)</button>${r.id ? '<button class="bag" style="color:var(--kirmizi)" data-dnx="rsil">Sil</button>' : ''}<button class="ikincil" data-dnx="rehber">Listeye dön</button>`) +
+      `<div class="kart"><h3 class="dn-h">A. Genel bilgiler</h3><div class="id-form">${rkIn('tarih', 'Denetim tarihi', r.tarih, 'date')}${rkIn('rehber', 'Rehber öğretmen(ler)', r.rehber, 'text', 'list="rkOgrL" autocomplete="off"')}<datalist id="rkOgrL">${ogretmenler().map(o => `<option value="${esc(o.ad)}">`).join('')}</datalist>
+        ${rkIn('ogrSay', 'Öğrenci sayısı / rehber öğretmen başına', r.ogrSay)}${rkIn('yapan', 'Denetimi yapan', r.yapan)}${rkIn('unvan', 'Unvanı', r.unvan)}</div><div class="soluk kucuk" style="margin-top:8px">Her ölçüt için Uygun / Eksik / İlgili değil seçin; parantezdeki madde ölçütün dayanağıdır.</div></div>
+      ${rkBolum(r, RK_R, 'BC')}
+      <div class="kart"><h3 class="dn-h">D. Sınıf rehber öğretmenleri <span class="soluk kucuk">(RPDHY 23)</span></h3><div class="soluk kucuk" style="margin-bottom:6px">${RK_S.map(([m, day], i) => `<b>D${i + 1}</b> ${esc(m)} (${esc(day)})`).join('<br>')}</div>
+        <div class="id-kaydir"><table class="dn-t"><tr><td><b>Sınıf</b></td><td><b>Sınıf rehber öğretmeni</b></td>${RK_S.map((_, i) => `<td><b>D${i + 1}</b></td>`).join('')}</tr>
+        ${evSiniflar().map(s => { const x = (r.S || {})[s] || {}; return `<tr><td style="white-space:nowrap"><b>${esc(s)}</b></td><td><input data-rksr="${esc(s)}" value="${esc(x.ad != null ? x.ad : rkSR(s))}" style="min-width:140px"></td>${RK_S.map((_, i) => `<td>${dnSeg('rks', s + '|' + (i + 1), (x.d || {})[i + 1], [['u', 'U'], ['e', 'E'], ['i', '–']])}</td>`).join('')}</tr>`; }).join('')}</table></div></div>
+      ${rkSonuc(r, 'E')}`;
+  }
+  function rkEtk(r) {
+    if (!r.kulup) return r.etk || [];
+    return DN.ek.se.etkinlikler.filter(e => e.kulup === r.kulup && (!r.tarih || !e.tarih || e.tarih <= r.tarih)).sort((a, b) => (a.tarih || '').localeCompare(b.tarih || '')).map(e => ({ tarih: e.tarih || '', ad: e.ad || '', n: (e.ogrenciler || []).length }));
+  }
+  function rkKListe() {
+    DN.ekran = 'kulup'; const KL = DN.ek.se.kulupler || [], D = (DN.M.K || []).filter(r => dnDonem(r.tarih) === DN.don);
+    const son = id => D.filter(r => r.kulup === id).sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''))[0];
+    const disari = D.filter(r => !r.kulup || !KL.some(k => k.id === r.kulup)), den = new Set(D.map(r => r.kulup).filter(Boolean));
+    const sat = (ad, dan, uye, r, kid) => { const s = r ? rkSay(r, 'k') : null; return `<tr><td><b>${esc(ad)}</b></td><td>${esc(dan || '—')}</td><td>${uye}</td><td>${r ? dnTarih(r.tarih) : '<span class="soluk">denetlenmedi</span>'}</td><td>${s ? (s.e ? `<b style="color:var(--kirmizi)">${s.e}</b>` : 0) : '—'}</td><td>${r ? (r.takip === 'e' ? dnTarih(r.takipTarih) || 'evet' : r.takip === 'h' ? 'gerekmiyor' : '—') : '—'}</td>
+      <td style="white-space:nowrap">${r ? `<button class="ikincil" data-rkac="k:${esc(r.id)}">Aç</button> ` : ''}${kid ? `<button class="ikincil" data-rkyk="${esc(kid)}">${r ? 'Yeni denetim' : 'Denetle'}</button>` : ''}</td></tr>`; };
+    kok.innerHTML = bas('Ders Denetimi', `Öğrenci kulübü denetimi · ${esc(egitimYili())} · yalnız idare görür`, '<button class="ikincil" data-dnx="kyeni">+ Listede olmayan kulüp</button>') + rkSekme('kulup') +
+      `<div class="kart"><div class="id-satir" style="margin-bottom:10px">${rkDonCip()}<span style="flex:1"></span><button class="ikincil" data-dnx="kbos">Boş form yazdır</button><button class="ikincil" data-dnx="kozet">Dönem özeti</button></div>
+        <div class="id-say"><div><b>${den.size} / ${KL.length}</b><span>kulüp denetlendi</span></div><div><b>${D.reduce((t, r) => t + rkSay(r, 'k').e, 0)}</b><span>eksik bulunan ölçüt</span></div><div><b>${D.filter(r => r.takip === 'e').length}</b><span>takip denetimi planlandı</span></div></div>
+        <div class="soluk kucuk" style="margin:8px 0">Kulüp, danışman öğretmen, temsilci, üye sayısı ve etkinlikler Sosyal Etkinlikler bölümünden gelir. Ölçütler: Sosyal Etkinlikler Yönetmeliği (SEY) ve Ortaöğretim Kurumları Yönetmeliği 18, 78/(4)-m, 80/(1)-ö, 86/(1)-d.</div>
+        ${KL.length || disari.length ? `<div class="id-kaydir"><table class="ds-tablo"><tr><th>Kulüp</th><th>Danışman</th><th>Üye</th><th>Son denetim</th><th>Eksik</th><th>Takip</th><th></th></tr>
+          ${KL.map(k => sat(k.ad, (k.danisman || []).join(', '), (k.uyeler || []).length, son(k.id), k.id)).join('')}${disari.map(r => sat(r.ad, r.danisman, r.uye || '—', r, '')).join('')}</table></div>`
+          : '<div class="soluk">Sosyal Etkinlikler bölümünde kulüp tanımlı değil. Kulüpleri orada ekleyin ya da "+ Listede olmayan kulüp" ile denetime başlayın.</div>'}<div id="idBilgi" class="id-bilgi"></div></div>`;
+  }
+  function rkKForm() {
+    const r = DN.r, E = rkEtk(r);
+    kok.innerHTML = bas(r.ad ? 'Kulüp denetimi · ' + r.ad : 'Yeni kulüp denetimi', 'Öğrenci kulübü denetim formu', `<button class="birincil" data-dnx="kkaydet">Kaydet</button><button class="ikincil" data-dnx="kyazdir">Formu yazdır (2 nüsha)</button>${r.id ? '<button class="bag" style="color:var(--kirmizi)" data-dnx="ksil">Sil</button>' : ''}<button class="ikincil" data-dnx="kulup">Listeye dön</button>`) +
+      `<div class="kart"><h3 class="dn-h">A. Kulüp bilgileri</h3><div class="id-form">${rkIn('ad', 'Kulübün adı', r.ad)}${rkIn('danisman', 'Danışman öğretmen(ler)', r.danisman)}${rkIn('temsilci', 'Kulüp temsilcisi', r.temsilci)}${rkIn('uye', 'Üye sayısı', r.uye, 'number', 'min="0"')}
+        ${rkIn('tarih', 'Denetim tarihi', r.tarih, 'date')}${rkIn('yapan', 'Denetimi yapan', r.yapan)}${rkIn('unvan', 'Unvanı', r.unvan)}</div><div class="soluk kucuk" style="margin-top:8px">Her ölçüt için Uygun / Eksik / İlgili değil seçin; parantezdeki madde ölçütün dayanağıdır.</div></div>
+      ${rkBolum(r, RK_K, 'BCD')}
+      <div class="kart"><h3 class="dn-h">E. Yapılan etkinlikler <span class="soluk kucuk">(Sosyal Etkinlikler bölümünden)</span></h3>${E.length ? `<table class="dn-t"><tr><td><b>Tarih</b></td><td><b>Etkinlik</b></td><td><b>Katılan öğrenci</b></td></tr>${E.map(e => `<tr><td>${dnTarih(e.tarih)}</td><td>${esc(e.ad)}</td><td>${e.n}</td></tr>`).join('')}</table>` : '<div class="soluk">Bu kulübe bağlı kayıtlı etkinlik yok.</div>'}</div>
+      ${rkSonuc(r, 'F')}`;
+  }
+  function rkGirdi(ev) {
+    if (!['rform', 'kform'].includes(DN.ekran) || !DN.r) return false; const t = ev.target, d = t.dataset || {}, r = DN.r;
+    if (d.rkf) { r[d.rkf] = t.value; DN.degisti = true; }
+    if (d.rka) { r.Ba[d.rka] = t.value; DN.degisti = true; }
+    if (d.rksr) { const x = r.S[d.rksr] = r.S[d.rksr] || { d: {} }; x.ad = t.value; DN.degisti = true; }
+    return true;
+  }
+  async function rkKaydetKayit(dizi, tip) {
+    const r = DN.r; if (!r.tarih) { uyar('Denetim tarihini girin.'); return; } if (tip === 'k' && !String(r.ad || '').trim()) { uyar('Kulübün adını yazın.'); return; }
+    if (rkSay(r, tip).e && !(r.takip === 'h' || (r.takip === 'e' && r.takipTarih))) { uyar('Eksik bulunan ölçüt var. Takip denetimi gerekli mi seçin; "Evet" ise planlanan tarihi girin.'); return; }
+    if (tip === 'r') for (const s of evSiniflar()) { const x = r.S[s] = r.S[s] || { d: {} }; if (x.ad == null) x.ad = rkSR(s); x.d = x.d || {}; }
+    if (tip === 'k') r.etk = rkEtk(r);
+    if (!r.id) r.id = rkId(); r.guncel = new Date().toISOString();
+    const L = DN.M[dizi] = DN.M[dizi] || [], eski = L.slice(), i = L.findIndex(z => z.id === r.id), kopya = JSON.parse(JSON.stringify(r));
+    if (i < 0) L.push(kopya); else L[i] = kopya;
+    if (await dnKaydet()) { dnCiz(); bilgi('Kaydedildi.', 'yesil'); } else DN.M[dizi] = eski;
+  }
+  async function rkTik(ev) {
+    const b = ev.target.closest('button, tr[data-rkac]'); if (!b) return false; const d = b.dataset, r = DN.r;
+    if (d.rkb && r) { r.B[d.rkb] = r.B[d.rkb] === d.v ? '' : d.v; dnSecGoster('rkb', d.rkb, r.B[d.rkb]); DN.degisti = true; return true; }
+    if (d.rks && r) { const [s, n] = d.rks.split('|'), x = r.S[s] = r.S[s] || { d: {} }; if (x.ad == null) x.ad = rkSR(s); x.d = x.d || {}; x.d[n] = x.d[n] === d.v ? '' : d.v; dnSecGoster('rks', d.rks, x.d[n]); DN.degisti = true; return true; }
+    if (d.rkk && r) { r[d.rkk] = r[d.rkk] === d.v ? '' : d.v; dnSecGoster('rkk', d.rkk, r[d.rkk]); DN.degisti = true; return true; }
+    if (d.rkac) { const [t, id] = d.rkac.split(':'), x = (DN.M[t === 'r' ? 'R' : 'K'] || []).find(z => z.id === id); if (!x) return true;
+      DN.r = JSON.parse(JSON.stringify(t === 'r' ? rkYeniR(x) : rkYeniK(x))); DN.ekran = t === 'r' ? 'rform' : 'kform'; DN.degisti = false; dnCiz(); window.scrollTo(0, 0); return true; }
+    if (d.rkyk) { const k = (DN.ek.se.kulupler || []).find(z => z.id === d.rkyk); if (!k) return true; const te = k.temsilci ? OGR.find(o => String(o.no) === String(k.temsilci)) : null;
+      DN.r = rkYeniK({ kulup: k.id, ad: k.ad, danisman: (k.danisman || []).join(', '), temsilci: te ? `${te.ad} (${te.sinif})` : String(k.temsilci || ''), uye: String((k.uyeler || []).length) }); DN.ekran = 'kform'; DN.degisti = false; dnCiz(); window.scrollTo(0, 0); return true; }
+    const x = d.dnx; if (!x) return false;
+    if (x === 'rehber' || x === 'kulup') { if (DN.degisti && !await onayla('Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?')) return true; if (DN.degisti && DN.ekran === 'takvim') DN.M = null;
+      if (!DN.M) { await denetim(); } DN.ekran = x; DN.r = null; DN.degisti = false; DN.sec = null; DN.ek = null; dnCiz(); window.scrollTo(0, 0); return true; }
+    if (x === 'ryeni') { DN.r = rkYeniR(); DN.ekran = 'rform'; DN.degisti = false; dnCiz(); return true; }
+    if (x === 'kyeni') { DN.r = rkYeniK(); DN.ekran = 'kform'; DN.degisti = false; dnCiz(); return true; }
+    if (x === 'rkaydet' && r) { await rkKaydetKayit('R', 'r'); return true; }
+    if (x === 'kkaydet' && r) { await rkKaydetKayit('K', 'k'); return true; }
+    if ((x === 'rsil' || x === 'ksil') && r && r.id) { const dz = x === 'rsil' ? 'R' : 'K'; if (!await onayla(`${dnTarih(r.tarih)} tarihli ${x === 'rsil' ? 'rehberlik' : (r.ad || 'kulüp')} denetim kaydı silinsin mi?`)) return true;
+      const eski = DN.M[dz].slice(); DN.M[dz] = DN.M[dz].filter(z => z.id !== r.id); if (await dnKaydet()) { DN.ekran = dz === 'R' ? 'rehber' : 'kulup'; DN.r = null; dnCiz(); } else DN.M[dz] = eski; return true; }
+    if (x === 'ryazdir' && r) { C.belgeOnizle(rkRBelge(r, 2), 'Rehberlik Denetim Formu'); return true; }
+    if (x === 'rbos') { C.belgeOnizle(rkRBelge(null, 1), 'Rehberlik Denetim Formu (boş)'); return true; }
+    if (x === 'kyazdir' && r) { C.belgeOnizle(rkKBelge(r, 2), 'Kulüp Denetim Formu · ' + (r.ad || '')); return true; }
+    if (x === 'kbos') { C.belgeOnizle(rkKBelge(null, 1), 'Kulüp Denetim Formu (boş)'); return true; }
+    if (x === 'kozet') { C.belgeOnizle(rkKOzet(), `Kulüp Denetimi ${DN.don}. Dönem Özeti`); return true; }
+    return false;
+  }
+  const rkKutu = v => ['u', 'e', 'i'].map(k => `<td class="o">${dnKut(v === k)}</td>`).join('');
+  const rkTablo = (r, B, harf) => B.map(([ad, L], i) => `<div class="${L.length <= 8 ? 'blok' : ''}"><h2>${harf[i]}. ${esc(ad)}</h2><table><tr><th style="width:8mm">No</th><th>Denetim ölçütü</th><th class="o">U</th><th class="o">E</th><th class="o">İD</th><th style="width:30mm">Açıklama</th><th style="width:21mm">Dayanak</th></tr>
+    ${L.map(([m, day], j) => { const k = harf[i] + (j + 1); return `<tr><td>${k}</td><td>${esc(m)}</td>${rkKutu(r.B[k])}<td>${esc(r.Ba[k] || '')}</td><td class="k">${esc(day)}</td></tr>`; }).join('')}</table></div>`).join('');
+  const rkSonucB = (r, h) => `<h2>${h}. Genel Değerlendirme</h2><p>Güçlü yönler:</p>${dnSat(2, r.guclu)}<p>Eksikler ve giderilmesi için öneriler (süre):</p>${dnSat(2, r.eksik)}
+    <p>Takip denetimi gerekli mi? ${dnKut(r.takip === 'e')} Evet (planlanan tarih: ${rkTarihB(r.takipTarih)}) &nbsp; ${dnKut(r.takip === 'h')} Hayır</p>`;
+  const rkImza = (sol, solAd, r) => `<table class="imza"><tr><td><b>${sol}</b></td><td><b>Denetimi Yapan</b></td></tr><tr><td>Adı Soyadı: ${esc(solAd) || '…………………'}</td><td>Adı Soyadı: ${esc(r.yapan) || '…………………'}</td></tr>
+    <tr><td></td><td>Unvanı: ${esc(r.unvan) || '…………………'}</td></tr><tr><td>Tarih: …/…/20….</td><td>Tarih: …/…/20….</td></tr><tr><td style="height:12mm">İmza:</td><td>İmza:</td></tr></table>`;
+  function rkRBelge(r, nusha) {
+    const bos = !r; r = r || rkYeniR({ tarih: '', yapan: '', unvan: '' }); const yil = (r.yil || egitimYili()).replace('-', ' – '), don = r.tarih ? dnDonem(r.tarih) : '…..';
+    const sat = (a, b) => `<tr><th style="width:38%">${a}</th><td>${b}</td></tr>`;
+    const tek = `<div class="ust">ÜMRANİYE MERKEZ ANADOLU LİSESİ MÜDÜRLÜĞÜ<br>REHBERLİK VE PSİKOLOJİK DANIŞMA HİZMETLERİ DENETİM FORMU</div>
+      <h2>A. Genel Bilgiler</h2><table>${sat('Eğitim-Öğretim Yılı / Dönem', `${esc(yil)} / ${don} . Dönem`)}${sat('Denetim Tarihi', rkTarihB(r.tarih))}${sat('Rehber Öğretmen(ler)', esc(r.rehber))}${sat('Öğrenci Sayısı / Rehber Öğretmen Başına', esc(r.ogrSay))}${sat('Denetimi Yapan', esc([r.yapan, r.unvan].filter(Boolean).join(', ')))}</table>
+      <p class="k">U: Uygun · E: Eksik · İD: İlgili değil. Dayanaklar: Ortaöğretim Kurumları Yönetmeliği (OÖKY) 16, 17, 78/(4)-h; Rehberlik ve Psikolojik Danışma Hizmetleri Yönetmeliği (RPDHY).</p>
+      ${rkTablo(r, RK_R, 'BC')}
+      <h2>D. Sınıf Rehber Öğretmenleri (RPDHY 23)</h2><table><tr><th style="width:14mm">Sınıf</th><th>Sınıf rehber öğretmeni</th>${RK_S.map((_, i) => `<th class="o">D${i + 1}</th>`).join('')}</tr>
+        ${evSiniflar().map(s => { const x = (r.S || {})[s] || {}, ad = x.ad != null ? x.ad : rkSR(s); return `<tr><td>${esc(s)}</td><td>${esc(ad)}</td>${RK_S.map((_, i) => { const v = (x.d || {})[i + 1]; return `<td class="o">${bos ? '' : v === 'u' ? 'U' : v === 'e' ? 'E' : v === 'i' ? '–' : ''}</td>`; }).join('')}</tr>`; }).join('')}</table>
+      <p class="k">${RK_S.map(([m, day], i) => `D${i + 1}: ${esc(m)} (${esc(day)})`).join('<br>')}<br>U: Uygun · E: Eksik · –: İlgili değil</p>
+      <div class="blok">${rkSonucB(r, 'E')}<h2>F. İmzalar</h2>${rkImza('Rehber Öğretmen', r.rehber, r)}
+      <p class="k">Bu form iki nüsha düzenlenir; bir nüshası rehberlik servisine verilir, diğeri okul müdürlüğünde saklanır.</p></div>`;
+    return dnResmi('Rehberlik Denetim Formu', Array.from({ length: nusha }, (_, i) => `<div class="${i ? 'nu' : ''}">${tek}</div>`).join(''));
+  }
+  function rkKBelge(r, nusha) {
+    r = r || rkYeniK({ tarih: '', yapan: '', unvan: '' }); const yil = (r.yil || egitimYili()).replace('-', ' – '), don = r.tarih ? dnDonem(r.tarih) : '…..', E = r.id ? (r.etk || []) : rkEtk(r);
+    const sat = (a, b) => `<tr><th style="width:38%">${a}</th><td>${b}</td></tr>`;
+    const tek = `<div class="ust">ÜMRANİYE MERKEZ ANADOLU LİSESİ MÜDÜRLÜĞÜ<br>ÖĞRENCİ KULÜBÜ DENETİM FORMU</div>
+      <h2>A. Kulüp Bilgileri</h2><table>${sat('Eğitim-Öğretim Yılı / Dönem', `${esc(yil)} / ${don} . Dönem`)}${sat('Kulübün Adı', esc(r.ad))}${sat('Danışman Öğretmen(ler)', esc(r.danisman))}${sat('Kulüp Temsilcisi', esc(r.temsilci))}${sat('Üye Sayısı', esc(r.uye))}${sat('Denetim Tarihi', rkTarihB(r.tarih))}${sat('Denetimi Yapan', esc([r.yapan, r.unvan].filter(Boolean).join(', ')))}</table>
+      <p class="k">U: Uygun · E: Eksik · İD: İlgili değil. Dayanaklar: Ortaöğretim Kurumları Yönetmeliği (OÖKY) 18, 78/(4)-m, 80/(1)-ö, 86/(1)-d; MEB Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği (SEY).</p>
+      ${rkTablo(r, RK_K, 'BCD')}
+      <h2>E. Yapılan Etkinlikler</h2><table><tr><th style="width:22mm">Tarih</th><th>Etkinlik</th><th style="width:24mm">Katılan öğrenci</th><th style="width:44mm">Kanıt (tutanak / fotoğraf / modül)</th></tr>
+        ${(E.length ? E : [{}, {}, {}]).map(e => `<tr><td>${e.tarih ? dnTarih(e.tarih) : '&nbsp;'}</td><td>${esc(e.ad || '')}</td><td>${e.n != null ? e.n : ''}</td><td></td></tr>`).join('')}</table>
+      <div class="blok">${rkSonucB(r, 'F')}<h2>G. İmzalar</h2>${rkImza('Danışman Öğretmen', r.danisman, r)}
+      <p class="k">Bu form iki nüsha düzenlenir; bir nüshası danışman öğretmene verilir, diğeri okul müdürlüğünde saklanır.</p></div>`;
+    return dnResmi('Kulüp Denetim Formu', Array.from({ length: nusha }, (_, i) => `<div class="${i ? 'nu' : ''}">${tek}</div>`).join(''));
+  }
+  function rkKOzet() {
+    const KL = DN.ek.se.kulupler || [], D = (DN.M.K || []).filter(r => dnDonem(r.tarih) === DN.don);
+    const son = id => D.filter(r => r.kulup === id).sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''))[0];
+    const S = KL.map(k => ({ ad: k.ad, dan: (k.danisman || []).join(', '), r: son(k.id) })).concat(D.filter(r => !r.kulup || !KL.some(k => k.id === r.kulup)).map(r => ({ ad: r.ad, dan: r.danisman, r })));
+    return dnResmi('Kulüp Denetimi Dönem Özeti', `<div class="ust">ÜMRANİYE MERKEZ ANADOLU LİSESİ MÜDÜRLÜĞÜ<br>ÖĞRENCİ KULÜPLERİ DENETİMİ · ${esc(egitimYili().replace('-', ' – '))} ${DN.don}. DÖNEM ÖZETİ</div>
+      <table><tr><th style="width:8mm">#</th><th>Kulüp</th><th>Danışman öğretmen</th><th style="width:22mm">Denetim tarihi</th><th class="o" style="width:12mm">Uygun</th><th class="o" style="width:12mm">Eksik</th><th style="width:26mm">Takip</th></tr>
+      ${S.map((x, i) => { const s = x.r ? rkSay(x.r, 'k') : null; return `<tr><td>${i + 1}</td><td>${esc(x.ad)}</td><td>${esc(x.dan)}</td><td>${x.r ? dnTarih(x.r.tarih) : 'denetlenmedi'}</td><td class="o">${s ? s.u : ''}</td><td class="o">${s ? s.e : ''}</td><td>${x.r ? (x.r.takip === 'e' ? rkTarihB(x.r.takipTarih) : x.r.takip === 'h' ? 'Gerekmiyor' : '') : ''}</td></tr>`; }).join('')}</table>
+      <p>Denetlenen kulüp: ${S.filter(x => x.r).length} / ${S.length}</p><table class="imza" style="margin-top:6mm"><tr><td></td><td>${esc(MUDUR)}<br>Okul Müdürü<br><br>İmza</td></tr></table>`);
+  }
   // ---------------------------------------------------------------- yönlendirme
   let aktif = null;
-  const degisti = () => ({ sorumluluk: SB.degisti, telafi: TF.degisti, kurul: KR.degisti, sinifOlustur: SO.degisti, veli: VT.degisti, sok: SK.degisti, evrak: EV.degisti, zumre: ZM.degisti, devam: DV.degisti, dyk: DY.degisti, dilek: DL.degisti, video: false, site: SI.degisti, evde: EE.degisti, sosyal: SE.degisti, turnuva: false, tahliye: false, ariza: LM.degisti, kutuphane: LM.degisti, ziyaretci: LM.degisti, demirbas: LM.degisti, mezun: LM.degisti }[aktif]);
+  const degisti = () => ({ sorumluluk: SB.degisti, telafi: TF.degisti, kurul: KR.degisti, sinifOlustur: SO.degisti, veli: VT.degisti, sok: SK.degisti, evrak: EV.degisti, zumre: ZM.degisti, devam: DV.degisti, dyk: DY.degisti, dilek: DL.degisti, video: false, site: SI.degisti, evde: EE.degisti, sosyal: SE.degisti, turnuva: false, tahliye: false, ariza: LM.degisti, kutuphane: LM.degisti, ziyaretci: LM.degisti, demirbas: LM.degisti, mezun: LM.degisti, denetim: DN.degisti }[aktif]);
   // ---------------------------------------------------------------- 10 Aralık 2026: Öğrenci sorumluları
   // Turnuva / yarışma düzenleyen öğrencilere tahta şifresi: tahtada Okul › Öğrenci Sorumlu'dan oyuncu kaydeder, "Kayıt bitti · Eşleştir" ile takvim çıkar.
   // Atlas yalnız eşleştirir (maç sonuçları tutulmaz). Veri sunucuda (SQL 20261210140000_umal_sorumlu_ogrenci.sql).
@@ -3632,13 +4136,13 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     window.UMAL_SR_ESKI = false;
     kok.onclick = async ev => {
       if (ev.target.closest('[data-id-geri]')) { if (degisti() && !await onayla('Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?')) return; aktif = null; kok.onclick = kok.oninput = kok.onkeydown = kok.onchange = null; geri.fn(); return; }
-      ({ sorumluluk: sbTik, telafi: tfTik, kurul: krTik, sinifOlustur: soTik, veli: vtTik, sok: skTik, evrak: evTik, zumre: zmTik, devam: dvTik, dyk: dyTik, dilek: dlTik, video: vdTik, site: siTik, evde: eeTik, sosyal: seTik, turnuva: trTik, sorumluOgr: srTik, tahliye: thTik, ariza: lmTik, kutuphane: lmTik, ziyaretci: lmTik, demirbas: lmTik, mezun: lmTik }[aktif])(ev);
+      ({ sorumluluk: sbTik, telafi: tfTik, kurul: krTik, sinifOlustur: soTik, veli: vtTik, sok: skTik, evrak: evTik, zumre: zmTik, devam: dvTik, dyk: dyTik, dilek: dlTik, video: vdTik, site: siTik, evde: eeTik, sosyal: seTik, turnuva: trTik, sorumluOgr: srTik, tahliye: thTik, ariza: lmTik, kutuphane: lmTik, ziyaretci: lmTik, demirbas: lmTik, mezun: lmTik, denetim: dnTik }[aktif])(ev);
     };
     kok.onchange = async ev => { const t = ev.target; if (aktif === 'sok' && t.dataset && t.dataset.skdosya) return skDevamDosya(ev); if (aktif === 'sok' && t.dataset && t.dataset.sknot) return skNotDosya(ev); if (aktif === 'sorumluluk' && t.dataset && 'sbliste' in t.dataset) return sbDosya(ev); if (aktif === 'dyk') return dyDosya(ev); if (aktif === 'evde') return eeDosya(ev); if (aktif === 'sosyal') return seDosya(ev); if (LMC[aktif]) { const t_ = ev.target; if (t_.dataset && (t_.dataset.lmfoto || t_.dataset.lmexcel)) return lmDosya(ev); return lmGirdi(ev); } if (aktif === 'evrak' && t.dataset && t.dataset.egdosya) return egDosya(ev); if (aktif === 'evrak') return evDosya(ev); if (aktif === 'zumre' && t.dataset && t.dataset.zssec != null) { ZS.A = ZS.A || {}; ZS.A[t.dataset.zssec] = t.value; ZS.degisti = true; zsCiz(); return; } if (aktif === 'zumre') return zmDosya(ev); if (aktif === 'devam') return dvDosya(ev); if (aktif !== 'veli' || !t.dataset || !t.dataset.vtdosya || !t.files.length) return; const M = VT.M; let top = 0, hata = '';
       for (const f of t.files) { try { const sat = /\.xlsx$/i.test(f.name) ? await C.xlsxSatirlar(f) : /\.(xls|html?|xml)$/i.test(f.name) ? await C.xlsSatirlar(f) : (await f.text()).split(/\r?\n/).map(x => x.split(x.includes('\t') ? '\t' : x.includes(';') ? ';' : ',').map(z => z.replace(/^"|"$/g, '')));
           const r = vtDevamOku(sat); if (r.n) { M.devam = Object.assign(M.devam || {}, r.R); top += r.n; } else hata = `${f.name}: ${r.hata}`; } catch (e) { hata = `${f.name}: okunamadı (${e.message || e})`; } }
       VT.degisti = true; vtCiz(); if (top) bilgi(`${top} öğrencinin devamsızlığı yüklendi. Kaydet'e basmayı unutmayın.`, 'yesil'); if (hata) uyar(hata); };
-    kok.oninput = ev => ({ sorumluluk: sbGirdi, telafi: tfGirdi, kurul: krGirdi, sinifOlustur: soGirdi, veli: vtGirdi, sok: skGirdi, evrak: evGirdi, zumre: zmGirdi, devam: dvGirdi, dyk: dyGirdi, dilek: dlGirdi, video: vdGirdi, site: siGirdi, evde: eeGirdi, sosyal: seGirdi, turnuva: () => {}, sorumluOgr: () => {}, tahliye: () => {}, ariza: lmGirdi, kutuphane: lmGirdi, ziyaretci: lmGirdi, demirbas: lmGirdi, mezun: lmGirdi }[aktif])(ev);
+    kok.oninput = ev => ({ sorumluluk: sbGirdi, telafi: tfGirdi, kurul: krGirdi, sinifOlustur: soGirdi, veli: vtGirdi, sok: skGirdi, evrak: evGirdi, zumre: zmGirdi, devam: dvGirdi, dyk: dyGirdi, dilek: dlGirdi, video: vdGirdi, site: siGirdi, evde: eeGirdi, sosyal: seGirdi, turnuva: () => {}, sorumluOgr: () => {}, tahliye: () => {}, ariza: lmGirdi, kutuphane: lmGirdi, ziyaretci: lmGirdi, demirbas: lmGirdi, mezun: lmGirdi, denetim: dnGirdi }[aktif])(ev);
     kok.onkeydown = ev => { if (aktif === 'kurul') krEnter(ev); };
     if (id === 'sorumluluk') return sorumluluk();
     if (id === 'telafi') return telafi();
@@ -3658,6 +4162,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     if (id === 'turnuva') return turnuva();
     if (id === 'sorumluOgr') return sorumluOgr();
     if (id === 'tahliye') return tahliye();
+    if (id === 'denetim') { DN.M = null; DN.ekran = 'liste'; DN.r = null; DN.degisti = false; DN.sec = null; return denetim(); }
     if (LMC[id]) return lmAc(id);
   }
   function stil() {
