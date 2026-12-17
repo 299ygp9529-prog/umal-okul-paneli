@@ -4066,7 +4066,7 @@ td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:le
     ${L.map(([m, day], j) => { const k = harf[i] + (j + 1); return `<tr><td>${k}</td><td>${esc(m)}</td>${rkKutu(r.B[k])}<td>${esc(r.Ba[k] || '')}</td><td class="k">${esc(day)}</td></tr>`; }).join('')}</table></div>`).join('');
   const rkSonucB = (r, h) => `<h2>${h}. Genel Değerlendirme</h2><p>Güçlü yönler:</p>${dnSat(2, r.guclu)}<p>Eksikler ve giderilmesi için öneriler (süre):</p>${dnSat(2, r.eksik)}
     <p>Takip denetimi gerekli mi? ${dnKut(r.takip === 'e')} Evet (planlanan tarih: ${rkTarihB(r.takipTarih)}) &nbsp; ${dnKut(r.takip === 'h')} Hayır</p>`;
-  const rkImza = (sol, solAd, r) => `<table class="imza"><tr><td><b>${sol}</b></td><td><b>Denetimi Yapan</b></td></tr><tr><td>Adı Soyadı: ${esc(solAd) || '…………………'}</td><td>Adı Soyadı: ${esc(r.yapan) || '…………………'}</td></tr>
+  const rkImza = (sol, solAd, r, sag = 'Denetimi Yapan') => `<table class="imza"><tr><td><b>${sol}</b></td><td><b>${sag}</b></td></tr><tr><td>Adı Soyadı: ${esc(solAd) || '…………………'}</td><td>Adı Soyadı: ${esc(r.yapan) || '…………………'}</td></tr>
     <tr><td></td><td>Unvanı: ${esc(r.unvan) || '…………………'}</td></tr><tr><td>Tarih: …/…/20….</td><td>Tarih: …/…/20….</td></tr><tr><td style="height:12mm">İmza:</td><td>İmza:</td></tr></table>`;
   function rkRBelge(r, nusha) {
     const bos = !r; r = r || rkYeniR({ tarih: '', yapan: '', unvan: '' }); const yil = (r.yil || egitimYili()).replace('-', ' – '), don = r.tarih ? dnDonem(r.tarih) : '…..';
@@ -4113,7 +4113,7 @@ td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:le
     const r = DN.r;
     kok.innerHTML = bas(`Sınıf rehber öğretmeni denetimi · ${r.sinif}`, 'Sınıf rehber öğretmeni denetim formu', `<button class="birincil" data-dnx="skaydet">Kaydet</button><button class="ikincil" data-dnx="syazdir">Formu yazdır (2 nüsha)</button>${r.id ? '<button class="bag" style="color:var(--kirmizi)" data-dnx="ssil">Sil</button>' : ''}<button class="ikincil" data-dnx="srehber">Listeye dön</button>`) +
       `<div class="kart"><h3 class="dn-h">A. Genel bilgiler</h3><div class="id-form">${rkIn('sinif', 'Sınıf / şube', r.sinif, 'text', 'readonly')}${rkIn('ogr', 'Sınıf rehber öğretmeni', r.ogr, 'text', 'list="rkOgrL" autocomplete="off"')}<datalist id="rkOgrL">${ogretmenler().map(o => `<option value="${esc(o.ad)}">`).join('')}</datalist>
-        ${rkIn('ogrSay', 'Öğrenci sayısı', r.ogrSay, 'number', 'min="0"')}${rkIn('tarih', 'Denetim tarihi', r.tarih, 'date')}${rkIn('yapan', 'Denetimi yapan', r.yapan)}${rkIn('unvan', 'Unvanı', r.unvan)}</div>
+        ${rkIn('ogrSay', 'Öğrenci sayısı', r.ogrSay, 'number', 'min="0"')}${rkIn('tarih', 'Denetim tarihi', r.tarih, 'date')}${rkIn('yapan', 'İncelemeyi yapan', r.yapan)}${rkIn('unvan', 'Unvanı', r.unvan)}</div>
         <div class="soluk kucuk" style="margin-top:8px">Her ölçüt için Uygun / Eksik / İlgili değil seçin; açıklamaya incelenen kanıtı (plan, e-Rehberlik kaydı, risk formu, rapor) yazın. Parantezdeki madde ölçütün dayanağıdır.</div></div>
       ${rkBolum(r, RK_SR, 'BCDEF')}<div class="soluk kucuk" style="margin:-4px 0 12px">Sınıfta BEP'li öğrenci yoksa F bölümündeki ölçütler "İlgili değil" işaretlenir. Formda öğrenci adı ve BEP'li öğrenci sayısı yer almaz.</div>${rkSonuc(r, 'G')}`;
   }
@@ -4121,10 +4121,10 @@ td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:le
     r = r || rkYeniS({ tarih: '', yapan: '', unvan: '' }); const yil = (r.yil || egitimYili()).replace('-', ' – '), don = r.tarih ? dnDonem(r.tarih) : '…..';
     const sat = (a, b) => `<tr><th style="width:38%">${a}</th><td>${b}</td></tr>`;
     const tek = `<div class="ust">ÜMRANİYE MERKEZ ANADOLU LİSESİ MÜDÜRLÜĞÜ<br>SINIF REHBER ÖĞRETMENİ DENETİM FORMU</div>
-      <h2>A. Genel Bilgiler</h2><table>${sat('Eğitim-Öğretim Yılı / Dönem', `${esc(yil)} / ${don} . Dönem`)}${sat('Sınıf / Şube', esc(r.sinif))}${sat('Sınıf Rehber Öğretmeni', esc(r.ogr))}${sat('Öğrenci Sayısı', esc(r.ogrSay))}${sat('Denetim Tarihi', rkTarihB(r.tarih))}${sat('Denetimi Yapan', esc([r.yapan, r.unvan].filter(Boolean).join(', ')))}</table>
+      <h2>A. Genel Bilgiler</h2><table>${sat('Eğitim-Öğretim Yılı / Dönem', `${esc(yil)} / ${don} . Dönem`)}${sat('Sınıf / Şube', esc(r.sinif))}${sat('Sınıf Rehber Öğretmeni', esc(r.ogr))}${sat('Öğrenci Sayısı', esc(r.ogrSay))}${sat('Denetim Tarihi', rkTarihB(r.tarih))}${sat('İncelemeyi Yapan', esc([r.yapan, r.unvan].filter(Boolean).join(', ')))}</table>
       <p class="k">U: Uygun · E: Eksik · İD: İlgili değil. Dayanaklar: Ortaöğretim Kurumları Yönetmeliği (OÖKY) 10/(1)-f, 43/(1)-g, 45/(1)-ğ, 86/(1)-e; Rehberlik ve Psikolojik Danışma Hizmetleri Yönetmeliği (RPDHY) 23; Sosyal Etkinlikler Yönetmeliği (SEY) 15; Özel Eğitim Hizmetleri Yönetmeliği.</p>
       ${rkTablo(r, RK_SR, 'BCDEF')}<p class="k">Sınıfta BEP'li öğrenci yoksa F bölümündeki ölçütler “İlgili değil” işaretlenir. Formda öğrenci adı ve BEP'li öğrenci sayısı yer almaz.</p>
-      <div class="blok">${rkSonucB(r, 'G')}<h2>H. İmzalar</h2>${rkImza('Sınıf Rehber Öğretmeni', r.ogr, r)}
+      <div class="blok">${rkSonucB(r, 'G')}<h2>H. İmzalar</h2>${rkImza('Sınıf Rehber Öğretmeni', r.ogr, r, 'İncelemeyi Yapan')}
       <p class="k">Bu form iki nüsha düzenlenir; bir nüshası sınıf rehber öğretmenine verilir, diğeri okul müdürlüğünde saklanır.</p></div>`;
     return dnResmi('Sınıf Rehber Öğretmeni Denetim Formu', Array.from({ length: nusha }, (_, i) => `<div class="${i ? 'nu' : ''}">${tek}</div>`).join(''));
   }
