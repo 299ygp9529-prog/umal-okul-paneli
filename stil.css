@@ -3850,3 +3850,6 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .k-dg-iz button.k-dug-hata { background: rgba(226,75,74,.2) !important; border-color: #e24b4a !important; color: #ff8a8a !important; opacity: 1; }
 .k-dug-don { width: 14px; height: 14px; margin-right: 7px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: k-don .7s linear infinite; }
 @keyframes k-don { to { transform: rotate(360deg); } }
+
+/* 17 Aralık 2026: sohbet açıkken iPhone sayfayı germesin (sabit alt çubuk ve mesaj kutusu yerinden oynamasın). Kural html üzerinde olmalı; body üzerindeki işlemiyor. */
+@media (max-width: 760px) { html:has(body.sohbet-acik) { overscroll-behavior: none; } }

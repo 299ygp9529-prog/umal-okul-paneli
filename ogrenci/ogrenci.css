@@ -937,3 +937,6 @@ html body.ogr-alt #ogrAlt.oa2 .oa-yuzey { background: linear-gradient(180deg, #d
 html body.ogr-alt #ogrAlt.oa2 .oa-sayi { box-shadow: 0 0 0 1.5px #2a2748; }
 html body.ogr-alt #ogrAlt.oa2 button.secili .oa-sayi { box-shadow: 0 0 0 1.5px #cfc8ff; }
 @media (prefers-reduced-transparency: reduce) { html body.ogr-alt #ogrAlt.oa2 { background: #2a2748 !important; } }
+
+/* 17 Aralık 2026: sohbet açıkken iPhone sayfayı germesin (sabit alt çubuk ve mesaj kutusu yerinden oynamasın). Kural html üzerinde olmalı; body üzerindeki işlemiyor. */
+@media (max-width: 760px) { html:has(body.sohbet-acik) { overscroll-behavior: none; } }
