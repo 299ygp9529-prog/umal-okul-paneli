@@ -108,7 +108,7 @@
       document.body.appendChild(el);
       const b = el.querySelector('[data-ub="ac"]'), h = el.querySelector('.ub-h');
       b.onclick = async () => { b.disabled = true; b.textContent = 'Açılıyor…'; const r = await ac(o);
-        if (r.ok) { el.querySelector('h2').textContent = 'Bildirimler açık'; el.querySelector('p').textContent = 'Artık önemli bir şey olduğunda telefonunuza anında haber gelecek.'; h.textContent = ''; b.remove(); el.querySelector('.ub-s').remove(); if (typeof o.tamam === 'function') o.tamam(); setTimeout(kapat, 1800); }
+        if (r.ok) { if (o.deneme) { sw().then(g => g.showNotification('Atlas', { body: 'Bildirimler açık. Bu bir deneme bildirimidir.', icon: '/simge-192.png', tag: 'atlas-deneme' })).catch(() => {}); } el.querySelector('h2').textContent = 'Bildirimler açık'; el.querySelector('p').textContent = 'Artık önemli bir şey olduğunda telefonunuza anında haber gelecek.'; h.textContent = ''; b.remove(); el.querySelector('.ub-s').remove(); if (typeof o.tamam === 'function') o.tamam(); setTimeout(kapat, 1800); }
         else { h.textContent = r.hata; b.disabled = false; b.textContent = 'Yeniden dene'; if (typeof Notification !== 'undefined' && Notification.permission === 'denied') { b.remove(); el.querySelector('.ub-s').textContent = 'Kapat'; } } };
       el.querySelector('[data-ub="sonra"]').onclick = () => { ertele(); kapat(); };
     } catch (e) { acikPencere = false; }
