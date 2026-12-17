@@ -3937,7 +3937,6 @@ td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:le
   function rkSay(r, tip) {
     const L = tip === 's' ? rkAnahtarlar(RK_SR, 'BCDEF') : rkAnahtarlar(tip === 'r' ? RK_R : RK_K, tip === 'r' ? 'BC' : 'BCD'); let u = 0, e = 0;
     for (const k of L) { if (r.B[k] === 'u') u++; if (r.B[k] === 'e') e++; }
-    if (tip === 'r') for (const x of Object.values(r.S || {})) for (const v of Object.values(x.d || {})) { if (v === 'u') u++; if (v === 'e') e++; }
     return { u, e, n: L.length };
   }
   const rkYeniR = (x = {}) => Object.assign({ id: '', yil: egitimYili(), tarih: bugun(), rehber: '', ogrSay: '', yapan: MUDUR, unvan: 'Okul Müdürü', B: {}, Ba: {}, S: {}, guclu: '', eksik: '', takip: '', takipTarih: '' }, x);
@@ -3978,10 +3977,7 @@ td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:le
       `<div class="kart"><h3 class="dn-h">A. Genel bilgiler</h3><div class="id-form">${rkIn('tarih', 'Denetim tarihi', r.tarih, 'date')}${rkIn('rehber', 'Rehber öğretmen(ler)', r.rehber, 'text', 'list="rkOgrL" autocomplete="off"')}<datalist id="rkOgrL">${ogretmenler().map(o => `<option value="${esc(o.ad)}">`).join('')}</datalist>
         ${rkIn('ogrSay', 'Öğrenci sayısı / rehber öğretmen başına', r.ogrSay)}${rkIn('yapan', 'Denetimi yapan', r.yapan)}${rkIn('unvan', 'Unvanı', r.unvan)}</div><div class="soluk kucuk" style="margin-top:8px">Her ölçüt için Uygun / Eksik / İlgili değil seçin; parantezdeki madde ölçütün dayanağıdır.</div></div>
       ${rkBolum(r, RK_R, 'BC')}
-      <div class="kart"><h3 class="dn-h">D. Sınıf rehber öğretmenleri <span class="soluk kucuk">(RPDHY 23)</span></h3><div class="soluk kucuk" style="margin-bottom:6px">${RK_S.map(([m, day], i) => `<b>D${i + 1}</b> ${esc(m)} (${esc(day)})`).join('<br>')}</div>
-        <div class="id-kaydir"><table class="dn-t"><tr><td><b>Sınıf</b></td><td><b>Sınıf rehber öğretmeni</b></td>${RK_S.map((_, i) => `<td><b>D${i + 1}</b></td>`).join('')}</tr>
-        ${evSiniflar().map(s => { const x = (r.S || {})[s] || {}; return `<tr><td style="white-space:nowrap"><b>${esc(s)}</b></td><td><input data-rksr="${esc(s)}" value="${esc(x.ad != null ? x.ad : rkSR(s))}" style="min-width:140px"></td>${RK_S.map((_, i) => `<td>${dnSeg('rks', s + '|' + (i + 1), (x.d || {})[i + 1], [['u', 'U'], ['e', 'E'], ['i', '–']])}</td>`).join('')}</tr>`; }).join('')}</table></div></div>
-      ${rkSonuc(r, 'E')}`;
+      ${rkSonuc(r, 'D')}`;
   }
   function rkEtk(r) {
     if (!r.kulup) return r.etk || [];
@@ -4020,7 +4016,6 @@ td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:le
   async function rkKaydetKayit(dizi, tip) {
     const r = DN.r; if (!r.tarih) { uyar('Denetim tarihini girin.'); return; } if (tip === 'k' && !String(r.ad || '').trim()) { uyar('Kulübün adını yazın.'); return; }
     if (rkSay(r, tip).e && !(r.takip === 'h' || (r.takip === 'e' && r.takipTarih))) { uyar('Eksik bulunan ölçüt var. Takip denetimi gerekli mi seçin; "Evet" ise planlanan tarihi girin.'); return; }
-    if (tip === 'r') for (const s of evSiniflar()) { const x = r.S[s] = r.S[s] || { d: {} }; if (x.ad == null) x.ad = rkSR(s); x.d = x.d || {}; }
     if (tip === 'k') r.etk = rkEtk(r);
     if (!r.id) r.id = rkId(); r.guncel = new Date().toISOString();
     const L = DN.M[dizi] = DN.M[dizi] || [], eski = L.slice(), i = L.findIndex(z => z.id === r.id), kopya = JSON.parse(JSON.stringify(r));
@@ -4075,10 +4070,7 @@ td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:le
       <h2>A. Genel Bilgiler</h2><table>${sat('Eğitim-Öğretim Yılı / Dönem', `${esc(yil)} / ${don} . Dönem`)}${sat('Denetim Tarihi', rkTarihB(r.tarih))}${sat('Rehber Öğretmen(ler)', esc(r.rehber))}${sat('Öğrenci Sayısı / Rehber Öğretmen Başına', esc(r.ogrSay))}${sat('Denetimi Yapan', esc([r.yapan, r.unvan].filter(Boolean).join(', ')))}</table>
       <p class="k">U: Uygun · E: Eksik · İD: İlgili değil. Dayanaklar: Ortaöğretim Kurumları Yönetmeliği (OÖKY) 16, 17, 78/(4)-h; Rehberlik ve Psikolojik Danışma Hizmetleri Yönetmeliği (RPDHY).</p>
       ${rkTablo(r, RK_R, 'BC')}
-      <h2>D. Sınıf Rehber Öğretmenleri (RPDHY 23)</h2><table><tr><th style="width:14mm">Sınıf</th><th>Sınıf rehber öğretmeni</th>${RK_S.map((_, i) => `<th class="o">D${i + 1}</th>`).join('')}</tr>
-        ${evSiniflar().map(s => { const x = (r.S || {})[s] || {}, ad = x.ad != null ? x.ad : rkSR(s); return `<tr><td>${esc(s)}</td><td>${esc(ad)}</td>${RK_S.map((_, i) => { const v = (x.d || {})[i + 1]; return `<td class="o">${bos ? '' : v === 'u' ? 'U' : v === 'e' ? 'E' : v === 'i' ? '–' : ''}</td>`; }).join('')}</tr>`; }).join('')}</table>
-      <p class="k">${RK_S.map(([m, day], i) => `D${i + 1}: ${esc(m)} (${esc(day)})`).join('<br>')}<br>U: Uygun · E: Eksik · –: İlgili değil</p>
-      <div class="blok">${rkSonucB(r, 'E')}<h2>F. İmzalar</h2>${rkImza('Rehber Öğretmen', r.rehber, r)}
+      <div class="blok">${rkSonucB(r, 'D')}<h2>E. İmzalar</h2>${rkImza('Rehber Öğretmen', r.rehber, r)}
       <p class="k">Bu form iki nüsha düzenlenir; bir nüshası rehberlik servisine verilir, diğeri okul müdürlüğünde saklanır.</p></div>`;
     return dnResmi('Rehberlik Denetim Formu', Array.from({ length: nusha }, (_, i) => `<div class="${i ? 'nu' : ''}">${tek}</div>`).join(''));
   }
