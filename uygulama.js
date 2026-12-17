@@ -1677,6 +1677,7 @@
     { id: 'notlar', ad: 'Not Yükle', roller: ['bas', 'yonetici', 'ogretmen'], ciz: notlarBolumu },   // K-619: sınav notları (öğrenci yalnız kendi notunu görür)
     { id: 'duyuru', ad: 'Öğrenci Duyuruları', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: duyurularBolumu },   // K-569
     { id: 'yorum', ad: 'Öğrenci Yorumları', roller: ['bas', 'yonetici', 'rehberlik'], ciz: yorumlarBolumu },   // 13 Aralık 2026: öğrencilerin Atlas'a yazdığı yorumlar (onay, tahta, kitap)
+    { id: 'ilgi', ad: 'İlgi Alanı Grupları', roller: ['bas', 'yonetici', 'rehberlik'], ciz: ilgiBolumu },   // 17 Aralık 2026: öğrenci ilgi alanı grupları
     { id: 'rehberlik', ad: 'Rehberlik', roller: ['bas', 'rehberlik'], ciz: rehberlik },
     { id: 'disiplin', ad: 'İdari İşlemler', roller: ['bas', 'yonetici'], ciz: disiplinBolumu },   // K-538/K-539: disiplin kurulu (katmanlı ana sayfa) (rehberlik/öğretmen göremez)
     { id: 'mektup', ad: 'Mektuplar', roller: ['rehberlik'], ciz: mektuplarBolumu },
@@ -1726,6 +1727,7 @@
     anket: '<path d="M4 20h16"/><path d="M7 16.500v-5M12 16.500V7M17 16.500v-8"/>',
     konu: '<rect x="5" y="4.500" width="14" height="16.500" rx="2.500" fill="currentColor" fill-opacity=".18"/><rect x="5" y="4.500" width="14" height="16.500" rx="2.500"/><path d="M9.500 3h5v3h-5z"/><path d="m8.300 11.200 1.400 1.400 2.400-2.600M13.800 11.600h2.200M8.300 16.200l1.400 1.400 2.400-2.600M13.800 16.600h2.200"/>',   // 15 Aralık 2026: Atlasdaş'ın açık kitabından ayrılsın diye kontrol listesi
     duyuru: '<path d="M4 10v4h3.500l6 4.500v-13l-6 4.500H4Z"/><path d="M17 9.500a4 4 0 0 1 0 5"/>',
+    ilgi: '<circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5"/><path d="M15.5 14.3c2.6-.4 4.6 1 5 4"/>',
     yorum: '<path d="M5.500 4.500h13a2.500 2.500 0 0 1 2.500 2.500v7.500a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 3.500V17H5.500A2.500 2.500 0 0 1 3 14.500V7a2.500 2.500 0 0 1 2.500-2.500Z" fill="currentColor" fill-opacity=".18"/><path d="M5.500 4.500h13a2.500 2.500 0 0 1 2.500 2.500v7.500a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 3.500V17H5.500A2.500 2.500 0 0 1 3 14.500V7a2.500 2.500 0 0 1 2.500-2.500Z"/><path d="M8.500 9.300c0-.8.600-1.300 1.300-1.300M8.500 9.300v2.200h2V9.300h-2ZM13 9.300c0-.8.600-1.300 1.300-1.300M13 9.300v2.200h2V9.300h-2Z"/>',   // 13 Aralık 2026: Öğrenci Yorumları
     rehberlik: '<path d="M20 12a8 8 0 0 1-11.800 7L4 20l1.100-4A8 8 0 1 1 20 12Z"/><path d="M12 15.200s-3-1.900-3-3.900a1.700 1.700 0 0 1 3-1 1.700 1.700 0 0 1 3 1c0 2-3 3.900-3 3.900Z"/>',
     disiplin: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18M10.5 12.5v2h3v-2"/>',   // K-629: İdari İşlemler (çanta)
@@ -1774,7 +1776,7 @@
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'konu']],
-    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
+    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
   const menuSay = () => { try { return JSON.parse(localStorage.getItem(menuSayAnahtar()) || '{}') || {}; } catch (e) { return {}; } };
@@ -2001,7 +2003,7 @@
   const menuGrupRenk = id => { const g = menuGrupMasa().find(x => x[2].includes(id)); return MG_RENK[g ? g[0] : 'diger']; };
   function menuGrupMasa() { return [['ders', 'Ders ve Sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'kus', 'cikti', 'album']],
     ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'konu', 'sinavhaz', 'testler', 'notlar']],
-    ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'gezikayit', 'telsiz', 'arena']],
+    ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'gezikayit', 'telsiz', 'arena']],
     ['rehberlik', 'Rehberlik', ['rehberlik', 'mektup', 'mesajsikayet']],
     ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve İdare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'telkur', 'print', 'ozelders', 'acil']]]; }
   function menuGrupAnahtar() { return 'atlasMenuGrup:' + (D.eposta || '') + ':' + (D.rol || ''); }
@@ -7442,6 +7444,40 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   async function yrRozet() { try { await yrpYukle(); } catch (e) {} }
   const yrKitapL = () => YRP.L.filter(y => y.durum === 'yayinda' && y.kitap);
   const yrKitapSec = () => yrKitapL().filter(y => !YRP.haric.has(y.id));
+  // 17 Aralık 2026: İlgi alanı grupları (öğrenci ilgi grupları: öneri onayı, sorumlu öğretmen, duyuru, üye listesi)
+  const ILG = { L: [], ac: null };
+  async function ilgiBolumu() {
+    const I = $('#icerik'); I.innerHTML = '<h1>İlgi Alanı Grupları</h1><div class="soluk" style="margin-top:10px">Yükleniyor…</div>';
+    const yukle = async () => { const { data, error } = await sb.rpc('umal_ilgi_yonet_liste'); if (error) throw error; ILG.L = (data && data.ilgiler) || []; };
+    const islem = async (a, id, metin, no) => { const { error } = await sb.rpc('umal_ilgi_yonet', { p_islem: a, p_id: id == null ? null : id, p_metin: metin == null ? null : metin, p_no: no == null ? null : no }); if (error) { uyar('İşlem yapılamadı: ' + hataYaz(error)); return false; } await yukle(); ciz(); return true; };
+    const zm = t => { try { return new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } };
+    const ciz = () => {
+      if (D.bolum !== 'ilgi') return;
+      const on = ILG.L.filter(x => x.durum === 'onayli'), of = ILG.L.filter(x => x.durum === 'oneri'), ac = ILG.L.find(x => x.id === ILG.ac && x.durum === 'onayli');
+      const seri = x => `<div class="kart" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(x.ad)}</b><small class="soluk" style="display:block">${x.uye} üye · ${x.sorumlu ? 'Sorumlu: ' + esc(x.sorumlu) : 'Sorumlu öğretmen yok'}</small></div><button class="ikincil" data-ilg="${x.id}">Yönet</button></div>`;
+      const yon = x => `<div class="kart" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0">${esc(x.ad)} · ${x.uye} üye</h3><button class="ikincil" data-ilgk>Kapat</button></div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><input id="ilgSor" placeholder="Sorumlu öğretmen" value="${esc(x.sorumlu || '')}" style="flex:1;min-width:160px"><button class="birincil" data-ilgs="${x.id}">Kaydet</button></div>
+          <h4 style="margin:16px 0 6px">Duyuru yaz</h4><div style="display:flex;gap:8px;align-items:flex-start"><textarea id="ilgDuy" rows="2" maxlength="500" style="flex:1" placeholder="Gruptakilere görünür"></textarea><button class="birincil" data-ilgd="${x.id}">Yayınla</button></div>
+          ${x.duyurular.map(y => `<div class="soluk kucuk" style="margin-top:8px;display:flex;gap:8px;justify-content:space-between"><span>${zm(y.zaman)} · ${esc(y.metin)}</span><button class="ikincil" data-ilgds="${y.id}">Sil</button></div>`).join('')}
+          <h4 style="margin:16px 0 6px">Üyeler</h4>${x.uyeler.length ? x.uyeler.map(u => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--cizgi,#e3e8ef)"><span>${esc(u.ad)} <small class="soluk">${esc(u.sinif || '')}</small></span><button class="ikincil" data-ilgu="${x.id}|${esc(u.no)}">Çıkar</button></div>`).join('') : '<div class="soluk kucuk">Henüz üye yok.</div>'}</div>`;
+      I.innerHTML = `<h1>İlgi Alanı Grupları</h1><div class="soluk kucuk" style="margin-top:4px">Öğrenciler en çok 3 gruba katılır; grupta yalnız ad, sınıf ve duyuru görünür, mesajlaşma yoktur.</div>
+        ${of.length ? `<h3 style="margin-top:18px">Öğrenci önerileri · ${of.length}</h3>${of.map(x => `<div class="kart" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1">${esc(x.ad)}</b><button class="ikincil" data-ilgr="${x.id}">Reddet</button><button class="birincil" data-ilgo="${x.id}">Onayla</button></div>`).join('')}` : ''}
+        <h3 style="margin-top:18px">Gruplar · ${on.length}</h3>${on.map(seri).join('')}
+        <div style="display:flex;gap:8px;margin-top:14px"><input id="ilgYeni" maxlength="40" placeholder="Yeni ilgi alanı ekle" style="flex:1"><button class="birincil" data-ilgy>Ekle</button></div>${ac ? yon(ac) : ''}`;
+    };
+    try { await yukle(); } catch (e) { I.innerHTML = '<h1>İlgi Alanı Grupları</h1><div class="kart" style="margin-top:12px">Yüklenemedi: ' + esc(hataYaz(e)) + '<br><small class="soluk">SQL dosyası henüz çalıştırılmadıysa önce onu çalıştırın.</small></div>'; return; }
+    ciz();
+    I.onclick = async ev => {
+      const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.ilg) { ILG.ac = Number(d.ilg); ciz(); } else if (b.hasAttribute('data-ilgk')) { ILG.ac = null; ciz(); }
+      else if (d.ilgo) await islem('onayla', Number(d.ilgo)); else if (d.ilgr) { if (await onayla('Bu öneri reddedilsin mi?')) await islem('reddet', Number(d.ilgr)); }
+      else if (b.hasAttribute('data-ilgy')) { const v = ($('#ilgYeni').value || '').trim(); if (v.length >= 2) await islem('ekle', null, v); }
+      else if (d.ilgs) await islem('sorumlu', Number(d.ilgs), $('#ilgSor').value);
+      else if (d.ilgd) { const v = ($('#ilgDuy').value || '').trim(); if (v.length >= 2) await islem('duyuru', Number(d.ilgd), v); }
+      else if (d.ilgds) { if (await onayla('Duyuru silinsin mi?')) await islem('duyuru_sil', Number(d.ilgds)); }
+      else if (d.ilgu) { const [g, n] = d.ilgu.split('|'); if (await onayla('Öğrenci gruptan çıkarılsın mı?')) await islem('uye_cikar', Number(g), null, n); }
+    };
+  }
   async function yorumlarBolumu() {
     const I = $('#icerik'); I.innerHTML = '<h1>Öğrenci Yorumları</h1><div class="soluk" style="margin-top:10px">Yükleniyor…</div>';
     try { await yrpYukle(); } catch (e) { I.innerHTML = '<h1>Öğrenci Yorumları</h1><div class="kart" style="margin-top:12px">Yorumlar yüklenemedi: ' + esc(hataYaz(e)) + '</div>'; return; }
