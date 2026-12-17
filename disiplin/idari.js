@@ -1151,7 +1151,7 @@ p{margin:2mm 0;line-height:1.45}.k{font-size:9pt}.sayfa{page-break-after:always}
       h += skFotoSayfa(M, s, L, F, true);
       h += skDevamSayfa(M, s, L);
       return h; }).join('');
-    const kb = belgeKabuk('Şube Öğretmenler Kurulu Dosyası', skCss() + govde);
+    const kb = belgeKabuk('Şube Öğretmenler Kurulu Dosyası', '<meta name="pdf-bolum" content="1">' + skCss() + govde);   // PDF sayfa sayfa üretilir (donmaz)
     if (don) return kb;   // sırayla PDF: önizleme açılmaz, belge çağırana döner
     belgeGoster(kb, 'ŞÖK dosyası');
   }
