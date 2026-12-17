@@ -3853,3 +3853,7 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 
 /* 17 Aralık 2026: sohbet açıkken iPhone sayfayı germesin (sabit alt çubuk ve mesaj kutusu yerinden oynamasın). Kural html üzerinde olmalı; body üzerindeki işlemiyor. */
 @media (max-width: 760px) { html:has(body.sohbet-acik) { overscroll-behavior: none; } }
+
+/* 17 Aralık 2026: yorum sayı kutuları tıklanır */
+.yr-say div[data-yrt] { cursor: pointer; }
+.yr-say div[data-yrt].sec { border-color: #22e8ff; }

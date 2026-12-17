@@ -7496,21 +7496,21 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const I = $('#icerik'); I.innerHTML = '<h1>Öğrenci Yorumları</h1><div class="soluk" style="margin-top:10px">Yükleniyor…</div>';
     try { await yrpYukle(); } catch (e) { I.innerHTML = '<h1>Öğrenci Yorumları</h1><div class="kart" style="margin-top:12px">Yorumlar yüklenemedi: ' + esc(hataYaz(e)) + '</div>'; return; }
     const zaman = t => { const d = new Date(t), b = new Date(); const g = d.toDateString() === b.toDateString() ? 'bugün' : (new Date(b - 864e5).toDateString() === d.toDateString() ? 'dün' : d.toLocaleDateString(tr, { day: 'numeric', month: 'long' })); return g + ' ' + d.toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' }); };
-    const SUZ = { bekliyor: 'Onay bekleyen', yayinda: 'Yayında', gizli: 'Gizlenen', hepsi: 'Hepsi' };
+    const SUZ = { bekliyor: 'Onay bekleyen', yayinda: 'Yayında', gizli: 'Gizlenen', kitap: 'Kitaba izin veren', hepsi: 'Hepsi' };
     const ciz = () => {
       if (D.bolum !== 'yorum') return;
-      const say = d => YRP.L.filter(y => y.durum === d).length, G = YRP.L.filter(y => YRP.suz === 'hepsi' || y.durum === YRP.suz), K = yrKitapL(), yay = say('yayinda');
+      const say = d => YRP.L.filter(y => y.durum === d).length, G = YRP.L.filter(y => YRP.suz === 'hepsi' || (YRP.suz === 'kitap' ? y.kitap : y.durum === YRP.suz)), K = yrKitapL(), yay = say('yayinda');
       const kart = y => `<div class="kart yr-k${y.durum === 'bekliyor' ? ' bek' : ''}">
           <div class="yr-k-ust"><div><b>${esc(y.gorunen)}</b><small>${esc(y.sinif || '')} · ${esc(y.ad || '')} · ${zaman(y.zaman)}</small></div>
             <span class="yr-dr ${y.durum}">${y.durum === 'yayinda' ? 'Yayında' : y.durum === 'gizli' ? 'Gizli' : 'Onay bekliyor'}</span></div>
           <p class="yr-k-m">${esc(y.metin)}</p>
           <div class="yr-k-alt"><span class="yr-e ${y.kitap ? 'kt' : ''}">${y.kitap ? 'Kitaba izin var' : 'Yalnız Atlas'}</span>${y.duzeltildi ? '<span class="yr-e">Düzeltildi</span>' : ''}
             ${y.durum === 'yayinda' && y.kitap ? `<label class="yr-kal"><input type="checkbox" data-yrkal="${y.id}" ${YRP.haric.has(y.id) ? '' : 'checked'}> Kitaba al</label>` : ''}
-            <span class="yr-dg"><button class="ikincil" data-yrd="${y.id}">Düzelt</button>${y.durum !== 'gizli' ? `<button class="ikincil" data-yrg="${y.id}">Gizle</button>` : ''}${y.durum !== 'yayinda' ? `<button class="birincil" data-yry="${y.id}">Yayınla</button>` : ''}${(YRP.E || []).some(e => e.no === y.no) ? '<span class="yr-e">Engelli</span>' : `<button class="ikincil" data-yre="${y.id}">Engelle</button>`}<button class="tehlike" data-yrsil="${y.id}">Sil</button></span></div></div>`;
+            <span class="yr-dg"><button class="ikincil" data-yrc="${y.id}">Kopyala</button><button class="ikincil" data-yrd="${y.id}">Düzelt</button>${y.durum !== 'gizli' ? `<button class="ikincil" data-yrg="${y.id}">Gizle</button>` : ''}${y.durum !== 'yayinda' ? `<button class="birincil" data-yry="${y.id}">Yayınla</button>` : ''}${(YRP.E || []).some(e => e.no === y.no) ? '<span class="yr-e">Engelli</span>' : `<button class="ikincil" data-yre="${y.id}">Engelle</button>`}<button class="tehlike" data-yrsil="${y.id}">Sil</button></span></div></div>`;
       I.innerHTML = `<h1>Öğrenci Yorumları</h1><div class="soluk kucuk" style="margin-top:4px">Öğrencilerin Atlas'tan yazdığı yorumlar. Yayınladığınız yorumlar teneffüste sınıf tahtalarında görünür; öğrencinin tam adını yalnız yöneticiler görür.</div>
-        <div class="yr-say"><div><b>${say('bekliyor')}</b><span>Onay bekleyen</span></div><div><b>${yay}</b><span>Yayında</span></div><div><b>${YRP.L.filter(y => y.kitap).length}</b><span>Kitaba izin veren</span></div><div><b>${say('gizli')}</b><span>Gizlenen</span></div></div>
+        <div class="yr-say"><div data-yrt="bekliyor" class="${YRP.suz === 'bekliyor' ? 'sec' : ''}"><b>${say('bekliyor')}</b><span>Onay bekleyen</span></div><div data-yrt="yayinda" class="${YRP.suz === 'yayinda' ? 'sec' : ''}"><b>${yay}</b><span>Yayında</span></div><div data-yrt="kitap" class="${YRP.suz === 'kitap' ? 'sec' : ''}"><b>${YRP.L.filter(y => y.kitap).length}</b><span>Kitaba izin veren</span></div><div data-yrt="gizli" class="${YRP.suz === 'gizli' ? 'sec' : ''}"><b>${say('gizli')}</b><span>Gizlenen</span></div></div>
         <div class="yr-izgara"><section>
-          <div class="dugmeler">${Object.entries(SUZ).map(([k, a]) => `<button class="cip ${YRP.suz === k ? 'secili' : ''}" data-yrs="${k}">${a} · ${k === 'hepsi' ? YRP.L.length : say(k)}</button>`).join('')}</div>
+          <div class="dugmeler">${Object.entries(SUZ).map(([k, a]) => `<button class="cip ${YRP.suz === k ? 'secili' : ''}" data-yrs="${k}">${a} · ${k === 'hepsi' ? YRP.L.length : k === 'kitap' ? YRP.L.filter(y => y.kitap).length : say(k)}</button>`).join('')}</div>
           ${G.length ? G.map(kart).join('') : '<div class="kart soluk" style="text-align:center;padding:26px">Bu bölümde yorum yok.</div>'}
         </section><aside>
           ${(YRP.E || []).length ? `<div class="kart yr-yan"><h3>Yorum yazması engellenenler · ${YRP.E.length}</h3>${YRP.E.map(e => `<div class="yr-eng"><div><b>${esc(e.ad || 'Öğrenci')}</b><small>${esc(e.sinif || '')} · ${esc(e.no)} · ${zaman(e.zaman)}</small></div><button class="ikincil" data-yrek="${esc(e.no)}">Engeli kaldır</button></div>`).join('')}</div>` : ''}
@@ -7529,7 +7529,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     };
     const durum = async (id, d) => { const { error } = await israrla(() => sb.rpc('umal_yorum_durum', { p_id: id, p_durum: d })); if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return; } const y = YRP.L.find(x => x.id === id); if (y) y.durum = d; yrRozetYaz(); ciz(); };
     I.onclick = async ev => {
-      const t = ev.target, b = t.closest('button, input'); if (!b) return;
+      const t = ev.target; { const ty = t.closest('[data-yrt]'); if (ty) { YRP.suz = ty.dataset.yrt; ciz(); return; } }   // 17 Aralık 2026: sayı kutusuna tıklayınca o liste açılır
+      const b = t.closest('button, input'); if (!b) return;
+      if (b.dataset.yrc) { const y = YRP.L.find(x => x.id === b.dataset.yrc); if (!y) return; const m = `“${y.metin}”\n${y.gorunen} · ${y.sinif || ''}`;
+        try { await navigator.clipboard.writeText(m); b.textContent = 'Kopyalandı'; } catch (e) { const a = document.createElement('textarea'); a.value = m; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); b.textContent = 'Kopyalandı'; } catch (x) { uyar('Kopyalanamadı'); } a.remove(); } return; }
       if (b.dataset.yrs) { YRP.suz = b.dataset.yrs; ciz(); return; }
       if (b.dataset.yrkit) { YRP.kitap = +b.dataset.yrkit; ciz(); return; }
       if (b.dataset.yrkal) { b.checked ? YRP.haric.delete(b.dataset.yrkal) : YRP.haric.add(b.dataset.yrkal); ciz(); return; }
