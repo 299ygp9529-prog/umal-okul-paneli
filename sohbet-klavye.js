@@ -53,7 +53,7 @@
       if (!d.body.classList.contains('sohbet-acik')) d.body.classList.add('sohbet-acik');
       if (tmBagla) tmBagla(true);
       var L = yerH(), t = simdi(), h = gorH(), klavye = D.tam - h > 100;
-      var c = cubuk(); if (c) { var cr = c.getBoundingClientRect(); if (cr.height > 0) D.cubukUst = Math.round(cr.top + yerUst()); }
+      var c = cubuk(); if (c) { var cr = c.getBoundingClientRect(); if (cr.height > 0 && cr.top > L * 0.5) D.cubukUst = Math.round(cr.top + yerUst()); }   // 17 Aralık 2026: alt çubuk ekranın üst yarısında ölçülürse (iPhone'da çubuk yerinden oynamışken) bu ölçü yok sayılır; yoksa mesaj kutusu çubuğun bulunduğu yere kadar kısalıp orta ekranda kalıyordu
       // durum
       if (D.durum === 'aciliyor') {
         if (klavye) D.durum = 'acik';
