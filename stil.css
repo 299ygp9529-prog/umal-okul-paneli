@@ -3520,6 +3520,7 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .yr-e { font-size: 12px; color: var(--soluk); background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 8px; padding: 3px 8px; } .yr-e.kt { color: var(--neonacik); border-color: rgba(34,232,255,.45); }
 .yr-kal { font-size: 13px; color: var(--soluk); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .yr-dg { margin-left: auto; display: flex; gap: 8px; } .yr-dg button { padding: 6px 14px; }
+.yr-dg { flex-wrap: wrap; justify-content: flex-end; } .yr-eng { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(120,150,200,.18); } .yr-eng:first-of-type { border-top: 0; } .yr-eng small { display: block; color: var(--soluk); font-size: 12.5px; margin-top: 2px; } .yr-eng button { flex: none; padding: 6px 12px; }   /* 17 Aralık 2026: engellenenler */
 .yr-yan { margin-bottom: 12px; } .yr-yan h3 { margin: 0 0 8px; font-size: 16px; }
 .yr-ac { display: flex; gap: 8px; align-items: center; font-weight: 600; cursor: pointer; padding: 4px 0 8px; }
 .yr-sat { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--cizgi); font-size: 13.5px; } .yr-sat > span:first-child { color: var(--soluk); }
