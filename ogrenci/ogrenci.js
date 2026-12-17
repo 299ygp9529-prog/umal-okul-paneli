@@ -325,6 +325,7 @@
     anket: '<rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V3.5h6v1"/><path d="m8.5 10 1.5 1.5 3-3M8.5 15.5l1.5 1.5 3-3"/><path d="M15 10.5h1.5M15 16h1.5"/>',
     oyun: '<path d="M8 20.5h8M9 17.5h6l-.6-3.2c1.8-.9 2.9-2.6 2.9-4.6V8.2l-3.3-3.6-3.9 1.6L8 5l1.2 3.3L7.4 12.8 9 14.3z"/><circle cx="12.5" cy="8.2" r=".7"/>',
     ilgi: '<circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5"/><path d="M15.5 14.3c2.6-.4 4.6 1 5 4"/>',   // 17 Aralık 2026
+    meslek: '<rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8"/><path d="M3.5 13h17"/>',   // 17 Aralık 2026
     arena: '<path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="m8.6 16 3.4-8 3.4 8M9.8 13.3h4.4"/>',   // K-1098
     atlasdas: '<path d="M4 5.5c2.6-1 5.3-.8 8 1 2.7-1.8 5.4-2 8-1V19c-2.6-1-5.3-.8-8 1-2.7-1.8-5.4-2-8-1z"/><path d="M12 6.5V20"/>',
     plan: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/><path d="m15.5 8.5 4-4M17 4.5h2.5V7"/>',
@@ -477,6 +478,7 @@
       + kutu('oyun', 'oyun', '#ffd43b', 'Oyunlar', 'Satranç · Mangala', true, false, 'YENİ')   // 27 Kasım 2026: öğrenci oyunları (oyun/oyun.js)
       + kutu('atlasdas', 'atlasdas', '#f5c542', 'Atlasdaş', 'Kitabını paylaş · arkadaşının kitabını oku', true, false, 'YENİ')   // 27 Kasım 2026: okulun ortak kitaplığı (atlasdas/atlasdas.js)
       + kutu('ilgi', 'ilgi', '#3ef08a', 'İlgi alanlarım', 'Aynı ilgiyi paylaşan arkadaşlarınla grup', true, false, 'YENİ')   // 17 Aralık 2026: ilgi alanı grupları (ilgi.js)
+      + kutu('meslek', 'meslek', '#ffb454', 'Meslek Yolum', 'Sana uyan meslekleri ve bölümleri keşfet', true, false, 'YENİ')   // 17 Aralık 2026: meslek ve bölüm rehberi (meslek.js)
       + kutu('s-anket', 'anket', '#ffd166', 'Anketler', acikForm ? acikForm + ' doldurulacak form' : (S.formlar.length ? 'Hepsini doldurdun' : 'Açık form yok'), true, false, acikForm ? (acikForm > 1 ? acikForm + ' yeni anket' : 'Yeni anket') : '')
       + kutu('plan', 'plan', '#ff6b8a', 'Çalışma planım', rpYeni() ? 'Rehberlikten yeni plan' : (b => b && b.n ? `Bugün ${b.ok}/${b.n} görev` : 'Haftanı planla')(plBugun()), true, rpYeni());
     { const tk = $('#tzAnaKart'), th = tzKutu(); if (tk && tk.dataset.h !== th) { tk.dataset.h = th; tk.innerHTML = th; } }   // K-808: gezi günü en üstte
@@ -508,7 +510,7 @@
   $('#kutular').addEventListener('click', ev => { const e = ev.target.closest('#kutular > *'); if (!e || e.disabled || e.classList.contains('genis')) return; const a = kAnahtar(e); if (!a) return; try { const t = kSon(); t[a] = Date.now(); localStorage.setItem(kSonAn(), JSON.stringify(t)); } catch (x) {} }, true);
   $('#kutular').onclick = ev => { const b = ev.target.closest('[data-git]'); if (!b || b.disabled) return; const id = b.dataset.git;
     yeniGorduYaz(id); const ye = b.querySelector('[data-yenietk]'); if (ye && ye.textContent === 'YENİ') ye.remove();   // 5 Aralık 2026: "YENİ" etiketi öğrenci kutuyu bir kez açınca kalkar (bu cihazda)
-    if (id === 'bild') return blAc(); if (id === 'telsiz') return tzoAc(); if (id === 'oyun') return oyunAc(); if (id === 'arena') return arenaAc(); if (id === 'atlasdas') return kdAc(); if (id === 'ilgi') return ilgiAc(); blUrlOku(id);
+    if (id === 'bild') return blAc(); if (id === 'telsiz') return tzoAc(); if (id === 'oyun') return oyunAc(); if (id === 'arena') return arenaAc(); if (id === 'atlasdas') return kdAc(); if (id === 'ilgi') return ilgiAc(); if (id === 'meslek') return meslekAc(); blUrlOku(id);
     if (id === 's-anket') return listeCiz(); if (id === 's-sinav') { sinavCiz(); haritaCiz(true); sinavlarYukle().then(() => { if (!$('#s-sinav').classList.contains('gizli')) sinavCiz(); }); konuYukle().then(d => { if (d && !$('#s-sinav').classList.contains('gizli')) sinavCiz(); }); } if (id === 's-program') programCiz(); if (id === 's-reh') return rehAc(); if (id === 'mektup') { RV.dis = true; return mkAc(); } if (id === 'randevu') { RV.dis = true; return rvAc(); } if (id === 'duy') return dyAc(); if (id === 'plan') return plAc(); if (id === 'bld') return bdAc(); if (id === 'msj') return msAc(); if (id === 'soru') return soAc(); if (id === 'notlar') return noAc(); if (id === 'gezi') return gzAc(+b.dataset.gz || 0); if (id === 'ilan') return ilAc(+b.dataset.il || 0); if (id === 'bsk') return bskAc(+b.dataset.bsk || 0); if (id === 'gbil') return gbAc(+b.dataset.gb || 0); if (id === 'dd') return ddAc(); goster(id); window.scrollTo(0, 0); };
   const GERI_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
   function atlasOnay(b_, a_) { const kay = document.querySelector('#acilis .atl'); let t = document.getElementById('atlOnay');   // K-788: Atlas başparmakla kısa onay kartı
@@ -550,6 +552,10 @@
     window.UmalAtlasdas.ac({ sb, kok: $('#kdKok'), no: () => S.no, kod: () => S.kod, uyar, onayla });
   }
   // 17 Aralık 2026: İlgi alanı grupları — tam ekran katman, kod ilk açılışta yüklenir
+  async function meslekAc() {   // 17 Aralık 2026: Meslek Yolum (meslek.js)
+    if (!window.UmalMeslek) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'meslek.js?v=202612171950'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Meslek Yolum yüklenemedi; bağlantını kontrol et.'); return; } }
+    window.UmalMeslek.ac({ sb, no: () => S.no, kod: () => S.kod, uyar, onayla });
+  }
   async function ilgiAc() {
     if (!window.UmalIlgi) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'ilgi.js?v=202612171400'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('İlgi alanları yüklenemedi; bağlantını kontrol et.'); return; } }
     window.UmalIlgi.ac({ sb, no: () => S.no, kod: () => S.kod, uyar, onayla });

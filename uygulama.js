@@ -1678,6 +1678,7 @@
     { id: 'duyuru', ad: 'Öğrenci Duyuruları', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: duyurularBolumu },   // K-569
     { id: 'yorum', ad: 'Öğrenci Yorumları', roller: ['bas', 'yonetici', 'rehberlik'], ciz: yorumlarBolumu },   // 13 Aralık 2026: öğrencilerin Atlas'a yazdığı yorumlar (onay, tahta, kitap)
     { id: 'ilgi', ad: 'İlgi Alanı Grupları', roller: ['bas', 'yonetici', 'rehberlik'], ciz: ilgiBolumu },   // 17 Aralık 2026: öğrenci ilgi alanı grupları
+    { id: 'meslek', ad: 'Meslek Yolum', roller: ['bas', 'rehberlik'], ciz: meslekBolumu },   // 17 Aralık 2026: meslek ilgi anketi özeti (rehberlik)
     { id: 'rehberlik', ad: 'Rehberlik', roller: ['bas', 'rehberlik'], ciz: rehberlik },
     { id: 'disiplin', ad: 'İdari İşlemler', roller: ['bas', 'yonetici'], ciz: disiplinBolumu },   // K-538/K-539: disiplin kurulu (katmanlı ana sayfa) (rehberlik/öğretmen göremez)
     { id: 'mektup', ad: 'Mektuplar', roller: ['rehberlik'], ciz: mektuplarBolumu },
@@ -1728,6 +1729,7 @@
     konu: '<rect x="5" y="4.500" width="14" height="16.500" rx="2.500" fill="currentColor" fill-opacity=".18"/><rect x="5" y="4.500" width="14" height="16.500" rx="2.500"/><path d="M9.500 3h5v3h-5z"/><path d="m8.300 11.200 1.400 1.400 2.400-2.600M13.800 11.600h2.200M8.300 16.200l1.400 1.400 2.400-2.600M13.800 16.600h2.200"/>',   // 15 Aralık 2026: Atlasdaş'ın açık kitabından ayrılsın diye kontrol listesi
     duyuru: '<path d="M4 10v4h3.500l6 4.500v-13l-6 4.500H4Z"/><path d="M17 9.500a4 4 0 0 1 0 5"/>',
     ilgi: '<circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5"/><path d="M15.5 14.3c2.6-.4 4.6 1 5 4"/>',
+    meslek: '<rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8"/><path d="M3.5 13h17"/>',
     yorum: '<path d="M5.500 4.500h13a2.500 2.500 0 0 1 2.500 2.500v7.500a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 3.500V17H5.500A2.500 2.500 0 0 1 3 14.500V7a2.500 2.500 0 0 1 2.500-2.500Z" fill="currentColor" fill-opacity=".18"/><path d="M5.500 4.500h13a2.500 2.500 0 0 1 2.500 2.500v7.500a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 3.500V17H5.500A2.500 2.500 0 0 1 3 14.500V7a2.500 2.500 0 0 1 2.500-2.500Z"/><path d="M8.500 9.300c0-.8.600-1.300 1.300-1.300M8.500 9.300v2.200h2V9.300h-2ZM13 9.300c0-.8.600-1.300 1.300-1.300M13 9.300v2.200h2V9.300h-2Z"/>',   // 13 Aralık 2026: Öğrenci Yorumları
     rehberlik: '<path d="M20 12a8 8 0 0 1-11.800 7L4 20l1.100-4A8 8 0 1 1 20 12Z"/><path d="M12 15.200s-3-1.900-3-3.900a1.700 1.700 0 0 1 3-1 1.700 1.700 0 0 1 3 1c0 2-3 3.900-3 3.900Z"/>',
     disiplin: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18M10.5 12.5v2h3v-2"/>',   // K-629: İdari İşlemler (çanta)
@@ -1776,7 +1778,7 @@
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'konu']],
-    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
+    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
   const menuSay = () => { try { return JSON.parse(localStorage.getItem(menuSayAnahtar()) || '{}') || {}; } catch (e) { return {}; } };
@@ -2003,7 +2005,7 @@
   const menuGrupRenk = id => { const g = menuGrupMasa().find(x => x[2].includes(id)); return MG_RENK[g ? g[0] : 'diger']; };
   function menuGrupMasa() { return [['ders', 'Ders ve Sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'kus', 'cikti', 'album']],
     ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'konu', 'sinavhaz', 'testler', 'notlar']],
-    ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'gezikayit', 'telsiz', 'arena']],
+    ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'gezikayit', 'telsiz', 'arena']],
     ['rehberlik', 'Rehberlik', ['rehberlik', 'mektup', 'mesajsikayet']],
     ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve İdare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'telkur', 'print', 'ozelders', 'acil']]]; }
   function menuGrupAnahtar() { return 'atlasMenuGrup:' + (D.eposta || '') + ':' + (D.rol || ''); }
@@ -7446,6 +7448,18 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   const yrKitapSec = () => yrKitapL().filter(y => !YRP.haric.has(y.id));
   // 17 Aralık 2026: İlgi alanı grupları (öğrenci ilgi grupları: öneri onayı, sorumlu öğretmen, duyuru, üye listesi)
   const ILG = { L: [], ac: null };
+  async function meslekBolumu() {   // 17 Aralık 2026: Meslek Yolum özeti. Sınıf ortalamaları; kişi satırları yalnız sonucunu paylaşan öğrencilerden gelir.
+    const I = $('#icerik'); I.innerHTML = '<h1>Meslek Yolum</h1><div class="soluk" style="margin-top:10px">Yükleniyor…</div>';
+    let d; try { const { data, error } = await sb.rpc('umal_meslek_ozet'); if (error) throw error; d = data || {}; } catch (e) { if (D.bolum === 'meslek') I.innerHTML = '<h1>Meslek Yolum</h1><div class="soluk" style="margin-top:10px">Yüklenemedi; bağlantını kontrol et.</div>'; return; }
+    if (D.bolum !== 'meslek') return;
+    const AD = { R: 'Uygulamacı', I: 'Araştırmacı', A: 'Yaratıcı', S: 'Yardımsever', E: 'Girişimci', C: 'Düzenli' }, K = ['R', 'I', 'A', 'S', 'E', 'C'];
+    const sn = d.siniflar || [], pl = d.paylasanlar || [];
+    const en = o => K.slice().sort((x, y) => (o[y] || 0) - (o[x] || 0)).slice(0, 2).map(k => AD[k] + ' %' + (o[k] || 0)).join(' · ');
+    const zm = t => { try { return new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } };
+    I.innerHTML = `<h1>Meslek Yolum</h1><div class="soluk kucuk" style="margin-top:4px">Öğrenciler telefondan 30 soruluk bir ilgi anketi çözer. Burada yalnız sınıf ortalamaları görünür; bir öğrencinin sonucu, ancak o öğrenci "rehberlik öğretmenimle paylaş" derse listelenir.</div>
+      <h3 style="margin:18px 0 6px">Sınıf ortalamaları</h3>${sn.length ? sn.map(x => `<div class="kart" style="margin-top:8px"><b>${esc(x.sinif)}</b> <span class="soluk kucuk">· ${x.n} öğrenci</span><div class="soluk kucuk" style="margin-top:4px">En yüksek: ${en(x)}</div><div class="soluk kucuk" style="margin-top:2px">${K.map(k => AD[k] + ' %' + (x[k] || 0)).join(' · ')}</div></div>`).join('') : '<div class="soluk" style="margin-top:6px">Henüz anketi çözen öğrenci yok.</div>'}
+      <h3 style="margin:18px 0 6px">Sonucunu paylaşanlar</h3>${pl.length ? pl.map(x => `<div class="kart" style="margin-top:8px"><b>${esc(x.ad)}</b> <span class="soluk kucuk">· ${esc(x.sinif)} · ${zm(x.zaman)}</span><div class="soluk kucuk" style="margin-top:4px">${K.slice().sort((a, b) => ((x.ilgi || {})[b] || 0) - ((x.ilgi || {})[a] || 0)).map(k => AD[k] + ' %' + ((x.ilgi || {})[k] || 0)).join(' · ')}</div></div>`).join('') : '<div class="soluk" style="margin-top:6px">Sonucunu paylaşan öğrenci yok.</div>'}`;
+  }
   async function ilgiBolumu() {
     const I = $('#icerik'); I.innerHTML = '<h1>İlgi Alanı Grupları</h1><div class="soluk" style="margin-top:10px">Yükleniyor…</div>';
     const yukle = async () => { const { data, error } = await sb.rpc('umal_ilgi_yonet_liste'); if (error) throw error; ILG.L = (data && data.ilgiler) || []; };
