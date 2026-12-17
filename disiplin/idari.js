@@ -1012,7 +1012,7 @@ p{margin:2mm 0;line-height:1.45}.k{font-size:9pt}.sayfa{page-break-after:always}
         return `<div class="kart"><b>Not çizelgesi (e-Okul)</b><div class="soluk kucuk" style="margin:4px 0 8px">e-Okul'dan aldığınız şube not çizelgesini (OOK07003, .xls) yükleyin; birden çok dosya (sınıf sınıf) birlikte seçilebilir. Sınıf başarı durumu çizelgesi bu notlardan hazırlanır; dosyası yüklenmeyen şube için panele yüklenen sınav notları (Not Yükle) kullanılır.</div>
         <div class="id-satir"><label class="ikincil" style="cursor:pointer">Not çizelgesi yükle<input type="file" data-sknot="1" accept=".xls,.xlsx,.csv,.html,.htm,.xml" multiple style="display:none"></label>
         <span class="soluk">${Ss.length ? `${Ss.length} şubenin notu yüklü${sec_.length ? ' · seçili şubelerden: ' + sec_.map(x => esc(x)).join(', ') : ''}` : 'Henüz yüklenmedi'}</span>${Ss.length ? '<button class="bag" style="color:var(--kirmizi)" data-skx="notsil">Notları temizle</button>' : ''}</div></div>`; })()}
-      <div class="kart"><b>Şube şube PDF</b><div class="soluk kucuk" style="margin:4px 0 8px">Büyük dosya yerine tek şubenin dosyasını açar: tutanak, imza çizelgesi, değerlendirme, görüş formları. Önizleme hızlı açılır, PDF birkaç saniyede hazır olur.</div><div class="cipler">${hedef.map(x => `<button class="cip" data-sktek="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+      <div class="kart"><b>Şube şube PDF</b><div class="soluk kucuk" style="margin:4px 0 8px">Büyük dosya yerine tek şubenin dosyasını açar: tutanak, imza çizelgesi, değerlendirme, görüş formları. Önizleme hızlı açılır, PDF birkaç saniyede hazır olur.</div><div class="dugmeler" style="justify-content:flex-start;margin:0 0 6px"><button class="birincil" data-sktum="1">Hepsini sırayla PDF yap · ${hedef.length} şube</button></div><div class="cipler">${hedef.map(x => `<button class="cip" data-sktek="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
       <div class="dugmeler" style="justify-content:flex-start"><button class="birincil" data-skx="dosya">ŞÖK dosyası · ${hedef.length} şube · PDF</button><button class="ikincil" data-skx="duyuru">Öğretmen duyurusu</button><button class="ikincil" data-skx="foto">Fotoğraflı öğrenci listesi</button><button class="ikincil" data-skx="gorus">Öğretmen görüş formları</button><button class="ikincil" data-skx="basari">Sınıf başarı durumu</button>${SK.L.some(x => x.id === M.id) ? '<button class="bag" style="color:var(--kirmizi)" data-skx="sil">Sil</button>' : ''}</div><div id="idBilgi" class="id-bilgi"></div>`;
   }
   const skBaslik = () => `<div class="vt-vs-u"><img src="${new URL('okul-logo.png', location.href).href}" alt=""><div>T.C.<br>ÜMRANİYE KAYMAKAMLIĞI<br><b>Ümraniye Merkez Anadolu Lisesi Müdürlüğü</b></div><img src="${new URL('okul-logo.png', location.href).href}" alt="" style="visibility:hidden"></div>`;
@@ -1108,7 +1108,7 @@ p{margin:2mm 0;line-height:1.45}.k{font-size:9pt}.sayfa{page-break-after:always}
     if (top) M.devamTarih = bugun();
     t.value = ''; SK.degisti = true; skCiz(); if (top) bilgi(`${top} öğrencinin devamsızlığı yüklendi; ŞÖK dosyasına eklenecek. Kaydet'e basmayı unutmayın.`, 'yesil'); if (hata) uyar(hata);
   }
-  async function skDosya(sadeceDuyuru, sadeceFoto, tekSinif) {
+  async function skDosya(sadeceDuyuru, sadeceFoto, tekSinif, don) {
     const M = SK.M, S = siniflar(), sec = new Set(M.siniflar || []), hedef = tekSinif ? S.filter(x => x === tekSinif) : sec.size ? S.filter(x => sec.has(x)) : S;
     if (!hedef.length) { uyar('Şube yok.'); return; }
     let F = {};
@@ -1151,11 +1151,31 @@ p{margin:2mm 0;line-height:1.45}.k{font-size:9pt}.sayfa{page-break-after:always}
       h += skFotoSayfa(M, s, L, F, true);
       h += skDevamSayfa(M, s, L);
       return h; }).join('');
-    belgeGoster(belgeKabuk('Şube Öğretmenler Kurulu Dosyası', skCss() + govde), 'ŞÖK dosyası');
+    const kb = belgeKabuk('Şube Öğretmenler Kurulu Dosyası', skCss() + govde);
+    if (don) return kb;   // sırayla PDF: önizleme açılmaz, belge çağırana döner
+    belgeGoster(kb, 'ŞÖK dosyası');
   }
+  // Şubeleri tek tek, sırayla PDF yapar (aynı anda değil); her PDF bitince indirilir, bilgisayar boğulmaz
+  async function skSirayla(dugme) {
+    if (SK.calisiyor) { SK.dur = true; dugme.textContent = 'Duruyor…'; return; }
+    const M = SK.M; if (!M.tarih) { uyar('Önce toplantı tarihini seçin.'); return; }
+    const S = siniflar(), sec = new Set(M.siniflar || []), L = sec.size ? S.filter(x => sec.has(x)) : S; if (!L.length || !C.pdfUret || !C.raporBelgesi) return;
+    SK.calisiyor = true; SK.dur = false; const eski = dugme.textContent; let n = 0;
+    try { for (const s of L) {
+      if (SK.dur) break; dugme.textContent = `${n + 1}/${L.length} · ${s} hazırlanıyor · durdurmak için dokunun`;
+      const kb = await skDosya(false, false, s, true); if (!kb) continue;
+      const belge = kb.rapor ? C.raporBelgesi(kb.govde, 'ŞÖK ' + s, false) : kb, blob = await C.pdfUret(belge, false, null, false);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ŞÖK ' + s + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); n++;
+      await new Promise(ok => setTimeout(ok, 700)); }
+      bilgi(`${n} PDF indirildi${SK.dur ? ' (durduruldu)' : ''}.`, 'yesil');
+    } catch (e) { uyar('PDF hazırlanamadı: ' + C.hataYaz(e) + ` (${n} PDF indirildi)`); }
+    finally { SK.calisiyor = false; SK.dur = false; dugme.textContent = eski; }
+  }
+
   const skCss = () => { const v = vtCssAl(); return v + '<style>body>.ust,body>h1,.bant{display:none!important}.sk-tut .vt-imza{margin-top:7mm}.sk-tut .vt-tut-h{margin:4mm 0 1.5mm}.sk-tut .vt-yazi{min-height:0}.sk-deg td{height:var(--rh,6.4mm);font-size:9pt}.sk-deg.sk-sik td{padding:.3mm 2mm!important;font-size:8.6pt;line-height:1.1}.sk-deg.sk-sik .sk-kutu{width:3.2mm;height:3.2mm}.sk-deg thead{display:table-header-group}.sk-deg tr{break-inside:avoid}.sk-kutu{display:inline-block;width:4mm;height:4mm;border:.3mm solid #334155}.sk-deg tr.vt-uy td{background:#fde2e2!important;font-weight:700}</style>'; };
   async function skTik(ev) {
     const b = ev.target.closest('button'); if (!b) return false; const d = b.dataset, M = SK.M, k = d.skx;
+    if (d.sktum) { await skSirayla(b); return true; }
     if (d.sktek) { if (!M.tarih) { uyar('Önce toplantı tarihini seçin.'); return true; } await skDosya(false, false, d.sktek); return true; }
     if (k === 'kaydet') { try { await yaz('sok:' + M.id, M); SK.L = [JSON.parse(JSON.stringify(M)), ...SK.L.filter(x => x.id !== M.id)].sort((a, b) => String(b.tarih).localeCompare(String(a.tarih))); SK.degisti = false; skCiz(); bilgi('Kaydedildi.', 'yesil'); } catch (e) { bilgi('Kaydedilemedi: ' + C.hataYaz(e), 'kirmizi'); } return true; }
     if (k === 'yeni') { if (SK.degisti && !await onayla('Kaydedilmemiş değişiklikler silinsin mi?')) return true; SK.M = skBos(); SK.degisti = false; skCiz(); return true; }
