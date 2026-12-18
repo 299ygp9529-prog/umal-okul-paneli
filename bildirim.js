@@ -80,7 +80,7 @@
       if (d !== 'kapali' && d !== 'ios-ekle' && d !== 'red') return;
       // K-731: ısrarcı — uygulama her açıldığında yeniden sorulur; "şimdi değil" yalnız bu oturum için geçerli (engellenmişse günde bir)
       const an = 'umalBldSor:' + o.kim + ':' + (o.no || ''); let ert = 0, otur = false; try { ert = +localStorage.getItem(an) || 0; otur = sessionStorage.getItem(an) === '1'; } catch (e) {}
-      if (otur || ((d === 'red' || d === 'ios-ekle') && ert > Date.now())) return;
+      if (!o.zorunlu && (otur || ((d === 'red' || d === 'ios-ekle') && ert > Date.now()))) return;
       const ertele = (gun) => { try { sessionStorage.setItem(an, '1'); if (d === 'red') localStorage.setItem(an, String(Date.now() + 864e5)); if (d === 'ios-ekle') localStorage.setItem(an, String(Date.now() + (gun || 7) * 864e5)); } catch (e) {} };
       stil(); acikPencere = true;
       const el = document.createElement('div'); el.className = 'ub-ort'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
@@ -88,29 +88,35 @@
       if (d === 'ios-ekle') {
         el.innerHTML = `<div class="ub-k"><div class="ub-ik">${ZIL}</div><small>BİLDİRİMLER</small><h2>Önce ana ekrana ekleyin</h2><p>iPhone ve iPad'de bildirimler yalnız ana ekrana eklenen uygulamada çalışır. Bir kez yapmanız yeterli.</p>
           <div class="ub-adim"><div><i>${PAYLAS}</i><span>Safari'nin altındaki <b>Paylaş</b> düğmesine dokunun.</span></div><div><i>${EKLE}</i><span>Aşağı kaydırıp <b>Ana Ekrana Ekle</b> › <b>Ekle</b> deyin.</span></div><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><circle cx="12" cy="10" r="2.5" fill="currentColor" fill-opacity=".25"/></svg></i><span>Ana ekrandaki simgeden açıp <b>bir kez daha giriş yapın</b>; bildirim izni orada sorulacak.</span></div></div>
-          <button class="ub-b" data-ub="tamam">Şimdi ekleyeyim</button><button class="ub-s" data-ub="ekli">Zaten ana ekranımda, bir daha sorma</button><button class="ub-s" data-ub="sonra">Bu sefer değil</button></div>`;
+          <button class="ub-b" data-ub="tamam">Şimdi ekleyeyim</button>${o.zorunlu ? '' : '<button class="ub-s" data-ub="ekli">Zaten ana ekranımda, bir daha sorma</button><button class="ub-s" data-ub="sonra">Bu sefer değil</button>'}</div>`;
         document.body.appendChild(el);
         const ok = document.createElement('div'); ok.className = 'ub-ok'; ok.innerHTML = `<span>Paylaş'a dokunun</span><i>${PAYLAS}</i><b></b>`;
-        el.querySelector('[data-ub="tamam"]').onclick = ev => { ev.stopPropagation(); el.querySelector('.ub-k').style.display = 'none'; el.classList.add('ub-sade'); el.appendChild(ok); el.onclick = () => { ertele(); kapat(); }; };
-        el.querySelector('[data-ub="sonra"]').onclick = () => { ertele(); kapat(); };
-        el.querySelector('[data-ub="ekli"]').onclick = () => { ertele(3650); kapat(); };   // ana ekrandaki uygulama ayrı; Safari sekmesinde bir daha sorulmaz
+        el.querySelector('[data-ub="tamam"]').onclick = ev => { ev.stopPropagation(); el.querySelector('.ub-k').style.display = 'none'; el.classList.add('ub-sade'); el.appendChild(ok); el.onclick = () => { if (o.zorunlu) { ok.remove(); el.classList.remove('ub-sade'); el.querySelector('.ub-k').style.display = ''; el.onclick = null; return; } ertele(); kapat(); }; };
+        { const bs = el.querySelector('[data-ub="sonra"]'), be = el.querySelector('[data-ub="ekli"]'); if (bs) bs.onclick = () => { ertele(); kapat(); }; if (be) be.onclick = () => { ertele(3650); kapat(); }; }   // ana ekrandaki uygulama ayrı; Safari sekmesinde bir daha sorulmaz
         return;
       }
       if (d === 'red') {
         el.innerHTML = `<div class="ub-k"><div class="ub-ik">${ZIL}</div><small>BİLDİRİMLER KAPALI</small><h2>Bildirimleri açmanız gerekiyor</h2><p>${METIN[o.kim] || METIN.ogrenci} Şu an bu cihazda bildirimler kapalı; telefon ayarlarından açın:</p>
           <div class="ub-adim">${ios ? `<div><i>1</i><span><b>Ayarlar</b> › <b>Bildirimler</b>'i açın.</span></div><div><i>2</i><span>Listeden <b>${o.kim === 'veli' ? 'UMAL Veli' : o.kim === 'ogrenci' ? 'UMAL Öğrenci' : 'Atlas'}</b>'ı seçin.</span></div><div><i>3</i><span><b>Bildirimlere İzin Ver</b>'i açın, sesi ve kilit ekranını da açık bırakın.</span></div>`
             : `<div><i>1</i><span>Adres çubuğundaki <b>kilit simgesine</b> (ya da ⋮ › Ayarlar › Site ayarları) dokunun.</span></div><div><i>2</i><span><b>İzinler › Bildirimler</b>'i <b>İzin ver</b> yapın.</span></div><div><i>3</i><span>Sayfayı yenileyin.</span></div>`}</div>
-          <button class="ub-b" data-ub="tamam">Tamam, açacağım</button></div>`;
-        document.body.appendChild(el); el.querySelector('[data-ub="tamam"]').onclick = () => { ertele(); kapat(); }; return;
+          ${o.zorunlu ? '<div class="ub-h"></div>' : ''}<button class="ub-b" data-ub="tamam">${o.zorunlu ? 'Açtım, kontrol et' : 'Tamam, açacağım'}</button></div>`;
+        document.body.appendChild(el);
+        el.querySelector('[data-ub="tamam"]').onclick = async () => {
+          if (!o.zorunlu) { ertele(); kapat(); return; }
+          const bt = el.querySelector('[data-ub="tamam"]'), ht = el.querySelector('.ub-h'); bt.disabled = true;
+          let x = ''; try { x = await durum(); } catch (e) {}
+          if (x === 'acik') { kapat(); tazele(o); return; }
+          ht.textContent = 'Bildirimler hâlâ kapalı görünüyor. Ayarı açtıktan sonra uygulamayı tamamen kapatıp yeniden açın.'; bt.disabled = false; };
+        return;
       }
       el.innerHTML = `<div class="ub-k"><div class="ub-ik">${ZIL}</div><small>BİLDİRİMLER</small><h2>Hiçbir şeyi kaçırmayın</h2><p>${METIN[o.kim] || METIN.ogrenci} Telefon izin isteyince <b>İzin ver</b> deyin.</p>
-        <div class="ub-h"></div><button class="ub-b" data-ub="ac">Bildirimlere izin ver</button><button class="ub-s" data-ub="sonra">Bu sefer değil</button></div>`;
+        <div class="ub-h"></div><button class="ub-b" data-ub="ac">Bildirimlere izin ver</button>${o.zorunlu ? '' : '<button class="ub-s" data-ub="sonra">Bu sefer değil</button>'}</div>`;
       document.body.appendChild(el);
       const b = el.querySelector('[data-ub="ac"]'), h = el.querySelector('.ub-h');
       b.onclick = async () => { b.disabled = true; b.textContent = 'Açılıyor…'; const r = await ac(o);
         if (r.ok) { if (o.deneme) { sw().then(g => g.showNotification('Atlas', { body: 'Bildirimler açık. Bu bir deneme bildirimidir.', icon: '/simge-192.png', tag: 'atlas-deneme' })).catch(() => {}); } el.querySelector('h2').textContent = 'Bildirimler açık'; el.querySelector('p').textContent = 'Artık önemli bir şey olduğunda telefonunuza anında haber gelecek.'; h.textContent = ''; b.remove(); el.querySelector('.ub-s').remove(); if (typeof o.tamam === 'function') o.tamam(); setTimeout(kapat, 1800); }
-        else { h.textContent = r.hata; b.disabled = false; b.textContent = 'Yeniden dene'; if (typeof Notification !== 'undefined' && Notification.permission === 'denied') { b.remove(); el.querySelector('.ub-s').textContent = 'Kapat'; } } };
-      el.querySelector('[data-ub="sonra"]').onclick = () => { ertele(); kapat(); };
+        else { h.textContent = r.hata; b.disabled = false; b.textContent = 'Yeniden dene'; if (typeof Notification !== 'undefined' && Notification.permission === 'denied') { if (o.zorunlu) { kapat(); karsila(o); return; } b.remove(); el.querySelector('.ub-s').textContent = 'Kapat'; } } };
+      { const bs = el.querySelector('[data-ub="sonra"]'); if (bs) bs.onclick = () => { ertele(); kapat(); }; }
     } catch (e) { acikPencere = false; }
   }
   window.UmalBildirim = { durum, ac, tazele, kapat, karsila, ios, ekranda };
