@@ -3857,3 +3857,19 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 /* 17 Aralık 2026: yorum sayı kutuları tıklanır */
 .yr-say div[data-yrt] { cursor: pointer; }
 .yr-say div[data-yrt].sec { border-color: #22e8ff; }
+
+/* 18 Aralık 2026: alt çubuk tabana yapışık, tam genişlik, biraz büyük (öğrenci, öğretmen, idare ve kurucu aynı). Kapsül yüzmez; altta iPhone alt çizgisi payı vardır. */
+@media (max-width: 760px) {
+  body.ogt-alt #ogtAlt.oa2 {
+    --oa-ic: 6px; left: 0; right: 0; bottom: 0; max-width: none; margin: 0; border-radius: 0; border: 0; border-top: .5px solid rgba(176, 208, 242, .22);
+    padding: var(--oa-ic) var(--oa-ic) calc(env(safe-area-inset-bottom, 0px) + 4px);
+    box-shadow: 0 -10px 28px -14px rgba(1, 5, 14, .8);
+  }
+  #ogtAlt.oa2 .oa-yuzey { top: var(--oa-ic); bottom: auto; height: 60px; border-radius: 18px; }
+  #ogtAlt.oa2 button, #ogtAlt.oa2 button.secili { height: 60px; padding: 8px 0 0; border-radius: 18px; font-size: 11.5px; line-height: 14px; letter-spacing: 0; }
+  #ogtAlt.oa2 button svg { width: 26px; height: 26px; }
+  #ogtAlt.oa2 .oa-sayi { left: calc(50% + 5px); }
+}
+@media (max-width: 339px) { #ogtAlt.oa2 button, #ogtAlt.oa2 button.secili { font-size: 10px; } }
+@media (max-width: 760px) { body.ogt-alt main, body.ogt-alt .tumu-menu { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; } body.ogt-alt.ogt-sakin main { padding-bottom: 0 !important; } }
+@media (max-width: 760px) { body.ogt-alt .as-fab { right: 16px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
