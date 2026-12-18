@@ -927,16 +927,16 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 /* 17 Aralık 2026: sohbet açıkken iPhone sayfayı germesin (sabit alt çubuk ve mesaj kutusu yerinden oynamasın). Kural html üzerinde olmalı; body üzerindeki işlemiyor. */
 @media (max-width: 760px) { html:has(body.sohbet-acik) { overscroll-behavior: none; } }
 
-/* 18 Aralık 2026: alt çubuk tabana yapışık, tam genişlik, biraz büyük (öğrenci, öğretmen, idare ve kurucu aynı). Kapsül yüzmez; altta iPhone alt çizgisi payı vardır. */
+/* 18 Aralık 2026: alt çubuk tabana yapışık, tam genişlik, biraz büyük (öğrenci, öğretmen, idare ve kurucu aynı). Kapsül yüzmez; altta iPhone alt çizgisi payı vardır. Seçili yüzey sütun içinde iki yandan 4 px boşluklu, 52 px (18 Aralık düzeltmesi: sıkışık görünmesin). */
 @media (max-width: 760px) {
   body.ogr-alt #ogrAlt.oa2 {
-    --oa-ic: 6px; left: 0; right: 0; bottom: 0; max-width: none; margin: 0; border-radius: 0; border: 0; border-top: .5px solid rgba(176, 208, 242, .22);
+    --oa-ic: 8px; left: 0; right: 0; bottom: 0; max-width: none; margin: 0; border-radius: 0; border: 0; border-top: .5px solid rgba(176, 208, 242, .22);
     padding: var(--oa-ic) var(--oa-ic) calc(env(safe-area-inset-bottom, 0px) + 4px);
     box-shadow: 0 -10px 28px -14px rgba(1, 5, 14, .8);
   }
-  #ogrAlt.oa2 .oa-yuzey { top: var(--oa-ic); bottom: auto; height: 60px; border-radius: 18px; }
-  #ogrAlt.oa2 button, #ogrAlt.oa2 button.secili { height: 60px; padding: 8px 0 0; border-radius: 18px; font-size: 11.5px; line-height: 14px; letter-spacing: 0; }
-  #ogrAlt.oa2 button svg { width: 26px; height: 26px; }
+  #ogrAlt.oa2 .oa-yuzey { top: var(--oa-ic); bottom: auto; height: 52px; border-radius: 16px; }
+  #ogrAlt.oa2 button, #ogrAlt.oa2 button.secili { height: 52px; margin: 0 4px; padding: 6px 0 0; gap: 4px; border-radius: 16px; font-size: 11.5px; line-height: 14px; letter-spacing: 0; }
+  #ogrAlt.oa2 button svg { width: 24px; height: 24px; }
   #ogrAlt.oa2 .oa-sayi { left: calc(50% + 5px); }
 }
 @media (max-width: 339px) { #ogrAlt.oa2 button, #ogrAlt.oa2 button.secili { font-size: 10px; } }
