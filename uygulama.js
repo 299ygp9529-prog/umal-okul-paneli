@@ -1645,7 +1645,8 @@
   $('#eposta').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('#sifre').focus(); } });
   $('#sifre').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('#sifreGiris').click(); } });
   $('#geri').onclick = () => { $('#adim1').classList.remove('gizli'); $('#adim2').classList.add('gizli'); $('#adim3').classList.add('gizli'); $('#girisBilgi').textContent = ''; };
-  $('#cikis').onclick = async () => { yerelKopyaSil(); await sb.auth.signOut({ scope: 'local' }); location.reload(); };
+  $('#cikis').onclick = async () => { if (!(await onayla('Çıkış yapılsın mı?'))) return; yerelKopyaSil();   // 19 Aralık 2026: öğrencideki gibi önce sorar (her bölümde aynı)
+  await sb.auth.signOut({ scope: 'local' }); location.reload(); };
 
   // Masaüstü simgesi: Edge / Chrome "uygulama olarak yükle" (tek tıkla açılır, adres çubuğu yok).
   let kurulum = null;
