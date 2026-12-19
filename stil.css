@@ -3967,3 +3967,17 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .dd-eski-ayr { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; color: #6f86a8; font-size: 12px; font-weight: 700; }
 .dd-eski-ayr::before, .dd-eski-ayr::after { content: ""; flex: 1; border-top: 1px dashed #2a3f62; }
 .dd-eskik { opacity: .45; }
+
+/* 19 Aralık 2026: ödev hatırlatma — ana ekranda verdiğim ödevler, ders kartında bugün teslim kutusu */
+.od-ana-liste { margin-top: 12px; display: grid; gap: 8px; }
+.od-ana-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; }
+.od-ana-bas b { font-size: 14.5px; } .od-ana-bas button { background: none; border: 0; color: #22e8ff; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; padding: 4px 2px; }
+.od-ana-s { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; padding: 11px 14px; border-radius: 14px; border: 1px solid #24395a; background: #101d33; color: #e9f1ff; font: inherit; cursor: pointer; }
+.od-ana-s span { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .od-ana-s span small { color: #9fb3cc; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-ana-s b { font-size: 14px; } .od-ana-s .sag { align-items: flex-end; flex: none; text-align: right; } .od-ana-s .sag b { color: #9fb3cc; font-size: 12.5px; } .od-ana-s .sag b.bg { color: #ffd43b; }
+.sr-odv { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: #2a1f0c; border: 1.4px solid #ffd43b; display: grid; gap: 4px; }
+.sr-odv small { font-family: inherit; letter-spacing: .04em; color: #ffd43b; font-weight: 800; font-size: 12px; }
+.sr-odv b { font-size: 15px; color: #fff; } .sr-odv span { font-size: 13px; color: #e9dfc4; }
+.sr-odv i { display: block; height: 7px; border-radius: 4px; background: linear-gradient(90deg, #ffd43b var(--o), #3a2d12 var(--o)); margin: 4px 0 2px; }
+.sr-odv.son { box-shadow: 0 0 0 3px rgba(255, 212, 59, .25); }
+.sr-odv-b { margin-top: 6px; border: 0; border-radius: 12px; background: #ffd43b; color: #1a1200; font: inherit; font-weight: 800; font-size: 14px; padding: 9px 12px; cursor: pointer; }
