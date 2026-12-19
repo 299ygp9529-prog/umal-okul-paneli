@@ -1525,6 +1525,8 @@
   // K-905: idare mesajı (obYukle) ve acil durum (acilYukle) artık tek canlı turda (aşağıda) yoklanıyor   // K-868: idare/öğretmen mesajı sayfa açıkken 20 sn içinde düşer
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.kod) obYukle(); });
   async function tuYukle() { if (S.sinif === 'ÖZEL') return; /* K-923 */ let data = null; try { ({ data } = await sb.rpc('umal_ogrenci_gb', { p_no: S.no, p_kod: S.kod })); } catch (e) {} if (!data || !data.ok) return; TU.L = data.liste || []; tuAnaCiz(); setTimeout(kutlamaDenetle, 900); }
+  // K-1232: uygulama açıkken tebrik gelirse konfeti beklemeden patlasın (sw.js 'anlik' iletisi gelince tebrik listesi bir kez yenilenir; kutlamaDenetle aynen)
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', ev => { const m = ev.data || {}; if (m.tur === 'anlik' && /^ogr\|gb\|/.test(String(m.tag || '')) && S.kod) tuYukle(); });
   // K-795: tebrik gelince öğrenci uygulamayı açtığında konfeti + alkış ekranı (her tebrikte bir kez; son 3 gün)
   const tkAn = () => 'gbKutla:' + S.no;
   const tkGor = () => { try { return new Set(JSON.parse(localStorage.getItem(tkAn()) || '[]')); } catch (e) { return new Set(); } };
