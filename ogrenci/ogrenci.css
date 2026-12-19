@@ -467,7 +467,7 @@ body.ozel #s-plan > .ust2 { display: none; } body.ozel #rplan .rp-kart { margin-
   body.ogr-alt .ms-akis > :first-child { margin-top: auto; }   /* mesajlar alttan dizilir: son mesaj yazı kutusunun hemen üstünde */
   body.ogr-alt.klavye-acik .ms-kural { display: none; }
   /* alt sekmelere taşınan kutular ana sayfada yinelenmez */
-  body.ogr-alt #kutular > [data-git="s-sinav"], body.ogr-alt #kutular > [data-git="s-program"], body.ogr-alt #kutular > [data-git="msj"] { display: none !important; }
+  body.ogr-alt #kutular > [data-git="dd"], body.ogr-alt #kutular > [data-git="s-program"], body.ogr-alt #kutular > [data-git="msj"] { display: none !important; }
   body.ogr-alt #kutular { grid-auto-flow: dense; }   /* kalkan kutuların yeri boş kalmaz */
   /* çalışma planı özeti dar ekranda alt satıra iner (sağa taşmaz) */
   .pl-ozet { flex-wrap: wrap; gap: 8px 12px; } .pl-ozet .pl-bar { flex: 1 1 100%; } .pl-sayi { white-space: normal; flex: 1 1 100%; min-width: 0; line-height: 1.6; } .pl-seri { margin-left: 6px; }
@@ -1001,3 +1001,17 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
 .dd-eski-ayr { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; color: #6f86a8; font-size: 12px; font-weight: 700; }
 .dd-eski-ayr::before, .dd-eski-ayr::after { content: ""; flex: 1; border-top: 1px dashed #2a3f62; }
 .dd-eskik { opacity: .45; }
+/* 19 Aralık 2026: ana sayfada en üstte "Bugün yapman gerekenler" (Ödevlerim'deki görev satırlarıyla aynı) */
+.izg > .od-ana { grid-column: 1 / -1; }
+.od-ana { background: linear-gradient(180deg, rgba(255,154,58,.10), rgba(255,154,58,.03)) , var(--kart); border: 1.5px solid #ff9a3a; border-radius: 20px; padding: 14px 14px 6px; box-shadow: 0 0 16px rgba(255,154,58,.18); }
+.od-ana.tamam { border-color: rgba(62,240,138,.7); box-shadow: none; background: var(--kart); }
+.od-a-bas { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.od-a-bas .ik { flex: none; }
+.od-a-bas > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.od-a-bas b { font-size: 17px; } .od-a-bas small { color: #ffd2a1; font-size: 12.5px; font-weight: 600; }
+.od-ana.tamam .od-a-bas small { color: #9ff5c4; }
+.od-a-bas em { flex: none; font-style: normal; font-weight: 800; font-size: 14px; color: #ffd2a1; border: 1px solid #ff9a3a; border-radius: 14px; padding: 4px 12px; }
+.od-ana.tamam .od-a-bas em { color: #9ff5c4; border-color: rgba(62,240,138,.7); }
+.od-ana .od-g { background: var(--koyu, #0f1c2e); margin-bottom: 8px; }
+.od-a-fazla { text-align: center; color: var(--soluk); font-size: 12.5px; font-weight: 600; margin: 2px 0 4px; }
+.od-a-git { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; background: none; border: 0; color: #7ff6ff; font: inherit; font-weight: 700; font-size: 14px; padding: 8px 0 10px; cursor: pointer; }
