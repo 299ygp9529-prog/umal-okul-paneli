@@ -65,8 +65,8 @@
 .oy-kural{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14.5px;line-height:1.5}.oy-kural b{color:#ffe28a}
 .oy-sek{background:#0f1c2e;border:1px solid #22385a;border-radius:16px;padding:4px;gap:4px}.oy-sek button{border:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#9fb3cc;background:transparent}.oy-sek button svg{stroke:currentColor}
 .oy-sek button.s{background:linear-gradient(180deg,#1f3a5c,#17304d);color:#fff;box-shadow:inset 0 0 0 1px #2f5a86}.oy-sek button.s svg{stroke:var(--neon,#22e8ff)}
-.oy-sek button{padding:10px 4px;gap:6px;font-size:14px;min-width:0;white-space:nowrap}.oy-sek button svg{flex:none}
-@media (max-width:380px){.oy-sek button{font-size:13px;gap:4px}.oy-sek button svg{width:15px;height:15px}}
+.oy-sek button{flex:1 1 0;padding:8px 2px;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.2;min-width:0;white-space:nowrap}.oy-sek button svg{flex:none;width:22px;height:22px}   /* 19 Aralık 2026: 5 eşit sekme, ikon üstte yazı altta */
+@media (max-width:360px){.oy-sek button{font-size:11.5px}.oy-sek button svg{width:20px;height:20px}}
 .oy-xo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:4px auto 0;aspect-ratio:1;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .oy-xo button{all:unset;display:grid;place-items:center;border-radius:16px;background:#101d33;border:1px solid #24395a;cursor:pointer}.oy-xo button.oyn:active{background:#16294a}.oy-xo button.cz{background:#16294a;border-color:#ffd43b}
 .oy-xo svg{width:58%;height:58%}.oy-tur{text-align:center;font-weight:700;color:#c9d6ea;font-size:14px;margin:8px 0 6px}
