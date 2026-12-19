@@ -23,6 +23,7 @@ main { max-width: 640px; margin: 0 auto; padding: 22px 16px 60px; }
 .oa1 { display: block; font-family: 'UMAL Marcellus', Georgia, serif; font-size: 11.5px; letter-spacing: .2em; color: var(--neonacik); } .oa2 { display: block; font-family: 'UMAL Cormorant', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.05; }
 .ust #yen { order: 1; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; margin-left: auto; margin-right: 10px; flex: none; } .ust #cik { order: 2; margin-left: 0; } #cik.gizli ~ #yen { display: none; } #yen.doner svg { animation: yenDon .8s linear infinite; } @keyframes yenDon { to { transform: rotate(360deg); } }
 .ust small { color: var(--soluk); font-size: 13px; } .ust .cik { margin-left: auto; }
+.vod-bar { height: 8px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; margin: 8px 0 4px; } .vod-bar i { display: block; height: 100%; background: linear-gradient(90deg, #22e8ff, #3ef08a); border-radius: 5px; }
 /* 19 Aralık 2026: aynı işi yapan ikon her yerde aynı (Ahmet'in kalıcı kuralı, onaylı önizleme). Yenile: koyu kutuda mavi iki ok. Çıkış, bildirim, ses: koyu kutuda ince açık çizgi; çıkış sağa bakan kapı oku. Kutu 42 px, köşe 13 px, zemin ve kenar her yerde aynı. */
 .ust #yen, .ust #cik { width: 42px; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 13px; background: radial-gradient(circle at 50% 38%, #1c2f52, #0d1830); border: 1px solid rgba(92, 200, 255, .45); color: #e8f6ff; box-shadow: 0 0 10px rgba(34, 232, 255, .10); flex: none; }
 .ust #yen:hover, .ust #cik:hover { background: radial-gradient(circle at 50% 38%, #22385f, #101d38); }
@@ -57,6 +58,7 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
 .giris-sekme .gs { color: var(--soluk) !important; padding-left: 2px !important; padding-right: 2px !important; } .giris-sekme .gs.secili { color: #fff !important; } .giris-sekme .gs:not(.secili) small { color: inherit !important; opacity: .7 !important; }
 .giris-sekme .gs small { white-space: nowrap; }
 .sek { grid-template-columns: repeat(4, 1fr); } @media (max-width: 520px) { .sek { grid-template-columns: 1fr 1fr; } }
+.sek { grid-template-columns: repeat(5, 1fr); } @media (max-width: 520px) { .sek { grid-template-columns: repeat(6, 1fr); } .sek button { grid-column: span 2; } .sek button:nth-child(n+4) { grid-column: span 3; } }   /* 19 Aralık 2026: Ödevler sekmesiyle 5 sekme; telefonda 3 + 2 dengeli */
 .ekduy { border-color: #ffb867; background: linear-gradient(160deg, rgba(255,184,103,.12), var(--kart) 65%); cursor: pointer; } .ekduy b { display: block; font-size: 16px; margin-bottom: 2px; }
 .ekdurum { display: flex; align-items: center; gap: 14px; } .ekdurum i { width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--soluk); } .ekdurum b { display: block; font-size: 17px; } .ekdurum span { display: block; margin-top: 2px; }
 .ekdurum.iyi { border-color: rgba(62,240,138,.5); } .ekdurum.iyi i { background: var(--yesil); } .ekdurum.kotu { border-color: rgba(255,107,107,.55); } .ekdurum.kotu i { background: var(--kirmizi); }
@@ -105,6 +107,23 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
   const gun = t => new Date(String(t).slice(0, 10) + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' });
   const DUR = { yok: 'Gelmedi', gec: 'Geç geldi', izin: 'İzinli' };
   let O = null, V = null, sek = 'devam';
+  // 19 Aralık 2026: Ödevler — çocuğun ödevleri ve günlük işaretleri (yalnız okunur); sekme açılınca bir kez yüklenir
+  const VOD = { L: null, bugun: '', yuk: false, hata: '' }, VOD_KAY = { umal: 'UMAL Kitabı', meb: 'MEB Kitabı', kitap: 'Kitap', pdf: 'Atlas PDF', etkinlik: 'Etkinlik' }, VOD_GA = ['Paz', 'Pzt', 'Sal', 'Çrş', 'Prş', 'Cum', 'Cmt'];
+  const vodGun = s => { const [y, m, g] = String(s).split('-').map(Number), d = new Date(y, m - 1, g); return VOD_GA[d.getDay()] + ' ' + g; };
+  async function odVeliYukle() { if (!O) return; VOD.yuk = true; VOD.hata = '';
+    try { const { data } = await sb.rpc('umal_veli_odevler', { p_no: O.no, p_kod: O.kod }); if (data && data.ok) { VOD.L = data.odevler || []; VOD.bugun = data.bugun; } else VOD.hata = (data && data.hata) || 'Ödevler yüklenemedi.'; } catch (e) { VOD.hata = 'Ödevler yüklenemedi. İnternet bağlantınızı kontrol edin.'; }
+    VOD.yuk = false; if (sek === 'odev') ciz(); }
+  function odVeliHtml() {
+    if (VOD.hata) return `<div class="soluk">${esc(VOD.hata)}</div>`;
+    if (!VOD.L) return '<div class="soluk">Yükleniyor…</div>';
+    if (!VOD.L.length) return '<div class="soluk">Şu an verilmiş ödev yok.</div>';
+    const b = VOD.bugun;
+    return VOD.L.map(o => { const n = (o.gunler || []).length, y = (o.yapilan || []).filter(t => (o.gunler || []).some(g => g.t === t)).length, gecen = (o.gunler || []).filter(g => g.t < b && !(o.yapilan || []).includes(g.t)).length, bg = (o.gunler || []).find(g => g.t === b);
+      return `<div class="gb vod"><span class="etk ${y >= n ? 'tebrik' : gecen ? 'uyari' : ''}">${y >= n ? 'TAMAMLANDI' : gecen ? gecen + ' GÜN GERİDE' : 'DEVAM EDİYOR'}</span><b>${esc(o.ders || 'Ödev')} · ${esc(o.metin)}</b>
+        <div class="soluk">${esc(o.kaynak_ad || VOD_KAY[o.kaynak] || '')} · teslim ${esc(vodGun(o.teslim))}${o.ogretmen ? ' · ' + esc(o.ogretmen) : ''}</div>
+        <div class="vod-bar"><i style="width:${n ? Math.round(Math.min(y, n) / n * 100) : 0}%"></i></div><div class="soluk kucuk">${Math.min(y, n)} / ${n} günlük görev yapıldı${bg ? ` · bugün: ${esc(bg.m)} ${(o.yapilan || []).includes(b) ? '(yapıldı)' : '(bekliyor)'}` : ''}</div></div>`; }).join('')
+      + '<div class="not">Görevleri öğrenci Atlas\'ta Ödevlerim bölümünde işaretler.</div>';
+  }
   try { O = JSON.parse(localStorage.getItem('umalVeli') || 'null'); } catch (e) {}
   $('#no').oninput = () => { $('#no').value = $('#no').value.replace(/\D/g, '').slice(0, 8); };
   $('#kod').oninput = () => { $('#kod').value = $('#kod').value.replace(/\D/g, '').slice(0, 6); };
@@ -150,15 +169,16 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
       <div id="bldKart"></div>${(() => { const m = (V.mesajlar || [])[0]; let g_ = 0; try { g_ = +localStorage.getItem('umalVeliMes') || 0; } catch (e) {} return m && m.id > g_ ? `<div class="kart yenimes ${m.onemli ? 'onemli' : ''}"><b>${esc(m.baslik)}</b><div class="duy">${esc(m.metin)}</div><button class="ikincil" id="mesTamam">Okudum</button></div>` : ''; })()}${bYok.length ? `<div class="kart" style="border-color:#ff6b6b88"><b style="color:#ff6b6b">Bugün ${bYok.length} derse girmedi</b><div class="soluk kucuk">${bYok.map(x => esc(String(x.saat || '').replace('.', '') + '. ders ' + (x.ders || ''))).join(' · ')}</div></div>` : ''}
       ${ekHtml()}
       <div class="ozet"><div><b style="color:#ff6b6b">${yok.length}</b><span>devamsız ders · 60 gün</span></div><div><b style="color:#3ef08a">${tb}</b><span>tebrik</span></div><div><b style="color:#ffb867">${G.length - tb}</b><span>uyarı</span></div></div>
-      <div class="sek">${[['devam', 'Devamsızlık'], ['gb', 'Tebrik · uyarı'], ['mes', 'Mesajlar' + ((V.mesajlar || []).length ? ' · ' + V.mesajlar.length : '')], ['duy', 'Duyurular']].map(([k, a]) => `<button class="${sek === k ? 'secili' : ''}" data-s="${k}">${a}</button>`).join('')}</div>
+      <div class="sek">${[['devam', 'Devamsızlık'], ['gb', 'Tebrik · uyarı'], ['mes', 'Mesajlar' + ((V.mesajlar || []).length ? ' · ' + V.mesajlar.length : '')], ['odev', 'Ödevler'], ['duy', 'Duyurular']].map(([k, a]) => `<button class="${sek === k ? 'secili' : ''}" data-s="${k}">${a}</button>`).join('')}</div>
       <div class="kart">${sek === 'devam' ? (Object.keys(grup).length ? Object.entries(grup).map(([t, L]) => `<div class="gun"><b>${esc(gun(t))}</b>${L.map(x => `<div class="sat"><span>${esc(String(x.saat || '').replace('.', ''))}. ders${x.ders ? ' · ' + esc(x.ders) : ''}</span><span class="etk ${x.durum}">${DUR[x.durum] || ''}</span></div>`).join('')}</div>`).join('') : '<div class="soluk">Son 60 günde devamsızlık yok.</div>')
         + `<div class="not">Ders ders yoklamalar Atlas'tan gelir. Resmî devamsızlık ve notlar için e-Okul Veli Bilgilendirme Sistemi'ne bakın. ${gunler.size ? `Devamsız olduğu gün: ${gunler.size}.` : ''}</div>`
       : sek === 'mes' ? ((V.mesajlar || []).length ? V.mesajlar.map(x => `<div class="gb mes ${x.onemli ? 'onemli' : ''}"><span class="etk ${x.onemli ? 'uyari' : 'tebrik'}">${x.onemli ? 'ÖNEMLİ' : 'OKULDAN'}</span><b>${esc(x.baslik)}</b><div class="duy">${esc(x.metin)}</div><div class="soluk kucuk">${esc(gun(x.olusma))}</div></div>`).join('') : '<div class="soluk">Okuldan mesaj yok.</div>')
+      : sek === 'odev' ? odVeliHtml()
       : sek === 'gb' ? (G.length ? G.map(x => `<div class="gb ${x.tur}"><span class="etk ${x.tur}">${x.tur === 'tebrik' ? 'TEBRİK' : 'UYARI'}</span><b>${esc(x.neden)}</b>${x.aciklama ? `<div class="soluk">${esc(x.aciklama)}</div>` : ''}<div class="soluk kucuk">${esc(bas(x.ogretmen || ''))} · ${esc(gun(x.tarih))}</div></div>`).join('') : '<div class="soluk">Henüz tebrik ya da uyarı yok.</div>')
       : ((V.duyurular || []).length ? V.duyurular.map(d => `<div class="gb duy"><b>${esc(d.baslik)}</b>${esc(d.metin || '')}<div class="soluk kucuk">${esc(gun(d.tarih))}</div></div>`).join('') : '<div class="soluk">Duyuru yok.</div>')}</div>
       <div class="not">Son güncelleme: ${new Date().toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' })} · Sayfa açıkken 5 dakikada bir yenilenir.</div>`;
     const okudu = () => { const L = (V.mesajlar || []).map(x => x.id); if (L.length && O) sb.rpc('umal_obil_okudum_kod', { p_kim: 'veli', p_no: O.no, p_kod: O.kod, p_idler: L }).then(() => {}, () => {}); try { localStorage.setItem('umalVeliMes', String(V.mesajlar[0].id)); } catch (e) {} };   // K-725
-    A.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sek = b.dataset.s; if (sek === 'mes' && (V.mesajlar || [])[0]) okudu(); ciz(); }); bldCiz();
+    A.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sek = b.dataset.s; if (sek === 'mes' && (V.mesajlar || [])[0]) okudu(); if (sek === 'odev' && !VOD.L && !VOD.yuk) odVeliYukle(); ciz(); }); bldCiz();
     const mt = $('#mesTamam'); if (mt) mt.onclick = () => { okudu(); ciz(); };
   }
   let SF = null;

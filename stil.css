@@ -3899,3 +3899,46 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   .ust-dug > #cikis { border: 1px solid rgba(92, 200, 255, .45) !important; color: #e8f6ff !important; }
   .yan #cikis { box-shadow: 0 0 10px rgba(34, 232, 255, .10) !important; }
 }
+
+/* 19 Aralık 2026: Ödev sistemi — ders kartında satır ikiye (Kuşa Gönder | Ödev Ver), öğretmen menüsünün üstünde Ödev Ver, ödev penceresi ve Ödev Ver bölümü */
+.sr-ikili { display: flex; gap: 10px; flex: none; margin-left: 4px; }
+.sr-ikili .kus-btn { margin-left: 0; }
+.odev-btn { display: flex; align-items: center; gap: 14px; flex: none; padding: 10px 18px 10px 10px; border-radius: 16px; border: 1.5px solid rgba(92, 200, 255, .55); cursor: pointer; text-align: left;
+  background: radial-gradient(circle at 50% 38%, #1c2f52, #0d1830); color: #e8f6ff; font: inherit; font-size: 18px; font-weight: 800; box-shadow: 0 0 14px rgba(34, 232, 255, .14); }
+.odev-btn small { display: block; font-size: 12px; font-weight: 600; opacity: .8; }
+.odev-btn:active { transform: scale(.98); }
+.odev-ik { display: flex; align-items: center; justify-content: center; width: 70px; height: 46px; border-radius: 12px; background: #0d1726; flex: none; color: #e8f6ff; }
+.odev-ik svg { width: 28px; height: 28px; }
+@media (max-width: 760px) {
+  .sr-ikili { flex: 1 0 100%; order: 4; margin-left: 0; }
+  .sr-ikili > .kus-btn, .sr-ikili > .odev-btn { flex: 1 1 0; min-width: 0; order: 0; gap: 10px; padding: 8px 12px 8px 8px; font-size: 16px; }
+  .sr-ikili .kus-kz, .sr-ikili .odev-ik { width: 46px; height: 40px; }
+  .sr-ikili .kus-img { width: 40px; height: 27px; }
+  .sr-ikili small { display: none; }
+}
+.od-ana-kart { margin: 0 0 12px; } .od-ana-kart .odev-btn { width: 100%; }
+.ust .odev-btn { margin-left: auto; }
+.od-p .od-et { display: block; color: var(--soluk); font-size: 12px; font-weight: 700; letter-spacing: .04em; margin: 14px 0 6px; }
+.od-p .od-cip { display: flex; flex-wrap: wrap; gap: 6px; }
+.od-p input, .od-p select { width: 100%; box-sizing: border-box; height: 44px; }
+.od-p #odKad { margin-top: 8px; }
+.od-sat { display: flex; gap: 8px; align-items: stretch; } .od-sat input { flex: 1; min-width: 0; } .od-sat select { width: auto; flex: none; }
+.od-mik { width: 46px; height: 44px; flex: none; border-radius: 13px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: radial-gradient(circle at 50% 38%, #1c2f52, #0d1830); border: 1px solid rgba(92, 200, 255, .45); color: #e8f6ff; }
+.od-mik.dinliyor { border-color: #ff6b6b; color: #ff9a9a; box-shadow: 0 0 0 3px rgba(255, 107, 107, .18); }
+.od-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.od-p .od-bilgi { min-height: 18px; margin-top: 10px; }
+.od-p .od-ana { width: 100%; margin-top: 8px; height: 50px; }
+.od-oz { background: var(--koyu); border: 1px solid var(--cizgi); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; } .od-oz b { display: block; font-size: 16px; } .od-oz span { color: var(--soluk); font-size: 13px; }
+.od-gunler { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow: auto; }
+.od-gun { display: grid; grid-template-columns: 64px minmax(0, 1fr) 36px; gap: 8px; align-items: center; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px; padding: 6px 8px; }
+.od-gun.sinav { border-color: #ffb867; } .od-gun b { color: #7ff6ff; font-size: 14px; } .od-gun input { height: 38px; }
+.od-gsil { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--cizgi); background: transparent; color: var(--soluk); display: grid; place-items: center; padding: 0; cursor: pointer; }
+.od-dug { display: flex; gap: 10px; margin-top: 12px; } .od-dug button { flex: 1 1 0; min-width: 0; height: 48px; }
+.od-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.od-k.gecti { opacity: .7; } .od-kb { display: flex; align-items: flex-start; gap: 10px; } .od-kb > div { flex: 1; min-width: 0; } .od-kb b { display: block; font-size: 16px; } .od-kb span { display: block; }
+.od-sil { width: 36px; height: 36px; flex: none; border-radius: 10px; border: 1px solid var(--cizgi); background: transparent; color: var(--soluk); display: grid; place-items: center; padding: 0; cursor: pointer; }
+.od-metin { margin: 8px 0; overflow-wrap: anywhere; }
+.od-bar { height: 8px; border-radius: 5px; background: rgba(255, 255, 255, .08); overflow: hidden; margin-bottom: 6px; } .od-bar i { display: block; height: 100%; background: linear-gradient(90deg, #22e8ff, #3ef08a); border-radius: 5px; }
+.od-k details { margin-top: 8px; } .od-k summary { cursor: pointer; color: var(--neon); font-size: 13px; font-weight: 700; }
+.od-ogr { display: flex; flex-direction: column; margin-top: 6px; } .od-ogr div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .05); font-size: 13.5px; }
