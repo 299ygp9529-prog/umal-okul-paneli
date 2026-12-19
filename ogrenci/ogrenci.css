@@ -990,3 +990,9 @@ html body #yenileUst:hover, html body .ust2-yen:hover { background: radial-gradi
 button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cursor: pointer; }
 .od-ileri span { display: inline-flex; align-items: center; gap: 6px; } .od-ileri ok-r { transition: transform .18s; color: var(--soluk); }
 .od-ileri.acik { border-color: rgba(34,232,255,.4); } .od-ileri.acik ok-r { transform: rotate(90deg); }
+
+/* 19 Aralık 2026: ders programında ödev teslimi etiketi (o dersin o günkü ilk saati); bitince yeşil */
+.ps .pr-odev, .pr-odev-ust .pr-odev { display: flex; align-items: center; gap: 6px; margin-top: 7px; padding: 4px 9px; border-radius: 9px; border: 1px solid #ffb867; background: rgba(255,184,103,.12); color: #ffd59a; font-style: normal; font-size: 12px; font-weight: 700; line-height: 1.3; width: fit-content; max-width: 100%; }
+.pr-odev svg { width: 15px; height: 15px; flex: none; color: #ffb867; } .ps .pr-odev span, .pr-odev-ust .pr-odev span { color: inherit; font-size: inherit; overflow-wrap: anywhere; }
+.pr-odev.bitti { border-color: #3e9e66; background: rgba(94,224,138,.12); color: #a8f0c0; } .pr-odev.bitti svg { color: #5ee08a; }
+.pr-odev-ust { margin-bottom: 8px; } .pr-odev-ust .pr-odev { margin-top: 0; margin-bottom: 6px; }

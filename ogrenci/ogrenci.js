@@ -77,7 +77,7 @@
     $('#kod').value = ''; bilgi.textContent = '';
     sifreDenetle();
     setTimeout(() => { if (window.UmalBilgi && S.sinif && S.sinif !== 'ÖZEL') UmalBilgi.denetle({ sb, kim: () => (S.no && S.kod && S.sinif !== 'ÖZEL' ? { no: S.no, kod: S.kod } : null) }); }, 2500);   // K-1044 Bilgi Yarışması: günün soruları geldiyse kendiliğinden açılır
-    if (onbCizildi && aktifEkran() !== 'liste' && aktifEkran() !== 'giris') anaCiz(true); else anaCiz(); tuYukle(); bldCiz(); obYukle(); odYukle().then(L => { if (L && aktifEkran() === 'liste') anaCiz(true); }); tzoKontrol(true); blYukle().then(() => { if (!hashGit()) anaCiz(true); }); setTimeout(dyYukle, 1500);   /* 28 Kasım 2026: okunmamış duyuru açılışta tam ekran · önbellekten çizildiyse öğrencinin açtığı ekran bozulmaz · 29 Kasım: satır sonu yorumu buradan sonrasını (rehberlik planı, mesajlar, bildirim, notlar…) iptal ediyordu, blok yoruma çevrildi */ if (window.UmalBildirim && S.kod && S.no !== '1907' && S.sinif !== 'ÖZEL') UmalBildirim.karsila({ sb, kim: 'ogrenci', no: S.no, kod: S.kod, deneme: true, zorunlu: true, tamam: () => { BLD.d = 'acik'; BLD.taze = true; bldCiz(); } }); msYukle().then(d => { if (d && !$('#liste').classList.contains('gizli')) anaCiz(true); }); if (S.sinif === 'ÖZEL') rhYukle().then(() => { if (!$('#s-plan').classList.contains('gizli')) anaCiz(); }); /* K-923 */ bdYukle().then(d => { if (d && !$('#liste').classList.contains('gizli')) anaCiz(true); }); gzYukle().then(d => { if (d && !$('#liste').classList.contains('gizli')) anaCiz(true); }); mektuplarYukle(); ozetYukle(); acilYukle(); noYukle().then(d => { if (d && !$('#liste').classList.contains('gizli')) anaCiz(true); }); ddYukle().then(d => { if (d && !$('#liste').classList.contains('gizli')) anaCiz(true); }); rhYukle(false).then(ok => { if (ok && !$('#liste').classList.contains('gizli')) anaCiz(true); }); rvYukle(false); dyYukle(); if (soAktif()) soYukle().then(() => { if (!$('#liste').classList.contains('gizli')) anaCiz(true); }); plYukle().then(() => { if (!$('#liste').classList.contains('gizli')) anaCiz(true); }); selamla();
+    if (onbCizildi && aktifEkran() !== 'liste' && aktifEkran() !== 'giris') anaCiz(true); else anaCiz(); tuYukle(); bldCiz(); obYukle(); odYukle().then(L => { if (L && aktifEkran() === 'liste') anaCiz(true); if (L && aktifEkran() === 's-program') programCiz(); }); tzoKontrol(true); blYukle().then(() => { if (!hashGit()) anaCiz(true); }); setTimeout(dyYukle, 1500);   /* 28 Kasım 2026: okunmamış duyuru açılışta tam ekran · önbellekten çizildiyse öğrencinin açtığı ekran bozulmaz · 29 Kasım: satır sonu yorumu buradan sonrasını (rehberlik planı, mesajlar, bildirim, notlar…) iptal ediyordu, blok yoruma çevrildi */ if (window.UmalBildirim && S.kod && S.no !== '1907' && S.sinif !== 'ÖZEL') UmalBildirim.karsila({ sb, kim: 'ogrenci', no: S.no, kod: S.kod, deneme: true, zorunlu: true, tamam: () => { BLD.d = 'acik'; BLD.taze = true; bldCiz(); } }); msYukle().then(d => { if (d && !$('#liste').classList.contains('gizli')) anaCiz(true); }); if (S.sinif === 'ÖZEL') rhYukle().then(() => { if (!$('#s-plan').classList.contains('gizli')) anaCiz(); }); /* K-923 */ bdYukle().then(d => { if (d && !$('#liste').classList.contains('gizli')) anaCiz(true); }); gzYukle().then(d => { if (d && !$('#liste').classList.contains('gizli')) anaCiz(true); }); mektuplarYukle(); ozetYukle(); acilYukle(); noYukle().then(d => { if (d && !$('#liste').classList.contains('gizli')) anaCiz(true); }); ddYukle().then(d => { if (d && !$('#liste').classList.contains('gizli')) anaCiz(true); }); rhYukle(false).then(ok => { if (ok && !$('#liste').classList.contains('gizli')) anaCiz(true); }); rvYukle(false); dyYukle(); if (soAktif()) soYukle().then(() => { if (!$('#liste').classList.contains('gizli')) anaCiz(true); }); plYukle().then(() => { if (!$('#liste').classList.contains('gizli')) anaCiz(true); }); selamla();
   };
   // K-716bz: şifre rakamdan oluşur → rakam klavyesi; ilk girişte okulun verdiği harfli kod için klavye değişir
   // 28 Kasım 2026: giriş isteği — kodu olmayan öğrenci istek gönderir; onaylanınca kod bu cihaza gelir ve giriş kendiliğinden yapılır
@@ -1092,12 +1092,34 @@
     $('#gunSec').innerHTML = GUN.slice(0, 5).map((g, i) => `<button class="${i === PGUN ? 'secili' : ''} ${i === bg ? 'bugun_' : ''}" data-g="${i}">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum'][i]}${i === bg ? ' •' : ''}</button>`).join('');
     $('#gunSec').onclick = ev => { const b = ev.target.closest('[data-g]'); if (b) { PGUN = +b.dataset.g; programCiz(); } };
     const t = s.getHours() * 60 + s.getMinutes(), bu = PGUN === bg; let sira = false;
-    $('#programListe').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => {
+    const TS = prOdevTeslim(s, bg);   // 19 Aralık 2026: o gün teslimi olan ödevler, dersin o günkü ilk saatinde
+    const ust_ = TS.yok.length ? `<div class="pr-odev-ust">${TS.yok.map(prOdevEt).join('')}</div>` : '';
+    $('#programListe').innerHTML = ust_ + [1, 2, 3, 4, 5, 6, 7, 8].map(n => {
       const c = (S.program || {})[PGUN + '-' + n]; if (!c || !c.ders) return '';
       const [a, b] = zil(PGUN, n); let d = bu ? (t >= dk(b) ? 'bit' : t >= dk(a) ? 'sr' : '') : '';
       if (bu && !d && !sira && t < dk(a)) { d = 'sr'; sira = true; } else if (d === 'sr') sira = true;
-      return `<div class="ps ${d}" style="--r:${dersRenk(c.ders)}"><div class="no">${n}. Ders<small>${a.replace(':', '.')} – ${b.replace(':', '.')}</small></div><div><b>${esc(c.ders)}</b><span>${esc((c.ogretmen || []).map(hoca).join(', '))}</span></div></div>`;
-    }).join('') || ogrBosKart();
+      return `<div class="ps ${d}" style="--r:${dersRenk(c.ders)}"><div class="no">${n}. Ders<small>${a.replace(':', '.')} – ${b.replace(':', '.')}</small></div><div><b>${esc(c.ders)}</b><span>${esc((c.ogretmen || []).map(hoca).join(', '))}</span>${(TS.saat[n] || []).map(prOdevEt).join('')}</div></div>`;
+    }).join('') || (ust_ || ogrBosKart());
+  }
+  // 19 Aralık 2026: ders programında ödev teslimi — ödevler girişte zaten yüklenir (OD.L), ek istek yok.
+  // Seçili günün tarihi (hafta sonunda gelecek hafta) = teslim günü olan ödev, ders adı eşleşen ilk saatin kartında; o gün o ders yoksa listenin üstünde.
+  const prDa = a => String(a || '').normalize('NFC').toLocaleLowerCase('tr').replace(/\u0307/g, '').replace(/^seçmeli\s+/, 's. ').replace(/^s\s*\.\s*/, 's. ').replace(/\s+/g, ' ').trim();
+  const prDaKisa = a => prDa(a).replace(/^s\. /, '');
+  function prOdevTeslim(s, bg) {
+    const R = { saat: {}, yok: [] }; if (!OD.L || !OD.L.length) return R;
+    const g = new Date(s.getFullYear(), s.getMonth(), s.getDate() - bg + (bg > 4 ? 7 : 0) + PGUN), tar = iso(g);
+    const T = OD.L.filter(o => o.teslim === tar); if (!T.length) return R;
+    const D = [1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, (S.program || {})[PGUN + '-' + n]]).filter(([, c]) => c && c.ders).map(([n, c]) => [n, String(c.ders).split(/\s*\/\s*/)]);
+    T.forEach(o => { const k = prDa(o.ders), kk = prDaKisa(o.ders);
+      const h = k && (D.find(([, L]) => L.some(x => prDa(x) === k)) || D.find(([, L]) => L.some(x => prDaKisa(x) === kk)));
+      if (h) (R.saat[h[0]] = R.saat[h[0]] || []).push(o); else R.yok.push(o); });
+    return R;
+  }
+  function prOdevEt(o) {
+    const n = (o.gunler || []).length, bitti = n > 0 && (o.gunler || []).every(g => (o.yapilan || []).includes(g.t));
+    const kay = o.kaynak_ad || OD_KAY[o.kaynak] || '', ne = o.miktar ? `${o.miktar} ${o.birim || ''}`.trim() : String(o.metin || '').slice(0, 40);
+    const yaz = bitti ? 'Ödev teslimi · bitti' : ['Ödev teslimi', kay, ne].filter(Boolean).join(' · ');
+    return `<em class="pr-odev${bitti ? ' bitti' : ''}" title="${esc(o.metin || '')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/></svg><span>${esc(yaz)}</span></em>`;
   }
 
   // ---- K-543: rehberlik servisine mektup
