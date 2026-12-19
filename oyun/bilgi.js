@@ -72,8 +72,7 @@
     if (document.getElementById('bqStil')) return;
     const s = document.createElement('style'); s.id = 'bqStil';
     s.textContent = `
-.bq{max-width:520px;margin:0 auto 18px;border-radius:30px;padding:16px 15px 20px;position:relative;overflow:hidden;color:#eef4ff;min-height:72vh;font-size:14px;
- background:radial-gradient(120% 55% at 50% -10%,#1d3a7a 0%,#0b1430 45%,#060b1a 100%);border:1px solid #24345a}
+.bq{max-width:none;margin:0 0 18px;padding:0;position:relative;color:#eef4ff;font-size:14px;border:0;border-radius:0;background:none}
 .bq-ust{display:flex;align-items:center;gap:10px}.bq-ust b{font-weight:800;letter-spacing:.08em;font-size:14px;flex:1}
 .bq-geri{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff24;color:#eef4ff;font:inherit;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
 .bq-geri svg{width:16px;height:16px}
@@ -165,7 +164,11 @@
     document.head.appendChild(s);
   }
 
-  const ustTel = (baslik, geri) => `<div class="bq-ust">${geri ? `<button class="bq-geri" data-geri>${IK.geri}${esc(geri)}</button>` : ''}<b>${esc(baslik)}</b></div>`;
+  // 19 Aralık 2026: öğrenci uygulamasında tam ekran — başlık ve tek Geri sayfanın üst satırında (C.disUst); içerideki geri gizli kalır, dış Geri onu tetikler
+  const DIS_AD = { 'BİLGİ YARIŞMASI': 'Bilgi Yarışması', 'MEYDAN OKU': 'Meydan Oku', 'TEK BAŞINA': 'Tek Başına' };
+  const ustTel = (baslik, geri) => {
+    if (C && typeof C.disUst === 'function') { try { C.disUst(DIS_AD[baslik] || String(baslik || '')); } catch (e) {} return geri ? '<button class="bq-geri" data-geri data-dis style="display:none" aria-hidden="true" tabindex="-1"></button>' : ''; }
+    return `<div class="bq-ust">${geri ? `<button class="bq-geri" data-geri>${IK.geri}${esc(geri)}</button>` : ''}<b>${esc(baslik)}</b></div>`; };
   function ust(baslik, geri, sag, yol) {
     if (!pn()) return ustTel(baslik, geri);
     const b = PB[baslik] || baslik, Y = yol || (b === 'Bilgi yarışması' ? ['Atlas Arena', b] : ['Atlas Arena', 'Bilgi yarışması', b]);

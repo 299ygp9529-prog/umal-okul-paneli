@@ -541,10 +541,14 @@
   // K-1098: Atlas Arena — canlı bilgi yarışması (kod ve müzik yalnız ilk açılışta yüklenir)
   async function arenaAc() {
     const yukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
-    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612160300')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612191000')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-arena'); window.scrollTo(0, 0);
-    const g = $('#s-arena [data-ana]'); if (g && !g.dataset.ar) { g.dataset.ar = '1'; g.addEventListener('click', () => window.UmalArena && window.UmalArena.kapat(), true); }
-    window.UmalArena.ac({ sb, kok: $('#arenaKok'), no: () => S.no, kod: () => S.kod, uyar, onayla });
+    // 19 Aralık 2026: Bilgi Yarışması tam ekran — başlık ve tek Geri bu üst satırda; Geri önce yarışmanın kendi geri adımını yapar, Arena ana ekranında ana sayfaya döner
+    const h1 = $('#s-arena .ust2 h1'), kk = $('#arenaKok');
+    const g = $('#s-arena [data-ana]'); if (g && !g.dataset.ar) { g.dataset.ar = '1';
+      g.addEventListener('click', ev => { const ic = kk.querySelector('[data-geri][data-dis]'); if (ic) { ev.preventDefault(); ev.stopImmediatePropagation(); ic.click(); window.scrollTo(0, 0); return; } window.UmalArena && window.UmalArena.kapat(); }, true);
+      try { new MutationObserver(() => { if (!kk.querySelector('.bq') && h1) h1.textContent = 'Atlas Arena'; }).observe(kk, { childList: true }); } catch (e) {} }
+    window.UmalArena.ac({ sb, kok: kk, no: () => S.no, kod: () => S.kod, uyar, onayla, disUst: ad => { if (h1) h1.textContent = ad || 'Atlas Arena'; } });
   }
   // 27 Kasım 2026: Atlasdaş — öğrencilerin kendi kitaplarından oluşan ortak kitaplık (kod ilk açılışta yüklenir)
   async function kdAc() {

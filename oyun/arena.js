@@ -42,9 +42,7 @@
     if (document.getElementById('arStil')) return;
     const s = document.createElement('style'); s.id = 'arStil';
     s.textContent = `
-.ar{max-width:520px;margin:0 auto 18px;border-radius:30px;padding:16px 15px 20px;position:relative;overflow:hidden;color:#eef4ff;min-height:72vh;
- background:radial-gradient(120% 55% at 50% -10%,#1d3a7a 0%,#0b1430 45%,#060b1a 100%);border:1px solid #24345a}
-.ar:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 25% at 12% 0%,#22e8ff2e,transparent 70%),radial-gradient(40% 25% at 88% 0%,#a35cff2e,transparent 70%)}
+.ar{max-width:none;margin:0 0 18px;padding:2px 0 0;position:relative;overflow:hidden;color:#eef4ff;border:0;border-radius:0;background:none}
 .ar>*{position:relative}
 .ar-ust{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#9fb3cc;font-weight:700;gap:10px}
 .ar-logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.08em;font-size:14px;color:#fff}.ar-amb{width:30px;height:30px}
@@ -152,9 +150,9 @@
   }
   async function bilgiAc() {
     if (mesgul) return; zamanSil(); ekran = 'bilgi';
-    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/bilgi.js?v=202612160100'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
+    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/bilgi.js?v=202612191000'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
     if (ekran !== 'bilgi') return;
-    window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: C.no, kod: C.kod, uyar: C.uyar, onayla: C.onayla, geri: () => { ekran = 'liste'; kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Yükleniyor…</div></div>`; bagla(); listeYukle(); } });
+    window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: C.no, kod: C.kod, uyar: C.uyar, onayla: C.onayla, disUst: C.disUst, geri: () => { ekran = 'liste'; kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Yükleniyor…</div></div>`; bagla(); listeYukle(); } });
   }
   const nasil = () => `<div class="ar-cam" style="padding:14px 16px"><div style="font-weight:800;font-size:14px">Nasıl oynanır?</div><div class="ar-not">Sorular telefonuna gelir. Doğru ve hızlı cevap daha çok puan kazandırır; yanlış cevap puan götürmez. Üst üste doğrular ek puan getirir. İlk üç kürsüye çıkar.</div></div>`;
   function kart(a, t) {

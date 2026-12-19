@@ -1864,6 +1864,7 @@
     if (!G && TFG.L.length) { d.insertAdjacentHTML('afterbegin', tfgKartHtml()); d.querySelectorAll('.tfg-kartlar [data-tfgy]').forEach(b => b.onclick = ev => { ev.stopPropagation(); tfgAc(b.dataset.tfgy); }); }   // K-716cr
     if (!G && SY.L.some(syAktif)) { d.insertAdjacentHTML('afterbegin', syKartHtml()); d.querySelectorAll('.sy-kartlar').forEach(syKartBagla); }   // K-1134
     if (!G) { try { telAraKur(d); } catch (e) {} } else D._araQ = '';   // K-990
+    if (!G) { const ms = d.querySelector(':scope > .mod-sat'); if (ms && d.firstElementChild !== ms) d.prepend(ms); }   // 19 Aralık 2026: Kurucu / Öğretmen geçişi her zaman en üstte (aramanın da üstünde)
     D._tmGrup = G ? G[0] : ''; icGeriGuncelle();
     d.onclick = ev => { if (ev.target.closest('[data-icg]')) { history.replaceState(null, '', '#bolumler'); return tumuAc(false); } const g = ev.target.closest('[data-tg]'); if (g) return tumuAc(true, g.dataset.tg); const b = ev.target.closest('[data-tb]'); if (b) { D._gridGrup = D._tmGrup || ''; tumuKapat(); D._gridden = true; ac(b.dataset.tb); } };
   }
@@ -5154,7 +5155,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   // K-1098: Atlas Arena — öğretmen yarışma planlar, başlatır, canlı izler (kod yalnız açılınca yüklenir)
   async function arenaBolumu() {
     D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
-    if (!window.UmalArenaOgretmen) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/arena-ogretmen.js?v=202612160630'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlas Arena yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
+    if (!window.UmalArenaOgretmen) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/arena-ogretmen.js?v=202612191000'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlas Arena yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
     await programYukle().catch(() => {});
     const sin = Object.keys((D.program || {}).siniflar || {}).sort((a, b) => a.localeCompare(b, tr, { numeric: true }));
     I.innerHTML = '<div id="arenaKok"></div>';
