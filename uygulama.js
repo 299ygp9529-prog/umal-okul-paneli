@@ -1204,7 +1204,7 @@
     const sm = new Set(D_.map(x => x.sinif));   // K-720b: haftanın tüm günlerinde girdiği sınıflar
     if (ben) Object.entries(p.siniflar || {}).forEach(([sf, S]) => { if (Object.values(S || {}).some(h => h && (h.ogretmen || []).some(o => nk(String(o).replace(/\s+\d+$/, '')) === nk(ben)))) sm.add(sf); });
     const yakin = simdi || D_.filter(x => dk(x.bas) <= t).pop() || D_.find(x => dk(x.bas) > t) || null;
-    return { p, gun, dk, t, zil, D_, simdi, yakin, siniflarim: [...sm] };
+    return { p, gun, dk, t, zil, D_, simdi, yakin, siniflarim: [...sm], ben, nk };   // 19 Aralık 2026: ben/nk ödev dersini bulmak için
   }
   async function dyAl(sec) {
     clearInterval(yenileZamanlayici);
@@ -7371,8 +7371,13 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   }
   async function odevPencere(sinif, ders) {
     const F = { sinif: sinif || '', ders: ders || '', kaynak: 'umal', kaynak_ad: '', metin: '', miktar: '', birim: 'soru', teslim: odEkle(bugunISO(), 7), plan: null, sinav: [] };
-    let siniflar = [];
-    if (!F.sinif) { try { const v = await dyDerslerim(); siniflar = (v && v.siniflarim || []).slice().sort((a, b) => a.localeCompare(b, tr, { numeric: true })); } catch (e) {} if (siniflar.length === 1) F.sinif = siniflar[0]; }
+    let siniflar = [], V = null;
+    if (!F.sinif || !F.ders) { try { V = await dyDerslerim(); } catch (e) {} }
+    if (!F.sinif) { siniflar = (V && V.siniflarim || []).slice().sort((a, b) => a.localeCompare(b, tr, { numeric: true })); if (siniflar.length === 1) F.sinif = siniflar[0]; }
+    // 19 Aralık 2026: ders bilgisi olmadan açılınca (Ödev Ver kartı) ders, öğretmenin o sınıftaki program dersinden gelir; birden çoksa seçtirilir
+    const dersAyni = !F.ders, dersler = sf => { if (!V || !V.ben || !sf) return []; const L = new Set(); Object.values(((V.p || {}).siniflar || {})[sf] || {}).forEach(h => { if (h && h.ders && (h.ogretmen || []).some(o => V.nk(String(o).replace(/\s+\d+$/, '')) === V.nk(V.ben))) L.add(String(h.ders).trim()); }); return [...L].sort((a, b) => a.localeCompare(b, tr)); };
+    const dersSec = () => { if (!dersAyni) return; const L = dersler(F.sinif); if (!L.includes(F.ders)) F.ders = L.length === 1 ? L[0] : ''; F.dersL = L; };
+    dersSec();
     const sinavAl = async () => { F.sinav = []; if (!F.sinif) return; try { const { data } = await sb.rpc('umal_odev_ogretmen', { p_sinif: F.sinif }); if (data && data.ok) F.sinav = data.sinav_gunleri || []; } catch (e) {} };
     sinavAl();
     const ciz = () => {
@@ -7382,6 +7387,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           <div class="od-gunler">${pl.map((g, i) => `<div class="od-gun ${F.sinav.includes(g.t) ? 'sinav' : ''}"><b>${esc(odGunAd(g.t))}</b><input data-odm="${i}" value="${esc(g.m)}" maxlength="200"><button type="button" class="od-gsil" data-odgs="${i}" aria-label="Günü kaldır" title="Günü kaldır"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
           <div class="od-dug"><button class="ikincil" type="button" id="odGeri">Düzenle</button><button class="birincil" type="button" id="odGonder">${esc(F.sinif.replace('-', '/'))} öğrencilerine gönder</button></div>`
         : `${siniflar.length > 1 || !F.sinif ? `<label class="od-et">Sınıf</label><div class="od-cip">${(siniflar.length ? siniflar : []).map(s => `<button type="button" class="cip ${F.sinif === s ? 'secili' : ''}" data-ods="${esc(s)}">${esc(s.replace('-', '/'))}</button>`).join('') || '<span class="soluk kucuk">Ders programında sınıfınız bulunamadı.</span>'}</div>` : ''}
+          ${(F.dersL || []).length > 1 ? `<label class="od-et">Ders</label><div class="od-cip">${F.dersL.map(d => `<button type="button" class="cip ${F.ders === d ? 'secili' : ''}" data-odd="${esc(d)}">${esc(d)}</button>`).join('')}</div>` : ''}
           <label class="od-et">Kaynak</label><div class="od-cip">${OD_KAYNAK.map(([k, a]) => `<button type="button" class="cip ${F.kaynak === k ? 'secili' : ''}" data-odk="${k}">${a}</button>`).join('')}</div>
           ${['kitap', 'pdf'].includes(F.kaynak) ? `<input id="odKad" maxlength="120" placeholder="${F.kaynak === 'pdf' ? "PDF'in adı" : 'Kitabın adı'}" value="${esc(F.kaynak_ad)}">` : ''}
           <label class="od-et">Ne yapılacak</label><div class="od-sat"><input id="odMetin" maxlength="400" placeholder="Örnek: Türev ünitesi s. 40–52, tüm sorular" value="${esc(F.metin)}"><button type="button" class="od-mik" id="odSes" aria-label="Sesle söyle" title="Sesle söyle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div>
@@ -7390,7 +7396,8 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           <div class="od-bilgi soluk kucuk" id="odBilgi"></div>
           <button class="birincil od-ana" type="button" id="odPlan">Planı göster</button>`}</div>`);
       const P = $('#pencereIcerik'), oku = () => { const v = id => (P.querySelector(id) || {}).value; if (P.querySelector('#odMetin')) { F.metin = (v('#odMetin') || '').trim(); F.miktar = v('#odMik') ? Math.max(0, Math.min(5000, parseInt(v('#odMik'), 10) || 0)) || '' : ''; F.birim = v('#odBir') || F.birim; F.teslim = v('#odTes') || F.teslim; if (P.querySelector('#odKad')) F.kaynak_ad = (v('#odKad') || '').trim(); } };
-      P.querySelectorAll('[data-ods]').forEach(b => b.onclick = () => { oku(); F.sinif = b.dataset.ods; sinavAl(); ciz(); });
+      P.querySelectorAll('[data-ods]').forEach(b => b.onclick = () => { oku(); F.sinif = b.dataset.ods; dersSec(); sinavAl(); ciz(); });
+      P.querySelectorAll('[data-odd]').forEach(b => b.onclick = () => { oku(); F.ders = b.dataset.odd; ciz(); });
       P.querySelectorAll('[data-odk]').forEach(b => b.onclick = () => { oku(); F.kaynak = b.dataset.odk; if (F.kaynak === 'etkinlik' && !F.miktar) F.birim = 'etkinlik'; ciz(); });
       const ses = P.querySelector('#odSes'); if (ses) ses.onclick = () => { oku(); const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) { const m = P.querySelector('#odMetin'); m.focus(); $('#odBilgi').textContent = 'Klavyedeki mikrofona basıp söyleyebilirsiniz.'; return; }
@@ -7398,7 +7405,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         r.onresult = e => { const s = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || ''; if (!s) return; odSesCoz(s, F); F.metin = [F.metin, F.metinEk && !F.metin.includes(F.metinEk) ? F.metinEk : '', s].filter(Boolean).join(' · ').slice(0, 400); delete F.metinEk; ciz(); };
         r.onerror = () => { ses.classList.remove('dinliyor'); $('#odBilgi').textContent = 'Ses alınamadı; yazarak girebilir ya da klavyedeki mikrofonu kullanabilirsiniz.'; };
         r.onend = () => ses.classList.remove('dinliyor'); try { r.start(); } catch (e) { ses.classList.remove('dinliyor'); } };
-      const pb = P.querySelector('#odPlan'); if (pb) pb.onclick = async () => { oku(); const hata = !F.sinif ? 'Sınıfı seçin.' : !F.metin ? 'Ödevin ne olduğunu yazın.' : !(F.teslim > bugunISO()) ? 'Teslim günü yarın ya da sonrası olmalı.' : '';
+      const pb = P.querySelector('#odPlan'); if (pb) pb.onclick = async () => { oku(); const hata = !F.sinif ? 'Sınıfı seçin.' : (F.dersL || []).length > 1 && !F.ders ? 'Dersi seçin.' : !F.metin ? 'Ödevin ne olduğunu yazın.' : !(F.teslim > bugunISO()) ? 'Teslim günü yarın ya da sonrası olmalı.' : '';
         if (hata) { $('#odBilgi').textContent = hata; return; } if (!F.sinav.length) await sinavAl(); F.plan = odevPlan(F); ciz(); };
       P.querySelectorAll('[data-odm]').forEach(i => i.oninput = () => { F.plan[+i.dataset.odm].m = i.value; });
       P.querySelectorAll('[data-odgs]').forEach(b => b.onclick = () => { if (F.plan.length < 2) return; F.plan.splice(+b.dataset.odgs, 1); ciz(); });

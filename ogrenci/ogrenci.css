@@ -1015,3 +1015,7 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
 .od-ana .od-g { background: var(--koyu, #0f1c2e); margin-bottom: 8px; }
 .od-a-fazla { text-align: center; color: var(--soluk); font-size: 12.5px; font-weight: 600; margin: 2px 0 4px; }
 .od-a-git { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; background: none; border: 0; color: #7ff6ff; font: inherit; font-weight: 700; font-size: 14px; padding: 8px 0 10px; cursor: pointer; }
+/* 19 Aralık 2026: ana sayfa kutu düğme biçimi (.izg button) ödev kartının içindeki satırlara ve "Ödevlerime git"e geçmesin */
+.izg .od-ana .od-g { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; }
+.izg .od-ana .od-a-git { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 0 8px; border: 0; border-radius: 12px; background: none; color: #7ff6ff; white-space: nowrap; }
+.izg .od-ana .od-a-git ok-r { margin: 0; }

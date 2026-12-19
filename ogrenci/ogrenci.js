@@ -1114,9 +1114,10 @@
     const R = { saat: {}, yok: [] }; if (!OD.L || !OD.L.length) return R;
     const g = new Date(s.getFullYear(), s.getMonth(), s.getDate() - bg + (bg > 4 ? 7 : 0) + PGUN), tar = iso(g);
     const T = OD.L.filter(o => o.teslim === tar); if (!T.length) return R;
-    const D = [1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, (S.program || {})[PGUN + '-' + n]]).filter(([, c]) => c && c.ders).map(([n, c]) => [n, String(c.ders).split(/\s*\/\s*/)]);
+    const D = [1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, (S.program || {})[PGUN + '-' + n]]).filter(([, c]) => c && c.ders).map(([n, c]) => [n, String(c.ders).split(/\s*\/\s*/), c]);
+    const hk = a => prDa(String(a || '').replace(/\s+\d+$/, ''));   // 19 Aralık 2026: dersi boş ödev, veren öğretmenin o günkü ilk dersine
     T.forEach(o => { const k = prDa(o.ders), kk = prDaKisa(o.ders);
-      const h = k && (D.find(([, L]) => L.some(x => prDa(x) === k)) || D.find(([, L]) => L.some(x => prDaKisa(x) === kk)));
+      const h = k ? (D.find(([, L]) => L.some(x => prDa(x) === k)) || D.find(([, L]) => L.some(x => prDaKisa(x) === kk))) : (o.ogretmen && D.find(([, , c]) => (c.ogretmen || []).some(x => hk(x) === hk(o.ogretmen))));
       if (h) (R.saat[h[0]] = R.saat[h[0]] || []).push(o); else R.yok.push(o); });
     return R;
   }
