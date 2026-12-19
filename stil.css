@@ -3981,3 +3981,14 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .sr-odv i { display: block; height: 7px; border-radius: 4px; background: linear-gradient(90deg, #ffd43b var(--o), #3a2d12 var(--o)); margin: 4px 0 2px; }
 .sr-odv.son { box-shadow: 0 0 0 3px rgba(255, 212, 59, .25); }
 .sr-odv-b { margin-top: 6px; border: 0; border-radius: 12px; background: #ffd43b; color: #1a1200; font: inherit; font-weight: 800; font-size: 14px; padding: 9px 12px; cursor: pointer; }
+
+/* 19 Aralık 2026: Verdiğim ödevler — sınıf klasörü; kartlar kutu içine sığar */
+.od-klasor { display: grid; gap: 10px; }
+.od-sf-b { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; text-align: left; padding: 13px 14px 13px 16px; border-radius: 16px; border: 1px solid #24395a; background: #101d33; color: #e9f1ff; font: inherit; cursor: pointer; }
+.od-sf.acik .od-sf-b { background: #17284a; border-color: #4a7cb0; }
+.od-sf-b span { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .od-sf-b b { font-size: 16px; } .od-sf-b small { color: #9fb3cc; font-size: 13px; }
+.od-ok { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #13233a; border: 1px solid #2a4468; color: #e9fdff; } .od-ok svg { width: 18px; height: 18px; transition: transform .15s; }
+.od-sf.acik .od-ok svg { transform: rotate(90deg); }
+.od-sf-ic { display: none; gap: 10px; padding: 10px 0 2px 12px; } .od-sf.acik .od-sf-ic { display: grid; }
+.od-sf-ic .od-k { margin: 0; box-sizing: border-box; max-width: 100%; min-width: 0; overflow: hidden; }
+.od-sf-ic .od-metin { overflow-wrap: anywhere; }
