@@ -1550,13 +1550,16 @@
     patla(); setTimeout(patla, 900); let t = 0;
     const ciz = () => { if (bitti) return; cx.clearRect(0, 0, W, H); let canli = 0; for (const p of P) { p.vy += .55 * dpr / 2; p.vx *= .985; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.y < H + 40) canli++; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; if (p.d) { cx.beginPath(); cx.arc(0, 0, p.w / 2.4, 0, 7); cx.fill(); } else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(t / 8 + p.r))); cx.restore(); } t++; if (canli || t < 70) requestAnimationFrame(ciz); };
     requestAnimationFrame(ciz); if (!SES.kapali) try { sesCal('yeni'); } catch (e) {}
-    el.querySelector('.tk-btn').onclick = () => { bitti = true; const g = tkGor(); g.add(x.id); try { localStorage.setItem(tkAn(), JSON.stringify([...g].slice(-60))); } catch (e) {} el.classList.add('kalk'); setTimeout(() => { el.remove(); kutlamaDenetle(); }, 260); };
+    el.querySelector('.tk-btn').onclick = () => { bitti = true; const g = tkGor(); g.add(x.id); try { localStorage.setItem(tkAn(), JSON.stringify([...g].slice(-60))); } catch (e) {} el.classList.add('kalk'); tuAnaCiz(); setTimeout(() => { el.remove(); kutlamaDenetle(); }, 260); };
   }
   function tuAnaCiz() { const k = $('#gbAnaKart'); if (!k) return; if (!TU.L.length) { k.classList.add('gizli'); return; }
     let gor = 0; try { gor = +localStorage.getItem(tuAn()) || 0; } catch (e) {} const yeni = Math.max(0, TU.L.length - gor), d = TU.L[0], t = TU.L.filter(x => x.tur === 'tebrik').length;
+    // K-1233: en son tebrik/uyarı görüldüyse (listesi açıldı ya da konfeti ekranında Teşekkürler'e basıldı) kart ana ekrandan kalkar; yenisi gelince yeniden çıkar
+    let gorId = null; try { gorId = localStorage.getItem('gbGorId:' + S.no); } catch (e) {}
+    if ((gorId !== null ? gorId === String(d.id) : !yeni) || (d.tur === 'tebrik' && tkGor().has(d.id))) { k.classList.add('gizli'); return; }
     k.className = 'kart gbana ' + (d.tur === 'tebrik' ? 'tebrik' : 'uyari');
     k.innerHTML = `<i class="ik">${d.tur === 'tebrik' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.5l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill="currentColor" fill-opacity=".25"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4l9 16H3z" fill="currentColor" fill-opacity=".2"/><path d="M12 10v4M12 17h.01"/></svg>'}</i><div><b>${yeni ? `${yeni} yeni · ` : ''}${d.tur === 'tebrik' ? 'Tebrik' : 'Uyarı'}: ${esc(d.neden)}</b><span>${esc(d.ogretmen || '')} · ${t} tebrik, ${TU.L.length - t} uyarı · hepsi için dokun</span></div>`; }
-  function tuAc() { blUrlOku('gb'); try { localStorage.setItem(tuAn(), String(TU.L.length)); } catch (e) {}
+  function tuAc() { blUrlOku('gb'); try { localStorage.setItem(tuAn(), String(TU.L.length)); if (TU.L[0]) localStorage.setItem('gbGorId:' + S.no, String(TU.L[0].id)); } catch (e) {}
     $('#gblListe').innerHTML = TU.L.map(x => `<div class="kart gbs ${x.tur}"><span class="etk">${x.tur === 'tebrik' ? 'TEBRİK' : 'UYARI'}</span><b>${esc(x.neden)}</b>${x.aciklama ? `<div class="soluk">${esc(x.aciklama)}</div>` : ''}<small class="soluk">${esc(x.ogretmen || '')} · ${esc(new Date(x.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' }))}</small></div>`).join('')
       + '<div class="not">Tebrik ve uyarıları öğretmenlerin gönderir; velin de görür.</div>'; goster('s-gbl'); window.scrollTo(0, 0); tuAnaCiz(); }
   $('#gbAnaKart').onclick = () => tuAc();
