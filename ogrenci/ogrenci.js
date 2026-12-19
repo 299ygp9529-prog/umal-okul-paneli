@@ -1658,11 +1658,11 @@
   function odAnaYenile() { const e = $('#odAna'); if (!e) return; const h = odAnaHtml(); if (h) e.outerHTML = h; else e.remove(); }
   async function odAc() { goster('s-odev'); window.scrollTo(0, 0); odCiz(); OD.yuk = null; await odYukle(); odCiz(); }
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#odIc [data-odgun]'); if (!b) return; const t = b.dataset.odgun; OD.acik.has(t) ? OD.acik.delete(t) : OD.acik.add(t); odCiz(); });
-  document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('#odIc [data-odi], #odAna [data-odi]'); if (!b || b.disabled) return;
+  document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('#odIc [data-odi], #odAna [data-odi], #plGunler [data-odi]'); if (!b || b.disabled) return;
     const o = (OD.L || []).find(x => x.id === +b.dataset.odi), t = b.dataset.odt; if (!o) return; const yap = !(o.yapilan || []).includes(t);
-    o.yapilan = yap ? [...(o.yapilan || []), t] : (o.yapilan || []).filter(x => x !== t); odCiz(); odAnaYenile();   // hemen görünsün; sunucu reddederse geri alınır
+    o.yapilan = yap ? [...(o.yapilan || []), t] : (o.yapilan || []).filter(x => x !== t); odCiz(); odAnaYenile(); rpCiz();   // hemen görünsün; sunucu reddederse geri alınır
     try { const { data } = await sb.rpc('umal_ogrenci_odev_isaretle', { p_no: S.no, p_kod: S.kod, p_id: o.id, p_tarih: t, p_yapildi: yap }); if (!data || !data.ok) throw new Error((data && data.hata) || '');
-      o.yapilan = data.yapilan || o.yapilan; odAnaYenile(); } catch (e) { o.yapilan = yap ? o.yapilan.filter(x => x !== t) : [...o.yapilan, t]; odCiz(); odAnaYenile(); uyar(e.message || 'İşaret kaydedilemedi. İnterneti kontrol edip tekrar dene.'); }
+      o.yapilan = data.yapilan || o.yapilan; odAnaYenile(); } catch (e) { o.yapilan = yap ? o.yapilan.filter(x => x !== t) : [...o.yapilan, t]; odCiz(); odAnaYenile(); rpCiz(); uyar(e.message || 'İşaret kaydedilemedi. İnterneti kontrol edip tekrar dene.'); }
     odCiz(); });
   async function plAc() {
     goster('s-plan'); window.scrollTo(0, 0);
@@ -1673,11 +1673,17 @@
     if (!PL.veri) { $('#plGunler').innerHTML = '<div class="kart soluk">Yükleniyor…</div>'; if (!(await plYukle())) { $('#plGunler').innerHTML = '<div class="kart soluk">Plan yüklenemedi. İnternet bağlantını kontrol edip yeniden dene.</div>'; return; } }
     plCiz();
   }
+  // 19 Aralık 2026: verilen ödevlerin günlük görevleri çalışma planında, ödev verisinden çizilir (plana kopyalanmaz; işaretleme Ödevlerim ile aynı kayıt, silinemez)
+  const OD_DK = { soru: 2, sayfa: 5, etkinlik: 15 };
+  const odPlDk = (o, g) => g.n > 0 && OD_DK[o.birim] ? g.n * OD_DK[o.birim] : 20;
+  const odPlGun = t => { const G = []; (OD.L || []).forEach(o => (o.gunler || []).forEach(g => { if (g.t === t) G.push({ o, g, ok: (o.yapilan || []).includes(g.t), dk: odPlDk(o, g) }); })); return G; };
+  const odPlHtml = x => `<div class="pl-gorev od-pl d-${x.ok ? 'tam' : 'bos'}" style="--r:${dersRenk(x.o.ders ? baslik(x.o.ders) : '')}" data-odi="${x.o.id}" data-odt="${esc(x.g.t)}" role="button" tabindex="0"><span class="pl-tik d-${x.ok ? 'tam' : 'bos'}">${x.ok ? '✓' : ''}</span><i class="nokta"></i><div class="ic"><b>${esc(x.o.ders ? baslik(x.o.ders) : 'Ödev')}<em class="et-od">ÖDEV</em></b><small>${esc([x.o.kaynak_ad || OD_KAY[x.o.kaynak] || '', x.g.m].filter(Boolean).join(' · '))}</small></div><span class="od-pl-dk">~${x.dk} dk</span></div>`;
   function plCiz() {
     ozMesajCiz();
     const hk = iso(PL.hafta), L = plHafta(), R = rhGorevler(hk), son = new Date(PL.hafta); son.setDate(son.getDate() + 6);
     rpUstCiz(hk);
-    const T = [...R.filter(x => !x.sil), ...L], top = T.reduce((t, x) => t + (+x.dk || 0), 0), ok = Math.round(T.reduce((t, x) => t + (+x.dk || 0) * puan(x), 0)), hedef = +PL.veri.hedef || (RH.plan && RH.plan.veri && +RH.plan.veri.hedef) || 0;
+    const OW = [...Array(7).keys()].map(i => { const d = new Date(PL.hafta); d.setDate(d.getDate() + i); return odPlGun(iso(d)); });
+    const T = [...R.filter(x => !x.sil), ...L], top = T.reduce((t, x) => t + (+x.dk || 0), 0) + OW.flat().reduce((t, x) => t + x.dk, 0), ok = Math.round(T.reduce((t, x) => t + (+x.dk || 0) * puan(x), 0)) + OW.flat().filter(x => x.ok).reduce((t, x) => t + x.dk, 0), hedef = +PL.veri.hedef || (RH.plan && RH.plan.veri && +RH.plan.veri.hedef) || 0;
     const buHafta = hk === iso(pzt(simdi())), sr = buHafta ? seri() : 0;
     $('#plBaslik').textContent = `${PL.hafta.getDate()} ${PL.hafta.getMonth() !== son.getMonth() ? AY[PL.hafta.getMonth()] + ' ' : ''}– ${son.getDate()} ${AY[son.getMonth()]}`;
     $('#plAlt').textContent = buHafta ? 'Bu hafta' : (PL.hafta < pzt(simdi()) ? 'Geçmiş hafta' : 'Gelecek hafta');
@@ -1690,12 +1696,12 @@
     PL.sv = SV;
     const bugunIso = iso(simdi());
     $('#plGunler').innerHTML = (ozel() && window.UmalHaftaOdev ? UmalHaftaOdev.html(T.map(x => Object.assign({}, x, { d: durumOf(x) })), { hafta: PL.hafta }) : '')   // 6 Aralık 2026: özel ders — bu haftanın ödevleri (../odev-kart.js)
-      + (T.length ? '' : `<div class="kart soluk" style="text-align:center">Bu hafta için plan yok. Günlerin yanındaki Ekle düğmesiyle görev ekle.${Object.keys(PL.veri.haftalar || {}).some(k => k < hk && PL.veri.haftalar[k].length) ? '<br><button class="ikincil" data-pkopya="1" style="margin-top:10px">Önceki haftanın planını kopyala</button>' : ''}</div>`)
+      + (T.length || OW.flat().length ? '' : `<div class="kart soluk" style="text-align:center">Bu hafta için plan yok. Günlerin yanındaki Ekle düğmesiyle görev ekle.${Object.keys(PL.veri.haftalar || {}).some(k => k < hk && PL.veri.haftalar[k].length) ? '<br><button class="ikincil" data-pkopya="1" style="margin-top:10px">Önceki haftanın planını kopyala</button>' : ''}</div>`)
       + GUN.map((g, gi) => {
-        const d = new Date(PL.hafta); d.setDate(d.getDate() + gi); const di = iso(d), G = gunGorevleri(hk, gi), C = R.filter(x => x.sil && x.g === gi);
+        const d = new Date(PL.hafta); d.setDate(d.getDate() + gi); const di = iso(d), G = gunGorevleri(hk, gi), C = R.filter(x => x.sil && x.g === gi), OG = OW[gi], odk = OG.reduce((t, x) => t + x.dk, 0);
         const fd = PL.form && PL.form.g === gi;
-        return `<div class="pl-gun ${di === bugunIso ? 'bugun' : ''} ${di < bugunIso ? 'gecti' : ''}"><div class="pl-gun-ust"><b>${g}</b><small>${d.getDate()} ${AY[d.getMonth()]}${G.length ? ' · ' + sure(G.reduce((t, x) => t + (+x.dk || 0), 0)) : ''}</small>${fd ? '' : `<button class="ekle" data-pekle="${gi}"><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i>Ekle</button>`}</div>
-          ${G.filter(x => !(PL.form && PL.form.id === x.id)).map(x => gorevHtml(x, hk, gi)).join('') || (fd ? '' : '<div class="pl-bos">Boş gün</div>')}
+        return `<div class="pl-gun ${di === bugunIso ? 'bugun' : ''} ${di < bugunIso ? 'gecti' : ''}"><div class="pl-gun-ust"><b>${g}</b><small>${d.getDate()} ${AY[d.getMonth()]}${G.length || OG.length ? ' · ' + (OG.length ? '~' : '') + sure(G.reduce((t, x) => t + (+x.dk || 0), 0) + odk) : ''}</small>${fd ? '' : `<button class="ekle" data-pekle="${gi}"><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i>Ekle</button>`}</div>
+          ${OG.map(odPlHtml).join('')}${G.filter(x => !(PL.form && PL.form.id === x.id)).map(x => gorevHtml(x, hk, gi)).join('') || (fd || OG.length ? '' : '<div class="pl-bos">Boş gün</div>')}
           ${C.map(x => `<div class="pl-cikan"><span>${esc(x.ders)} · bu hafta çıkardın</span><button data-pgerial="${esc(x.id)}">Geri al</button></div>`).join('')}
           ${fd ? plFormHtml() : ''}</div>`;
       }).join('');
