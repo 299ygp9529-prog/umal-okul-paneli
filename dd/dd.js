@@ -135,11 +135,14 @@
 
   // ---------------------------------------------------------------- liste
   function ozet(d) {
-    const H = hedefler(d), G = ogrOf(d.id), acan = G.filter(g => g.acti).length, so = soruOf(d.id), yeniSoru = so.filter(s => !s.cevap).length;
+    let H = hedefler(d), G = ogrOf(d.id), so = soruOf(d.id);
+    if (S.sf) { H = H.filter(o => o.sinif === S.sf); const N = new Set(H.map(o => String(o.no))); G = G.filter(g => N.has(String(g.no))); so = so.filter(x => x.sinif === S.sf); }   // 19 Aralık 2026: sınıf seçiliyse sayılar yalnız o sınıfın
+    const acan = G.filter(g => g.acti).length, yeniSoru = so.filter(s => !s.cevap).length;
     return { n: H.length, acan, anl: G.filter(g => g.tepki === 'anladim').length, tek: G.filter(g => g.tepki === 'tekrar').length, cal: G.filter(g => g.calistim).length, so: so.length, yeniSoru };
   }
   // 19 Aralık 2026: kendi PDF paylaşımında "Ödev olarak ata" — soru sayısını Atlas PDF'ten bulur, ödev sistemine (umal_odev) her sınıf için ekler.
   // Verildi işareti: öğretmenin ödev listesi (umal_odev_ogretmen) Atlas Sınıf açılınca bir kez okunur; ad eşleşmesi kart başlığı ya da bu cihazda kayıtlı ödev adıyla.
+  const ddSiniflar = d => { if ((d.ogrenciler || []).length) { const O = C.ogrenciler() || [], N = new Set(d.ogrenciler.map(String)); return [...new Set(O.filter(o => N.has(String(o.no))).map(o => o.sinif))]; } return d.siniflar || []; };   // paylaşımın gittiği sınıflar (seçili öğrencilerinkiler dahil)
   const pdfDosya = d => (d.dosyalar || []).find(f => /pdf/i.test(f.mime || '') || /\.pdf$/i.test(f.ad || ''));
   const odAd = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 120);
   const odKayitAd = id => { try { return localStorage.getItem('atlasDdOdev:' + id) || ''; } catch (e) { return ''; } };
@@ -164,7 +167,7 @@
       bitti: ad => { try { localStorage.setItem('atlasDdOdev:' + d.id, odAd(ad)); } catch (e) {} S.OD = null; if (S.ekran === 'liste') listeCiz(); } });
   }
   function odYukle() {
-    if (S.OD !== null || !C.odevListem || !S.L.some(d => d.yukleyen === C.eposta && pdfDosya(d))) return;
+    if (S.OD !== null || !C.odevListem || !S.L.some(d => d.yukleyen === C.eposta)) return;
     S.OD = 'yukleniyor'; C.odevListem().then(L => { S.OD = L; if (S.ekran === 'liste' && kok && kok.isConnected) listeCiz(); }, () => { S.OD = []; });
   }
   function satir(d, zumre) {
@@ -176,7 +179,7 @@
     const kutu = (cls, ik, sayi, ad) => `<span class="dd-k-kutu ${cls}">${SI(ik)}<span><b>${sayi}</b><small>${ad}</small></span></span>`;
     const IK_GOZ = '<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>', IK_ANL = '<path d="M7.5 10.5v9h-3v-9zM7.5 10.5l3.6-6.3a1.8 1.8 0 0 1 3.3 1.2l-.6 3.6h5a2 2 0 0 1 2 2.3l-1.1 6.4a2 2 0 0 1-2 1.8H7.5"/>', IK_TEK = '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/>', IK_SORU = '<path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2Z"/>';
     const sayilar = zumre ? '<span class="dd-al">Kendi sınıflarıma gönder</span>' : `<span class="dd-k-cubuk"><i style="width:${yuzde}%"></i></span><span class="dd-k-yuzde">%${yuzde}</span>
-      <span class="dd-k-kutular">${kutu('', IK_GOZ, `${o.acan} / ${o.n}`, d.tur === 'duyuru' ? 'Okudu' : 'Açtı')}${d.ayar && d.ayar.tepki === false ? '' : kutu(o.anl ? 'iyi' : '', IK_ANL, o.anl, 'Anladım') + kutu(o.tek ? 'uyari' : '', IK_TEK, o.tek, 'Tekrar')}${o.so ? kutu(o.yeniSoru ? 'uyari' : '', IK_SORU, o.so, o.yeniSoru ? 'soru · ' + o.yeniSoru + ' cevapsız' : 'Soru') : ''}</span>
+      <span class="dd-k-kutular">${kutu('', IK_GOZ, `${o.acan} / ${o.n}`, (d.tur === 'duyuru' ? 'Okudu' : 'Açtı') + (S.sf ? ' · ' + S.sf : ''))}${d.ayar && d.ayar.tepki === false ? '' : kutu(o.anl ? 'iyi' : '', IK_ANL, o.anl, 'Anladım') + kutu(o.tek ? 'uyari' : '', IK_TEK, o.tek, 'Tekrar')}${o.so ? kutu(o.yeniSoru ? 'uyari' : '', IK_SORU, o.so, o.yeniSoru ? 'soru · ' + o.yeniSoru + ' cevapsız' : 'Soru') : ''}</span>
       ${odevAtaHtml(d, tur)}<span class="dd-k-git">${d.tur === 'duyuru' ? 'Detay gör' : 'İncele / Kimler açtı'} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span>${odevAtaHtml(d, tur) ? '</span>' : ''}`;
     return `<button class="dd-satir dd-kart2" data-dd="${d.id}"${zumre ? ' data-zum="1"' : ''}><span class="dd-k-ust"><span class="dd-tur dd-${tur.toLocaleLowerCase('tr')}">${tur}</span><b class="dd-k-bas">${esc(d.baslik)}</b></span>
       <small class="dd-k-meta">${sahip} ${meta}</small>${sayilar}</button>`;   // 15 Aralık 2026: kart düzeni (tür etiketi başlığın yanında, açılma çubuğu, simgeli sayı kutuları)
@@ -189,7 +192,16 @@
     const sekme = (v, ad, n) => `<button class="dd-seg-b ${S.sekme === v ? 'secili' : ''}" data-sekme="${v}"><span>${ad}</span>${n != null ? `<small>${n}</small>` : ''}</button>`;
     const SZ = [['', 'Tümü'], ['duyuru', 'Duyuru'], ['dosya', 'PDF / Dosya'], ['video', 'Video'], ['test', 'Test'], ['link', 'Link']].map(([k, ad]) => [k, ad, k ? L.filter(d => turAdi(d) === k).length : L.length]).filter(x => !x[0] || x[2]);
     if (S.tf && !SZ.some(x => x[0] === S.tf)) S.tf = '';
-    const LG = S.tf ? L.filter(d => turAdi(d) === S.tf) : L;   // 15 Aralık 2026: tür süzgeci
+    const LT = S.tf ? L.filter(d => turAdi(d) === S.tf) : L;   // 15 Aralık 2026: tür süzgeci
+    // 19 Aralık 2026: Sınıflarım şeridi — ders programındaki sınıflar ve kendi paylaşımlarının sınıfları; seçilen sınıf bu cihazda hatırlanır
+    if (S.sf === undefined) { try { S.sf = localStorage.getItem('atlasDdSinif:' + C.eposta) || ''; } catch (e) { S.sf = ''; } }
+    const SN = [...new Set([...S.siniflarim, ...ben.flatMap(ddSiniflar)])].filter(Boolean).sort(sinifSira);
+    if (S.sf && !SN.includes(S.sf)) S.sf = '';
+    const LG = S.sf ? LT.filter(d => ddSiniflar(d).includes(S.sf)) : LT;
+    const sinifOzet = () => { if (!S.sf) return ''; const bug = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      const OD_ = Array.isArray(S.OD) ? S.OD.filter(o => o.benim && o.sinif === S.sf && o.teslim >= bug).sort((a, b) => a.teslim.localeCompare(b.teslim)) : null;
+      const gun = t => new Date(t + 'T12:00:00').toLocaleDateString(tr, { weekday: 'short', day: 'numeric', month: 'long' });
+      return `<div class="kart dd-sinif-oz"><b>${esc(S.sf)}</b><span>· ${LG.length} paylaşım</span>${OD_ ? `<small>${OD_.length ? `${OD_.length} açık ödev · en yakın teslim ${esc(gun(OD_[0].teslim))}` : 'Açık ödev yok'}</small>` : ''}</div>`; };
     const IK = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;   // K-716bp: tek renk düzen
     kok.innerHTML = `<div class="rv-bas dd-ust"><div><h1 style="margin:0">Atlas Sınıf</h1><div class="soluk kucuk dd-bilgi">Öğrencilere duyuru, dosya, video, test gönderin. Öğrenci kendi panelinde görür; kim açtı, ne sordu burada.</div></div>
 </div>
@@ -198,15 +210,17 @@
         ${idare() ? `<button class="dd-kare" id="ddAyar" title="Depolama ve ayarlar"><i>${IK('<circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>')}</i><span>Ayarlar<small>Depolama</small></span></button>` : ''}</div>
       ${S.url ? '' : `<div class="kart dd-kurulum"><b>Drive bağlantısı henüz kurulmadı.</b><div class="soluk kucuk">${C.rol === 'bas' ? 'Depolama · Ayarlar\'dan Atlas Drive köprüsünün adresini girin.' : 'Kurulum <span class="kurucu-yazi">KURUCU</span> tarafından yapılacak.'}</div></div>`}
       ${L.length > 1 && SZ.length > 2 ? `<div class="dd-suzgec">${SZ.map(([k, ad, n]) => `<button class="dd-sz ${(S.tf || '') === k ? 'secili' : ''}" data-tf="${k}">${ad} <small>${n}</small></button>`).join('')}</div>` : ''}
-      <div class="dd-liste">${L.length ? LG.map(d => satir(d, zumKume.has(d.id))).join('') : `<div class="kart soluk" style="text-align:center">Henüz paylaşım yok. Kendi gönderdikleriniz ve zümrenizin paylaştıkları burada görünür.</div>`}</div>`;
+      ${SN.length && L.length ? `<div class="dd-sinif-bas">Sınıflarım</div><div class="dd-suzgec dd-sinifs">${[['', 'Tüm sınıflar', LT.length], ...SN.map(x => [x, x, LT.filter(d => ddSiniflar(d).includes(x)).length])].map(([k, ad, n]) => `<button class="dd-sz ${(S.sf || '') === k ? 'secili' : ''}" data-sf="${esc(k)}">${esc(ad)} <small>${n}</small></button>`).join('')}</div>${sinifOzet()}` : ''}
+      <div class="dd-liste">${L.length ? (LG.length ? '' : `<div class="kart soluk" style="text-align:center">${esc(S.sf)} sınıfına bu türde paylaşım yok.</div>`) + LG.map(d => satir(d, zumKume.has(d.id))).join('') : `<div class="kart soluk" style="text-align:center">Henüz paylaşım yok. Kendi gönderdikleriniz ve zümrenizin paylaştıkları burada görünür.</div>`}</div>`;
     odYukle();
     kok.onclick = ev => {
       const tf = ev.target.closest('[data-tf]'); if (tf) { S.tf = tf.dataset.tf; listeCiz(); return; }
+      const sf = ev.target.closest('[data-sf]'); if (sf) { S.sf = sf.dataset.sf; try { localStorage.setItem('atlasDdSinif:' + C.eposta, S.sf); } catch (e) {} listeCiz(); return; }
       const sk = ev.target.closest('[data-sekme]'); if (sk) { S.sekme = sk.dataset.sekme; listeCiz(); return; }
       const oa = ev.target.closest('[data-ddodev]'); if (oa) { ev.preventDefault(); ev.stopPropagation(); const d = S.L.find(x => x.id === oa.dataset.ddodev); if (d) odevAta(d); return; }
       const r = ev.target.closest('[data-dd]'); if (r) { const d = S.L.find(x => x.id === r.dataset.dd); if (!d) return;
         if (r.dataset.zum) { S.T = yeniTaslak(); Object.assign(S.T, { baslik: d.baslik, ders: d.ders, aciklama: d.aciklama || '', mevcut: d.dosyalar || [], linkler: (d.linkler && d.linkler.length ? d.linkler : d.link ? [d.link] : []).slice(), ses: d.ses, sinav: d.sinav, cevapMevcut: d.cevap, test: d.test ? d.test.anahtar : '', kaynak: d.id }); S.ekran = 'yeni'; ciz(); return; }
-        S.sec = d.id; S.tsinif = ''; S.ekran = 'takip'; ciz(); return; }
+        S.sec = d.id; S.tsinif = S.sf && ddSiniflar(d).includes(S.sf) ? S.sf : ''; S.ekran = 'takip'; ciz(); return; }
       const b = ev.target.closest('button'); const id = b && b.id;   // K-716br: simgeye/yazıya dokunulsa da düğme çalışsın
       if (id === 'ddYeni' && !b.disabled) { S.T = yeniTaslak(); S.ekran = 'yeni'; ciz(); }
       if (id === 'ddAyar') { S.ekran = 'ayar'; ciz(); }

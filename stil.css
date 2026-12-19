@@ -3956,3 +3956,9 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .od-bul.ok { border-color: #3e9e66; background: rgba(94,224,138,.10); color: #a8f0c0; } .od-bul.ok svg { color: #5ee08a; flex: none; }
 .od-bul.uyari { border-color: #ffb547; background: rgba(255,181,71,.10); color: #ffd58f; }
 @media (max-width: 420px) { .dd-kart2 .dd-k-alt { flex-wrap: wrap; } .dd-kart2 .dd-k-alt .dd-k-git { margin-left: auto; } }
+
+/* 19 Aralık 2026: Atlas Sınıf · Sınıflarım şeridi (alt alta sarar) ve seçili sınıfın özeti */
+.dd-sinif-bas { color: #7f93ad; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 2px 2px 8px; }
+.dd-suzgec.dd-sinifs { flex-wrap: wrap; overflow: visible; }
+.dd-sinif-oz { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 12px 16px; margin-bottom: 12px; }
+.dd-sinif-oz b { color: #7ff6ff; font-size: 16px; } .dd-sinif-oz span { color: #cfe0f5; font-weight: 600; } .dd-sinif-oz small { flex-basis: 100%; color: #9fb3cc; font-size: 13px; }
