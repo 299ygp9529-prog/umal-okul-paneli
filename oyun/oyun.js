@@ -9,6 +9,7 @@
   const KLASIK = ['satranc', 'mangala', 'dama', 'tavla', 'xox'];   // sekmede görünen dört tahta oyunu; İkili Macera ve Hikâye Zinciri Eğlence'den ayrı açılır   // 19 Aralık 2026: XOX ve Dama düellosu
   const TAS = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
   let C = null, kok = null, X = null, durum = null, tur = 'satranc', ekran = 'lobi', oyun = null, secili = null, chessMod = null;
+  let grupZ = 0, GR = { L: [], g: null };   // 19 Aralık 2026: Hikâye Zinciri grup odası (3–4 kişi)
   let lobiZ = 0, oyunZ = 0, aramaZ = 0, kanalOyun = null, kanalBen = null, mesgul = false, sonIfade = '';
   let trn = null, trnZ = 0;   // 27 Kasım 2026: okul turnuvası (SQL 20261127100000_umal_turnuva.sql çalışmadıysa hiç görünmez)
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -90,6 +91,9 @@
 .oy-hk-c small{display:block;font-size:11px;font-weight:800;color:#7ff6ff}.oy-hk-c.bas{border-left-color:#ffd43b}.oy-hk-c.bas small{color:#ffd43b}.oy-hk-c.rak{border-left-color:#a35cff}.oy-hk-c.rak small{color:#c9a6ff}
 .oy-hk-bas{font-weight:800;margin:14px 2px 8px}.oy-hk-s{display:block;width:100%;text-align:left;font:inherit;font-size:14px;font-weight:600;line-height:1.4;color:#eef4ff;background:#ffffff0d;border:1px solid #ffffff24;border-radius:14px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
 .oy-hk-s.s{background:#22e8ff1f;border-color:#22e8ffb3}
+.oy-gr-dug{display:grid;grid-template-columns:1fr 88px 1fr;gap:8px;align-items:center}.oy-gr-dug .oy-girdi{margin:0;text-align:center;letter-spacing:.2em;font-weight:800;padding:9px 6px}.oy-gr-dug .oy-kucuk-btn{margin:0;width:100%}
+#oyGrListe .oy-mac:first-child{margin-top:12px}.oy-gr-uye{display:flex;align-items:center;gap:10px;background:#0f1a2c;border:1px solid #24395a;border-radius:12px;padding:11px 14px;margin-bottom:8px;font-weight:700;font-size:14px}.oy-gr-uye i{width:12px;height:12px;border-radius:50%;flex:none}.oy-gr-uye.bos{color:#7f93ad;font-weight:400}
+.oy-gr-sira{background:#2a1f0c;border:1px solid #ffd43b;color:#ffd43b;border-radius:12px;padding:10px;text-align:center}
 .oy-tv{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}.oy-tv [data-tv]{cursor:pointer}.oy-tv .tb{fill:#22e8ff;stroke:#0b1424;stroke-width:1.5}.oy-tv .tr{fill:#ff5f6d;stroke:#0b1424;stroke-width:1.5}.oy-tv .sec{stroke:#ffd43b;stroke-width:3.5}.oy-tv .tn{fill:#fff;font:800 12px system-ui}
 .oy-tv-zar{display:flex;gap:8px;justify-content:center;margin-top:10px}.oy-zar{width:38px;height:38px}.oy-zar.kul{opacity:.35}
 .oy-dama .hed:after{content:"";width:26%;height:26%;border-radius:50%;background:#ffffff55;position:absolute}
@@ -138,14 +142,14 @@
     benKanal();
     await lobiYukle(); lobiZamanla();
   }
-  function kapat() { ikDur(); clearInterval(trnZ); trnZ = 0; clearTimeout(lobiZ); clearTimeout(oyunZ); clearInterval(aramaZ); aramaZ = 0; oyunKanalKapat(); if (kanalBen) { try { C.sb.removeChannel(kanalBen); } catch (e) {} kanalBen = null; } ekran = 'kapali'; }
+  function kapat() { ikDur(); clearInterval(grupZ); grupZ = 0; clearInterval(trnZ); trnZ = 0; clearTimeout(lobiZ); clearTimeout(oyunZ); clearInterval(aramaZ); aramaZ = 0; oyunKanalKapat(); if (kanalBen) { try { C.sb.removeChannel(kanalBen); } catch (e) {} kanalBen = null; } ekran = 'kapali'; }
   function benKanal() { if (kanalBen) return; try { kanalBen = C.sb.channel('oyuncu-' + C.no()).on('broadcast', { event: 'yeni' }, () => { if (ekran === 'lobi') lobiYukle(); else if (ekran === 'oyun' && oyun) oyunYenile(); }).subscribe(); } catch (e) {} }
   function durt(no) { if (!no) return; try { const k = C.sb.channel('oyuncu-' + no); k.subscribe(d => { if (d === 'SUBSCRIBED') { k.send({ type: 'broadcast', event: 'yeni', payload: {} }); setTimeout(() => { try { C.sb.removeChannel(k); } catch (e) {} }, 1500); } }); } catch (e) {} }
   function lobiZamanla() { clearTimeout(lobiZ); lobiZ = setTimeout(async () => { if (ekran === 'lobi' && !document.hidden) await lobiYukle(); if (ekran !== 'kapali') lobiZamanla(); }, 15000); }
 
   // ---------------------------------------------------------------- lobi
   async function trnYukle() { try { const { data, error } = await C.sb.rpc('umal_turnuva_durum', { p_no: C.no(), p_kod: C.kod() }); trn = !error && data && data.ok ? data.turnuva : null; } catch (e) { trn = null; } }
-  async function lobiYukle() { trnYukle().then(() => { if (ekran === 'lobi' && durum) lobiCiz(); else if (ekran === 'turnuva') trnCiz(); });
+  async function lobiYukle() { if (tur === 'hikaye') grListe(); trnYukle().then(() => { if (ekran === 'lobi' && durum) lobiCiz(); else if (ekran === 'turnuva') trnCiz(); });
     const r = await rpc('umal_oyun_durum'); if (ekran === 'kapali') return; if (!r.ok) { if (ekran === 'lobi') kok.innerHTML = `<div class="oy"><div class="oy-kart soluk">${esc(r.hata)}</div></div>`; return; } durum = r; if (ekran === 'lobi') lobiCiz(); }
   function macSatir(g) {
     const r = g.rakip || { ad: '?', no: '' }; let et = '', sag = '';
@@ -176,6 +180,7 @@
       <button class="oy-btn ana" data-x="bul"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22e8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><span><b>Rakip bul</b><small>Şu an ${AD[tur].toLocaleLowerCase('tr')} oynamak isteyen biriyle eşleş</small></span></button>
       <div class="oy-ikili"><button class="oy-btn" data-x="davet"><i style="background:rgba(255,206,92,.14)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.2 2.8-5 5.5-5s5 1.8 5.5 5M18 8v6M15 11h6"/></svg></i><span><b>Arkadaşını davet et</b><small>Ad ya da sınıfla ara</small></span></button>
         <button class="oy-btn" data-x="kod"><i style="background:rgba(62,240,138,.12)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5be39b" stroke-width="1.9"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01" stroke-width="2.6" stroke-linecap="round"/></svg></i><span><b>Kodla oyna</b><small>Yan yanaysanız 4 haneli kodla</small></span></button></div>
+      ${tur === 'hikaye' ? grLobi() : ''}
       <div class="oy-kart"><b>Maçlarım</b>${M.length ? M.map(macSatir).join('') : '<div class="oy-bos"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5c7699" stroke-width="1.5"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>Henüz maçın yok. Rakip bul ya da bir arkadaşını davet et.</div>'}</div>
       ${tur === 'hikaye' ? '' : `<div class="oy-kart"><b class="oy-bas">Okul sıralaması <span>${AD[tur]}</span></b>${S.length ? `<table class="oy-tablo">${S.map((x, i) => `<tr class="${x.no === C.no() ? 'ben' : ''}"><td style="width:30px">${i < 3 ? `<span class="oy-md m${i + 1}">${i + 1}</span>` : i + 1}</td><td>${esc(x.ad)} · ${esc(x.sinif)}</td><td>${x.puan}</td></tr>`).join('')}${P && !S.some(x => x.no === C.no()) ? `<tr class="ben"><td>${P.sira}</td><td>Sen</td><td>${P.puan}</td></tr>` : ''}</table>` : '<div class="oy-bos">İlk maçlar oynandıkça sıralama burada görünecek.</div>'}
         ${P ? `<div class="soluk kucuk" style="margin-top:8px">Puanın ${P.puan} · ${P.g} galibiyet, ${P.m} yenilgi, ${P.b} berabere</div>` : ''}</div>`}
@@ -307,11 +312,18 @@
     const b = ev.target && ev.target.closest ? ev.target.closest('button') : null; if (!b || b.disabled) return; const d = b.dataset;
     if (d.tur) { tur = d.tur; return lobiCiz(); }
     if (d.x === 'prep') { kapat(); return C.prep(); }
-    if (d.x === 'lobi') { clearInterval(aramaZ); aramaZ = 0; oyunKanalKapat(); ekran = 'lobi'; lobiCiz(); lobiYukle(); return; }
+    if (d.x === 'lobi') { clearInterval(aramaZ); aramaZ = 0; clearInterval(grupZ); grupZ = 0; GR.g = null; oyunKanalKapat(); ekran = 'lobi'; lobiCiz(); lobiYukle(); return; }
     if (d.x === 'bul') return rakipBul();
     if (d.x === 'aramaiptal') { ekran = 'lobi'; clearInterval(aramaZ); aramaZ = 0; const id = rakipBul.id && rakipBul.id(); if (id) rpc('umal_oyun_iptal', { p_id: id }); lobiCiz(); return; }
     if (d.x === 'davet') { davetQ = ''; davetSinif = true; davetL = []; davetCiz(); davetAra(); return; }
     if (d.x === 'sinifim') { davetQ = ''; davetSinif = true; davetCiz(); davetAra(); return; }
+    if (d.x === 'grac') { if (mesgul) return; mesgul = true; const r = await rpc('umal_hikaye_grup_ac', {}); mesgul = false; if (!r.ok) return uyar(r.hata); return grAc(r.grup); }
+    if (d.x === 'grgir') { const g = kok.querySelector('#oyGrKod'), k = g ? g.value.trim() : ''; if (!/^\d{4}$/.test(k)) return uyar('Kodu 4 hane olarak gir.'); if (mesgul) return; mesgul = true; const r = await rpc('umal_hikaye_grup_gir', { p_kodu: k }); mesgul = false; if (!r.ok) return uyar(r.hata); return grAc(r.grup); }
+    if (d.grup) { const r = await rpc('umal_hikaye_grup_al', { p_id: d.grup }); if (!r.ok) return uyar(r.hata); return grAc(r.grup); }
+    if (d.x === 'grbasla') { if (mesgul || !GR.g) return; mesgul = true; const r = await rpc('umal_hikaye_grup_basla', { p_id: GR.g.id }); mesgul = false; if (!r.ok) return uyar(r.hata); GR.g = r.grup; return grCiz(); }
+    if (d.grhk != null) { hkSecili = +d.grhk; return grCiz(); }
+    if (d.x === 'grekle') { const g = GR.g; if (!g || mesgul || hkSecili == null || !grSiraBen(g)) return; mesgul = true; const r = await rpc('umal_hikaye_grup_ekle', { p_id: g.id, p_hamle: g.hamle, p_secim: hkSecili }); mesgul = false;
+      if (r.grup) GR.g = r.grup; hkSecili = null; if (!r.ok) uyar(r.hata); return grCiz(); }
     if (d.x === 'kod') return kodCiz();
     if (d.x === 'kodac') return kodAc();
     if (d.x === 'kodgir') { const g = kok.querySelector('#oyKodGir'); const k = g ? g.value : ''; if (k.length !== 4) return uyar('Kodu 4 hane olarak gir.'); const r = await rpc('umal_oyun_kod_gir', { p_kodu: k }); if (!r.ok) return uyar(r.hata); durt(r.oyun.rakip && r.oyun.rakip.no); return oyunAc(r.oyun); }
@@ -695,8 +707,8 @@
   function hkD() { const d = oyun.durumj || {}, c = Array.isArray(d.c) ? d.c.filter(x => Number.isInteger(x)) : [];
     return { b: Number.isInteger(d.b) && d.b >= 0 && d.b < HK_BAS.length ? d.b : hkTohum(oyun.id) % HK_BAS.length, c }; }
   const hkCumle = (c, i) => (i === HK_N - 1 ? HK_SON : HK_ORTA)[c] || '';
-  function hkSecenek(D) {
-    const son = D.c.length === HK_N - 1, L = son ? HK_SON : HK_ORTA, kul = new Set(son ? [] : D.c); let t = hkTohum(oyun.id + ':' + D.c.length); const S_ = [];
+  function hkSecenek(D, tid) {
+    const son = D.c.length === HK_N - 1, L = son ? HK_SON : HK_ORTA, kul = new Set(son ? [] : D.c); let t = hkTohum((tid || oyun.id) + ':' + D.c.length); const S_ = [];
     for (let n = 0; S_.length < 3 && n < 200; n++) { t = (t * 1103515245 + 12345) >>> 0; const i = t % L.length; if (!kul.has(i) && !S_.includes(i)) S_.push(i); }
     return S_;
   }
@@ -716,6 +728,40 @@
     const g = oyun; if (!g || g.durum !== 'suruyor' || g.sira !== g.ben || mesgul || hkSecili == null) return; const D = hkD(); if (!hkSecenek(D).includes(hkSecili)) return;
     const c = D.c.concat([hkSecili]); hkSecili = null; const bitti = c.length >= HK_N;
     hamleGonder({ b: D.b, c }, { i: c.length - 1 }, g.rakip.no, bitti ? 'berabere' : null, bitti ? 'hikaye' : null);
+  }
+
+  // ---------------------------------------------------------------- Hikâye Zinciri grup odası (19 Aralık 2026; 3–4 kişi)
+  // Sunucu: umal_hikaye_grup_ac / gir / al / basla / ekle. Yalnız cümle numarası gider (serbest yazı yok). Oda ekranı açıkken 3 sn'de bir okunur.
+  const GR_RENK = ['#22e8ff', '#ffd43b', '#f472b6', '#3ef08a'];
+  async function grListe() { const r = await rpc('umal_hikaye_grup_al', {}); if (r.ok) { GR.L = r.gruplar || []; if (ekran === 'lobi' && tur === 'hikaye') { const k = kok.querySelector('#oyGrListe'); if (k) k.innerHTML = grListeHtml(); } } }
+  const grSiraBen = g => g.durum === 'oyun' && g.uyeler[g.sira] && g.uyeler[g.sira].no === g.ben;
+  const grListeHtml = () => GR.L.filter(g => g.durum !== 'bekliyor' || g.acan).map(g => { const n = ((g.durumj || {}).c || []).length;
+    const et = g.durum === 'bitti' ? '<span class="oy-et oy-kaz">Bitti</span>' : grSiraBen(g) ? '<span class="oy-et oy-sen">Sıra sende</span>' : g.durum === 'bekliyor' ? '<span class="oy-et">Oda açık</span>' : '';
+    return `<button class="oy-mac" data-grup="${esc(g.id)}"><span class="oy-av" style="background:#1b2a44;color:#ffd43b">${g.uyeler.length}</span><span><b>${esc(g.uyeler.map(u => (u.kisi || {}).ad || 'Öğrenci').join(', '))}</b><small>Grup hikâyesi · ${g.durum === 'bekliyor' ? 'kod ' + esc(g.kod) : n + ' / ' + HK_N + ' cümle'}</small></span>${et}</button>`; }).join('');
+  const grLobi = () => `<div class="oy-kart oy-gr"><b>Grup hikâyesi · 3–4 kişi</b><div class="soluk kucuk" style="margin:4px 0 10px">Oda aç, kodu arkadaşlarına söyle. Odayı açan başlatır.</div>
+    <div class="oy-gr-dug"><button class="oy-kucuk-btn oy-evet" data-x="grac">Oda aç</button><input class="oy-girdi" id="oyGrKod" inputmode="numeric" maxlength="4" placeholder="Kod"><button class="oy-kucuk-btn" data-x="grgir">Koda gir</button></div>
+    <div id="oyGrListe">${grListeHtml()}</div></div>`;
+  function grAc(g) { GR.g = g; ekran = 'grup'; hkSecili = null; grCiz(); clearInterval(grupZ);
+    grupZ = setInterval(async () => { if (ekran !== 'grup' || !GR.g) { clearInterval(grupZ); grupZ = 0; return; } if (document.hidden || mesgul) return;
+      const r = await rpc('umal_hikaye_grup_al', { p_id: GR.g.id }); if (!r.ok || ekran !== 'grup' || !GR.g || r.grup.id !== GR.g.id) return;
+      const eski = GR.g; GR.g = r.grup; if (eski.guncel !== r.grup.guncel || eski.durum !== r.grup.durum) grCiz(); if (r.grup.durum === 'bitti') { clearInterval(grupZ); grupZ = 0; } }, 3000); }
+  function grCiz() {
+    const g = GR.g, U = g.uyeler || [], ust = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> Hikâye Zinciri</button><h2 style="margin:0 0 10px">Grup hikâyesi</h2>`;
+    if (g.durum === 'bekliyor') {
+      kok.innerHTML = ust + `<div class="oy-kart" style="text-align:center"><div class="soluk kucuk" style="font-weight:800;letter-spacing:.08em">ODA KODU</div><div class="oy-kod">${String(g.kod).split('').map(c => `<span>${esc(c)}</span>`).join('')}</div></div>
+        ${[0, 1, 2, 3].map(i => { const u = U[i]; return `<div class="oy-gr-uye ${u ? '' : 'bos'}"><i style="background:${u ? GR_RENK[i] : '#2a4468'}"></i>${u ? esc(((u.kisi || {}).ad || 'Öğrenci') + ((u.kisi || {}).sinif ? ' · ' + u.kisi.sinif : '') + (u.no === g.ben ? ' (sen)' : '')) : 'Bekleniyor…'}</div>`; }).join('')}
+        ${g.acan ? `<button class="oy-btn ana" data-x="grbasla" ${U.length < 3 ? 'disabled style="opacity:.5;justify-content:center"' : 'style="justify-content:center"'}><span><b>Başlat · ${U.length} kişi</b></span></button>` : '<div class="oy-kart soluk" style="text-align:center">Odayı açan başlatınca hikâye başlar.</div>'}
+        <div class="soluk kucuk" style="text-align:center;margin-top:8px">En az 3, en çok 4 kişi. Kod 15 dakika geçerli.</div></div>`; return; }
+    const D = { b: Number.isInteger((g.durumj || {}).b) ? g.durumj.b : 0, c: ((g.durumj || {}).c || []).filter(x => Number.isInteger(x)) }, ben = grSiraBen(g), son = D.c.length === HK_N - 1;
+    const yazar = i => U[i % U.length] || {}, ad = u => u.no === g.ben ? 'Sen' : ((u.kisi || {}).ad || 'Öğrenci');
+    let h = ust + `<div class="oy-tur">${D.c.length} / ${HK_N} cümle</div><div class="oy-hk"><div class="oy-hk-c bas"><small>Başlangıç</small>${esc(HK_BAS[D.b] || '')}</div>`
+      + D.c.map((c, i) => { const u = yazar(i), r_ = GR_RENK[(i % U.length) % 4]; return `<div class="oy-hk-c" style="border-left-color:${r_}"><small style="color:${r_}">${esc(ad(u))}</small>${esc(hkCumle(c, i))}</div>`; }).join('') + '</div>';
+    if (g.durum === 'bitti') h += '<div class="oy-kart" style="text-align:center;margin-top:12px"><b>Hikâye tamamlandı</b></div>';
+    else if (ben) { const S_ = hkSecenek(D, g.id); if (!S_.includes(hkSecili)) hkSecili = null;
+      h += `<div class="oy-hk-bas oy-gr-sira">${son ? 'Son cümle sende · hikâyeyi bitir' : 'Sıra sende · bir cümle seç'}</div>` + S_.map(i => `<button class="oy-hk-s ${hkSecili === i ? 's' : ''}" data-grhk="${i}">${esc((son ? HK_SON : HK_ORTA)[i])}</button>`).join('')
+        + `<button class="oy-btn ana" data-x="grekle" ${hkSecili == null ? 'disabled style="opacity:.5;justify-content:center;margin-top:4px"' : 'style="justify-content:center;margin-top:4px"'}><span><b>Seçtiğimi ekle</b></span></button>`; }
+    else { const u = U[g.sira] || {}; h += `<div class="oy-kart soluk" style="text-align:center;margin-top:12px">Sıra ${esc((u.kisi || {}).ad || 'arkadaşında')} · cümlesi bekleniyor</div>`; }
+    kok.innerHTML = h + '<div class="soluk kucuk" style="text-align:center;margin-top:8px">Cümleler hazır listeden seçilir; serbest yazı yok.</div></div>';
   }
 
   // ---------------------------------------------------------------- Tavla (19 Aralık 2026; kurallar tahtadaki tavla_* ile aynı, zar sunucuda atılır)
