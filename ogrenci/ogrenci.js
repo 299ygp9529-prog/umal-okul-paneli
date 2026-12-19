@@ -529,7 +529,7 @@
   const EG_KAT = [
     ['Strateji Laboratuvarı', '#a78bfa', '#1b1838', [['Satranç', 'satranc', 1], ['Mangala', 'mangala', 1], ['Dama', 'dama', 1], ['Tavla', 'tavla', 1], ['XOX', 'xox', 1]]],
     ['Dünya Laboratuvarı', '#4ade80', '#0f2619', [['Dünya Turu', 'dunya', 0], ['Türkiye Turu', 'turkiye', 0]]],
-    ['Macera', '#c084fc', '#20163a', [["Atlas'la Ben", '', 1], ['İkili Macera', 'ikili', 1]]],
+    ['Macera', '#c084fc', '#20163a', [["Atlas'la Ben", 'labirent', 0], ['İkili Macera', 'ikili', 1]]],
     ['Liderlik Laboratuvarı', '#fbbf24', '#2a1f0c', [['Karar Anı', '', 0], ['Mentor', '', 0]]],
     ['Yaratıcılık Laboratuvarı', '#f472b6', '#2a1222', [['Hikâye Zinciri', 'hikaye', 1]]],
     ['Dijital Öğrenme', '#2dd4bf', '#0d2624', [['Bilgi Yarışması', 'bilgi', 1], ['Kitap oyunları', 'kitap', 0]]]];
@@ -545,7 +545,7 @@
     const g = $('#s-eglence [data-ana]'), k = $('#egKok');
     if (g && !g.dataset.eg) { g.dataset.eg = '1';
       g.addEventListener('click', ev => { if (k.querySelector('.eg-kat')) return; const ic = k.querySelector('[data-geri][data-dis]'); ev.preventDefault(); ev.stopImmediatePropagation();
-        if (ic) { ic.click(); window.scrollTo(0, 0); return; } if (window.UmalDunya) window.UmalDunya.kapat(); if (window.UmalTurkiye) window.UmalTurkiye.kapat(); egCiz(); window.scrollTo(0, 0); }, true);
+        if (ic) { ic.click(); window.scrollTo(0, 0); return; } if (window.UmalDunya) window.UmalDunya.kapat(); if (window.UmalTurkiye) window.UmalTurkiye.kapat(); if (window.UmalLabirent) window.UmalLabirent.kapat(); egCiz(); window.scrollTo(0, 0); }, true);
       k.addEventListener('click', ev => { const b = ev.target.closest('[data-egoy]'); if (!b) return; egOyna(b.dataset.egoy, b.dataset.egad); }); }
   }
   const egYukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
@@ -558,6 +558,11 @@
       if (!window.UmalBilgiOyun) { try { await egYukle('../oyun/bilgi.js?v=202612191300'); } catch (e) { return uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); } }
       window.scrollTo(0, 0);
       return window.UmalBilgiOyun.ac({ sb, kok: k, no: () => S.no, kod: () => S.kod, uyar, onayla, disUst: a => { if (h1) h1.textContent = a || 'Bilgi Yarışması'; }, prep: () => { window.UmalBilgiOyun.kapat(); EG.ici = true; ppAc(); }, geri: () => { window.UmalBilgiOyun.kapat(); egCiz(); } });
+    }
+    if (id === 'labirent') {   // 19 Aralık 2026: Atlas'la Ben (oyun/labirent.js)
+      if (!window.UmalLabirent) { try { await egYukle('../oyun/labirent.js?v=202612191700'); } catch (e) { return uyar("Atlas'la Ben yüklenemedi; bağlantını kontrol et."); } }
+      if (h1) h1.textContent = "Atlas'la Ben"; window.scrollTo(0, 0);
+      return window.UmalLabirent.ac({ kok: k });
     }
     if (id === 'turkiye') {   // 19 Aralık 2026: Türkiye Turu (oyun/turkiye.js, veri ilk açılışta bir kez iner)
       if (!window.UmalTurkiye) { try { await egYukle('../oyun/turkiye.js?v=202612191500'); } catch (e) { return uyar('Türkiye Turu yüklenemedi; bağlantını kontrol et.'); } }
