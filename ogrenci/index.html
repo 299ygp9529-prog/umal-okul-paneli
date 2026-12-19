@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="UMAL Öğrenci">
 <script src="../supabase.min.js?v=2.45.4"></script>
 <script src="../bildirim.js?v=202612172230"></script>
-<link rel="stylesheet" href="ogrenci.css?v=202612191215">
+<link rel="stylesheet" href="ogrenci.css?v=202612191300">
 <style>#acilis { display: none; } html.oturumlu #giris { display: none !important; }
 html.ogr-yenile #acilis:not(.tikli) { display: none !important; }   /* K-788: yenilemede tam ekran açılış yok; Atlas kartı "Yenilendi" der */
 .atl-onay { position: fixed; left: 50%; top: calc(104px + env(safe-area-inset-top)); z-index: 60; display: flex; align-items: center; gap: 12px; width: min(92vw, 380px); padding: 10px 20px 10px 10px; border-radius: 22px; background: linear-gradient(180deg, rgba(22,40,66,.97), rgba(13,25,43,.97)); border: 1px solid rgba(110,231,168,.55); box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 26px rgba(62,240,138,.22); transform: translate(-50%, -30px) scale(.92); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.2,1.4,.4,1), opacity .25s; }
@@ -202,6 +202,7 @@ html.aa-oyna #aa{display:flex;position:fixed;inset:0;z-index:10000;flex-directio
   <section id="s-gbl" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Tebrik ve uyarılar</h1></div><div id="gblListe"></div></section>
   <section id="s-duy" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Duyurular</h1></div><div id="duyListe"></div></section>
   <section id="s-oyun" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Oyunlar</h1></div><div id="oyunKok"></div></section>
+  <section id="s-eglence" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Eğlence</h1></div><div id="egKok"></div></section>
   <section id="s-pp" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Kitap oyunları</h1></div><div id="ppKok"></div></section>
   <section id="s-arena" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Atlas Arena</h1></div><div id="arenaKok"></div></section>
   <section id="s-atlasdas" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Atlasdaş</h1></div><div id="kdKok"></div></section>
@@ -274,7 +275,7 @@ html.aa-oyna #aa{display:flex;position:fixed;inset:0;z-index:10000;flex-directio
 <script src="../sohbet-klavye.js?v=202612171740"></script>
 <script src="bilgi.js?v=202611292230"></script>
 <script src="../odev-kart.js?v=202612070615"></script>
-<script src="ogrenci.js?v=202612191215"></script>
+<script src="ogrenci.js?v=202612191300"></script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {}));</script>
 </body>
 </html>

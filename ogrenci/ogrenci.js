@@ -33,7 +33,7 @@
   document.addEventListener('umal-ek-yuklendi', () => { try { if (!$('#s-sinav').classList.contains('gizli')) { sinavCiz(); haritaCiz(true); } if (!$('#s-gezi').classList.contains('gizli')) gzCiz(); } catch (e) {} });   // 28 Kasım 2026 (hız): sonradan yüklenen senaryo / bilet ekranı açıksa yeniden çizilir
   const S = { no: '', kod: '', ad: '', sinif: '', formlar: [], form: null, c: [], hatirla: true };   // K-797: öğrenci kolayca çıkmasın (girişte varsayılan açık)
   // K-716cy: Geri daima bir önceki ekrana — ekran yığını
-  const EKRANLAR = ['s-gbl', 'giris', 'liste', 'form', 'bitti', 's-sinav', 's-program', 's-anket', 's-reh', 's-duy', 's-plan', 's-odev', 's-soru', 's-notlar', 's-gezi', 's-dd', 's-bsk', 's-gbil', 's-ilan', 's-bld', 's-msj', 's-bild', 's-ayar', 's-telsiz', 's-oyun', 's-arena', 's-atlasdas', 's-gist', 's-pp', 's-yorum'], YIGIN = []; let geriDonus = false;
+  const EKRANLAR = ['s-gbl', 'giris', 'liste', 'form', 'bitti', 's-sinav', 's-program', 's-anket', 's-reh', 's-duy', 's-plan', 's-odev', 's-soru', 's-notlar', 's-gezi', 's-dd', 's-bsk', 's-gbil', 's-ilan', 's-bld', 's-msj', 's-bild', 's-ayar', 's-telsiz', 's-oyun', 's-eglence', 's-arena', 's-atlasdas', 's-gist', 's-pp', 's-yorum'], YIGIN = []; let geriDonus = false;
   const aktifEkran = () => EKRANLAR.find(x => { const e = $('#' + x); return e && !e.classList.contains('gizli'); });
   const goster = id => { const o = aktifEkran();
     if (id === 'liste' || id === 'giris') YIGIN.length = 0;
@@ -476,7 +476,7 @@
       + kutu('mektup', 'zarf', '#b06bff', 'Rehberliğe mektup', 'Yalnız rehber öğretmenler okur')   // K-791: mektup ve randevu ana sayfada ayrı kutu
       + kutu('randevu', 'saat', '#22e8ff', 'Rehberlik randevusu', rvYakin() ? (rvYakin().durum === 'davet' ? 'Davet: ' : 'Randevun: ') + rvKisa(rvYakin().zaman) : RV.M.length ? 'Boş saat seç ya da iste' : 'Randevu iste', true, rvYeni())
       + kutu('arena', 'arena', '#22e8ff', 'Atlas Arena', 'Canlı bilgi yarışması', true, false, 'YENİ')   // K-1098: Atlas Arena (oyun/arena.js)
-      + kutu('oyun', 'oyun', '#ffd43b', 'Oyunlar', 'Satranç · Mangala', true, false, 'YENİ')   // 27 Kasım 2026: öğrenci oyunları (oyun/oyun.js)
+      + kutu('eglence', 'oyun', '#ffd43b', 'Eğlence', 'Oyunlar · Bilgi yarışması · Dünya Turu', true, false, 'YENİ')   // 19 Aralık 2026: Eğlence (tahtadaki 6 kategori); Oyunlar buradan açılır
       + kutu('atlasdas', 'atlasdas', '#f5c542', 'Atlasdaş', 'Kitabını paylaş · arkadaşının kitabını oku', true, false, 'YENİ')   // 27 Kasım 2026: okulun ortak kitaplığı (atlasdas/atlasdas.js)
       + kutu('ilgi', 'ilgi', '#3ef08a', 'İlgi alanlarım', 'Aynı ilgiyi paylaşan arkadaşlarınla grup', true, false, 'YENİ')   // 17 Aralık 2026: ilgi alanı grupları (ilgi.js)
       + kutu('meslek', 'meslek', '#ffb454', 'Meslek Yolum', 'Sana uyan meslekleri ve bölümleri keşfet', true, false, 'YENİ')   // 17 Aralık 2026: meslek ve bölüm rehberi (meslek.js)
@@ -513,7 +513,7 @@
   $('#kutular').addEventListener('click', ev => { const e = ev.target.closest('#kutular > *'); if (!e || e.disabled || e.classList.contains('genis')) return; const a = kAnahtar(e); if (!a) return; try { const t = kSon(); t[a] = Date.now(); localStorage.setItem(kSonAn(), JSON.stringify(t)); } catch (x) {} }, true);
   $('#kutular').onclick = ev => { const b = ev.target.closest('[data-git]'); if (!b || b.disabled) return; const id = b.dataset.git;
     yeniGorduYaz(id); const ye = b.querySelector('[data-yenietk]'); if (ye && ye.textContent === 'YENİ') ye.remove();   // 5 Aralık 2026: "YENİ" etiketi öğrenci kutuyu bir kez açınca kalkar (bu cihazda)
-    if (id === 'bild') return blAc(); if (id === 'telsiz') return tzoAc(); if (id === 'oyun') return oyunAc(); if (id === 'arena') return arenaAc(); if (id === 'atlasdas') return kdAc(); if (id === 'ilgi') return ilgiAc(); if (id === 'meslek') return meslekAc(); blUrlOku(id);
+    if (id === 'bild') return blAc(); if (id === 'telsiz') return tzoAc(); if (id === 'oyun') return oyunAc(); if (id === 'eglence') return egAc(); if (id === 'arena') return arenaAc(); if (id === 'atlasdas') return kdAc(); if (id === 'ilgi') return ilgiAc(); if (id === 'meslek') return meslekAc(); blUrlOku(id);
     if (id === 's-anket') return listeCiz(); if (id === 's-sinav') { sinavCiz(); haritaCiz(true); sinavlarYukle().then(() => { if (!$('#s-sinav').classList.contains('gizli')) sinavCiz(); }); konuYukle().then(d => { if (d && !$('#s-sinav').classList.contains('gizli')) sinavCiz(); }); } if (id === 's-program') programCiz(); if (id === 's-reh') return rehAc(); if (id === 'mektup') { RV.dis = true; return mkAc(); } if (id === 'randevu') { RV.dis = true; return rvAc(); } if (id === 'duy') return dyAc(); if (id === 'plan') return plAc(); if (id === 'odev') return odAc(); if (id === 'bld') return bdAc(); if (id === 'msj') return msAc(); if (id === 'soru') return soAc(); if (id === 'notlar') return noAc(); if (id === 'gezi') return gzAc(+b.dataset.gz || 0); if (id === 'ilan') return ilAc(+b.dataset.il || 0); if (id === 'bsk') return bskAc(+b.dataset.bsk || 0); if (id === 'gbil') return gbAc(+b.dataset.gb || 0); if (id === 'dd') return ddAc(); goster(id); window.scrollTo(0, 0); };
   const GERI_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
   function atlasOnay(b_, a_) { const kay = document.querySelector('#acilis .atl'); let t = document.getElementById('atlOnay');   // K-788: Atlas başparmakla kısa onay kartı
@@ -524,32 +524,73 @@
     if (serit) { if (t.parentNode !== mn || mn.firstElementChild !== t) mn.prepend(t); } else if (t.parentNode !== document.body) document.body.appendChild(t);
     t.classList.remove('tikli', 'gor'); void t.offsetWidth; t.classList.add('gor', 'tikli'); clearTimeout(atlasOnay.z); atlasOnay.z = setTimeout(() => t.classList.remove('gor'), 2400); }
   const ANA = { son: '', anim: false };
+  // 19 Aralık 2026: Eğlence — tahtadaki Eğlence ekranının 6 kategorisi; telefonda olan oyunlar açılır, olmayanlar "yeni" etiketiyle durur
+  const EG = { ici: false };
+  const EG_KAT = [
+    ['Strateji Laboratuvarı', '#a78bfa', '#1b1838', [['Satranç', 'satranc', 1], ['Mangala', 'mangala', 1], ['Dama', 'dama', 1], ['Tavla', '', 1], ['XOX', 'xox', 1]]],
+    ['Dünya Laboratuvarı', '#4ade80', '#0f2619', [['Dünya Turu', 'dunya', 1], ['Türkiye Turu', '', 1]]],
+    ['Macera', '#c084fc', '#20163a', [["Atlas'la Ben", '', 1], ['İkili Macera', '', 0]]],
+    ['Liderlik Laboratuvarı', '#fbbf24', '#2a1f0c', [['Karar Anı', '', 0], ['Mentor', '', 0]]],
+    ['Yaratıcılık Laboratuvarı', '#f472b6', '#2a1222', [['Hikâye Zinciri', '', 1]]],
+    ['Dijital Öğrenme', '#2dd4bf', '#0d2624', [['Bilgi Yarışması', 'bilgi', 1], ['Kitap oyunları', 'kitap', 0]]]];
+  const EG_KILIC = '<svg class="eg-kl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Arkadaşınla düello"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>';
+  function egDon(ev) { if (!EG.ici) return; EG.ici = false; if (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); } egAc(); }
+  function egCiz() {
+    const k = $('#egKok'), h1 = $('#s-eglence .ust2 h1'); if (h1) h1.textContent = 'Eğlence';
+    k.innerHTML = EG_KAT.map(([ad, c, bg, G]) => `<div class="eg-kat" style="--c:${c};--bg:${bg};--cb:${c}8c;--cv:${c}cc"><b class="eg-ad">${esc(ad)}</b><div class="eg-iki">${G.map(([g, id, du]) => `<button class="eg-oy ${id ? 'var' : ''}" data-egoy="${id}" data-egad="${esc(g)}"><span>${esc(g)}</span>${id ? '' : '<small>yeni</small>'}${du ? EG_KILIC : ''}</button>`).join('')}</div></div>`).join('')
+      + `<div class="eg-not">Renkli çerçeveli oyunlar telefonda oynanır, "yeni" yazanlar eklenecek. ${EG_KILIC} işaretli oyunlarda arkadaşınla düello yapabilirsin.</div>`;
+  }
+  async function egAc() {
+    goster('s-eglence'); window.scrollTo(0, 0); egCiz();
+    const g = $('#s-eglence [data-ana]'), k = $('#egKok');
+    if (g && !g.dataset.eg) { g.dataset.eg = '1';
+      g.addEventListener('click', ev => { if (k.querySelector('.eg-kat')) return; const ic = k.querySelector('[data-geri][data-dis]'); ev.preventDefault(); ev.stopImmediatePropagation();
+        if (ic) { ic.click(); window.scrollTo(0, 0); return; } if (window.UmalDunya) window.UmalDunya.kapat(); egCiz(); window.scrollTo(0, 0); }, true);
+      k.addEventListener('click', ev => { const b = ev.target.closest('[data-egoy]'); if (!b) return; egOyna(b.dataset.egoy, b.dataset.egad); }); }
+  }
+  const egYukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
+  async function egOyna(id, ad) {
+    const k = $('#egKok'), h1 = $('#s-eglence .ust2 h1');
+    if (!id) return uyar(`${ad} yakında telefona da geliyor. Şimdilik tahtada oynanıyor.`);
+    if (['satranc', 'mangala', 'xox', 'dama'].includes(id)) { EG.ici = true; return oyunAc(id); }
+    if (id === 'kitap') { EG.ici = true; return ppAc(); }
+    if (id === 'bilgi') {
+      if (!window.UmalBilgiOyun) { try { await egYukle('../oyun/bilgi.js?v=202612191300'); } catch (e) { return uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); } }
+      window.scrollTo(0, 0);
+      return window.UmalBilgiOyun.ac({ sb, kok: k, no: () => S.no, kod: () => S.kod, uyar, onayla, disUst: a => { if (h1) h1.textContent = a || 'Bilgi Yarışması'; }, prep: () => { window.UmalBilgiOyun.kapat(); EG.ici = true; ppAc(); }, geri: () => { window.UmalBilgiOyun.kapat(); egCiz(); } });
+    }
+    if (id === 'dunya') {
+      if (!window.UmalDunya) { try { await egYukle('../oyun/dunya.js?v=202612160630'); } catch (e) { return uyar('Dünya Turu yüklenemedi; bağlantını kontrol et.'); } }
+      if (h1) h1.textContent = 'Dünya Turu'; window.scrollTo(0, 0);
+      return window.UmalDunya.ac({ kok: k, geri: () => { window.UmalDunya.kapat(); egCiz(); } });
+    }
+  }
   // 27 Kasım 2026: Oyunlar (satranç, mangala) — kod yalnız ilk açılışta yüklenir
   // 6 Aralık 2026: kitap tekrar oyunları (PREPOSITIONS) — kitaptaki QR: /ogrenci/#git=pp&u=<ünite>
   async function ppAc(u) {
     if (!window.UmalPrep) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/prep.js?v=202612160630'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     if (window.UmalOyun) window.UmalOyun.kapat();
     goster('s-pp'); window.scrollTo(0, 0);
-    const g = $('#s-pp [data-ana]'); if (g && !g.dataset.pp) { g.dataset.pp = '1'; g.addEventListener('click', () => window.UmalPrep && window.UmalPrep.kapat(), true); }
+    const g = $('#s-pp [data-ana]'); if (g && !g.dataset.pp) { g.dataset.pp = '1'; g.addEventListener('click', ev => { window.UmalPrep && window.UmalPrep.kapat(); egDon(ev); }, true); }
     window.UmalPrep.ac({ sb, kok: $('#ppKok'), no: () => S.no, kod: () => S.kod, uyar }, u);
   }
-  async function oyunAc() {
-    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612160630'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+  async function oyunAc(tur) {
+    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612191300'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-oyun'); window.scrollTo(0, 0);
-    const g = $('#s-oyun [data-ana]'); if (g && !g.dataset.oy) { g.dataset.oy = '1'; g.addEventListener('click', () => window.UmalOyun && window.UmalOyun.kapat(), true); }
-    window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla, prep: () => ppAc() });
+    const g = $('#s-oyun [data-ana]'); if (g && !g.dataset.oy) { g.dataset.oy = '1'; g.addEventListener('click', ev => { window.UmalOyun && window.UmalOyun.kapat(); egDon(ev); }, true); }
+    window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla, tur: typeof tur === 'string' ? tur : null });
   }
   // K-1098: Atlas Arena — canlı bilgi yarışması (kod ve müzik yalnız ilk açılışta yüklenir)
   async function arenaAc() {
     const yukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
-    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612191000')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612191300')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-arena'); window.scrollTo(0, 0);
     // 19 Aralık 2026: Bilgi Yarışması tam ekran — başlık ve tek Geri bu üst satırda; Geri önce yarışmanın kendi geri adımını yapar, Arena ana ekranında ana sayfaya döner
     const h1 = $('#s-arena .ust2 h1'), kk = $('#arenaKok');
     const g = $('#s-arena [data-ana]'); if (g && !g.dataset.ar) { g.dataset.ar = '1';
       g.addEventListener('click', ev => { const ic = kk.querySelector('[data-geri][data-dis]'); if (ic) { ev.preventDefault(); ev.stopImmediatePropagation(); ic.click(); window.scrollTo(0, 0); return; } window.UmalArena && window.UmalArena.kapat(); }, true);
       try { new MutationObserver(() => { if (!kk.querySelector('.bq') && h1) h1.textContent = 'Atlas Arena'; }).observe(kk, { childList: true }); } catch (e) {} }
-    window.UmalArena.ac({ sb, kok: kk, no: () => S.no, kod: () => S.kod, uyar, onayla, disUst: ad => { if (h1) h1.textContent = ad || 'Atlas Arena'; } });
+    window.UmalArena.ac({ sb, kok: kk, no: () => S.no, kod: () => S.kod, uyar, onayla, disUst: ad => { if (h1) h1.textContent = ad || 'Atlas Arena'; }, prep: () => { window.UmalArena.kapat(); ppAc(); } });
   }
   // 27 Kasım 2026: Atlasdaş — öğrencilerin kendi kitaplarından oluşan ortak kitaplık (kod ilk açılışta yüklenir)
   async function kdAc() {

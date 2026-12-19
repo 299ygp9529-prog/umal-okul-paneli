@@ -237,21 +237,24 @@
   }
 
   // ---------------------------------------------------------------- konu ve rakip seçimi
+  // 19 Aralık 2026: Preposition Challenge (kitap oyunları) Tek başına konu listesinde, diğer konularla aynı kutu, alfabe sırasıyla
+  const PREP = { ad: 'Preposition Challenge', alt: '13 ünite · 4 oyun', prep: true };
   function konuCiz(tur) {
     zamanSil(); ekran = 'konu'; konuSec = tur;
-    const K = (O.konular || []).filter(k => k.n >= 10);
+    const K = (O.konular || []).filter(k => k.n >= 10).slice();
+    if (!tur && C && typeof C.prep === 'function') { const i = K.findIndex(k => k.ad.localeCompare(PREP.ad, 'tr') > 0); K.splice(i < 0 ? K.length : i, 0, PREP); }
     if (pn()) {
       const rz = ad => O.rekor && O.rekor[ad] ? `<span class="bqk-rz">${tur ? '' : 'Rekor '}${O.rekor[ad]}</span>` : '';
       const dg = (ad, alt, cls) => `<button class="bq-gir${cls || ''}" data-konu="${esc(ad)}">${kik(ad)}<span class="bqk-ad">${esc(ad)}<small>${esc(alt)}</small></span>${rz(ad)}</button>`;
       kok.innerHTML = `<div class="${kab()}">${ust('Konu seç', 'Geri', tur ? '10 soru' : '10 soru · 15 sn', ['Atlas Arena', 'Bilgi yarışması', tur ? 'Meydan oku' : 'Tek başına'])}
-        <div class="bq-konu">${dg('Karışık', 'Bütün konulardan', ' ka')}${K.map(k => dg(k.ad, k.n + ' soru')).join('')}</div></div>`;
-      bagla({ geri: anaCiz, konu: k => (tur ? rakipCiz(k) : baslat(k, null)) });
+        <div class="bq-konu">${dg('Karışık', 'Bütün konulardan', ' ka')}${K.map(k => k.prep ? `<button class="bq-gir" data-prep="1">${kik('İngilizce')}<span class="bqk-ad">${esc(k.ad)}<small>${esc(k.alt)}</small></span></button>` : dg(k.ad, k.n + ' soru')).join('')}</div></div>`;
+      bagla({ geri: anaCiz, konu: k => (tur ? rakipCiz(k) : baslat(k, null)), prep: () => C.prep() });
       return;
     }
     kok.innerHTML = `<div class="${kab()}">${ust(tur ? 'MEYDAN OKU' : 'TEK BAŞINA', 'Geri')}<div class="bq-baslik">Konu seç</div>
       <div class="bq-konu"><button class="ka bq-gir" data-konu="Karışık">Karışık<small>Bütün konulardan</small></button>
-      ${K.map(k => `<button class="bq-gir" data-konu="${esc(k.ad)}">${esc(k.ad)}<small>${k.n} soru${O.rekor && O.rekor[k.ad] ? ' · rekorun ' + O.rekor[k.ad] : ''}</small></button>`).join('')}</div></div>`;
-    bagla({ geri: anaCiz, konu: k => (tur ? rakipCiz(k) : baslat(k, null)) });
+      ${K.map(k => k.prep ? `<button class="bq-gir" data-prep="1">${esc(k.ad)}<small>${esc(k.alt)}</small></button>` : `<button class="bq-gir" data-konu="${esc(k.ad)}">${esc(k.ad)}<small>${k.n} soru${O.rekor && O.rekor[k.ad] ? ' · rekorun ' + O.rekor[k.ad] : ''}</small></button>`).join('')}</div></div>`;
+    bagla({ geri: anaCiz, konu: k => (tur ? rakipCiz(k) : baslat(k, null)), prep: () => C.prep() });
   }
   function rakipCiz(konu, ara) {
     ekran = 'rakip'; const q = (ara || '').toLocaleLowerCase(tr);

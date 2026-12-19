@@ -150,9 +150,9 @@
   }
   async function bilgiAc() {
     if (mesgul) return; zamanSil(); ekran = 'bilgi';
-    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/bilgi.js?v=202612191000'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
+    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/bilgi.js?v=202612191300'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
     if (ekran !== 'bilgi') return;
-    window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: C.no, kod: C.kod, uyar: C.uyar, onayla: C.onayla, disUst: C.disUst, geri: () => { ekran = 'liste'; kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Yükleniyor…</div></div>`; bagla(); listeYukle(); } });
+    window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: C.no, kod: C.kod, uyar: C.uyar, onayla: C.onayla, disUst: C.disUst, prep: C.prep, geri: () => { ekran = 'liste'; kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Yükleniyor…</div></div>`; bagla(); listeYukle(); } });
   }
   const nasil = () => `<div class="ar-cam" style="padding:14px 16px"><div style="font-weight:800;font-size:14px">Nasıl oynanır?</div><div class="ar-not">Sorular telefonuna gelir. Doğru ve hızlı cevap daha çok puan kazandırır; yanlış cevap puan götürmez. Üst üste doğrular ek puan getirir. İlk üç kürsüye çıkar.</div></div>`;
   function kart(a, t) {
