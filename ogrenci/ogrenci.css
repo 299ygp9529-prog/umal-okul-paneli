@@ -948,3 +948,13 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   #ogrAlt.oa2 button svg { width: 24px; height: 24px; }
   #ogrAlt.oa2 button { margin: 0 3px; }
 }
+
+/* 19 Aralık 2026: alt çubuk biraz büyük ve kenarlardan uzak (onaylı önizleme): düğmeler kenardan 22 px, 58 px yükseklik, simge 26 px, yazı 12.5 px. 18 Aralık inceltmesi yan payı 6 px'e düşürmüştü. */
+@media (max-width: 760px) {
+  body.ogr-alt #ogrAlt.oa2 { padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 18px); }
+  #ogrAlt.oa2 .oa-yuzey { height: 58px; border-radius: 17px; }
+  #ogrAlt.oa2 button, #ogrAlt.oa2 button.secili { height: 58px; margin: 0 2px; padding: 7px 0 0; gap: 4px; border-radius: 17px; font-size: 12.5px; line-height: 15px; }
+  #ogrAlt.oa2 button svg { width: 26px; height: 26px; }
+}
+@media (max-width: 374px) { body.ogr-alt #ogrAlt.oa2 { padding-left: 14px; padding-right: 14px; } #ogrAlt.oa2 button, #ogrAlt.oa2 button.secili { font-size: 11.5px; } }
+@media (max-width: 339px) { body.ogr-alt #ogrAlt.oa2 { padding-left: 8px; padding-right: 8px; } #ogrAlt.oa2 button, #ogrAlt.oa2 button.secili { font-size: 10px; } }
