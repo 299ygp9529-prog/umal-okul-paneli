@@ -1128,6 +1128,31 @@
     return `<em class="pr-odev${bitti ? ' bitti' : ''}" title="${esc(o.metin || '')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/></svg><span>${esc(yaz)}</span></em>`;
   }
 
+  // 19 Aralık 2026: tarih kutularında panelle aynı aylık takvim (bicim.js dokununca bunu açar)
+  function ayTakvimi(el, deger, sec, isaret) {
+    document.querySelectorAll('.ay-tk').forEach(z => z.remove());
+    const kok = document.createElement('div'); kok.className = 'ay-tk'; document.body.appendChild(kok);
+    const g = deger ? new Date(deger + 'T12:00:00') : new Date(); let ay = new Date(g.getFullYear(), g.getMonth(), 1, 12);
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, bug = iso(new Date());
+    const yerles = () => { const r = el.getBoundingClientRect(), w = kok.offsetWidth, h = kok.offsetHeight; let x = r.left + scrollX, y = r.bottom + scrollY + 6;
+      if (x + w > scrollX + innerWidth - 8) x = scrollX + innerWidth - w - 8; if (r.bottom + h + 6 > innerHeight && r.top - h - 6 > 0) y = r.top + scrollY - h - 6; kok.style.left = Math.max(8, x) + 'px'; kok.style.top = y + 'px'; };
+    const ciz = () => { const ilk = (ay.getDay() + 6) % 7, gs = new Date(ay.getFullYear(), ay.getMonth() + 1, 0).getDate(), H = [];
+      for (let i = 0; i < ilk; i++) H.push('<span></span>');
+      for (let n = 1; n <= gs; n++) { const d = new Date(ay.getFullYear(), ay.getMonth(), n, 12), t = iso(d), hs = d.getDay() === 0 || d.getDay() === 6, m = isaret && isaret.get(t);
+        H.push(`<button data-ayg="${t}" class="${t === deger ? 'secili' : ''}${t === bug ? ' bugun' : ''}${hs ? ' hs' : ''}${m ? ' var' : ''}" title="${esc(d.toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }))}${m ? ' · ' + esc(m) : ''}">${n}</button>`); }
+      kok.innerHTML = `<div class="ay-bas"><button data-ayk="-1" aria-label="Önceki ay"><ok-s></ok-s></button><b>${esc(ay.toLocaleDateString(tr, { month: 'long', year: 'numeric' }))}</b><button data-ayk="1" aria-label="Sonraki ay"><ok-r></ok-r></button></div>
+        <div class="ay-gunler">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(z => `<span>${z}</span>`).join('')}</div><div class="ay-izgara">${H.join('')}</div>
+        <div class="ay-alt">${isaret && isaret.size ? '<span><i></i>Sınav olan gün</span>' : '<span></span>'}<button data-ayg="${bug}" class="bag">Bugün</button></div>`; yerles(); };
+    const dis = ev => { if (!kok.contains(ev.target) && ev.target !== el && !el.contains(ev.target)) kapat(); }, tus = ev => { if (ev.key === 'Escape') kapat(); };
+    const kapat = () => { kok.remove(); document.removeEventListener('mousedown', dis, true); document.removeEventListener('keydown', tus, true); };
+    kok.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation();
+      if (b.dataset.ayk) { ay = new Date(ay.getFullYear(), ay.getMonth() + +b.dataset.ayk, 1, 12); ciz(); return; }
+      if (b.dataset.ayg) { kapat(); sec(b.dataset.ayg); } };
+    setTimeout(() => { document.addEventListener('mousedown', dis, true); document.addEventListener('keydown', tus, true); }, 0);
+    ciz();
+  }
+  if (!window.UmalAyTakvimi) window.UmalAyTakvimi = ayTakvimi;
+
   // ---- K-543: rehberlik servisine mektup
   const KONULAR = ['Yalnız hissediyorum', 'Üzgünüm', 'Arkadaşlık', 'Aile', 'Dersler', 'Başka bir şey'];
   const MK = { konu: new Set(), gorusme: false };
@@ -2133,11 +2158,10 @@
     return Y.map(ddKart).join('') + (E.length ? '<div class="dd-eski-ayr"><span>1 haftadan eski</span></div>' + E.map(d => ddKart(d).replace('class="dd-k ', 'class="dd-k dd-eskik ')).join('') : ''); };
   function ddListeCiz() {
     const yk = ddYaklasan(), dersler = [...new Set(DD.L.map(d => d.ders))].sort((a, b) => a.localeCompare(b, tr));
-    let L = DD.L.filter(d => !DD.suz || d.ders === DD.suz); if (DD.gun) L = L.filter(d => iso(new Date(d.zaman)) === DD.gun);
+    DD.suz = ''; let L = DD.L.slice();   // 19 Aralık 2026: ders süzgeci (Hepsi / ders adları) kaldırıldı; liste hep tüm dersleri gösterir if (DD.gun) L = L.filter(d => iso(new Date(d.zaman)) === DD.gun);
     $('#ddBaslik').textContent = 'Atlas Sınıf'; $('#ddGeri').innerHTML = GERI_SVG + 'Geri';
     $('#ddIc').innerHTML = (yk.map(y => `<div class="dd-uyari"><b>Sınava ${Math.max(0, Math.ceil((new Date(y.x.tarih + 'T12:00') - simdi()) / 864e5)) || 'bugün'}${Math.ceil((new Date(y.x.tarih + 'T12:00') - simdi()) / 864e5) > 0 ? ' gün kaldı' : ''} · ${esc(y.x.ad)}</b><span>Bu sınavın konularına bağlı ${y.D.length} dosya var${y.acilmamis ? `, ${y.acilmamis} tanesini henüz açmadın` : ''}.</span></div>`).join(''))
-      + `<div class="dd-suz">${dersler.length > 1 ? `<button class="${!DD.suz ? 'secili' : ''}" data-ddsuz="">Hepsi</button>${dersler.map(x => `<button class="${DD.suz === x ? 'secili' : ''}" data-ddsuz="${esc(x)}">${esc(x)}</button>`).join('')}` : ''}</div>
-      <label class="dd-gun"><span>Okula gelemediğin bir gün mü var? O gün gönderilenler:</span><input type="date" id="ddGun" value="${esc(DD.gun)}" max="${iso(simdi())}">${DD.gun ? '<button class="bag" id="ddGunSil">Tümünü göster</button>' : ''}</label>
+      + `<label class="dd-gun"><span>Okula gelemediğin bir gün mü var? O gün gönderilenler:</span><input type="date" id="ddGun" value="${esc(DD.gun)}" max="${iso(simdi())}">${DD.gun ? '<button class="bag" id="ddGunSil">Tümünü göster</button>' : ''}</label>
       <div class="dd-l">${L.length ? ddEskiL(L) : `<div class="kart soluk" style="text-align:center">${DD.gun ? 'O gün gönderilen dosya yok.' : 'Henüz dosya yok.'}</div>`}</div>
       <div class="not">Açtığın dosyalar bu telefonda saklanır; internet olmasa da yeniden açılır.</div>`;
   }
