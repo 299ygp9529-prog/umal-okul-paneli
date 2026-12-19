@@ -3962,3 +3962,8 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .dd-suzgec.dd-sinifs { flex-wrap: wrap; overflow: visible; }
 .dd-sinif-oz { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 12px 16px; margin-bottom: 12px; }
 .dd-sinif-oz b { color: #7ff6ff; font-size: 16px; } .dd-sinif-oz span { color: #cfe0f5; font-weight: 600; } .dd-sinif-oz small { flex-basis: 100%; color: #9fb3cc; font-size: 13px; }
+
+/* 19 Aralık 2026: Atlas Sınıf'ta 1 haftadan eski paylaşımlar soluk ve altta */
+.dd-eski-ayr { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; color: #6f86a8; font-size: 12px; font-weight: 700; }
+.dd-eski-ayr::before, .dd-eski-ayr::after { content: ""; flex: 1; border-top: 1px dashed #2a3f62; }
+.dd-eskik { opacity: .45; }

@@ -2122,6 +2122,12 @@
   const ddTur = d => d.tur === 'duyuru' ? ['DUYURU', '#e07b2a'] : (d.dosyalar || []).some(f => /^video\//.test(f.mime || '')) || ddLinkler(d).some(ddYt) && !(d.dosyalar || []).length ? ['VİDEO', '#c2185b'] : d.tur === 'link' ? ['LİNK', '#2f8f6a'] : d.tur === 'test' ? ['TEST', '#8a5cd6'] : /pdf/.test(((d.dosyalar || [])[0] || {}).mime || '') ? ['PDF', '#d9473d'] : /^image/.test(((d.dosyalar || [])[0] || {}).mime || '') ? ['RESİM', '#2f7fc4'] : ['DOSYA', '#3b6fb0'];
   function ddKart(d) { const [e, c] = ddEtiket(d), [t, r] = ddTur(d), z = new Date(d.zaman);
     return `<button class="dd-k ${c === 'yeni' ? 'yeni' : ''}" data-ddac="${d.id}"><span class="dd-t" style="background:${r}">${t}</span><span class="dd-m"><b>${esc(d.baslik)}</b><small>${esc(d.ders)} · ${z.getDate()} ${AY[z.getMonth()]}${d.ses ? ' · sesli' : ''}${d.sinav && d.sinav.konu ? ' · sınav konusu' : ''}</small></span>${e ? `<span class="dd-e ${c}">${esc(e)}</span>` : ''}</button>`; }
+  // 19 Aralık 2026: yayınlanmasının üstünden 7 gün geçen paylaşım soluk ve listenin altında; teslimi geçmemiş Atlas PDF ödevi olan kart üstte kalır
+  const ddAdK = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  function ddEski(d) { const z = new Date(d.zaman).getTime(); if (!(Date.now() - z >= 7 * 864e5)) return false;
+    const b = iso(simdi()), A = ddAdK(d.baslik); return !(OD.L || []).some(o => o.kaynak === 'pdf' && o.teslim >= b && ddAdK(o.kaynak_ad) === A); }
+  const ddEskiL = L => { const Y = L.filter(d => !ddEski(d)), E = L.filter(ddEski);
+    return Y.map(ddKart).join('') + (E.length ? '<div class="dd-eski-ayr"><span>1 haftadan eski</span></div>' + E.map(d => ddKart(d).replace('class="dd-k ', 'class="dd-k dd-eskik ')).join('') : ''); };
   function ddListeCiz() {
     const yk = ddYaklasan(), dersler = [...new Set(DD.L.map(d => d.ders))].sort((a, b) => a.localeCompare(b, tr));
     let L = DD.L.filter(d => !DD.suz || d.ders === DD.suz); if (DD.gun) L = L.filter(d => iso(new Date(d.zaman)) === DD.gun);
@@ -2129,7 +2135,7 @@
     $('#ddIc').innerHTML = (yk.map(y => `<div class="dd-uyari"><b>Sınava ${Math.max(0, Math.ceil((new Date(y.x.tarih + 'T12:00') - simdi()) / 864e5)) || 'bugün'}${Math.ceil((new Date(y.x.tarih + 'T12:00') - simdi()) / 864e5) > 0 ? ' gün kaldı' : ''} · ${esc(y.x.ad)}</b><span>Bu sınavın konularına bağlı ${y.D.length} dosya var${y.acilmamis ? `, ${y.acilmamis} tanesini henüz açmadın` : ''}.</span></div>`).join(''))
       + `<div class="dd-suz">${dersler.length > 1 ? `<button class="${!DD.suz ? 'secili' : ''}" data-ddsuz="">Hepsi</button>${dersler.map(x => `<button class="${DD.suz === x ? 'secili' : ''}" data-ddsuz="${esc(x)}">${esc(x)}</button>`).join('')}` : ''}</div>
       <label class="dd-gun"><span>Okula gelemediğin bir gün mü var? O gün gönderilenler:</span><input type="date" id="ddGun" value="${esc(DD.gun)}" max="${iso(simdi())}">${DD.gun ? '<button class="bag" id="ddGunSil">Tümünü göster</button>' : ''}</label>
-      <div class="dd-l">${L.length ? L.map(ddKart).join('') : `<div class="kart soluk" style="text-align:center">${DD.gun ? 'O gün gönderilen dosya yok.' : 'Henüz dosya yok.'}</div>`}</div>
+      <div class="dd-l">${L.length ? ddEskiL(L) : `<div class="kart soluk" style="text-align:center">${DD.gun ? 'O gün gönderilen dosya yok.' : 'Henüz dosya yok.'}</div>`}</div>
       <div class="not">Açtığın dosyalar bu telefonda saklanır; internet olmasa da yeniden açılır.</div>`;
   }
   function ddDetayCiz() {

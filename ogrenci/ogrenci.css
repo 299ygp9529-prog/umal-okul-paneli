@@ -996,3 +996,8 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
 .pr-odev svg { width: 15px; height: 15px; flex: none; color: #ffb867; } .ps .pr-odev span, .pr-odev-ust .pr-odev span { color: inherit; font-size: inherit; overflow-wrap: anywhere; }
 .pr-odev.bitti { border-color: #3e9e66; background: rgba(94,224,138,.12); color: #a8f0c0; } .pr-odev.bitti svg { color: #5ee08a; }
 .pr-odev-ust { margin-bottom: 8px; } .pr-odev-ust .pr-odev { margin-top: 0; margin-bottom: 6px; }
+
+/* 19 Aralık 2026: Atlas Sınıf'ta 1 haftadan eski paylaşımlar soluk ve altta */
+.dd-eski-ayr { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; color: #6f86a8; font-size: 12px; font-weight: 700; }
+.dd-eski-ayr::before, .dd-eski-ayr::after { content: ""; flex: 1; border-top: 1px dashed #2a3f62; }
+.dd-eskik { opacity: .45; }

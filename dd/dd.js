@@ -184,6 +184,11 @@
     return `<button class="dd-satir dd-kart2" data-dd="${d.id}"${zumre ? ' data-zum="1"' : ''}><span class="dd-k-ust"><span class="dd-tur dd-${tur.toLocaleLowerCase('tr')}">${tur}</span><b class="dd-k-bas">${esc(d.baslik)}</b></span>
       <small class="dd-k-meta">${sahip} ${meta}</small>${sayilar}</button>`;   // 15 Aralık 2026: kart düzeni (tür etiketi başlığın yanında, açılma çubuğu, simgeli sayı kutuları)
   }
+  // 19 Aralık 2026: yayınlanmasının üstünden 7 gün geçen paylaşım soluk ve listenin altında; teslimi geçmemiş ödevi olan kart üstte kalır
+  function ddEski(d) { const z = new Date(d.gorunme || d.olusturma).getTime(); if (!(Date.now() - z >= 7 * 864e5)) return false;
+    const bug = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); return !odVerilen(d).some(o => o.teslim >= bug); }
+  const ddEskiCiz = (L, f) => { const Y = L.filter(d => !ddEski(d)), E = L.filter(ddEski);
+    return Y.map(f).join('') + (E.length ? `<div class="dd-eski-ayr"><span>1 haftadan eski</span></div>` + E.map(d => f(d).replace('class="dd-satir ', 'class="dd-satir dd-eskik ')).join('') : ''); };
   function turAdi(d) { return d.tur === 'duyuru' ? 'duyuru' : (d.dosyalar || []).some(f => /^video\//.test(f.mime || '')) || (d.tur === 'link' && ytId(d.link)) ? 'video' : d.tur === 'link' ? 'link' : d.tur === 'test' ? 'test' : 'dosya'; }   // 15 Aralık 2026: liste süzgeci için
   function listeCiz() {
     const ben = S.L.filter(d => d.yukleyen === C.eposta), zumAnah = new Set(S.dersler.map(C.dersAnahtar));
@@ -211,7 +216,7 @@
       ${S.url ? '' : `<div class="kart dd-kurulum"><b>Drive bağlantısı henüz kurulmadı.</b><div class="soluk kucuk">${C.rol === 'bas' ? 'Depolama · Ayarlar\'dan Atlas Drive köprüsünün adresini girin.' : 'Kurulum <span class="kurucu-yazi">KURUCU</span> tarafından yapılacak.'}</div></div>`}
       ${L.length > 1 && SZ.length > 2 ? `<div class="dd-suzgec">${SZ.map(([k, ad, n]) => `<button class="dd-sz ${(S.tf || '') === k ? 'secili' : ''}" data-tf="${k}">${ad} <small>${n}</small></button>`).join('')}</div>` : ''}
       ${SN.length && L.length ? `<div class="dd-sinif-bas">Sınıflarım</div><div class="dd-suzgec dd-sinifs">${[['', 'Tüm sınıflar', LT.length], ...SN.map(x => [x, x, LT.filter(d => ddSiniflar(d).includes(x)).length])].map(([k, ad, n]) => `<button class="dd-sz ${(S.sf || '') === k ? 'secili' : ''}" data-sf="${esc(k)}">${esc(ad)} <small>${n}</small></button>`).join('')}</div>${sinifOzet()}` : ''}
-      <div class="dd-liste">${L.length ? (LG.length ? '' : `<div class="kart soluk" style="text-align:center">${esc(S.sf)} sınıfına bu türde paylaşım yok.</div>`) + LG.map(d => satir(d, zumKume.has(d.id))).join('') : `<div class="kart soluk" style="text-align:center">Henüz paylaşım yok. Kendi gönderdikleriniz ve zümrenizin paylaştıkları burada görünür.</div>`}</div>`;
+      <div class="dd-liste">${L.length ? (LG.length ? '' : `<div class="kart soluk" style="text-align:center">${esc(S.sf)} sınıfına bu türde paylaşım yok.</div>`) + ddEskiCiz(LG, d => satir(d, zumKume.has(d.id))) : `<div class="kart soluk" style="text-align:center">Henüz paylaşım yok. Kendi gönderdikleriniz ve zümrenizin paylaştıkları burada görünür.</div>`}</div>`;
     odYukle();
     kok.onclick = ev => {
       const tf = ev.target.closest('[data-tf]'); if (tf) { S.tf = tf.dataset.tf; listeCiz(); return; }
