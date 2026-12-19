@@ -193,9 +193,9 @@
     const SZ = [['', 'Tümü'], ['duyuru', 'Duyuru'], ['dosya', 'PDF / Dosya'], ['video', 'Video'], ['test', 'Test'], ['link', 'Link']].map(([k, ad]) => [k, ad, k ? L.filter(d => turAdi(d) === k).length : L.length]).filter(x => !x[0] || x[2]);
     if (S.tf && !SZ.some(x => x[0] === S.tf)) S.tf = '';
     const LT = S.tf ? L.filter(d => turAdi(d) === S.tf) : L;   // 15 Aralık 2026: tür süzgeci
-    // 19 Aralık 2026: Sınıflarım şeridi — ders programındaki sınıflar ve kendi paylaşımlarının sınıfları; seçilen sınıf bu cihazda hatırlanır
+    // 19 Aralık 2026: Sınıflarım şeridi — ders programındaki sınıflar; seçilen sınıf bu cihazda hatırlanır
     if (S.sf === undefined) { try { S.sf = localStorage.getItem('atlasDdSinif:' + C.eposta) || ''; } catch (e) { S.sf = ''; } }
-    const SN = [...new Set([...S.siniflarim, ...ben.flatMap(ddSiniflar)])].filter(Boolean).sort(sinifSira);
+    const SN = [...new Set(S.siniflarim)].filter(Boolean).sort(sinifSira);   // 19 Aralık 2026: yalnız ders programında girilen sınıflar (bütün okula giden paylaşımlar şeridi doldurmasın)
     if (S.sf && !SN.includes(S.sf)) S.sf = '';
     const LG = S.sf ? LT.filter(d => ddSiniflar(d).includes(S.sf)) : LT;
     const sinifOzet = () => { if (!S.sf) return ''; const bug = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
