@@ -958,3 +958,11 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 }
 @media (max-width: 374px) { body.ogr-alt #ogrAlt.oa2 { padding-left: 14px; padding-right: 14px; } #ogrAlt.oa2 button, #ogrAlt.oa2 button.secili { font-size: 11.5px; } }
 @media (max-width: 339px) { body.ogr-alt #ogrAlt.oa2 { padding-left: 8px; padding-right: 8px; } #ogrAlt.oa2 button, #ogrAlt.oa2 button.secili { font-size: 10px; } }
+
+/* 19 Aralık 2026: aynı işi yapan ikon her yerde aynı (Ahmet'in kalıcı kuralı, onaylı önizleme). Yenile: koyu kutuda mavi iki ok. Çıkış, bildirim, ses: koyu kutuda ince açık çizgi; çıkış sağa bakan kapı oku. Kutu 42 px, köşe 13 px, zemin ve kenar her yerde aynı. */
+.cikis-ust { background: radial-gradient(circle at 50% 38%, #1c2f52, #0d1830); border: 1px solid rgba(92, 200, 255, .45); color: #e8f6ff; box-shadow: 0 0 10px rgba(34, 232, 255, .10); }
+.cikis-ust:hover { background: radial-gradient(circle at 50% 38%, #22385f, #101d38); }
+html body #yenileUst, html body .ust2-yen { width: 42px; height: 42px; border-radius: 13px; background: radial-gradient(circle at 50% 38%, #1c2f52, #0d1830) !important; border: 1px solid rgba(92, 200, 255, .45) !important; box-shadow: 0 0 10px rgba(34, 232, 255, .10) !important; color: #1f7fe6; }
+html body #yenileUst::after, html body .ust2-yen::after { display: none; }
+html body #yenileUst svg, html body .ust2-yen svg { width: 30px; height: 30px; filter: none !important; }
+html body #yenileUst:hover, html body .ust2-yen:hover { background: radial-gradient(circle at 50% 38%, #22385f, #101d38) !important; }
