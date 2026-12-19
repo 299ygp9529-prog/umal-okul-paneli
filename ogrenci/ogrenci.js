@@ -1648,7 +1648,13 @@
   // 19 Aralık 2026: ana sayfada en üstte "Bugün yapman gerekenler" (bugünkü ve önceki günlerden kalan görevler; dokununca işaretlenir)
   function odAnaHtml() { if (!OD.L || !OD.L.length) return ''; const G = odGorevler(); if (!G.length) return '';
     const ok = G.filter(x => x.ok).length, gec = G.filter(x => x.gec && !x.ok).length;
-    return `<div class="od-ana${ok === G.length ? ' tamam' : ''}" id="odAna"><div class="od-a-bas"><i class="ik" style="--c:#ff9a3a">${svg('odev')}</i><span><b>Bugün yapman gerekenler</b><small>${ok === G.length ? 'Bugünkü görevlerin bitti' : G.length + ' görev' + (gec ? ' · ' + gec + ' tanesi önceki günlerden kaldı' : '')}</small></span><em>${ok} / ${G.length}</em></div>${G.slice(0, 3).map(odSat).join('')}${G.length > 3 ? `<div class="od-a-fazla">+${G.length - 3} görev daha</div>` : ''}<button type="button" class="od-a-git" data-git="odev">Ödevlerime git<ok-r class="t"></ok-r></button></div>`; }
+    return `<div class="od-ana${ok === G.length ? ' tamam' : ''}${odAnaKucuk() ? ' kucuk' : ''}" id="odAna"><div class="od-a-bas" role="button" tabindex="0" aria-expanded="${!odAnaKucuk()}"><i class="ik" style="--c:#ff9a3a">${svg('odev')}</i><span><b>Bugün yapman gerekenler</b><small>${ok === G.length ? 'Bugünkü görevlerin bitti' : G.length + ' görev' + (gec ? ' · ' + gec + ' tanesi önceki günlerden kaldı' : '')}</small></span><em>${ok} / ${G.length}</em></div>${G.slice(0, 3).map(odSat).join('')}${G.length > 3 ? `<div class="od-a-fazla">+${G.length - 3} görev daha</div>` : ''}<button type="button" class="od-a-git" data-git="odev">Ödevlerime git<ok-r class="t"></ok-r></button></div>`; }
+  // 19 Aralık 2026: başlık satırına dokununca kart küçülür / açılır; o gün için bu cihazda hatırlanır, ertesi gün açık başlar
+  const odAnaGun = () => OD.bugun || iso(simdi());
+  const odAnaKucuk = () => { try { return localStorage.getItem('umalOdAnaKucuk') === odAnaGun(); } catch (e) { return false; } };
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#odAna .od-a-bas'); if (!b) return; const k = !odAnaKucuk();
+    try { k ? localStorage.setItem('umalOdAnaKucuk', odAnaGun()) : localStorage.removeItem('umalOdAnaKucuk'); } catch (e) {}
+    const e = $('#odAna'); if (e) { e.classList.toggle('kucuk', k); b.setAttribute('aria-expanded', String(!k)); } });
   function odAnaYenile() { const e = $('#odAna'); if (!e) return; const h = odAnaHtml(); if (h) e.outerHTML = h; else e.remove(); }
   async function odAc() { goster('s-odev'); window.scrollTo(0, 0); odCiz(); OD.yuk = null; await odYukle(); odCiz(); }
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#odIc [data-odgun]'); if (!b) return; const t = b.dataset.odgun; OD.acik.has(t) ? OD.acik.delete(t) : OD.acik.add(t); odCiz(); });

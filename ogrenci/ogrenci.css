@@ -1027,3 +1027,8 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
 .ay-izgara button.hs{color:#7f93b0}.ay-izgara button.bugun{border-color:rgba(34,232,255,.5)}.ay-izgara button.secili{background:var(--neon);color:var(--zemin);font-weight:800}
 .ay-izgara button.var::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#ff9a3a}
 .ay-alt{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--soluk)}.ay-alt i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff9a3a;margin-right:6px;vertical-align:middle}
+/* 19 Aralık 2026: Bugün yapman gerekenler kartı küçülünce yalnız başlık satırı ve sayaç */
+.od-a-bas { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.od-ana.kucuk { padding-bottom: 14px; }
+.od-ana.kucuk .od-a-bas { margin-bottom: 0; }
+.od-ana.kucuk > .od-g, .od-ana.kucuk > .od-a-fazla, .od-ana.kucuk > .od-a-git { display: none; }
