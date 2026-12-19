@@ -3942,3 +3942,17 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .od-bar { height: 8px; border-radius: 5px; background: rgba(255, 255, 255, .08); overflow: hidden; margin-bottom: 6px; } .od-bar i { display: block; height: 100%; background: linear-gradient(90deg, #22e8ff, #3ef08a); border-radius: 5px; }
 .od-k details { margin-top: 8px; } .od-k summary { cursor: pointer; color: var(--neon); font-size: 13px; font-weight: 700; }
 .od-ogr { display: flex; flex-direction: column; margin-top: 6px; } .od-ogr div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .05); font-size: 13.5px; }
+/* 19 Aralık 2026: Atlas Sınıf PDF kartında "Ödev olarak ata" (solda) ve "İncele / Kimler açtı" (sağda) aynı satırda */
+.dd-kart2 .dd-k-alt { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.dd-kart2 .dd-k-alt .dd-k-git { justify-self: auto; flex: none; }
+.dd-kart2 .dd-k-odev { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 14px; border-radius: 13px; border: 1px solid #ffb547; background: rgba(255,181,71,.10); color: #ffd58f; font-size: 14px; font-weight: 700; cursor: pointer; min-width: 0; }
+.dd-kart2 .dd-k-odev svg { width: 20px; height: 20px; flex: none; color: #ffb547; }
+.dd-kart2 .dd-k-odev.verildi { border-color: #3e9e66; background: rgba(94,224,138,.10); color: #a8f0c0; font-weight: 600; }
+.dd-kart2 .dd-k-odev.verildi svg { color: #5ee08a; }
+.dd-kart2 .dd-k-odev > span { overflow-wrap: anywhere; }
+.dd-kart2 .dd-k-odev:hover { filter: brightness(1.12); }
+.od-say { align-items: stretch; } .od-say input { flex: 0 0 110px; width: 110px; text-align: center; font-weight: 700; }
+.od-bul { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--cizgi); background: var(--koyu); color: var(--soluk); font-size: 13px; }
+.od-bul.ok { border-color: #3e9e66; background: rgba(94,224,138,.10); color: #a8f0c0; } .od-bul.ok svg { color: #5ee08a; flex: none; }
+.od-bul.uyari { border-color: #ffb547; background: rgba(255,181,71,.10); color: #ffd58f; }
+@media (max-width: 420px) { .dd-kart2 .dd-k-alt { flex-wrap: wrap; } .dd-kart2 .dd-k-alt .dd-k-git { margin-left: auto; } }

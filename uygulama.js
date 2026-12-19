@@ -7410,6 +7410,88 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     };
     ciz();
   }
+  // 19 Aralık 2026: Atlas Sınıf PDF kartından "Ödev olarak ata". Soru sayısı PDF metninden, öğretmenin cihazında bulunur (yapay zekâ yok):
+  // satır/sütun başındaki 1. 2. 3. · 1) 2) · "Soru 1" numaraları okuma sırasıyla alınır, yalnız bir artarak giden dizi sayılır (sayfa no ve A) B) şıkları karışmaz).
+  // Numara yeniden 1'den başlarsa (Test 1, Test 2) bölümler toplanır. Metin yoksa (taranmış PDF) ya da dizi bulunamazsa sayı öğretmene bırakılır.
+  async function odSoruSay(blob) {
+    const pj = await import(new URL('soru/pdf.min.mjs', location.href).href); pj.GlobalWorkerOptions.workerSrc = new URL('soru/pdf.worker.min.mjs', location.href).href;
+    const doc = await pj.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise, NUM = [], CIP = [];   // CIP: kutu/rozet içindeki yalın numaralar (1, 2, 3 noktasız)
+    let metinVar = false;
+    for (let p = 1; p <= Math.min(doc.numPages, 60); p++) {
+      const pg = await doc.getPage(p), vp = pg.getViewport({ scale: 1 }), gen = vp.width, yuk = vp.height, tc = await pg.getTextContent(), R = new Map();
+      tc.items.forEach(it => { if (!it.str || !it.str.trim()) return; metinVar = true; const y = Math.round(it.transform[5] / 3) * 3; if (!R.has(y)) R.set(y, []); R.get(y).push({ x: it.transform[4], w: it.width || 0, t: it.str, h: Math.abs(it.transform[3]) || 10 }); });
+      const P = [];   // parçalar: aynı satırda büyük boşlukla ayrılan bloklar (iki sütunlu sayfada sağ sütunun sorusu da satır başı sayılır)
+      [...R.entries()].forEach(([y, L]) => { L.sort((a, b) => a.x - b.x); let c = null;
+        L.forEach(k => { if (!c || k.x - c.son > Math.max(14, k.h * 1.6)) { c = { x: k.x, y, t: k.t, son: k.x + k.w }; P.push(c); } else { c.t += (k.x - c.son > 1 ? ' ' : '') + k.t; c.son = k.x + k.w; } }); });
+      P.sort((a, b) => ((a.x >= gen * .45) - (b.x >= gen * .45)) || (b.y - a.y) || (a.x - b.x));
+      const A = []; P.forEach(c => { const m = c.t.replace(/\s+/g, ' ').trim().match(/^(?:soru\s*(\d{1,3})\b|(\d{1,3})\s*[.)](?!\d))/i); if (m) A.push({ n: +(m[1] || m[2]), x: c.x, sag: c.x >= gen * .45 }); });
+      const solX = { true: Infinity, false: Infinity }; A.forEach(c => { solX[c.sag] = Math.min(solX[c.sag], c.x); });
+      A.forEach(c => { if (c.x - solX[c.sag] <= 12) NUM.push(c.n); });   // yalnız sütunun en solundaki numaralar: soru içindeki girintili 1. 2. maddeler sayılmaz
+      const Y = []; [...R.entries()].forEach(([y, L]) => L.forEach(k => { const t = k.t.trim(); if (/^\d{1,3}$/.test(t) && y > yuk * .08 && y < yuk * .96) Y.push({ n: +t, x: k.x, y, sag: k.x >= gen * .45 }); }));   // sayfa numarası (alt/üst kenar) alınmaz
+      Y.sort((a, b) => (a.sag - b.sag) || (b.y - a.y) || (a.x - b.x));
+      const solY = { true: Infinity, false: Infinity }; Y.forEach(c => { solY[c.sag] = Math.min(solY[c.sag], c.x); });
+      Y.forEach(c => { if (c.x - solY[c.sag] <= 12) CIP.push(c.n); });
+    }
+    const say = L => { let son = 0, top = 0, bolum = 0;
+      L.forEach((n, i) => { if (n === son + 1) son = n;
+        else if (n === 1 && son >= 3) { const j2 = L.indexOf(2, i + 1), js = L.indexOf(son + 1, i + 1); if (j2 > i && (js < 0 || j2 < js)) { top += son; bolum++; son = 1; } } });   // yeniden 1: arkasından 2 geliyorsa yeni bölüm
+      if (son >= 2) { top += son; bolum++; } return top >= 2 ? { top, bolum } : { top: 0, bolum: 0 }; };
+    const rA = say(NUM), rB = say(CIP), r = rB.top > rA.top ? rB : rA;   // 1. / 1) / Soru 1 dizisi ile rozet içindeki yalın numara dizisinden uzun olanı
+    return { metinVar, sayi: r.top, bolum: r.bolum, sayfa: doc.numPages };
+  }
+  async function odevPdfPencere(o) {   // o: { baslik, ders, siniflar, verilen: [sinif], pdf: async () => Blob, bitti }
+    const F = { ad: String(o.baslik || '').replace(/\s+/g, ' ').trim().slice(0, 120), sec: (o.siniflar || []).filter(s => !(o.verilen || []).includes(s)), miktar: '', teslim: odEkle(bugunISO(), 7), plan: null, sinav: [], bul: { d: 'okunuyor' } };
+    const hepsiVerildi = !F.sec.length;   // bütün sınıflara verildiyse hiçbiri seçili gelmez (yanlışlıkla ikinci kez gönderilmesin)
+    const ciz = () => {
+      const pl = F.plan, B = F.bul, gunAd = s => odGunAd(s);
+      const bulH = B.d === 'okunuyor' ? '<div class="od-bul">Atlas PDF\'i okuyor…</div>'
+        : B.d === 'tamam' ? `<div class="od-bul ok"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.3 4.3L18.5 8"/></svg><span>Atlas PDF'te ${B.sayi} soru buldu${B.bolum > 1 ? ` (${B.bolum} bölüm)` : ` (1–${B.sayi})`}</span></div>`
+        : `<div class="od-bul uyari"><span>${esc(B.m || 'Soru numaraları bulunamadı; sayıyı yazın.')}</span></div>`;
+      pencereAc(`<div class="od-p"><h2 style="margin-top:0">Ödev olarak ata</h2>
+        ${pl ? `<div class="od-oz"><b>${esc(F.miktar ? F.miktar + ' soru' : 'Ödev')} · ${pl.length} güne bölündü</b><span>${esc(F.sec.join(', '))} · teslim ${esc(gunAd(F.teslim))}; plan bir gün önce biter${F.sinav.length ? ', sınav günü hafif tutulur' : ''}.</span></div>
+          <div class="od-gunler">${pl.map((g, i) => `<div class="od-gun ${F.sinav.includes(g.t) ? 'sinav' : ''}"><b>${esc(gunAd(g.t))}</b><input data-odm="${i}" value="${esc(g.m)}" maxlength="200"><button type="button" class="od-gsil" data-odgs="${i}" aria-label="Günü kaldır" title="Günü kaldır"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
+          <div class="od-dug"><button class="ikincil" type="button" id="odGeri">Düzenle</button><button class="birincil" type="button" id="odGonder">Gönder</button></div>`
+        : `<label class="od-et">Ödev adı</label><input id="odAd" maxlength="120" value="${esc(F.ad)}">
+          <label class="od-et">Sınıflar</label>${hepsiVerildi ? '<div class="soluk kucuk" style="margin-bottom:6px">Bu PDF bütün sınıflara ödev olarak verildi. Yeniden vermek için sınıf seçin.</div>' : ''}<div class="od-cip">${(o.siniflar || []).map(s => `<button type="button" class="cip ${F.sec.includes(s) ? 'secili' : ''}" data-odps="${esc(s)}">${esc(s)}${(o.verilen || []).includes(s) ? ' · verildi' : ''}</button>`).join('')}</div>
+          <label class="od-et">Soru sayısı</label><div class="od-sat od-say"><input id="odMik" type="number" min="1" max="5000" inputmode="numeric" placeholder="Sayı" value="${esc(F.miktar)}">${bulH}</div>
+          <label class="od-et">Teslim</label><input id="odTes" type="date" min="${odEkle(bugunISO(), 1)}" max="${odEkle(bugunISO(), 120)}" value="${esc(F.teslim)}">
+          <div class="od-bilgi soluk kucuk" id="odBilgi"></div>
+          <button class="birincil od-ana" type="button" id="odPlan">Planı göster</button>`}</div>`);
+      const P = $('#pencereIcerik'), oku = () => { const v = id => (P.querySelector(id) || {}).value; if (P.querySelector('#odAd')) { F.ad = (v('#odAd') || '').replace(/\s+/g, ' ').trim(); F.miktar = Math.max(0, Math.min(5000, parseInt(v('#odMik'), 10) || 0)) || ''; F.teslim = v('#odTes') || F.teslim; } };
+      P.querySelectorAll('[data-odps]').forEach(b => b.onclick = () => { oku(); const s = b.dataset.odps, k = F.sec.indexOf(s); if (k >= 0) F.sec.splice(k, 1); else F.sec.push(s); F.sec.sort((a, b_) => a.localeCompare(b_, tr, { numeric: true })); ciz(); });
+      const pb = P.querySelector('#odPlan'); if (pb) pb.onclick = async () => { oku(); const hata = !F.ad ? 'Ödevin adını yazın.' : !F.sec.length ? 'En az bir sınıf seçin.' : !(F.teslim > bugunISO()) ? 'Teslim günü yarın ya da sonrası olmalı.' : '';
+        if (hata) { $('#odBilgi').textContent = hata; return; }
+        pb.disabled = true; pb.textContent = 'Hazırlanıyor…';
+        const S_ = await Promise.all(F.sec.map(s => sb.rpc('umal_odev_ogretmen', { p_sinif: s }).then(r => (r.data && r.data.ok && r.data.sinav_gunleri) || [], () => [])));
+        F.sinav = [...new Set(S_.flat())];
+        const pl = odevPlan({ teslim: F.teslim, sinav: F.sinav, miktar: F.miktar, birim: 'soru', metin: '' });
+        if (F.miktar && !(F.bul.bolum > 1)) { let a = 1; pl.forEach(g => { if (g.n) { const b = a + g.n - 1; g.m = a === b ? `Soru ${a}` : `Soru ${a}–${b}`; a = b + 1; } }); }   // tek bölümlü PDF'te günler soru numarasıyla
+        F.plan = pl; ciz(); };
+      P.querySelectorAll('[data-odm]').forEach(i => i.oninput = () => { F.plan[+i.dataset.odm].m = i.value; });
+      P.querySelectorAll('[data-odgs]').forEach(b => b.onclick = () => { if (F.plan.length < 2) return; F.plan.splice(+b.dataset.odgs, 1); ciz(); });
+      const gr = P.querySelector('#odGeri'); if (gr) gr.onclick = () => { F.plan = null; ciz(); };
+      const gn = P.querySelector('#odGonder'); if (gn) gn.onclick = async () => { gn.disabled = true; gn.textContent = 'Gönderiliyor…';
+        const gunler = F.plan.map(g => ({ t: g.t, m: String(g.m || '').trim().slice(0, 200) || 'Ödev', n: g.n })), ok = [], hata = [];
+        for (const s of F.sec) {
+          const { data, error } = await sb.rpc('umal_odev_ver', { p_sinif: s, p_ders: o.ders || '', p_kaynak: 'pdf', p_kaynak_ad: F.ad, p_metin: (F.miktar ? `${F.ad} · ${F.miktar} soru` : F.ad).slice(0, 400), p_miktar: F.miktar || null, p_birim: F.miktar ? 'soru' : '', p_teslim: F.teslim, p_gunler: gunler });
+          if (error || !data || !data.ok) hata.push(`${s}: ${(data && data.hata) || hataYaz(error)}`); else ok.push(s);
+        }
+        if (!ok.length) { gn.disabled = false; gn.textContent = 'Yeniden dene'; uyar('Ödev gönderilemedi. ' + hata.join(' · ')); return; }
+        $('#pencere').classList.add('gizli'); atlasOnay('Ödev gönderildi', `${ok.join(', ')} · teslim ${odGunAd(F.teslim)}`);
+        if (hata.length) uyar('Bazı sınıflara gönderilemedi: ' + hata.join(' · '));
+        if (typeof o.bitti === 'function') o.bitti(F.ad); };
+    };
+    ciz();
+    try { const blob = await o.pdf(); if (blob.size > 40 * 1024 * 1024) throw new Error('büyük');
+      const r = await odSoruSay(blob);
+      F.bul = r.sayi ? { d: 'tamam', sayi: r.sayi, bolum: r.bolum } : { d: 'yok', m: r.metinVar ? 'Soru numaraları bulunamadı; sayıyı yazın.' : 'PDF taranmış (resim) görünüyor; sayıyı yazın.' };
+    } catch (e) { F.bul = { d: 'yok', m: 'PDF okunamadı; sayıyı yazın.' }; }
+    const P = $('#pencereIcerik'), acik = !$('#pencere').classList.contains('gizli') && P && P.querySelector('#odAd') && !F.plan;   // okuma sürerken öğretmenin yazdıkları korunur
+    if (acik) { F.ad = (P.querySelector('#odAd').value || '').replace(/\s+/g, ' ').trim(); F.miktar = parseInt(P.querySelector('#odMik').value, 10) || ''; F.teslim = P.querySelector('#odTes').value || F.teslim; }
+    if (F.bul.d === 'tamam' && !F.miktar) F.miktar = F.bul.sayi;
+    if (acik) ciz();
+  }
+  const odevListem = async () => { try { const { data } = await sb.rpc('umal_odev_ogretmen'); return (data && data.ok && data.odevler) || []; } catch (e) { return []; } };
   async function odevBolumu() {
     const I = $('#icerik'); I.innerHTML = `<div class="ust" style="align-items:center"><h1>Ödev Ver</h1>${odevDugme('', '')}</div><div class="soluk" id="odListe" style="margin-top:12px">Yükleniyor…</div>`;
     let data = null; try { ({ data } = await sb.rpc('umal_odev_ogretmen', { p_sinif: null })); } catch (e) {}
@@ -7982,7 +8064,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   }
   async function dersDosyalariBolumu() {   // K-716
     // K-1078: dd.js ve kişi adları arka planda yüklenirken iPhone'dan gelen dosyanın sorusu hemen çıkar (beklemeden)
-    const ddY = window.UmalDD ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dd/dd.js?v=202612160630'; sc.onload = ok; sc.onerror = () => red(new Error('Ders Dosyaları yüklenemedi')); document.head.appendChild(sc); });
+    const ddY = window.UmalDD ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dd/dd.js?v=202612190800'; sc.onload = ok; sc.onerror = () => red(new Error('Ders Dosyaları yüklenemedi')); document.head.appendChild(sc); });
     const kaY = kisiAdlariYukle(); ddY.catch(() => {}); kaY.catch(() => {});
     let gelen = null; try { gelen = JSON.parse(sessionStorage.getItem('atlasGelen') || 'null'); sessionStorage.removeItem('atlasGelen'); } catch (e) {}
     // K-716br: "Atlas'a gönder" kısayoluyla PDF geldiyse önce sor: okulda yazdır mı, Atlas Sınıf'ta paylaş mı
@@ -8008,7 +8090,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       }
     }
     await ddY; await kaY;
-    window.UmalDD.ac($('#icerik'), { gelen, sb, eposta: D.eposta, rol: D.rol, URL_, ogrencileriYukle, ogrenciler: () => D.ogrenciler, programYukle, takvimAl, baslik, hataYaz, onayla, uyar, girdiAl, dersAnahtar, kisiAd });
+    window.UmalDD.ac($('#icerik'), { gelen, sb, eposta: D.eposta, rol: D.rol, URL_, ogrencileriYukle, ogrenciler: () => D.ogrenciler, programYukle, takvimAl, baslik, hataYaz, onayla, uyar, girdiAl, dersAnahtar, kisiAd, odevPdf: odevPdfPencere, odevListem });
   }
   async function disiplinBolumu() {
     const yukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => red(new Error('Disiplin paneli yüklenemedi')); document.head.appendChild(sc); });

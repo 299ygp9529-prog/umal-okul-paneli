@@ -5,7 +5,7 @@
   'use strict';
   let C = null, kok = null;
   const tr = 'tr-TR';
-  const S = { L: [], OG: [], SO: [], url: '', ekran: 'liste', sekme: 'ben', sec: null, T: null, dersler: [], siniflarim: [], ad: '', tsinif: '' };
+  const S = { L: [], OG: [], SO: [], OD: null, url: '', ekran: 'liste', sekme: 'ben', sec: null, T: null, dersler: [], siniflarim: [], ad: '', tsinif: '' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = s => kok.querySelector(s);
   const sinifSira = (a, b) => a.localeCompare(b, tr, { numeric: true });
@@ -138,6 +138,35 @@
     const H = hedefler(d), G = ogrOf(d.id), acan = G.filter(g => g.acti).length, so = soruOf(d.id), yeniSoru = so.filter(s => !s.cevap).length;
     return { n: H.length, acan, anl: G.filter(g => g.tepki === 'anladim').length, tek: G.filter(g => g.tepki === 'tekrar').length, cal: G.filter(g => g.calistim).length, so: so.length, yeniSoru };
   }
+  // 19 Aralık 2026: kendi PDF paylaşımında "Ödev olarak ata" — soru sayısını Atlas PDF'ten bulur, ödev sistemine (umal_odev) her sınıf için ekler.
+  // Verildi işareti: öğretmenin ödev listesi (umal_odev_ogretmen) Atlas Sınıf açılınca bir kez okunur; ad eşleşmesi kart başlığı ya da bu cihazda kayıtlı ödev adıyla.
+  const pdfDosya = d => (d.dosyalar || []).find(f => /pdf/i.test(f.mime || '') || /\.pdf$/i.test(f.ad || ''));
+  const odAd = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const odKayitAd = id => { try { return localStorage.getItem('atlasDdOdev:' + id) || ''; } catch (e) { return ''; } };
+  const odAtanabilir = (d, tur) => !!(C.odevPdf && tur === 'PDF' && d.yukleyen === C.eposta && (d.siniflar || []).length && pdfDosya(d));
+  function odVerilen(d) {
+    if (!Array.isArray(S.OD)) return [];
+    const A = new Set([odAd(d.baslik), odAd(odKayitAd(d.id))].filter(Boolean));
+    return S.OD.filter(o => o.benim && o.kaynak === 'pdf' && A.has(odAd(o.kaynak_ad)) && (d.siniflar || []).includes(o.sinif));
+  }
+  function odevAtaHtml(d, tur) {
+    if (!odAtanabilir(d, tur)) return '';
+    const V = odVerilen(d), IK = '<path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/><path d="m14.6 11.9 1.5 1.5 2.9-3.1"/>';
+    const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+    if (V.length) { const sn = [...new Set(V.map(o => o.sinif))].sort(sinifSira), ts = V.map(o => o.teslim).sort().pop();
+      return `<span class="dd-k-alt"><span class="dd-k-odev verildi" role="button" tabindex="0" data-ddodev="${d.id}">${svg('<path d="M5.5 12.5l4.3 4.3L18.5 8"/>')}<span>Ödev verildi · ${esc(sn.join(', '))} · teslim ${esc(new Date(ts + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' }))}</span></span>`; }
+    return `<span class="dd-k-alt"><span class="dd-k-odev" role="button" tabindex="0" data-ddodev="${d.id}">${svg(IK)}<span>Ödev olarak ata</span></span>`;
+  }
+  function odevAta(d) {
+    const f = pdfDosya(d); if (!f) return;
+    C.odevPdf({ baslik: odKayitAd(d.id) || d.baslik, ders: d.ders, siniflar: (d.siniflar || []).slice().sort(sinifSira), verilen: [...new Set(odVerilen(d).map(o => o.sinif))],
+      pdf: async () => f.url ? await (await fetch(f.url)).blob() : await driveOku(f.id),
+      bitti: ad => { try { localStorage.setItem('atlasDdOdev:' + d.id, odAd(ad)); } catch (e) {} S.OD = null; if (S.ekran === 'liste') listeCiz(); } });
+  }
+  function odYukle() {
+    if (S.OD !== null || !C.odevListem || !S.L.some(d => d.yukleyen === C.eposta && pdfDosya(d))) return;
+    S.OD = 'yukleniyor'; C.odevListem().then(L => { S.OD = L; if (S.ekran === 'liste' && kok && kok.isConnected) listeCiz(); }, () => { S.OD = []; });
+  }
   function satir(d, zumre) {
     const o = ozet(d), tur = d.tur === 'duyuru' ? 'DUYURU' : (d.dosyalar || []).some(f => /^video\//.test(f.mime || '')) || (d.tur === 'link' && ytId(d.link)) ? 'VİDEO' : d.tur === 'link' ? 'LİNK' : d.tur === 'test' ? 'TEST' : (((d.dosyalar || [])[0] || {}).mime || '').includes('pdf') ? 'PDF' : (((d.dosyalar || [])[0] || {}).mime || '').startsWith('image') ? 'RESİM' : 'DOSYA';
     const bekliyor = d.gorunme && new Date(d.gorunme) > new Date();
@@ -148,7 +177,7 @@
     const IK_GOZ = '<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>', IK_ANL = '<path d="M7.5 10.5v9h-3v-9zM7.5 10.5l3.6-6.3a1.8 1.8 0 0 1 3.3 1.2l-.6 3.6h5a2 2 0 0 1 2 2.3l-1.1 6.4a2 2 0 0 1-2 1.8H7.5"/>', IK_TEK = '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/>', IK_SORU = '<path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2Z"/>';
     const sayilar = zumre ? '<span class="dd-al">Kendi sınıflarıma gönder</span>' : `<span class="dd-k-cubuk"><i style="width:${yuzde}%"></i></span><span class="dd-k-yuzde">%${yuzde}</span>
       <span class="dd-k-kutular">${kutu('', IK_GOZ, `${o.acan} / ${o.n}`, d.tur === 'duyuru' ? 'Okudu' : 'Açtı')}${d.ayar && d.ayar.tepki === false ? '' : kutu(o.anl ? 'iyi' : '', IK_ANL, o.anl, 'Anladım') + kutu(o.tek ? 'uyari' : '', IK_TEK, o.tek, 'Tekrar')}${o.so ? kutu(o.yeniSoru ? 'uyari' : '', IK_SORU, o.so, o.yeniSoru ? 'soru · ' + o.yeniSoru + ' cevapsız' : 'Soru') : ''}</span>
-      <span class="dd-k-git">${d.tur === 'duyuru' ? 'Detay gör' : 'İncele / Kimler açtı'} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span>`;
+      ${odevAtaHtml(d, tur)}<span class="dd-k-git">${d.tur === 'duyuru' ? 'Detay gör' : 'İncele / Kimler açtı'} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span>${odevAtaHtml(d, tur) ? '</span>' : ''}`;
     return `<button class="dd-satir dd-kart2" data-dd="${d.id}"${zumre ? ' data-zum="1"' : ''}><span class="dd-k-ust"><span class="dd-tur dd-${tur.toLocaleLowerCase('tr')}">${tur}</span><b class="dd-k-bas">${esc(d.baslik)}</b></span>
       <small class="dd-k-meta">${sahip} ${meta}</small>${sayilar}</button>`;   // 15 Aralık 2026: kart düzeni (tür etiketi başlığın yanında, açılma çubuğu, simgeli sayı kutuları)
   }
@@ -170,9 +199,11 @@
       ${S.url ? '' : `<div class="kart dd-kurulum"><b>Drive bağlantısı henüz kurulmadı.</b><div class="soluk kucuk">${C.rol === 'bas' ? 'Depolama · Ayarlar\'dan Atlas Drive köprüsünün adresini girin.' : 'Kurulum <span class="kurucu-yazi">KURUCU</span> tarafından yapılacak.'}</div></div>`}
       ${L.length > 1 && SZ.length > 2 ? `<div class="dd-suzgec">${SZ.map(([k, ad, n]) => `<button class="dd-sz ${(S.tf || '') === k ? 'secili' : ''}" data-tf="${k}">${ad} <small>${n}</small></button>`).join('')}</div>` : ''}
       <div class="dd-liste">${L.length ? LG.map(d => satir(d, zumKume.has(d.id))).join('') : `<div class="kart soluk" style="text-align:center">Henüz paylaşım yok. Kendi gönderdikleriniz ve zümrenizin paylaştıkları burada görünür.</div>`}</div>`;
+    odYukle();
     kok.onclick = ev => {
       const tf = ev.target.closest('[data-tf]'); if (tf) { S.tf = tf.dataset.tf; listeCiz(); return; }
       const sk = ev.target.closest('[data-sekme]'); if (sk) { S.sekme = sk.dataset.sekme; listeCiz(); return; }
+      const oa = ev.target.closest('[data-ddodev]'); if (oa) { ev.preventDefault(); ev.stopPropagation(); const d = S.L.find(x => x.id === oa.dataset.ddodev); if (d) odevAta(d); return; }
       const r = ev.target.closest('[data-dd]'); if (r) { const d = S.L.find(x => x.id === r.dataset.dd); if (!d) return;
         if (r.dataset.zum) { S.T = yeniTaslak(); Object.assign(S.T, { baslik: d.baslik, ders: d.ders, aciklama: d.aciklama || '', mevcut: d.dosyalar || [], linkler: (d.linkler && d.linkler.length ? d.linkler : d.link ? [d.link] : []).slice(), ses: d.ses, sinav: d.sinav, cevapMevcut: d.cevap, test: d.test ? d.test.anahtar : '', kaynak: d.id }); S.ekran = 'yeni'; ciz(); return; }
         S.sec = d.id; S.tsinif = ''; S.ekran = 'takip'; ciz(); return; }
