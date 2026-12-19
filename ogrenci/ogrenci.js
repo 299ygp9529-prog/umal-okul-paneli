@@ -527,7 +527,7 @@
   // 19 Aralık 2026: Eğlence — tahtadaki Eğlence ekranının 6 kategorisi; telefonda olan oyunlar açılır, olmayanlar "yeni" etiketiyle durur
   const EG = { ici: false };
   const EG_KAT = [
-    ['Strateji Laboratuvarı', '#a78bfa', '#1b1838', [['Satranç', 'satranc', 1], ['Mangala', 'mangala', 1], ['Dama', 'dama', 1], ['Tavla', '', 1], ['XOX', 'xox', 1]]],
+    ['Strateji Laboratuvarı', '#a78bfa', '#1b1838', [['Satranç', 'satranc', 1], ['Mangala', 'mangala', 1], ['Dama', 'dama', 1], ['Tavla', 'tavla', 1], ['XOX', 'xox', 1]]],
     ['Dünya Laboratuvarı', '#4ade80', '#0f2619', [['Dünya Turu', 'dunya', 0], ['Türkiye Turu', 'turkiye', 0]]],
     ['Macera', '#c084fc', '#20163a', [["Atlas'la Ben", '', 1], ['İkili Macera', 'ikili', 1]]],
     ['Liderlik Laboratuvarı', '#fbbf24', '#2a1f0c', [['Karar Anı', '', 0], ['Mentor', '', 0]]],
@@ -552,7 +552,7 @@
   async function egOyna(id, ad) {
     const k = $('#egKok'), h1 = $('#s-eglence .ust2 h1');
     if (!id) return uyar(`${ad} yakında telefona da geliyor. Şimdilik tahtada oynanıyor.`);
-    if (['satranc', 'mangala', 'xox', 'dama', 'ikili', 'hikaye'].includes(id)) { EG.ici = true; return oyunAc(id); }
+    if (['satranc', 'mangala', 'xox', 'dama', 'tavla', 'ikili', 'hikaye'].includes(id)) { EG.ici = true; return oyunAc(id); }
     if (id === 'kitap') { EG.ici = true; return ppAc(); }
     if (id === 'bilgi') {
       if (!window.UmalBilgiOyun) { try { await egYukle('../oyun/bilgi.js?v=202612191300'); } catch (e) { return uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); } }
@@ -580,7 +580,7 @@
     window.UmalPrep.ac({ sb, kok: $('#ppKok'), no: () => S.no, kod: () => S.kod, uyar }, u);
   }
   async function oyunAc(tur) {
-    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612191400'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612191600'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-oyun'); window.scrollTo(0, 0);
     const g = $('#s-oyun [data-ana]'); if (g && !g.dataset.oy) { g.dataset.oy = '1'; g.addEventListener('click', ev => { window.UmalOyun && window.UmalOyun.kapat(); egDon(ev); }, true); }
     window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla, tur: typeof tur === 'string' ? tur : null });

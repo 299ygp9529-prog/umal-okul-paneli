@@ -5,8 +5,8 @@
 (function () {
   'use strict';
   const IFADE = ['İyi oyun', 'Güzel hamle', 'Tebrikler', 'Rövanş?', 'Teşekkürler', 'Hadi sıra sende'];
-  const AD = { satranc: 'Satranç', mangala: 'Mangala', xox: 'XOX', dama: 'Dama', ikili: 'İkili Macera', hikaye: 'Hikâye Zinciri' };
-  const KLASIK = ['satranc', 'mangala', 'xox', 'dama'];   // sekmede görünen dört tahta oyunu; İkili Macera ve Hikâye Zinciri Eğlence'den ayrı açılır   // 19 Aralık 2026: XOX ve Dama düellosu
+  const AD = { satranc: 'Satranç', mangala: 'Mangala', xox: 'XOX', dama: 'Dama', tavla: 'Tavla', ikili: 'İkili Macera', hikaye: 'Hikâye Zinciri' };
+  const KLASIK = ['satranc', 'mangala', 'dama', 'tavla', 'xox'];   // sekmede görünen dört tahta oyunu; İkili Macera ve Hikâye Zinciri Eğlence'den ayrı açılır   // 19 Aralık 2026: XOX ve Dama düellosu
   const TAS = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
   let C = null, kok = null, X = null, durum = null, tur = 'satranc', ekran = 'lobi', oyun = null, secili = null, chessMod = null;
   let lobiZ = 0, oyunZ = 0, aramaZ = 0, kanalOyun = null, kanalBen = null, mesgul = false, sonIfade = '';
@@ -90,6 +90,8 @@
 .oy-hk-c small{display:block;font-size:11px;font-weight:800;color:#7ff6ff}.oy-hk-c.bas{border-left-color:#ffd43b}.oy-hk-c.bas small{color:#ffd43b}.oy-hk-c.rak{border-left-color:#a35cff}.oy-hk-c.rak small{color:#c9a6ff}
 .oy-hk-bas{font-weight:800;margin:14px 2px 8px}.oy-hk-s{display:block;width:100%;text-align:left;font:inherit;font-size:14px;font-weight:600;line-height:1.4;color:#eef4ff;background:#ffffff0d;border:1px solid #ffffff24;border-radius:14px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
 .oy-hk-s.s{background:#22e8ff1f;border-color:#22e8ffb3}
+.oy-tv{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}.oy-tv [data-tv]{cursor:pointer}.oy-tv .tb{fill:#22e8ff;stroke:#0b1424;stroke-width:1.5}.oy-tv .tr{fill:#ff5f6d;stroke:#0b1424;stroke-width:1.5}.oy-tv .sec{stroke:#ffd43b;stroke-width:3.5}.oy-tv .tn{fill:#fff;font:800 12px system-ui}
+.oy-tv-zar{display:flex;gap:8px;justify-content:center;margin-top:10px}.oy-zar{width:38px;height:38px}.oy-zar.kul{opacity:.35}
 .oy-dama .hed:after{content:"";width:26%;height:26%;border-radius:50%;background:#ffffff55;position:absolute}
 .oy-btn.ana{background:linear-gradient(135deg,#0e5a73 0%,#0b3b57 55%,#0d2742 100%);color:#fff;border-color:rgba(34,232,255,.45);box-shadow:0 10px 30px rgba(34,232,255,.12);padding:16px;border-radius:20px}.oy-btn.ana i{background:rgba(34,232,255,.18);width:46px;height:46px;border-radius:14px}.oy-btn.ana b{font-size:18px}.oy-btn.ana small{color:#a9c4dd;font-size:13px}
 .oy-ikili{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.oy-ikili .oy-btn{flex-direction:column;align-items:flex-start;gap:10px;margin:0;padding:14px;border-radius:18px;border-color:#22385a}.oy-ikili .oy-btn i{width:44px;height:44px;border-radius:13px}
@@ -161,11 +163,12 @@
     satranc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h9M9 20c0-4 1-6 3-8-2 0-4-1-4-4 0-2 2-4 5-4 2 0 4 2 4 5 0 2-1 3-1 5 0 2 1 4 1 6"/></svg>',
     mangala: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="7.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="16.5" cy="12" r="1.6"/></svg>',
     xox: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
-    dama: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>' };
+    dama: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',
+    tavla: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="15" r="1.3"/></svg>' };
   function lobiCiz() {
     ekran = 'lobi'; const d = durum || {}, M = d.maclar || [], P = (d.puan || {})[tur], S = ((d.siralama || {})[tur]) || [];
     const ayar = d.ayar || { davet: 'herkes', engel: [] };
-    kok.innerHTML = `<div class="oy"><div class="oy-alt">${tur === 'ikili' ? 'İki karakteri sırayla yönet; düelloda aynı bölümü kısa sürede bitiren kazanır' : tur === 'hikaye' ? 'Bir arkadaşınla sırayla hikâye kur; her sırada hazır 3 cümleden birini seç' : 'Okulumuzun öğrencileriyle satranç, mangala, XOX ve dama'}</div>
+    kok.innerHTML = `<div class="oy"><div class="oy-alt">${tur === 'ikili' ? 'İki karakteri sırayla yönet; düelloda aynı bölümü kısa sürede bitiren kazanır' : tur === 'hikaye' ? 'Bir arkadaşınla sırayla hikâye kur; her sırada hazır 3 cümleden birini seç' : 'Okulumuzun öğrencileriyle satranç, mangala, dama, tavla ve XOX'}</div>
       ${d.kapali ? '<div class="oy-kart" style="border-color:rgba(255,212,59,.5)">Oyunlar okul idaresi tarafından şu an kapatıldı.</div>' : ''}
       ${trnKart()}
       ${KLASIK.includes(tur) ? `<div class="oy-sek">${KLASIK.map(k => `<button class="${tur === k ? 's' : ''}" data-tur="${k}">${SEKIK[k]}${AD[k]}</button>`).join('')}</div>` : ''}
@@ -300,6 +303,7 @@
 
   // ---------------------------------------------------------------- tıklamalar
   async function tik(ev) {
+    const tg = ev.target && ev.target.closest ? ev.target.closest('[data-tv]') : null; if (tg && kok.contains(tg)) return tvTik(tg.dataset.tv);
     const b = ev.target && ev.target.closest ? ev.target.closest('button') : null; if (!b || b.disabled) return; const d = b.dataset;
     if (d.tur) { tur = d.tur; return lobiCiz(); }
     if (d.x === 'prep') { kapat(); return C.prep(); }
@@ -330,6 +334,9 @@
     if (d.kare) return kareTik(d.kare);
     if (d.kuyu != null) return kuyuTik(+d.kuyu);
     if (d.xo != null) return xoTik(+d.xo);
+    if (d.x === 'tvzar') return tvZarAt();
+    if (d.x === 'tvgeri') return tvGeri();
+    if (d.x === 'tvgonder') return tvGonder();
     if (d.x === 'iktek') { ikDur(); return ikTekCiz(); }
     if (d.ikbolum != null) return ikTekOyna(+d.ikbolum);
     if (d.x === 'ikduello') return ikDuelloOyna();
@@ -366,11 +373,11 @@
     return `<div class="oy-oyuncu" id="${ben ? 'oyBen' : 'oyRakip'}"><span class="oy-av" style="background:${ben ? 'var(--neon,#22e8ff);color:#06202a' : avRenk(r.no)}">${esc(bas(ben ? ((durum || {}).ben || {}).ad || 'Sen' : r.ad))}</span><span><b>${ben ? 'Sen' : esc(r.ad)}</b><small>${ben ? esc(((durum || {}).ben || {}).sinif || '') + (P ? ' · ' + P.puan : '') : esc(r.sinif || '') + (g.rakip_puan ? ' · ' + g.rakip_puan : '')}${haz ? ' · hazine ' + haz : ''}${dts ? ' · ' + dts : ''}</small></span>${renk || siraBu ? `<span class="oy-renk ${siraBu ? 'sira' : ''}">${renk || 'sırada'}</span>` : ''}</div>`;
   }
   function sonucYazi() { const g = oyun; if (g.tur === 'hikaye' && g.sonuc === 'hikaye') return 'Hikâye tamamlandı'; if (g.kazanan === 'berabere') return 'Berabere bitti' + (g.sonuc === 'pat' ? ' (pat)' : ''); const k = g.kazanan === g.ben;
-    const n = { mat: k ? 'Şah mat! Kazandın' : 'Şah mat. Kaybettin', teslim: k ? 'Rakibin teslim oldu. Kazandın' : 'Teslim oldun', mangala: k ? 'Kazandın' : 'Kaybettin', xox: k ? 'Maçı kazandın' : 'Maçı kaybettin', dama: k ? 'Kazandın' : 'Kaybettin', ikili: k ? 'Daha kısa sürede bitirdin. Kazandın' : 'Rakibin daha kısa sürede bitirdi', hikaye: 'Hikâye tamamlandı' }[g.sonuc] || (k ? 'Kazandın' : 'Kaybettin'); return n; }
+    const n = { mat: k ? 'Şah mat! Kazandın' : 'Şah mat. Kaybettin', teslim: k ? 'Rakibin teslim oldu. Kazandın' : 'Teslim oldun', mangala: k ? 'Kazandın' : 'Kaybettin', tavla: k ? 'Kazandın' : 'Kaybettin', mars: k ? 'Mars ettin. Kazandın' : 'Mars oldun. Kaybettin', xox: k ? 'Maçı kazandın' : 'Maçı kaybettin', dama: k ? 'Kazandın' : 'Kaybettin', ikili: k ? 'Daha kısa sürede bitirdin. Kazandın' : 'Rakibin daha kısa sürede bitirdi', hikaye: 'Hikâye tamamlandı' }[g.sonuc] || (k ? 'Kazandın' : 'Kaybettin'); return n; }
   function oyunCiz() {
     const g = oyun; if (!g) return; const benim = g.durum === 'suruyor' && g.sira === g.ben;
     let tahta = '', durumYazi = '';
-    const T = g.tur === 'satranc' ? satrancCiz() : g.tur === 'xox' ? xoCiz() : g.tur === 'dama' ? damaCiz() : g.tur === 'ikili' ? ikiliCiz() : g.tur === 'hikaye' ? hkCiz() : mangalaCiz(); tahta = T.h; durumYazi = T.d;
+    const T = g.tur === 'satranc' ? satrancCiz() : g.tur === 'xox' ? xoCiz() : g.tur === 'dama' ? damaCiz() : g.tur === 'tavla' ? tavlaCiz() : g.tur === 'ikili' ? ikiliCiz() : g.tur === 'hikaye' ? hkCiz() : mangalaCiz(); tahta = T.h; durumYazi = T.d;
     const bitti = g.durum === 'bitti';
     kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button>${oyuncuSatir('rakip')}${tahta}${oyuncuSatir('ben')}
       ${bitti || durumYazi ? `<div class="oy-durum ${bitti ? 'son' : benim ? 'sen' : ''}">${bitti ? esc(sonucYazi()) : esc(durumYazi)}</div>` : ''}
@@ -378,6 +385,7 @@
       <div class="oy-alt-dug">${bitti ? `<button class="oy-kucuk-btn oy-evet" data-x="rovans">${g.tur === 'hikaye' ? 'Yeni hikâye iste' : 'Rövanş iste'}</button>` : '<button class="oy-kucuk-btn oy-hayir" data-x="teslim" style="color:#ff8a8a!important;border-color:rgba(255,59,78,.4)!important">Teslim ol</button>'}<button class="oy-kucuk-btn oy-hayir" data-x="engelle" style="margin-left:auto">Engelle</button></div>
       ${g.tur === 'mangala' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar</b><br>Kendi tarafındaki bir kuyuya dokun. İlk taş aynı kuyuya bırakılır, kalanlar saatin tersi yönde birer birer dağıtılır (kuyuda tek taş varsa yandaki kuyuya geçer). Son taş hazinene düşerse bir daha oynarsın. Son taş rakibin kuyusundaki taşları çift yaparsa hepsini alırsın. Son taş kendi boş kuyuna düşerse karşısındaki taşlarla birlikte alırsın. Kuyuları ilk boşalan, rakibin kuyularında kalan taşları da alır. Hazinesinde çok taş olan kazanır.</div>' : ''}
       ${g.tur === 'xox' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar</b><br>Sırayla boş bir kareye işaretini koyarsın. Yan yana, alt alta ya da çapraz üç işaret yapan turu alır. İki turu ilk alan maçı kazanır. Her turu sırayla öteki oyuncu başlatır; en çok 5 tur oynanır.</div>' : ''}
+      ${g.tur === 'tavla' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar</b><br>Sıran gelince Zar at dersin; zar sunucuda atılır. Taşına, sonra gideceği yere dokunursun. Zarların hepsini kullanman gerekir; tek zar oynayabiliyorsan büyüğünü oynarsın. Tek taşlı hane kırılır, kırık taş önce oyuna girer. Bütün taşların evine girince toplamaya başlarsın. Önce 15 taşını toplayan kazanır; rakip hiç toplamadıysa mars olur.</div>' : ''}
       ${g.tur === 'ikili' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar</b><br>Mavi ve sarı karakteri sırayla yönetirsin; ikisi de kendi renginin kapısına varınca bölüm biter. Sarı düğmede bir karakter beklerken kırmızı kapı açık kalır. Mor kapıya değince gelen soruyu doğru cevaplarsan kapı açılır. Dikene değen karakter başa döner. İkiniz de aynı bölümü oynarsınız; daha kısa sürede bitiren kazanır.</div>' : ''}
       ${g.tur === 'dama' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar (Türk daması)</b><br>Taşlar ileri ya da yana bir kare gider, geri gitmez. Karşı taşın üstünden atlayıp arkasındaki boş kareye geçerek alırsın; alma zorunludur ve en çok taş alan yol seçilir. Son sıraya varan taş dama olur; dama dört yöne istediği kadar gider. Rakibini hamle yapamaz hâle getiren kazanır.</div>' : ''}</div>`;
   }
@@ -710,5 +718,95 @@
     hamleGonder({ b: D.b, c }, { i: c.length - 1 }, g.rakip.no, bitti ? 'berabere' : null, bitti ? 'hikaye' : null);
   }
 
-  window.UmalOyun = { ac, kapat, _test: { ikDunya, ikAdim, IK_BOLUM, hkSecenek: () => hkSecenek(hkD()), HK_ORTA, mangalaHamle, damaYasal, damaUygula, xoKazanan, DAMA_ILK } };
+  // ---------------------------------------------------------------- Tavla (19 Aralık 2026; kurallar tahtadaki tavla_* ile aynı, zar sunucuda atılır)
+  // durumj: pts[25] (1–24; artı beyaz, eksi siyah), bar {w,b}, off {w,b}; sırası gelen "Zar at" deyince sunucu zar ekler (umal_tavla_zar).
+  // Beyaz (ilk başlayan) 24'ten 1'e gider, evi 1–6; siyah 1'den 24'e, evi 19–24.
+  const TV_ILK = () => { const p = Array(25).fill(0); [[24, 2], [13, 5], [8, 3], [6, 5]].forEach(([i, n]) => { p[i] = n; }); [[1, 2], [12, 5], [17, 3], [19, 5]].forEach(([i, n]) => { p[i] = -n; }); return p; };
+  const tvSg = c => c === 'w' ? 1 : -1;
+  function tvEv(st, c) { const s = tvSg(c); if (st.bar[c]) return false; for (let i = c === 'w' ? 7 : 1; i <= (c === 'w' ? 24 : 18); i++) if (st.pts[i] * s > 0) return false; return true; }
+  function tvTek(st, c, d) {
+    const p = st.pts, s = tvSg(c), out = [], acik = i => p[i] * s >= 0 || Math.abs(p[i]) === 1;
+    if (st.bar[c]) { const t = c === 'w' ? 25 - d : d; return acik(t) ? [['bar', t]] : []; }
+    const ev = tvEv(st, c);
+    for (let i = 1; i <= 24; i++) { if (p[i] * s <= 0) continue; const t = c === 'w' ? i - d : i + d;
+      if (t >= 1 && t <= 24) { if (acik(t)) out.push([i, t]); }
+      else if (ev) { const tam = c === 'w' ? t === 0 : t === 25; if (tam) out.push([i, 'off']); else { let geri = false; if (c === 'w') { for (let k = i + 1; k <= 6; k++) if (p[k] * s > 0) geri = true; } else { for (let k = 19; k < i; k++) if (p[k] * s > 0) geri = true; } if (!geri) out.push([i, 'off']); } } }
+    return out;
+  }
+  function tvOyna(st, c, [f, t]) {
+    const pts = st.pts.slice(), bar = Object.assign({}, st.bar), off = Object.assign({}, st.off), s = tvSg(c);
+    if (f === 'bar') bar[c]--; else pts[f] -= s;
+    if (t === 'off') off[c]++; else { if (pts[t] * s < 0) { pts[t] = 0; bar[c === 'w' ? 'b' : 'w']++; } pts[t] += s; }
+    return { pts, bar, off };
+  }
+  function tvDiziler(st, c, zar) {
+    let en = [];
+    const rec = (s_, ds, acc) => { let var_ = false;
+      ds.forEach((d, k) => { if (ds.indexOf(d) !== k) return; for (const mv of tvTek(s_, c, d)) { var_ = true; rec(tvOyna(s_, c, mv), ds.slice(0, k).concat(ds.slice(k + 1)), acc.concat([[mv, d]])); } });
+      if (!var_) { if (!en.length || acc.length > en[0].length) en = [acc]; else if (acc.length === en[0].length) en.push(acc); } };
+    rec(st, zar.slice(), []); en = en.filter(x => x.length);
+    if (en.length && en[0].length === 1 && zar.length === 2 && zar[0] !== zar[1]) { const b = Math.max(...zar), bb = en.filter(x => x[0][1] === b); if (bb.length) en = bb; }
+    return en;
+  }
+  function tvYasal(st, c, zar) { const m = new Map(); tvDiziler(st, c, zar).forEach(sq => { const [mv, d] = sq[0], k = mv[0] + '>' + mv[1]; if (!m.has(k)) m.set(k, { mv, d }); }); return m; }
+  const TV = { id: '', h: -1, st: null, zar: [], son: [], sec: null };
+  function tvDurum() {
+    const g = oyun, D = g.durumj || {};
+    const st = { pts: Array.isArray(D.pts) && D.pts.length === 25 ? D.pts.slice() : TV_ILK(), bar: Object.assign({ w: 0, b: 0 }, D.bar || {}), off: Object.assign({ w: 0, b: 0 }, D.off || {}) };
+    const zar = Array.isArray(D.zar) ? D.zar.filter(x => Number.isInteger(x) && x >= 1 && x <= 6) : [];
+    if (TV.id !== g.id || TV.h !== g.hamle || (zar.length && !TV.zarVar)) { TV.id = g.id; TV.h = g.hamle; TV.st = st; TV.zar = zar.slice(); TV.zarVar = !!zar.length; TV.ilk = { st, zar: zar.slice() }; TV.son = []; TV.sec = null; }
+    return { D, zar };
+  }
+  function tvZarSvg(n, kul) { const P = { 1: [[12, 12]], 2: [[7, 7], [17, 17]], 3: [[7, 7], [12, 12], [17, 17]], 4: [[7, 7], [17, 7], [7, 17], [17, 17]], 5: [[7, 7], [17, 7], [12, 12], [7, 17], [17, 17]], 6: [[7, 6], [17, 6], [7, 12], [17, 12], [7, 18], [17, 18]] }[n] || [];
+    return `<svg class="oy-zar ${kul ? 'kul' : ''}" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#f4f6fb"/>${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#0d1726"/>`).join('')}</svg>`; }
+  function tavlaCiz() {
+    const g = oyun, { zar } = tvDurum(), c = g.beyaz === g.ben ? 'w' : 'b', o = c === 'w' ? 'b' : 'w', benim = g.durum === 'suruyor' && g.sira === g.ben, st = TV.st;
+    const L = benim && TV.zar.length ? tvYasal(st, c, TV.zar) : new Map(), hedefler = new Map();
+    if (TV.sec != null) L.forEach(v => { if (String(v.mv[0]) === String(TV.sec)) hedefler.set(String(v.mv[1]), v); });
+    const kaynak = new Set([...L.values()].map(v => String(v.mv[0])));
+    // çizim: kendi evin sağ altta; alt sıra sağdan sola 1–12, üst sıra soldan sağa 13–24 (siyahta tahta döner)
+    const W = 360, H = 300, pw = 25, bx = 6 * pw + 6, top = 8, alt = H - 8, uz = 118;
+    const goruntu = i => c === 'w' ? i : 25 - i;
+    const xOf = j => j <= 12 ? (j <= 6 ? 6 + (12 - j) * pw + pw + 14 : 6 + (12 - j) * pw) : (j <= 18 ? 6 + (j - 13) * pw : 6 + (j - 13) * pw + pw + 14);
+    let s = `<svg class="oy-tv" viewBox="0 0 ${W + 40} ${H}" role="grid" aria-label="Tavla"><rect x="0" y="0" width="${W + 40}" height="${H}" rx="14" fill="#5a3a1e"/><rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="10" fill="#2b5a3e"/><rect x="${bx}" y="4" width="14" height="${H - 8}" fill="#5a3a1e"/>`;
+    for (let i = 1; i <= 24; i++) {
+      const j = goruntu(i), x = xOf(j), ust = j >= 13, y0 = ust ? top : alt, y1 = ust ? top + uz : alt - uz, ren = j % 2 ? '#e8d3a8' : '#9c3b2e';
+      s += `<g data-tv="${i}" class="${hedefler.has(String(i)) ? 'hed' : ''}"><rect x="${x}" y="${ust ? 4 : H / 2}" width="${pw}" height="${H / 2 - 4}" fill="transparent"/><path d="M${x + 1} ${y0} L${x + pw / 2} ${y1} L${x + pw - 1} ${y0}Z" fill="${ren}"/>`;
+      const n = Math.abs(st.pts[i]), kim = st.pts[i] > 0 ? 'w' : 'b';
+      for (let k = 0; k < Math.min(n, 5); k++) { const cy = ust ? top + 11 + k * 21 : alt - 11 - k * 21; s += `<circle cx="${x + pw / 2}" cy="${cy}" r="10" class="${kim === c ? 'tb' : 'tr'}${TV.sec === i && k === Math.min(n, 5) - 1 ? ' sec' : ''}"/>`; }
+      if (n > 5) s += `<text x="${x + pw / 2}" y="${ust ? top + 11 + 4 * 21 + 4 : alt - 11 - 4 * 21 + 4}" text-anchor="middle" class="tn">${n}</text>`;
+      if (hedefler.has(String(i))) s += `<circle cx="${x + pw / 2}" cy="${ust ? top + uz - 8 : alt - uz + 8}" r="5" fill="#ffd43b"/>`;
+      s += '</g>';
+    }
+    // bar: senin taşların altta, rakibinkiler üstte
+    s += `<g data-tv="bar">${Array.from({ length: Math.min(st.bar[c], 4) }, (_, k) => `<circle cx="${bx + 7}" cy="${H / 2 + 18 + k * 20}" r="9" class="tb${TV.sec === 'bar' ? ' sec' : ''}"/>`).join('')}${Array.from({ length: Math.min(st.bar[o], 4) }, (_, k) => `<circle cx="${bx + 7}" cy="${H / 2 - 18 - k * 20}" r="9" class="tr"/>`).join('')}</g>`;
+    // toplanan taşlar
+    s += `<g data-tv="off" class="${hedefler.has('off') ? 'hed' : ''}"><rect x="${W}" y="${H / 2}" width="36" height="${H / 2 - 4}" rx="8" fill="${hedefler.has('off') ? '#ffd43b44' : '#3a2412'}"/><text x="${W + 18}" y="${H - 16}" text-anchor="middle" class="tn">${st.off[c]}</text><rect x="${W}" y="4" width="36" height="${H / 2 - 8}" rx="8" fill="#3a2412"/><text x="${W + 18}" y="26" text-anchor="middle" class="tn">${st.off[o]}</text></g></svg>`;
+    let alt_ = '';
+    if (benim && !zar.length) alt_ = '<button class="oy-btn ana" data-x="tvzar" style="justify-content:center;margin-top:10px"><span><b>Zar at</b></span></button>';
+    else if (benim) {
+      const kul = TV.ilk.zar.slice(), kalan = TV.zar.slice(); const gos = kul.map(d => { const i = kalan.indexOf(d); if (i >= 0) { kalan.splice(i, 1); return tvZarSvg(d, false); } return tvZarSvg(d, true); }).join('');
+      const bitti = !L.size;
+      alt_ = `<div class="oy-tv-zar">${gos}</div><div class="oy-alt-dug" style="justify-content:center">${TV.son.length ? '<button class="oy-kucuk-btn oy-hayir" data-x="tvgeri">Geri al</button>' : ''}${bitti ? `<button class="oy-kucuk-btn oy-evet" data-x="tvgonder">${TV.son.length ? 'Hamleyi gönder' : 'Sırayı geçir'}</button>` : ''}</div>`;
+    } else if (Array.isArray((g.durumj || {}).sonzar)) alt_ = `<div class="oy-tv-zar">${g.durumj.sonzar.map(d => tvZarSvg(d, true)).join('')}</div>`;
+    let d = '';
+    if (g.durum === 'suruyor') d = !benim ? 'Rakip düşünüyor…' : !zar.length ? 'Sıra sende · zar at' : !L.size ? (TV.son.length ? 'Hamlen bitti · gönder' : 'Oynayacak hamlen yok') : TV.sec != null ? 'Gideceği yere dokun' : (st.bar[c] ? 'Kırık taşını oyuna sok' : 'Oynatacağın taşa dokun');
+    return { h: s + alt_, d };
+  }
+  async function tvZarAt() { if (!oyun || mesgul) return; mesgul = true; const r = await rpc('umal_tavla_zar', { p_id: oyun.id }); mesgul = false; if (!r.ok) { uyar(r.hata); if (r.oyun) { oyun = r.oyun; oyunCiz(); } return; } oyun = r.oyun; TV.h = -1; oyunCiz(); }
+  function tvTik(k) {
+    const g = oyun; if (!g || g.durum !== 'suruyor' || g.sira !== g.ben || mesgul || !TV.zar.length) return; const c = g.beyaz === g.ben ? 'w' : 'b', L = tvYasal(TV.st, c, TV.zar);
+    if (TV.sec != null) { const v = [...L.values()].find(v => String(v.mv[0]) === String(TV.sec) && String(v.mv[1]) === String(k));
+      if (v) { TV.st = tvOyna(TV.st, c, v.mv); TV.zar.splice(TV.zar.indexOf(v.d), 1); TV.son.push(v.mv); TV.sec = null;
+        if (TV.st.off[c] >= 15) return tvGonder(); const L2 = tvYasal(TV.st, c, TV.zar); if (L2.size === 1 && false) {} return oyunCiz(); } }
+    const kaynak = [...L.values()].some(v => String(v.mv[0]) === String(k)); TV.sec = kaynak && String(TV.sec) !== String(k) ? (k === 'bar' ? 'bar' : +k) : null; oyunCiz();
+  }
+  function tvGeri() { TV.st = TV.ilk.st; TV.zar = TV.ilk.zar.slice(); TV.son = []; TV.sec = null; oyunCiz(); }
+  function tvGonder() {
+    const g = oyun; if (!g || mesgul) return; const c = g.beyaz === g.ben ? 'w' : 'b', o = c === 'w' ? 'b' : 'w', st = TV.st;
+    const kaz = st.off[c] >= 15 ? g.ben : null, sonuc = kaz ? (st.off[o] === 0 ? 'mars' : 'tavla') : null;
+    hamleGonder({ pts: st.pts, bar: st.bar, off: st.off }, { m: TV.son.map(m => m.join('>')) }, g.rakip.no, kaz, sonuc);
+  }
+
+  window.UmalOyun = { ac, kapat, _test: { tvYasal, tvOyna, TV_ILK, tvDiziler, ikDunya, ikAdim, IK_BOLUM, hkSecenek: () => hkSecenek(hkD()), HK_ORTA, mangalaHamle, damaYasal, damaUygula, xoKazanan, DAMA_ILK } };
 })();
