@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   const IFADE = ['İyi oyun', 'Güzel hamle', 'Tebrikler', 'Rövanş?', 'Teşekkürler', 'Hadi sıra sende'];
-  const AD = { satranc: 'Satranç', mangala: 'Mangala', xox: 'XOX', dama: 'Dama' };   // 19 Aralık 2026: XOX ve Dama düellosu
+  const AD = { satranc: 'Satranç', mangala: 'Mangala', xox: 'XOX', dama: 'Dama', ikili: 'İkili Macera', hikaye: 'Hikâye Zinciri' };
+  const KLASIK = ['satranc', 'mangala', 'xox', 'dama'];   // sekmede görünen dört tahta oyunu; İkili Macera ve Hikâye Zinciri Eğlence'den ayrı açılır   // 19 Aralık 2026: XOX ve Dama düellosu
   const TAS = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
   let C = null, kok = null, X = null, durum = null, tur = 'satranc', ekran = 'lobi', oyun = null, secili = null, chessMod = null;
   let lobiZ = 0, oyunZ = 0, aramaZ = 0, kanalOyun = null, kanalBen = null, mesgul = false, sonIfade = '';
@@ -74,6 +75,21 @@
 .oy-dama i{width:76%;height:76%;border-radius:50%;box-sizing:border-box;border:2px solid #ffffff55;display:grid;place-items:center}.oy-dama i.ben{background:#22e8ff}.oy-dama i.rak{background:#ff5f6d}
 .oy-dama i.d:after{content:"";width:42%;height:42%;border-radius:50%;border:2.5px solid #0b1424aa;box-sizing:border-box}
 .oy-dama .son{box-shadow:inset 0 0 0 3px #f4dc7a88}.oy-dama .sec{box-shadow:inset 0 0 0 3px #ffd43b}.oy-dama .zor i{box-shadow:0 0 0 3px #ffd43b}
+.oy-ik-bas{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#9fb3cc;margin:6px 2px 8px}.oy-ik-bas b{color:#ffd43b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.oy-ik-alan{position:relative;border-radius:14px;overflow:hidden;border:1px solid #24395a;touch-action:manipulation;user-select:none;-webkit-user-select:none}.oy-ik-alan canvas{display:block;width:100%}
+.oy-ik-soru{position:absolute;inset:0;background:#0b1424f2;padding:12px;display:flex;flex-direction:column;gap:6px;overflow:auto}.oy-ik-soru small{color:#a35cff;font-weight:800;font-size:11.5px}.oy-ik-soru b{font-size:14px;line-height:1.35}
+.oy-ik-soru button{all:unset;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:#13233a;border:1px solid #2a4468;font-size:13.5px;cursor:pointer}.oy-ik-soru button i{font-style:normal;font-weight:800;color:#7ff6ff}
+.oy-ik-not{text-align:center;color:#9fb3cc;font-size:12.5px;margin:10px 4px}
+.oy-ik-kar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.oy-ik-kar button{border:1px solid #24395a;background:#101d33;color:#c9d6ea;border-radius:14px;padding:11px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.oy-ik-kar button.s{background:#22e8ff22;border-color:#22e8ff;color:#7ff6ff}.oy-ik-kar button[data-ikk="1"].s{background:#ffcc3322;border-color:#ffcc33;color:#ffe08a}
+.oy-ik-tus{display:grid;grid-template-columns:repeat(3,62px) 1fr 62px;gap:12px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.oy-ik-tus button{width:62px;height:62px;border-radius:16px;background:#13233a;border:1px solid #2a4468;display:grid;place-items:center;cursor:pointer;padding:0}.oy-ik-tus button:active{background:#1d3356}
+.oy-ik-tus svg{width:26px;height:26px;fill:none;stroke:#e9fdff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.oy-ik-tus i{width:16px;height:16px;border-radius:3px;background:#e9fdff}
+.oy-ik-sk{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #24395a;font-size:14px}.oy-ik-sk b{font-variant-numeric:tabular-nums}
+.oy-hk{display:flex;flex-direction:column;gap:8px}.oy-hk-c{background:#101d33;border:1px solid #24395a;border-left:3.5px solid #22e8ff;border-radius:14px;padding:9px 12px;font-size:14px;line-height:1.45}
+.oy-hk-c small{display:block;font-size:11px;font-weight:800;color:#7ff6ff}.oy-hk-c.bas{border-left-color:#ffd43b}.oy-hk-c.bas small{color:#ffd43b}.oy-hk-c.rak{border-left-color:#a35cff}.oy-hk-c.rak small{color:#c9a6ff}
+.oy-hk-bas{font-weight:800;margin:14px 2px 8px}.oy-hk-s{display:block;width:100%;text-align:left;font:inherit;font-size:14px;font-weight:600;line-height:1.4;color:#eef4ff;background:#ffffff0d;border:1px solid #ffffff24;border-radius:14px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+.oy-hk-s.s{background:#22e8ff1f;border-color:#22e8ffb3}
 .oy-dama .hed:after{content:"";width:26%;height:26%;border-radius:50%;background:#ffffff55;position:absolute}
 .oy-btn.ana{background:linear-gradient(135deg,#0e5a73 0%,#0b3b57 55%,#0d2742 100%);color:#fff;border-color:rgba(34,232,255,.45);box-shadow:0 10px 30px rgba(34,232,255,.12);padding:16px;border-radius:20px}.oy-btn.ana i{background:rgba(34,232,255,.18);width:46px;height:46px;border-radius:14px}.oy-btn.ana b{font-size:18px}.oy-btn.ana small{color:#a9c4dd;font-size:13px}
 .oy-ikili{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.oy-ikili .oy-btn{flex-direction:column;align-items:flex-start;gap:10px;margin:0;padding:14px;border-radius:18px;border-color:#22385a}.oy-ikili .oy-btn i{width:44px;height:44px;border-radius:13px}
@@ -120,7 +136,7 @@
     benKanal();
     await lobiYukle(); lobiZamanla();
   }
-  function kapat() { clearInterval(trnZ); trnZ = 0; clearTimeout(lobiZ); clearTimeout(oyunZ); clearInterval(aramaZ); aramaZ = 0; oyunKanalKapat(); if (kanalBen) { try { C.sb.removeChannel(kanalBen); } catch (e) {} kanalBen = null; } ekran = 'kapali'; }
+  function kapat() { ikDur(); clearInterval(trnZ); trnZ = 0; clearTimeout(lobiZ); clearTimeout(oyunZ); clearInterval(aramaZ); aramaZ = 0; oyunKanalKapat(); if (kanalBen) { try { C.sb.removeChannel(kanalBen); } catch (e) {} kanalBen = null; } ekran = 'kapali'; }
   function benKanal() { if (kanalBen) return; try { kanalBen = C.sb.channel('oyuncu-' + C.no()).on('broadcast', { event: 'yeni' }, () => { if (ekran === 'lobi') lobiYukle(); else if (ekran === 'oyun' && oyun) oyunYenile(); }).subscribe(); } catch (e) {} }
   function durt(no) { if (!no) return; try { const k = C.sb.channel('oyuncu-' + no); k.subscribe(d => { if (d === 'SUBSCRIBED') { k.send({ type: 'broadcast', event: 'yeni', payload: {} }); setTimeout(() => { try { C.sb.removeChannel(k); } catch (e) {} }, 1500); } }); } catch (e) {} }
   function lobiZamanla() { clearTimeout(lobiZ); lobiZ = setTimeout(async () => { if (ekran === 'lobi' && !document.hidden) await lobiYukle(); if (ekran !== 'kapali') lobiZamanla(); }, 15000); }
@@ -134,8 +150,8 @@
     if (g.durum === 'davet' && g.gelen) sag = `<span style="margin-left:auto;display:flex;gap:6px"><button class="oy-kucuk-btn oy-evet" data-kabul="${g.id}">Oyna</button><button class="oy-kucuk-btn oy-hayir" data-red="${g.id}">Hayır</button></span>`;
     else if (g.durum === 'davet') sag = `<span style="margin-left:auto;display:flex;gap:6px;align-items:center"><span class="oy-et oy-bek">Davet gitti</span><button class="oy-kucuk-btn oy-hayir" data-iptal="${g.id}">İptal</button></span>`;
     else if (g.durum === 'suruyor') et = g.sira === g.ben ? '<span class="oy-et oy-sen">Sıra sende</span>' : '<span class="oy-et oy-bek">Rakipte</span>';
-    else if (g.durum === 'bitti') et = g.kazanan === g.ben ? '<span class="oy-et oy-kaz">Kazandın</span>' : g.kazanan === 'berabere' ? '<span class="oy-et oy-bek">Berabere</span>' : '<span class="oy-et oy-kay">Kaybettin</span>';
-    const alt = AD[g.tur] + (g.durum === 'suruyor' ? (g.tur === 'satranc' ? ` · ${Math.floor(g.hamle / 2) + 1}. hamle` : ` · ${g.hamle} hamle`) : g.durum === 'davet' && g.gelen ? ' · seni davet etti' : '');
+    else if (g.durum === 'bitti') et = g.tur === 'hikaye' ? '<span class="oy-et oy-kaz">Bitti</span>' : g.kazanan === g.ben ? '<span class="oy-et oy-kaz">Kazandın</span>' : g.kazanan === 'berabere' ? '<span class="oy-et oy-bek">Berabere</span>' : '<span class="oy-et oy-kay">Kaybettin</span>';
+    const alt = AD[g.tur] + (g.durum === 'suruyor' ? (g.tur === 'satranc' ? ` · ${Math.floor(g.hamle / 2) + 1}. hamle` : g.tur === 'hikaye' ? ` · ${g.hamle} / 10 cümle` : g.tur === 'ikili' ? '' : ` · ${g.hamle} hamle`) : g.durum === 'davet' && g.gelen ? ' · seni davet etti' : '');
     const ic = `<span class="oy-av" style="background:${avRenk(r.no)}">${esc(bas(r.ad))}</span><span><b>${esc(r.ad)}${r.sinif ? ' · ' + esc(r.sinif) : ''}</b><small>${esc(alt)}</small></span>${et}${sag}`;
     return g.durum === 'davet' ? `<div class="oy-mac" style="cursor:default">${ic}</div>` : `<button class="oy-mac" data-ac="${g.id}">${ic}</button>`;
   }
@@ -149,16 +165,17 @@
   function lobiCiz() {
     ekran = 'lobi'; const d = durum || {}, M = d.maclar || [], P = (d.puan || {})[tur], S = ((d.siralama || {})[tur]) || [];
     const ayar = d.ayar || { davet: 'herkes', engel: [] };
-    kok.innerHTML = `<div class="oy"><div class="oy-alt">Okulumuzun öğrencileriyle satranç, mangala, XOX ve dama</div>
+    kok.innerHTML = `<div class="oy"><div class="oy-alt">${tur === 'ikili' ? 'İki karakteri sırayla yönet; düelloda aynı bölümü kısa sürede bitiren kazanır' : tur === 'hikaye' ? 'Bir arkadaşınla sırayla hikâye kur; her sırada hazır 3 cümleden birini seç' : 'Okulumuzun öğrencileriyle satranç, mangala, XOX ve dama'}</div>
       ${d.kapali ? '<div class="oy-kart" style="border-color:rgba(255,212,59,.5)">Oyunlar okul idaresi tarafından şu an kapatıldı.</div>' : ''}
       ${trnKart()}
-      <div class="oy-sek">${Object.keys(AD).map(k => `<button class="${tur === k ? 's' : ''}" data-tur="${k}">${SEKIK[k]}${AD[k]}</button>`).join('')}</div>
+      ${KLASIK.includes(tur) ? `<div class="oy-sek">${KLASIK.map(k => `<button class="${tur === k ? 's' : ''}" data-tur="${k}">${SEKIK[k]}${AD[k]}</button>`).join('')}</div>` : ''}
+      ${tur === 'ikili' ? '<button class="oy-btn" data-x="iktek"><i style="background:rgba(34,232,255,.14)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22e8ff" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/></svg></i><span><b>Tek başına oyna</b><small>5 bölüm · en iyi sürelerin bu telefonda</small></span></button>' : ''}
       <button class="oy-btn ana" data-x="bul"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22e8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><span><b>Rakip bul</b><small>Şu an ${AD[tur].toLocaleLowerCase('tr')} oynamak isteyen biriyle eşleş</small></span></button>
       <div class="oy-ikili"><button class="oy-btn" data-x="davet"><i style="background:rgba(255,206,92,.14)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.2 2.8-5 5.5-5s5 1.8 5.5 5M18 8v6M15 11h6"/></svg></i><span><b>Arkadaşını davet et</b><small>Ad ya da sınıfla ara</small></span></button>
         <button class="oy-btn" data-x="kod"><i style="background:rgba(62,240,138,.12)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5be39b" stroke-width="1.9"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01" stroke-width="2.6" stroke-linecap="round"/></svg></i><span><b>Kodla oyna</b><small>Yan yanaysanız 4 haneli kodla</small></span></button></div>
       <div class="oy-kart"><b>Maçlarım</b>${M.length ? M.map(macSatir).join('') : '<div class="oy-bos"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5c7699" stroke-width="1.5"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>Henüz maçın yok. Rakip bul ya da bir arkadaşını davet et.</div>'}</div>
-      <div class="oy-kart"><b class="oy-bas">Okul sıralaması <span>${AD[tur]}</span></b>${S.length ? `<table class="oy-tablo">${S.map((x, i) => `<tr class="${x.no === C.no() ? 'ben' : ''}"><td style="width:30px">${i < 3 ? `<span class="oy-md m${i + 1}">${i + 1}</span>` : i + 1}</td><td>${esc(x.ad)} · ${esc(x.sinif)}</td><td>${x.puan}</td></tr>`).join('')}${P && !S.some(x => x.no === C.no()) ? `<tr class="ben"><td>${P.sira}</td><td>Sen</td><td>${P.puan}</td></tr>` : ''}</table>` : '<div class="oy-bos">İlk maçlar oynandıkça sıralama burada görünecek.</div>'}
-        ${P ? `<div class="soluk kucuk" style="margin-top:8px">Puanın ${P.puan} · ${P.g} galibiyet, ${P.m} yenilgi, ${P.b} berabere</div>` : ''}</div>
+      ${tur === 'hikaye' ? '' : `<div class="oy-kart"><b class="oy-bas">Okul sıralaması <span>${AD[tur]}</span></b>${S.length ? `<table class="oy-tablo">${S.map((x, i) => `<tr class="${x.no === C.no() ? 'ben' : ''}"><td style="width:30px">${i < 3 ? `<span class="oy-md m${i + 1}">${i + 1}</span>` : i + 1}</td><td>${esc(x.ad)} · ${esc(x.sinif)}</td><td>${x.puan}</td></tr>`).join('')}${P && !S.some(x => x.no === C.no()) ? `<tr class="ben"><td>${P.sira}</td><td>Sen</td><td>${P.puan}</td></tr>` : ''}</table>` : '<div class="oy-bos">İlk maçlar oynandıkça sıralama burada görünecek.</div>'}
+        ${P ? `<div class="soluk kucuk" style="margin-top:8px">Puanın ${P.puan} · ${P.g} galibiyet, ${P.m} yenilgi, ${P.b} berabere</div>` : ''}</div>`}
       <div class="oy-kart"><b>Kimler beni davet edebilir?</b>
         <div class="oy-seg">${[['herkes', 'Herkes'], ['sinif', 'Yalnız sınıfım'], ['kapali', 'Kimse']].map(([k, a]) => `<button class="${ayar.davet === k ? 's' : ''}" data-davetayar="${k}">${a}</button>`).join('')}</div>
         ${(ayar.engel || []).length ? `<div class="soluk kucuk" style="margin:12px 0 4px">Engellediklerin</div>${ayar.engel.map(e => `<div class="oy-mac" style="cursor:default"><span class="oy-av" style="background:${avRenk(e.no)}">${esc(bas(e.ad))}</span><span><b>${esc(e.ad)} · ${esc(e.sinif)}</b></span><button class="oy-kucuk-btn oy-hayir" style="margin-left:auto" data-engelkaldir="${esc(e.no)}">Kaldır</button></div>`).join('')}` : ''}</div></div>`;
@@ -313,6 +330,17 @@
     if (d.kare) return kareTik(d.kare);
     if (d.kuyu != null) return kuyuTik(+d.kuyu);
     if (d.xo != null) return xoTik(+d.xo);
+    if (d.x === 'iktek') { ikDur(); return ikTekCiz(); }
+    if (d.ikbolum != null) return ikTekOyna(+d.ikbolum);
+    if (d.x === 'ikduello') return ikDuelloOyna();
+    if (d.x === 'ikbastan') { if (IK.yeniden) IK.yeniden(); return; }
+    if (d.x === 'ikcik') { ikDur(); if (IK.mod === 'tek') return ikTekCiz(); ekran = 'oyun'; oyunCiz(); oyunZamanla(); oyunYenile(); return; }
+    if (d.ikk != null) return ikSec(+d.ikk);
+    if (d.iky != null) { IK.yon = +d.iky; return; }
+    if (d.ikz != null) { IK.zip = true; return; }
+    if (d.iks != null) return ikCevap(+d.iks);
+    if (d.hk != null) { hkSecili = +d.hk; return oyunCiz(); }
+    if (d.x === 'hkekle') return hkEkle();
     if (d.dm != null) return damaTik(+d.dm);
   }
 
@@ -337,19 +365,20 @@
     const dts = g.tur === 'dama' ? damaSay(damaB(), (ben ? benBeyaz : !benBeyaz) ? 'w' : 'b') + ' taş' : '';
     return `<div class="oy-oyuncu" id="${ben ? 'oyBen' : 'oyRakip'}"><span class="oy-av" style="background:${ben ? 'var(--neon,#22e8ff);color:#06202a' : avRenk(r.no)}">${esc(bas(ben ? ((durum || {}).ben || {}).ad || 'Sen' : r.ad))}</span><span><b>${ben ? 'Sen' : esc(r.ad)}</b><small>${ben ? esc(((durum || {}).ben || {}).sinif || '') + (P ? ' · ' + P.puan : '') : esc(r.sinif || '') + (g.rakip_puan ? ' · ' + g.rakip_puan : '')}${haz ? ' · hazine ' + haz : ''}${dts ? ' · ' + dts : ''}</small></span>${renk || siraBu ? `<span class="oy-renk ${siraBu ? 'sira' : ''}">${renk || 'sırada'}</span>` : ''}</div>`;
   }
-  function sonucYazi() { const g = oyun; if (g.kazanan === 'berabere') return 'Berabere bitti' + (g.sonuc === 'pat' ? ' (pat)' : ''); const k = g.kazanan === g.ben;
-    const n = { mat: k ? 'Şah mat! Kazandın' : 'Şah mat. Kaybettin', teslim: k ? 'Rakibin teslim oldu. Kazandın' : 'Teslim oldun', mangala: k ? 'Kazandın' : 'Kaybettin', xox: k ? 'Maçı kazandın' : 'Maçı kaybettin', dama: k ? 'Kazandın' : 'Kaybettin' }[g.sonuc] || (k ? 'Kazandın' : 'Kaybettin'); return n; }
+  function sonucYazi() { const g = oyun; if (g.tur === 'hikaye' && g.sonuc === 'hikaye') return 'Hikâye tamamlandı'; if (g.kazanan === 'berabere') return 'Berabere bitti' + (g.sonuc === 'pat' ? ' (pat)' : ''); const k = g.kazanan === g.ben;
+    const n = { mat: k ? 'Şah mat! Kazandın' : 'Şah mat. Kaybettin', teslim: k ? 'Rakibin teslim oldu. Kazandın' : 'Teslim oldun', mangala: k ? 'Kazandın' : 'Kaybettin', xox: k ? 'Maçı kazandın' : 'Maçı kaybettin', dama: k ? 'Kazandın' : 'Kaybettin', ikili: k ? 'Daha kısa sürede bitirdin. Kazandın' : 'Rakibin daha kısa sürede bitirdi', hikaye: 'Hikâye tamamlandı' }[g.sonuc] || (k ? 'Kazandın' : 'Kaybettin'); return n; }
   function oyunCiz() {
     const g = oyun; if (!g) return; const benim = g.durum === 'suruyor' && g.sira === g.ben;
     let tahta = '', durumYazi = '';
-    const T = g.tur === 'satranc' ? satrancCiz() : g.tur === 'xox' ? xoCiz() : g.tur === 'dama' ? damaCiz() : mangalaCiz(); tahta = T.h; durumYazi = T.d;
+    const T = g.tur === 'satranc' ? satrancCiz() : g.tur === 'xox' ? xoCiz() : g.tur === 'dama' ? damaCiz() : g.tur === 'ikili' ? ikiliCiz() : g.tur === 'hikaye' ? hkCiz() : mangalaCiz(); tahta = T.h; durumYazi = T.d;
     const bitti = g.durum === 'bitti';
     kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button>${oyuncuSatir('rakip')}${tahta}${oyuncuSatir('ben')}
-      <div class="oy-durum ${bitti ? 'son' : benim ? 'sen' : ''}">${bitti ? esc(sonucYazi()) : esc(durumYazi)}</div>
+      ${bitti || durumYazi ? `<div class="oy-durum ${bitti ? 'son' : benim ? 'sen' : ''}">${bitti ? esc(sonucYazi()) : esc(durumYazi)}</div>` : ''}
       <div class="oy-cip">${IFADE.map((t, i) => `<button data-ifade="${i}">${t}</button>`).join('')}</div>
-      <div class="oy-alt-dug">${bitti ? '<button class="oy-kucuk-btn oy-evet" data-x="rovans">Rövanş iste</button>' : '<button class="oy-kucuk-btn oy-hayir" data-x="teslim" style="color:#ff8a8a!important;border-color:rgba(255,59,78,.4)!important">Teslim ol</button>'}<button class="oy-kucuk-btn oy-hayir" data-x="engelle" style="margin-left:auto">Engelle</button></div>
+      <div class="oy-alt-dug">${bitti ? `<button class="oy-kucuk-btn oy-evet" data-x="rovans">${g.tur === 'hikaye' ? 'Yeni hikâye iste' : 'Rövanş iste'}</button>` : '<button class="oy-kucuk-btn oy-hayir" data-x="teslim" style="color:#ff8a8a!important;border-color:rgba(255,59,78,.4)!important">Teslim ol</button>'}<button class="oy-kucuk-btn oy-hayir" data-x="engelle" style="margin-left:auto">Engelle</button></div>
       ${g.tur === 'mangala' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar</b><br>Kendi tarafındaki bir kuyuya dokun. İlk taş aynı kuyuya bırakılır, kalanlar saatin tersi yönde birer birer dağıtılır (kuyuda tek taş varsa yandaki kuyuya geçer). Son taş hazinene düşerse bir daha oynarsın. Son taş rakibin kuyusundaki taşları çift yaparsa hepsini alırsın. Son taş kendi boş kuyuna düşerse karşısındaki taşlarla birlikte alırsın. Kuyuları ilk boşalan, rakibin kuyularında kalan taşları da alır. Hazinesinde çok taş olan kazanır.</div>' : ''}
       ${g.tur === 'xox' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar</b><br>Sırayla boş bir kareye işaretini koyarsın. Yan yana, alt alta ya da çapraz üç işaret yapan turu alır. İki turu ilk alan maçı kazanır. Her turu sırayla öteki oyuncu başlatır; en çok 5 tur oynanır.</div>' : ''}
+      ${g.tur === 'ikili' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar</b><br>Mavi ve sarı karakteri sırayla yönetirsin; ikisi de kendi renginin kapısına varınca bölüm biter. Sarı düğmede bir karakter beklerken kırmızı kapı açık kalır. Mor kapıya değince gelen soruyu doğru cevaplarsan kapı açılır. Dikene değen karakter başa döner. İkiniz de aynı bölümü oynarsınız; daha kısa sürede bitiren kazanır.</div>' : ''}
       ${g.tur === 'dama' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar (Türk daması)</b><br>Taşlar ileri ya da yana bir kare gider, geri gitmez. Karşı taşın üstünden atlayıp arkasındaki boş kareye geçerek alırsın; alma zorunludur ve en çok taş alan yol seçilir. Son sıraya varan taş dama olur; dama dört yöne istediği kadar gider. Rakibini hamle yapamaz hâle getiren kazanır.</div>' : ''}</div>`;
   }
   async function hamleGonder(durumj, son, sira, kazanan, sonuc) {
@@ -512,5 +541,174 @@
     secili = L.some(x => x[0] === sq) && secili !== sq ? sq : null; oyunCiz();
   }
 
-  window.UmalOyun = { ac, kapat, _test: { mangalaHamle, damaYasal, damaUygula, xoKazanan, DAMA_ILK } };
+  // ---------------------------------------------------------------- İkili Macera (19 Aralık 2026; tahtadaki İkili Macera'nın bölümleri ve fiziği)
+  // Telefonda bir öğrenci iki karakteri sırayla yönetir. Düelloda iki oyuncu aynı bölümü kendi telefonunda oynar, kısa sürede bitiren kazanır.
+  // durumj: { bolum, s: { okul no: saniye }, y: { okul no: yıldız } }. Sunucuya yalnız bölüm bitince bir istek gider.
+  const IK_G = 40, IK_ZIP = 14.4, IK_HIZ = 5.5, IK_DUS = 20, IK_PW = 0.62, IK_PH = 0.86;
+  function ikSeviye(duvar, oge, w = 28, h = 12) {
+    const g = Array.from({ length: h }, () => Array(w).fill('.'));
+    for (let x = 0; x < w; x++) { g[0][x] = '#'; g[h - 1][x] = '#'; } for (let y = 0; y < h; y++) { g[y][0] = '#'; g[y][w - 1] = '#'; }
+    duvar.forEach(([x, y, gw, gh]) => { for (let yy = y; yy < y + gh; yy++) for (let xx = x; xx < x + gw; xx++) g[yy][xx] = '#'; });
+    Object.entries(oge).forEach(([c, L]) => L.forEach(([x, y]) => { g[y][x] = c; }));
+    return g.map(r => r.join(''));
+  }
+  const ikKolon = (x, y0 = 1, y1 = 10) => Array.from({ length: y1 - y0 + 1 }, (_, i) => [x, y0 + i]);
+  const IK_BOLUM = [
+    ['Isınma', ikSeviye([[6, 9, 3, 1], [15, 9, 3, 1], [21, 8, 4, 1]], { A: [[2, 10]], B: [[25, 10]], a: [[23, 10]], b: [[3, 10]], '*': [[7, 8], [16, 8], [22, 7]] })],
+    ['Dikenli yol', ikSeviye([[6, 9, 3, 1], [11, 7, 3, 1], [16, 9, 3, 1], [21, 7, 3, 1]], { A: [[2, 10]], B: [[25, 10]], a: [[22, 6]], b: [[7, 8]], '^': [[9, 10], [10, 10], [14, 10], [15, 10], [19, 10], [20, 10]], '*': [[12, 6], [17, 8], [23, 6]] })],
+    ['Kapıyı aç', ikSeviye([[6, 9, 3, 1], [19, 9, 3, 1]], { A: [[2, 10]], B: [[25, 10]], a: [[24, 10]], b: [[4, 10]], P: [[11, 10], [16, 10]], G: ikKolon(13), '*': [[7, 8], [20, 8], [10, 10]] })],
+    ['Soru kapıları', ikSeviye([[4, 9, 3, 1], [21, 9, 3, 1]], { A: [[2, 10]], B: [[25, 10]], a: [[24, 10]], b: [[3, 10]], Q: ikKolon(9).concat(ikKolon(18)), '*': [[5, 8], [22, 8], [13, 10]] })],
+    ['Birlikte', ikSeviye([[4, 9, 3, 1], [9, 7, 3, 1], [16, 9, 3, 1], [22, 7, 3, 1]], { A: [[2, 10]], B: [[25, 10]], a: [[24, 6]], b: [[5, 8]], P: [[8, 10], [14, 10]], G: ikKolon(12), Q: ikKolon(20), '^': [[10, 10], [11, 10], [17, 10]], '*': [[4, 8], [10, 6], [17, 8]] })]];
+  function ikDunya(no) {
+    const z = IK_BOLUM[no][1].map(r => r.split('')), h = z.length, w = z[0].length, P = [];
+    for (const c of 'AB') for (let y = 0; y < h; y++) { const x = z[y].indexOf(c); if (x >= 0) { z[y][x] = '.'; P.push({ bx: x + (1 - IK_PW) / 2, by: y + 1 - IK_PH, x: x + (1 - IK_PW) / 2, y: y + 1 - IK_PH, vy: 0, yerde: false, kapida: false }); break; } }
+    return { no, z, w, h, P, acik: { G: false }, sAcik: new Set(), soruBekle: null, soruSogu: 0, yildiz: 0, yTop: IK_BOLUM[no][1].join('').split('*').length - 1, sure: 0, bitti: false };
+  }
+  const ikHucre = (d, x, y) => (x < 0 || y < 0 || x >= d.w || y >= d.h) ? '#' : d.z[y][x];
+  function ikDolu(d, x, y) { const c = ikHucre(d, x, y); return c === '#' || (c === 'G' && !d.acik.G) || (c === 'Q' && !d.sAcik.has(x)); }
+  function ikCarp(d, p) { const e = 1e-6, x0 = p.x, y0 = p.y, x1 = p.x + IK_PW, y1 = p.y + IK_PH;
+    for (let cy = Math.floor(y0 + e); cy <= Math.floor(y1 - e); cy++) for (let cx = Math.floor(x0 + e); cx <= Math.floor(x1 - e); cx++) if (ikDolu(d, cx, cy)) return true; return false; }
+  function ikHareket(d, p, yon, zipla, dt) {
+    const vx = yon * IK_HIZ; if (zipla && p.yerde) p.vy = -IK_ZIP; p.vy = Math.min(IK_DUS, p.vy + IK_G * dt);
+    const dx = vx * dt; let n = Math.max(1, Math.floor(Math.abs(dx) / 0.2) + 1);
+    for (let i = 0; i < n; i++) { p.x += dx / n; if (ikCarp(d, p)) { p.x = dx > 0 ? Math.floor(p.x + IK_PW) - IK_PW - 1e-4 : Math.floor(p.x) + 1 + 1e-4; break; } }
+    const dy = p.vy * dt; n = Math.max(1, Math.floor(Math.abs(dy) / 0.2) + 1); p.yerde = false;
+    for (let i = 0; i < n; i++) { p.y += dy / n; if (ikCarp(d, p)) { if (dy > 0) { p.y = Math.floor(p.y + IK_PH) - IK_PH - 1e-4; p.yerde = true; } else p.y = Math.floor(p.y) + 1 + 1e-4; p.vy = 0; break; } }
+  }
+  const ikKes = (p, x, y, gw, gh, pay = 0) => p.x < x + gw - pay && p.x + IK_PW > x + pay && p.y < y + gh && p.y + IK_PH > y;
+  function ikAdim(d, girdi, dt) {
+    if (d.bitti || d.soruBekle != null) return; d.sure += dt; d.soruSogu = Math.max(0, d.soruSogu - dt);
+    d.P.forEach((p, i) => { ikHareket(d, p, girdi[i][0], girdi[i][1], dt);
+      for (let cy = Math.max(0, Math.floor(p.y)); cy < Math.min(d.h, Math.floor(p.y + IK_PH) + 1); cy++) for (let cx = Math.max(0, Math.floor(p.x)); cx < Math.min(d.w, Math.floor(p.x + IK_PW) + 1); cx++)
+        if (d.z[cy][cx] === '^' && ikKes(p, cx, cy + 0.55, 1, 0.45, 0.12)) { p.x = p.bx; p.y = p.by; p.vy = 0; } });
+    let bas = false; for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (d.z[y][x] === 'P' && d.P.some(p => ikKes(p, x, y + 0.7, 1, 0.3))) bas = true;
+    if (bas) d.acik.G = true; else if (d.acik.G) { let ic = false; for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (d.z[y][x] === 'G' && d.P.some(p => ikKes(p, x, y, 1, 1))) ic = true; if (!ic) d.acik.G = false; }
+    for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (d.z[y][x] === '*' && d.P.some(p => ikKes(p, x + 0.15, y + 0.15, 0.7, 0.7))) { d.z[y][x] = '.'; d.yildiz++; }
+    d.P.forEach((p, i) => { const k = 'ab'[i]; p.kapida = false;
+      for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (d.z[y][x] === k && ikKes(p, x + 0.1, y - 1, 0.8, 2)) p.kapida = true;
+      for (let cy = Math.max(0, Math.floor(p.y)); cy < Math.min(d.h, Math.floor(p.y + IK_PH) + 1); cy++) for (let cx = Math.max(0, Math.floor(p.x - 0.12)); cx < Math.min(d.w, Math.floor(p.x + IK_PW + 0.12) + 1); cx++)
+        if (d.z[cy][cx] === 'Q' && !d.sAcik.has(cx) && p.x - 0.12 < cx + 1 && p.x + IK_PW + 0.12 > cx && d.soruBekle == null && d.soruSogu <= 0) d.soruBekle = cx; });
+    if (d.P.every(p => p.kapida)) d.bitti = true;
+  }
+  const ikSure = s => { s = Math.max(0, Math.round(s * 10) / 10); return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${Math.round((s % 1) * 10)}`; };
+  const IK_OK = { sol: '<svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>', sag: '<svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>', ust: '<svg viewBox="0 0 24 24"><path d="M5.5 14.5 12 8l6.5 6.5"/></svg>' };
+  const IK = { d: null, af: 0, aktif: 0, yon: 0, zip: false, son: 0, birik: 0, bitince: null, soru: null, kilit: 0, ilk: '' };
+  function ikOyna(no, bitince, ust) {
+    ikDur(); IK.yeniden = () => ikOyna(no, bitince, ust); IK.d = ikDunya(no); IK.aktif = 0; IK.yon = 0; IK.zip = false; IK.bitince = bitince; IK.soru = null; IK.onceki = ekran; ekran = 'ikili';
+    kok.innerHTML = `<div class="oy oy-ik">${ust || ''}<div class="oy-ik-bas"><span>Bölüm ${no + 1} · ${esc(IK_BOLUM[no][0])}</span><b id="ikSaat">0:00.0 · yıldız 0/${IK.d.yTop}</b></div>
+      <div class="oy-ik-alan"><canvas id="ikCv"></canvas><div class="oy-ik-soru" id="ikSoru" hidden></div></div>
+      <div class="oy-ik-not" id="ikNot">${no === 2 || no === 4 ? 'Bir karakter sarı düğmede beklerken kırmızı kapı açık kalır.' : no === 3 ? 'Mor kapıya değince bir soru gelir; doğru cevap kapıyı açar.' : 'İki karakter de kendi renginin kapısına varınca bölüm biter.'}</div>
+      <div class="oy-ik-kar"><button data-ikk="0" class="s">Mavi karakter</button><button data-ikk="1">Sarı karakter</button></div>
+      <div class="oy-ik-tus"><button data-iky="-1" aria-label="Sola yürü">${IK_OK.sol}</button><button data-iky="0" aria-label="Dur"><i></i></button><button data-iky="1" aria-label="Sağa yürü">${IK_OK.sag}</button><span></span><button data-ikz aria-label="Zıpla">${IK_OK.ust}</button></div>
+      <div class="oy-alt-dug"><button class="oy-kucuk-btn oy-hayir" data-x="ikbastan">Baştan başla</button><button class="oy-kucuk-btn oy-hayir" data-x="ikcik" style="margin-left:auto">Vazgeç</button></div></div>`;
+    document.addEventListener('keydown', ikTus); document.addEventListener('keyup', ikTus);
+    IK.son = performance.now(); IK.birik = 0; IK.af = requestAnimationFrame(ikKare);
+  }
+  function ikDur() { cancelAnimationFrame(IK.af); IK.af = 0; document.removeEventListener('keydown', ikTus); document.removeEventListener('keyup', ikTus); }
+  function ikTus(e) { if (ekran !== 'ikili' || !IK.d) return; const b = e.type === 'keydown';
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); IK.yon = b ? (e.key === 'ArrowLeft' ? -1 : 1) : 0; }
+    else if ((e.key === 'ArrowUp' || e.key === ' ') && b) { e.preventDefault(); IK.zip = true; } else if (e.key === 'Tab' && b) { e.preventDefault(); ikSec(1 - IK.aktif); } }
+  function ikSec(i) { IK.aktif = i; IK.yon = 0; kok.querySelectorAll('[data-ikk]').forEach(x => x.classList.toggle('s', +x.dataset.ikk === i)); }
+  function ikKare(t) {
+    if (ekran !== 'ikili' || !IK.d) return; const d = IK.d; IK.birik = Math.min(0.25, IK.birik + (t - IK.son) / 1000); IK.son = t;
+    while (IK.birik >= 1 / 60) { const g = [[0, false], [0, false]]; g[IK.aktif] = [IK.yon, IK.zip]; IK.zip = false; ikAdim(d, g, 1 / 60); IK.birik -= 1 / 60; if (d.soruBekle != null || d.bitti) break; }
+    ikCiz(); const s = kok.querySelector('#ikSaat'); if (s) s.textContent = `${ikSure(d.sure)} · yıldız ${d.yildiz}/${d.yTop}`;
+    if (d.soruBekle != null && !IK.soru) ikSoruAl();
+    if (d.bitti) { ikDur(); const f = IK.bitince; IK.bitince = null; if (f) f(Math.round(d.sure * 10) / 10, d.yildiz); return; }
+    IK.af = requestAnimationFrame(ikKare);
+  }
+  function ikCiz() {
+    const cv = kok.querySelector('#ikCv'), d = IK.d; if (!cv || !d) return; const W = cv.clientWidth || 340, k = W / d.w, H = Math.round(k * d.h), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px'; }
+    const c = cv.getContext && cv.getContext('2d'); if (!c) return; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#0f1a2c'; c.fillRect(0, 0, W, H);
+    for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) { const z = d.z[y][x], X = x * k, Y = y * k;
+      if (z === '#') { c.fillStyle = y === d.h - 1 || y === 0 ? '#1d3356' : '#2a4468'; c.fillRect(X, Y, k + .5, k + .5); }
+      else if (z === '^') { c.fillStyle = '#ff5f6d'; c.beginPath(); c.moveTo(X + 1, Y + k); c.lineTo(X + k / 2, Y + k * 0.45); c.lineTo(X + k - 1, Y + k); c.fill(); }
+      else if (z === 'P') { c.fillStyle = '#ffd43b'; c.fillRect(X + 1, Y + k * 0.68, k - 2, k * 0.32); }
+      else if (z === 'G') { c.fillStyle = d.acik.G ? '#ff5f6d22' : '#ff5f6d'; c.fillRect(X + k * 0.15, Y, k * 0.7, k + .5); }
+      else if (z === 'Q') { if (!d.sAcik.has(x)) { c.fillStyle = '#a35cff'; c.fillRect(X + k * 0.15, Y, k * 0.7, k + .5); if (y === 6) { c.fillStyle = '#fff'; c.font = `800 ${Math.round(k * 0.8)}px system-ui`; c.textAlign = 'center'; c.fillText('?', X + k / 2, Y + k * 0.8); } } }
+      else if (z === '*') { c.fillStyle = '#ffd43b'; c.beginPath(); c.arc(X + k / 2, Y + k / 2, k * 0.3, 0, 7); c.fill(); }
+      else if (z === 'a' || z === 'b') { c.strokeStyle = z === 'a' ? '#22e8ff' : '#ffcc33'; c.lineWidth = 2; c.strokeRect(X + k * 0.1, Y - k + 1, k * 0.8, k * 2 - 2); } }
+    d.P.forEach((p, i) => { c.fillStyle = i ? '#ffcc33' : '#22e8ff'; const X = p.x * k, Y = p.y * k, w = IK_PW * k, h = IK_PH * k; c.beginPath(); (c.roundRect ? c.roundRect(X, Y, w, h, k * 0.18) : c.rect(X, Y, w, h)); c.fill();
+      if (i === IK.aktif && !d.bitti) { c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(X + w / 2 - k * 0.22, Y - k * 0.42); c.lineTo(X + w / 2 + k * 0.22, Y - k * 0.42); c.lineTo(X + w / 2, Y - k * 0.14); c.fill(); } });
+  }
+  async function ikSoruAl() {
+    IK.soru = { yukleniyor: true }; const a = kok.querySelector('#ikSoru'); if (a) { a.hidden = false; a.innerHTML = '<b>Soru geliyor…</b>'; }
+    const r = await rpc('umal_ikili_soru', {}); if (ekran !== 'ikili' || !IK.d) return;
+    if (!r.ok) { IK.d.sAcik.add(IK.d.soruBekle); IK.d.soruBekle = null; IK.soru = null; if (a) a.hidden = true; IK.son = performance.now(); IK.af = IK.af || requestAnimationFrame(ikKare); return; }
+    IK.soru = r; IK.kilit = Date.now() + 400;
+    if (a) a.innerHTML = `<small>${esc(r.brans || '')}</small><b>${esc(r.metin)}</b>${r.siklar.map((s, i) => `<button data-iks="${i}"><i>${'ABCD'[i]}</i>${esc(s)}</button>`).join('')}`;
+  }
+  function ikCevap(i) {
+    const d = IK.d, q = IK.soru; if (!d || !q || q.yukleniyor || Date.now() < IK.kilit) return; const a = kok.querySelector('#ikSoru'), n = kok.querySelector('#ikNot');
+    if (i === q.dogru) { d.sAcik.add(d.soruBekle); if (n) n.textContent = 'Doğru. Kapı açıldı.'; } else { d.soruSogu = 2.5; if (n) n.textContent = 'Yanlış. Biraz bekleyip kapıya yeniden değin, yeni soru gelir.'; }
+    d.soruBekle = null; IK.soru = null; if (a) a.hidden = true; IK.son = performance.now(); if (!IK.af) IK.af = requestAnimationFrame(ikKare);
+  }
+  // tek başına: bölüm listesi, en iyi süreler bu telefonda
+  const ikRekor = () => { try { return JSON.parse(localStorage.getItem('umalIkiliRekor') || '{}'); } catch (e) { return {}; } };
+  function ikTekCiz() {
+    ekran = 'iktek'; const R = ikRekor();
+    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> İkili Macera</button><h2 style="margin:0 0 4px">Tek başına</h2><div class="oy-alt">İki karakteri sırayla yönet; ikisi de kendi kapısına varınca bölüm biter.</div>
+      <div class="oy-kart">${IK_BOLUM.map(([ad], i) => `<button class="oy-mac" data-ikbolum="${i}"><span class="oy-av" style="background:#1d3356">${i + 1}</span><span><b>${esc(ad)}</b><small>${R[i] ? 'En iyi süren ' + ikSure(R[i]) : 'Henüz oynamadın'}</small></span><span class="oy-et oy-bek">Oyna</span></button>`).join('')}</div></div>`;
+  }
+  function ikTekOyna(i) {
+    IK.mod = 'tek'; ikOyna(i, (sure, yildiz) => { const R = ikRekor(), yeni = !R[i] || sure < R[i]; if (yeni) { R[i] = sure; try { localStorage.setItem('umalIkiliRekor', JSON.stringify(R)); } catch (e) {} }
+      kok.querySelector('#ikNot').textContent = `Bölüm bitti: ${ikSure(sure)} · yıldız ${yildiz}/${IK.d.yTop}${yeni ? ' · yeni rekorun' : ''}`;
+      const ad = kok.querySelector('.oy-alt-dug'); if (ad) ad.innerHTML = `<button class="oy-kucuk-btn oy-evet" data-ikbolum="${i}">Yeniden oyna</button>${i < IK_BOLUM.length - 1 ? `<button class="oy-kucuk-btn oy-evet" data-ikbolum="${i + 1}">Sonraki bölüm</button>` : ''}<button class="oy-kucuk-btn oy-hayir" data-x="iktek" style="margin-left:auto">Bölümler</button>`; },
+      `<button class="oy-geri" data-x="iktek"><ok-s class=t></ok-s> Bölümler</button>`);
+  }
+  // düello ekranı
+  const ikBolumNo = g => { const b = (g.durumj || {}).bolum; return Number.isInteger(b) && b >= 0 && b < IK_BOLUM.length ? b : [...String(g.id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) % IK_BOLUM.length; };
+  function ikiliCiz() {
+    const g = oyun, D = g.durumj || {}, S_ = D.s || {}, Y = D.y || {}, b = ikBolumNo(g), ben = S_[g.ben], rak = g.rakip ? S_[g.rakip.no] : undefined, benim = g.durum === 'suruyor' && g.sira === g.ben;
+    const sat = (ad, s, y) => `<div class="oy-ik-sk"><span>${esc(ad)}</span><b>${s != null ? ikSure(s) + ' · yıldız ' + (y || 0) : 'oynamadı'}</b></div>`;
+    const h = `<div class="oy-kart"><b>Bölüm ${b + 1} · ${esc(IK_BOLUM[b][0])}</b><div class="soluk kucuk" style="margin:4px 0 10px">İkiniz de bu bölümü oynarsınız; daha kısa sürede bitiren kazanır.</div>${sat('Sen', ben, Y[g.ben])}${sat(g.rakip ? g.rakip.ad : 'Rakip', rak, g.rakip ? Y[g.rakip.no] : 0)}
+      ${benim && ben == null ? '<button class="oy-btn ana" data-x="ikduello" style="margin:12px 0 0"><i>' + IK_OK.sag.replace('<svg', '<svg width="22" height="22" fill="none" stroke="#22e8ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"') + '</i><span><b>Bölümü oyna</b><small>Süre ilk hareketle değil, açılınca başlar</small></span></button>' : ''}</div>`;
+    return { h, d: g.durum === 'suruyor' ? (benim ? (ben == null ? 'Sıra sende · bölümü oyna' : '') : 'Rakibin oynaması bekleniyor') : '' };
+  }
+  function ikDuelloOyna() {
+    const g = oyun; if (!g || g.durum !== 'suruyor' || g.sira !== g.ben || mesgul) return; const b = ikBolumNo(g), id = g.id; IK.mod = 'duello';
+    ikOyna(b, (sure, yildiz) => {
+      if (!oyun || oyun.id !== id) return; const D = Object.assign({ bolum: b, s: {}, y: {} }, oyun.durumj || {}); D.bolum = b; D.s = Object.assign({}, D.s, { [oyun.ben]: sure }); D.y = Object.assign({}, D.y, { [oyun.ben]: yildiz });
+      const rs = oyun.rakip ? D.s[oyun.rakip.no] : undefined; ekran = 'oyun';
+      let kaz = null; if (rs != null) kaz = sure < rs ? oyun.ben : sure > rs ? oyun.rakip.no : 'berabere';
+      hamleGonder(D, { s: sure }, oyun.rakip.no, kaz, kaz ? 'ikili' : null);
+    }, `<button class="oy-geri" data-x="ikcik"><ok-s class=t></ok-s> Maça dön</button>`);
+  }
+
+  // ---------------------------------------------------------------- Hikâye Zinciri (19 Aralık 2026)
+  // İki öğrenci sırayla hikâyeye cümle ekler; her sırada hazır 3 devam cümlesinden biri seçilir, serbest yazı yoktur.
+  // durumj: { b: başlangıç no, c: [cümle no, …] }. Yalnız sıra numaraları saklanır; ekranda yalnız aşağıdaki listelerden cümle gösterilir.
+  const HK_BAS = ['Sabah okula geldiğimizde sınıfın kapısının önünde garip bir kutu duruyordu.', 'Okulun bahçesindeki eski çınar ağacının gövdesinde daha önce hiç görmediğimiz bir kapı belirmişti.', 'Kütüphanede ödev ararken raftaki bir kitap kendi kendine açıldı.', 'Teneffüs zili çaldığında bütün saatler aynı anda durdu.', 'Matematik tahtasına birisi gizemli bir sayı yazmış ve altına imza atmamıştı.', 'Okul servisi bu sabah hiç tanımadığımız bir yoldan gitmeye başladı.', 'Atlas tahtada beklenmedik bir mesaj gösterdi: "Bugün hiçbir şey göründüğü gibi değil."', 'Laboratuvarın dolabında eski bir günlük bulduk ve ilk sayfasında adımız yazıyordu.', 'Spor salonunun ışıkları sönünce top kendi kendine zıplamaya başladı.', 'Sınıfın penceresinden bakınca okulun karşısında dün olmayan bir bina vardı.'];
+  const HK_ORTA = ['Birbirimize baktık ve kimse ilk adımı atmaya cesaret edemedi.', 'Koridorun sonundan hafif bir müzik sesi geliyordu.', 'Arkadaşım cebinden küçük bir el feneri çıkardı.', 'Yerde, tozun içinde küçük ayak izleri vardı.', 'Birden pencereden içeri serin bir rüzgâr doldu.', 'Kutunun üstünde yalnızca tek bir kelime yazıyordu: "Bekle."', 'Saatlerin hepsi aynı anda geriye doğru işlemeye başladı.', 'Merdivenlerden aşağı inerken basamakların sayısının arttığını fark ettik.', 'Kapının arkasından tanıdık bir ses adımızı seslendi.', 'Haritanın köşesinde okulun eski bir çizimi duruyordu.', 'Işığa doğru yürüdük ve masada eski bir pusula bulduk.', 'Pusulanın iğnesi kuzeyi değil, kantini gösteriyordu.', 'Kantindeki görevli bize göz kırptı ve tek kelime etmedi.', 'Tahtadaki sayının bir şifre olduğunu anladık.', 'Şifreyi çözmek için sınıftaki herkes bir fikir söyledi.', 'Bir kuş pencereye kondu ve gagasında küçük bir anahtar vardı.', 'Anahtar, okul müzesindeki camlı dolabın kilidine uyuyordu.', 'Dolabın içinde yüz yıllık bir okul fotoğrafı vardı.', 'Fotoğraftaki öğrencilerden biri bize çok benziyordu.', 'O anda bütün ışıklar bir kez yanıp söndü.', 'Arkamızda biri öksürdü ama döndüğümüzde kimse yoktu.', 'Okulun çatısından garip bir ışık yükseliyordu.', 'Çatıya çıkan kapının kilidi kendiliğinden açıldı.', 'Yukarıda bizi gökyüzünü izleyen bir teleskop bekliyordu.', 'Teleskopla baktığımızda yıldızlar bir harf dizisi oluşturdu.', 'Harfleri yan yana koyunca bir okul şarkısının ilk dizesi çıktı.', 'Şarkıyı hep birlikte söyleyince yerdeki taş yerinden oynadı.', 'Taşın altında daracık bir tünel başlıyordu.', 'Tünelin duvarlarında eski öğrencilerin imzaları vardı.', 'İmzaların arasında öğretmenimizin adını da gördük.', 'Tünelin sonunda kocaman bir kütüphane açıldı önümüze.', 'Kitapların hepsi aynı anda fısıldamaya başladı.', 'Bir kitap rafından düştü ve tam bizim sınıfın sayfasında açıldı.', 'Sayfada yarın olacak bir olay anlatılıyordu.', 'Olayı değiştirmek için zamanımızın az olduğunu anladık.', 'Planımızı yapmak için bahçedeki banka oturduk.', 'Bahçedeki çınarın yaprakları rengârenk parlamaya başladı.', 'Bir yaprak elimize düştü ve üstünde bir ok çizilmişti.', 'Ok, spor salonunun arka kapısını gösteriyordu.', 'Salonda toplar havada asılı duruyordu.', 'Ortada eski bir sandık vardı ve üstünde sınıfımızın adı yazıyordu.', 'Sandığı açmak için iki kişinin aynı anda dokunması gerekiyordu.', 'Sandıktan küçük, parlak bir robot çıktı.', 'Robot "Size yardım etmek için geldim" dedi ve Atlas gibi gülümsedi.', 'Robotun ekranında okulun bütün koridorları görünüyordu.', 'Koridorlardan birinde kırmızı bir nokta yanıp sönüyordu.', 'Oraya koştuğumuzda nöbetçi öğretmen de bizimle geldi.', 'Öğretmen yıllar önce aynı şeyi yaşadığını söyledi.', 'Bize sırrı saklamamız için söz verdirdi.', 'Bir anda okulun bütün zilleri aynı anda çalmaya başladı.', 'Ziller susunca her şey sanki hiç olmamış gibi sessizleşti.', 'Ama cebimdeki anahtar hâlâ oradaydı.', 'Okul servisi tekrar geldi ve bu sefer şoför bizi tanıdı.', 'Yolda gördüğümüz tabelalarda okulun adı farklı yazıyordu.', 'Bir mağazanın vitrininde kendi yansımamız bize el salladı.', 'Hep birlikte gülmeye başladık ve korkumuz geçti.', 'Sınıf başkanımız bir plan defteri çıkardı ve her şeyi not etti.', 'Planın ilk adımı müdür odasına uğramaktı.', 'Müdür odasının kapısı yavaşça aralandı.', 'İçeriden parlak mavi bir ışık süzülüyordu.'];
+  const HK_SON = ['O günden sonra her sabah okula biraz daha merakla geldik.', 'Sır bizim aramızda kaldı ama her teneffüste birbirimize göz kırptık.', 'Ertesi gün sınıfa girdiğimizde kutu ortadan kaybolmuştu.', 'Atlas tahtada yeni bir mesaj gösterdi: "Teşekkürler, yarın görüşürüz."', 'Ve o günden beri okulumuzun saatleri bir dakika ileri çalışıyor.', 'Hikâyemizi okulun gazetesine yazdık ama kimse inanmadı.', 'Zil son kez çaldı ve hepimiz gülümseyerek evlerimize dağıldık.', 'Anahtarı müzedeki dolaba geri koyduk; belki bir gün başkası bulur.', 'Robot sandığına döndü ve bize son kez el salladı.', 'O macera, sınıfımızın en güzel anısı olarak kaldı.', 'Akşam eve döndüğümde çantamda küçük bir not buldum: "Devamı yarın."', 'Ertesi sabah her şey normaldi; yalnız çınarın yaprakları hâlâ parlıyordu.'];
+  const HK_N = 10;   // eklenen cümle sayısı (her oyuncu 5)
+  const hkTohum = s => [...String(s)].reduce((a, c) => (a * 33 + c.charCodeAt(0)) >>> 0, 5381);
+  function hkD() { const d = oyun.durumj || {}, c = Array.isArray(d.c) ? d.c.filter(x => Number.isInteger(x)) : [];
+    return { b: Number.isInteger(d.b) && d.b >= 0 && d.b < HK_BAS.length ? d.b : hkTohum(oyun.id) % HK_BAS.length, c }; }
+  const hkCumle = (c, i) => (i === HK_N - 1 ? HK_SON : HK_ORTA)[c] || '';
+  function hkSecenek(D) {
+    const son = D.c.length === HK_N - 1, L = son ? HK_SON : HK_ORTA, kul = new Set(son ? [] : D.c); let t = hkTohum(oyun.id + ':' + D.c.length); const S_ = [];
+    for (let n = 0; S_.length < 3 && n < 200; n++) { t = (t * 1103515245 + 12345) >>> 0; const i = t % L.length; if (!kul.has(i) && !S_.includes(i)) S_.push(i); }
+    return S_;
+  }
+  let hkSecili = null;
+  function hkCiz() {
+    const g = oyun, D = hkD(), benim = g.durum === 'suruyor' && g.sira === g.ben, benA = g.beyaz === g.ben;
+    const ad = i => ((i % 2 === 0) === benA) ? 'Sen' : (g.rakip ? g.rakip.ad : 'Arkadaşın');
+    let h = `<div class="oy-tur">${D.c.length} / ${HK_N} cümle</div><div class="oy-hk"><div class="oy-hk-c bas"><small>Başlangıç</small>${esc(HK_BAS[D.b])}</div>`
+      + D.c.map((c, i) => `<div class="oy-hk-c ${ad(i) === 'Sen' ? 'ben' : 'rak'}"><small>${esc(ad(i))}</small>${esc(hkCumle(c, i))}</div>`).join('') + '</div>';
+    if (benim) { const S_ = hkSecenek(D), son = D.c.length === HK_N - 1; if (!S_.includes(hkSecili)) hkSecili = null;
+      h += `<div class="oy-hk-bas">${son ? 'Son cümle sende · hikâyeyi bitir' : 'Sıra sende · bir devam seç'}</div>` + S_.map(i => `<button class="oy-hk-s ${hkSecili === i ? 's' : ''}" data-hk="${i}">${esc((son ? HK_SON : HK_ORTA)[i])}</button>`).join('')
+        + `<button class="oy-btn ana" data-x="hkekle" ${hkSecili == null ? 'disabled style="opacity:.5"' : ''} style="justify-content:center;margin-top:4px"><span><b>Seçtiğimi ekle</b></span></button>`; }
+    h += '<div class="soluk kucuk" style="text-align:center;margin-top:8px">Cümleler hazır listeden seçilir; serbest yazı yok.</div>';
+    return { h, d: g.durum === 'suruyor' ? (benim ? '' : 'Arkadaşının cümlesi bekleniyor') : '' };
+  }
+  function hkEkle() {
+    const g = oyun; if (!g || g.durum !== 'suruyor' || g.sira !== g.ben || mesgul || hkSecili == null) return; const D = hkD(); if (!hkSecenek(D).includes(hkSecili)) return;
+    const c = D.c.concat([hkSecili]); hkSecili = null; const bitti = c.length >= HK_N;
+    hamleGonder({ b: D.b, c }, { i: c.length - 1 }, g.rakip.no, bitti ? 'berabere' : null, bitti ? 'hikaye' : null);
+  }
+
+  window.UmalOyun = { ac, kapat, _test: { ikDunya, ikAdim, IK_BOLUM, hkSecenek: () => hkSecenek(hkD()), HK_ORTA, mangalaHamle, damaYasal, damaUygula, xoKazanan, DAMA_ILK } };
 })();

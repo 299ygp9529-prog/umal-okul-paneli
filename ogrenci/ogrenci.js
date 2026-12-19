@@ -529,9 +529,9 @@
   const EG_KAT = [
     ['Strateji Laboratuvarı', '#a78bfa', '#1b1838', [['Satranç', 'satranc', 1], ['Mangala', 'mangala', 1], ['Dama', 'dama', 1], ['Tavla', '', 1], ['XOX', 'xox', 1]]],
     ['Dünya Laboratuvarı', '#4ade80', '#0f2619', [['Dünya Turu', 'dunya', 1], ['Türkiye Turu', '', 1]]],
-    ['Macera', '#c084fc', '#20163a', [["Atlas'la Ben", '', 1], ['İkili Macera', '', 0]]],
+    ['Macera', '#c084fc', '#20163a', [["Atlas'la Ben", '', 1], ['İkili Macera', 'ikili', 1]]],
     ['Liderlik Laboratuvarı', '#fbbf24', '#2a1f0c', [['Karar Anı', '', 0], ['Mentor', '', 0]]],
-    ['Yaratıcılık Laboratuvarı', '#f472b6', '#2a1222', [['Hikâye Zinciri', '', 1]]],
+    ['Yaratıcılık Laboratuvarı', '#f472b6', '#2a1222', [['Hikâye Zinciri', 'hikaye', 1]]],
     ['Dijital Öğrenme', '#2dd4bf', '#0d2624', [['Bilgi Yarışması', 'bilgi', 1], ['Kitap oyunları', 'kitap', 0]]]];
   const EG_KILIC = '<svg class="eg-kl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Arkadaşınla düello"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>';
   function egDon(ev) { if (!EG.ici) return; EG.ici = false; if (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); } egAc(); }
@@ -552,7 +552,7 @@
   async function egOyna(id, ad) {
     const k = $('#egKok'), h1 = $('#s-eglence .ust2 h1');
     if (!id) return uyar(`${ad} yakında telefona da geliyor. Şimdilik tahtada oynanıyor.`);
-    if (['satranc', 'mangala', 'xox', 'dama'].includes(id)) { EG.ici = true; return oyunAc(id); }
+    if (['satranc', 'mangala', 'xox', 'dama', 'ikili', 'hikaye'].includes(id)) { EG.ici = true; return oyunAc(id); }
     if (id === 'kitap') { EG.ici = true; return ppAc(); }
     if (id === 'bilgi') {
       if (!window.UmalBilgiOyun) { try { await egYukle('../oyun/bilgi.js?v=202612191300'); } catch (e) { return uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); } }
@@ -575,7 +575,7 @@
     window.UmalPrep.ac({ sb, kok: $('#ppKok'), no: () => S.no, kod: () => S.kod, uyar }, u);
   }
   async function oyunAc(tur) {
-    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612191300'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612191400'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-oyun'); window.scrollTo(0, 0);
     const g = $('#s-oyun [data-ana]'); if (g && !g.dataset.oy) { g.dataset.oy = '1'; g.addEventListener('click', ev => { window.UmalOyun && window.UmalOyun.kapat(); egDon(ev); }, true); }
     window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla, tur: typeof tur === 'string' ? tur : null });
