@@ -1056,3 +1056,14 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
 
 /* 20 Aralık 2026: Link ödevi — Videoyu aç düğmesi (satırın hemen altında) */
 .od-vid { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; margin: -2px 0 10px; border-radius: 13px; background: var(--neon); color: #06202a; font-weight: 800; font-size: 15px; text-decoration: none; }
+
+/* 20 Aralık 2026 — kalıcı kural (Ahmet): telefonda bütün kutular hafif saydam; arkadaki okul logosu hafifçe görünür. Yalnız renk, bulanıklık yok. */
+@media (max-width: 760px) {
+  :root { --kart: rgba(19, 35, 58, .62); }
+  html body .bugun { background: linear-gradient(160deg, rgba(22, 50, 90, .66), rgba(19, 35, 58, .62) 60%); }
+  html body .ob-ana { background: linear-gradient(135deg, rgba(22, 48, 90, .66) 0%, rgba(18, 35, 63, .62) 55%); }
+  html body .yr-ana { background: linear-gradient(150deg, rgba(22, 50, 90, .62), var(--kart) 70%); }
+  html body .ay-liste { background: rgba(19, 31, 53, .62); }
+  html body .eg-kat { background: color-mix(in srgb, var(--bg) 62%, transparent); }
+  html body .eg-oy { background: rgba(15, 28, 46, .58); }
+}

@@ -82,6 +82,9 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
 .sor-dug { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; } .sor-dug button { flex: 1 1 0; min-width: 0; width: auto; margin: 0; height: 50px; padding: 0 14px; box-sizing: border-box; border-radius: 13px; font-size: 16px; font-weight: 800; display: grid; place-items: center; line-height: 1; } .sor-dug .birincil { border: 1px solid transparent; } /* K-807: iki düğme aynı boy, aynı hizada */
 .sor-ic.sor-tehlike .sor-dug .birincil { background: #ff6b6b; color: #2a0505; }
 @keyframes sorGel { from { opacity: 0; } } @keyframes sorIc { from { transform: translateY(8px) scale(.97); opacity: 0; } }
+
+/* 20 Aralık 2026: telefonda kutular hafif saydam (arkadaki okul logosu hafifçe görünür) */
+@media (max-width: 760px) { :root { --kart: rgba(19, 35, 58, .62); } }
 </style>
 </head>
 <body>

@@ -4013,3 +4013,17 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .od-p2 .od-dug { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .od-p2 .od-dug button { height: 46px; border-radius: 12px; margin: 0; }
 .od-p2 .od-not { text-align: center; margin-top: 10px; }
 .od-vlink { display: inline-flex; align-items: center; margin-top: 8px; padding: 7px 12px; border-radius: 10px; border: 1px solid #22e8ff88; color: #7ff6ff; font-weight: 700; font-size: 13px; text-decoration: none; }
+
+/* 20 Aralık 2026 — kalıcı kural (Ahmet): telefonda bütün kutular hafif saydam; arkadaki okul logosu hafifçe görünür ("Hafta sonu" kutusu gibi).
+   Yalnız renk saydamlaşır, bulanıklık yok (kaydırma yükü yok). Açılır pencerenin zemini (--zemin), giriş kutuları ve yapışkan tablo hücreleri (--koyu) dolu kalır. */
+@media (max-width: 760px) {
+  :root { --kart: rgba(19, 35, 58, .62); }
+  html body .tm-gk, html body .tm-ic .tm-oge { background: linear-gradient(150deg, color-mix(in srgb, var(--g, #22e8ff) 14%, rgba(18, 33, 58, .60)), rgba(16, 28, 49, .60)) !important; }
+  html body.rol-ogretmen .tumu-menu .tm-gk { background: linear-gradient(180deg, rgba(22, 37, 61, .62), rgba(16, 28, 48, .62)) !important; }
+  html body.rol-ogretmen .tumu-menu .tm-gruplar { background: rgba(15, 27, 47, .60) !important; }
+  html body .gk2-kart, html body .tfg-kart:not(.simdi), html body .ot-kart { background: linear-gradient(150deg, rgba(22, 41, 74, .62), rgba(15, 27, 49, .62)); }
+  html body .sr-kart { background: radial-gradient(120% 140% at 0% 0%, rgba(34,232,255,.18), transparent 55%), radial-gradient(90% 120% at 100% 100%, rgba(127,178,255,.14), transparent 60%), linear-gradient(135deg, rgba(14,36,66,.70), rgba(11,26,49,.70) 70%); }
+  html body .simdi-kart { background: linear-gradient(135deg, rgba(22, 48, 90, .66), rgba(18, 35, 63, .66)); }
+  html body .od-sf-b, html body .od-ana-s, html body .tur-kart, html body .meb-kart { background: rgba(16, 29, 51, .60); }
+  html body .od-sf.acik .od-sf-b { background: rgba(23, 40, 74, .66); }
+}
