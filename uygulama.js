@@ -1423,7 +1423,7 @@
       const OB = (D.rol === 'ogretmen' || D.rol === 'bas') && simdi ? (await odAktif().catch(() => [])).filter(o => o.teslim === bugunISO() && o.sinif === simdi.sinif) : [];
       const odKal = simdi ? dk(simdi.bit) - t : 99, odSon = OB.length && odKal <= 10 && odKal > 0;
       if (odSon) { const ak = 'odSon|' + bugunISO() + '|' + simdi.sinif + '|' + simdi.n; let g = []; try { g = JSON.parse(sessionStorage.getItem('odSon') || '[]'); } catch (e) {} if (!g.includes(ak)) { try { sessionStorage.setItem('odSon', JSON.stringify(g.concat([ak]).slice(-20))); } catch (e) {} atlasOnay('Ödevleri kontrol et', `${simdi.sinif.replace('-', '/')} · dersin bitmesine ${odKal} dakika var`); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} } }
-      const odKutu = () => OB.length ? `<div class="sr-odv${odSon ? ' son' : ''}"><small>${odSon ? `${odKal} DAKİKA KALDI · ÖDEVLERİ KONTROL ET` : 'BUGÜN TESLİM'}</small>${OB.map(o => { const q = odBitti(o); return `<b>${esc(o.metin || 'Ödev')}</b><span>${q.b} / ${q.t} öğrenci bitirdi</span><i style="--o:${q.t ? Math.round(q.b * 100 / q.t) : 0}%"></i>`; }).join('')}<button type="button" class="sr-odv-b" data-odvgor>Öğrencileri gör</button></div>` : '';
+      const odKutu = () => OB.length ? `<div class="sr-odv${odSon ? ' son' : ''}"><small>${odSon ? `${odKal} DAKİKA KALDI · ÖDEVLERİ KONTROL ET` : 'BUGÜN TESLİM'}</small>${OB.map(o => { const q = odBitti(o); return `<b>${esc(o.metin || 'Ödev')}</b><span>${q.b} / ${q.t} öğrenci ${o.kaynak === 'link' ? 'izledi' : 'bitirdi'}</span><i style="--o:${q.t ? Math.round(q.b * 100 / q.t) : 0}%"></i>`; }).join('')}<button type="button" class="sr-odv-b" data-odvgor>Öğrencileri gör</button></div>` : '';
       const kart = (x, ust, alt, oran, dug) => `<div class="sr-no"><b>${x.n}</b><span>DERS</span></div>
         <div class="sr-ic"><small>${ust}</small><div class="sr-sinif">${esc(x.sinif)}</div><div class="sr-ders">${esc(x.ders ? baslik(x.ders) : '')}</div>
           <div class="sr-zaman"><span>${esc(String(x.bas).replace(':', '.'))} – ${esc(String(x.bit).replace(':', '.'))}</span><em>${alt}</em></div>${oran != null ? `<div class="sr-bar"><i style="width:${Math.max(3, Math.min(100, oran * 100)).toFixed(0)}%"></i></div>` : ''}${x === simdi ? odKutu() : ''}</div>${dug}`;
@@ -7355,15 +7355,15 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kus]'); if (!b) return; ev.preventDefault(); kusaGonder(b.dataset.kus); });
   // 19 Aralık 2026: Ödev sistemi — öğretmen ödev verir; günlük plan burada (öğretmenin cihazında) hesaplanır ve sınıf için bir kez kaydedilir.
   // Öğrenci Ödevlerim'de işaretler, veli ilerlemeyi görür. Sunucu: umal_odev_ver · umal_odev_ogretmen · umal_odev_sil.
-  const OD_KAYNAK = [['umal', 'UMAL Kitabı'], ['meb', 'MEB Kitabı'], ['kitap', 'Başka kitap'], ['pdf', 'Atlas PDF'], ['etkinlik', 'Etkinlik']];
-  const OD_BIRIM = [['soru', 'soru'], ['sayfa', 'sayfa'], ['etkinlik', 'etkinlik']];
+  const OD_KAYNAK = [['umal', 'UMAL Kitabı'], ['meb', 'MEB Kitabı'], ['kitap', 'Başka kitap'], ['pdf', 'Atlas PDF'], ['etkinlik', 'Etkinlik'], ['link', 'Link']];   // 20 Aralık 2026: Link = video linki
+  const OD_BIRIM = [['soru', 'soru'], ['sayfa', 'sayfa'], ['etkinlik', 'etkinlik'], ['video', 'video']];
   const OD_GUN = ['Paz', 'Pzt', 'Sal', 'Çrş', 'Prş', 'Cum', 'Cmt'];
   const OD_IK = '<path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z" fill="currentColor" fill-opacity=".16"/><path d="M4 5.5A2 2 0 0 1 6 4h5v15H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5A2 2 0 0 0 18 4h-5v15h5a2 2 0 0 1 2 1.5z"/><path d="m14.6 11.9 1.5 1.5 2.9-3.1"/>';
   const odIso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const odTarih = s => { const [y, m, g] = String(s).split('-').map(Number); return new Date(y, m - 1, g); };
   const odEkle = (s, n) => { const d = odTarih(s); d.setDate(d.getDate() + n); return odIso(d); };
   const odGunAd = s => { const d = odTarih(s); return `${OD_GUN[d.getDay()]} ${d.getDate()}`; };
-  const odKaynakAd = (k, ad) => ad || (OD_KAYNAK.find(x => x[0] === k) || ['', ''])[1];
+  const odKaynakAd = (k, ad) => k === 'link' ? 'Video linki' : ad || (OD_KAYNAK.find(x => x[0] === k) || ['', ''])[1];
   const odevDugme = (sinif, ders) => `<button class="odev-btn" type="button" data-odev="${esc(sinif || '')}" data-odevders="${esc(ders || '')}"><span class="odev-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${OD_IK}</svg></span><span>Ödev Ver<small>${esc(sinif ? sinif + ' sınıfına' : 'Sınıfını seç')}</small></span></button>`;
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-odev]'); if (!b) return; ev.preventDefault(); odevPencere(b.dataset.odev, b.dataset.odevders); });
   // Günlük plan: miktar bugünden teslimden bir gün öncesine kadar her güne (hafta sonu dahil) bölünür; sınıfın sınav günü yarım pay alır.
@@ -7405,19 +7405,20 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     sinavAl();
     const ciz = () => {
       const pl = F.plan;
-      pencereAc(`<div class="od-p"><h2 style="margin-top:0">${F.sinif ? esc(F.sinif.replace('-', '/')) + ' · ' : ''}Ödev ver</h2>
+      pencereAc(`<div class="od-p od-p2"><div class="od-bas2"><h2>Ödev ver</h2>${F.sinif ? `<small>${esc(F.sinif.replace('-', '/'))}${F.ders ? ' · ' + esc(baslik(F.ders)) : ''}</small>` : ''}</div>
         ${pl ? `<div class="od-oz"><b>${esc(F.miktar ? F.miktar + ' ' + F.birim : 'Ödev')} · ${pl.length} güne bölündü</b><span>Teslim ${esc(odGunAd(F.teslim))}; plan bir gün önce biter${F.sinav.length ? ', sınav günü hafif tutulur' : ''}.</span></div>
           <div class="od-gunler">${pl.map((g, i) => `<div class="od-gun ${F.sinav.includes(g.t) ? 'sinav' : ''}"><b>${esc(odGunAd(g.t))}</b><input data-odm="${i}" value="${esc(g.m)}" maxlength="200"><button type="button" class="od-gsil" data-odgs="${i}" aria-label="Günü kaldır" title="Günü kaldır"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
           <div class="od-dug"><button class="ikincil" type="button" id="odGeri">Düzenle</button><button class="birincil" type="button" id="odGonder">${esc(F.sinif.replace('-', '/'))} öğrencilerine gönder</button></div>`
-        : `${siniflar.length > 1 || !F.sinif ? `<label class="od-et">Sınıf</label><div class="od-cip">${(siniflar.length ? siniflar : []).map(s => `<button type="button" class="cip ${F.sinif === s ? 'secili' : ''}" data-ods="${esc(s)}">${esc(s.replace('-', '/'))}</button>`).join('') || '<span class="soluk kucuk">Ders programında sınıfınız bulunamadı.</span>'}</div>` : ''}
-          ${(F.dersL || []).length > 1 ? `<label class="od-et">Ders</label><div class="od-cip">${F.dersL.map(d => `<button type="button" class="cip ${F.ders === d ? 'secili' : ''}" data-odd="${esc(d)}">${esc(d)}</button>`).join('')}</div>` : ''}
-          <label class="od-et">Kaynak</label><div class="od-cip">${OD_KAYNAK.map(([k, a]) => `<button type="button" class="cip ${F.kaynak === k ? 'secili' : ''}" data-odk="${k}">${a}</button>`).join('')}</div>
-          ${['kitap', 'pdf'].includes(F.kaynak) ? `<input id="odKad" maxlength="120" placeholder="${F.kaynak === 'pdf' ? "PDF'in adı" : 'Kitabın adı'}" value="${esc(F.kaynak_ad)}">` : ''}
-          <label class="od-et">Ne yapılacak</label><div class="od-sat"><input id="odMetin" maxlength="400" placeholder="Örnek: Türev ünitesi s. 40–52, tüm sorular" value="${esc(F.metin)}"><button type="button" class="od-mik" id="odSes" aria-label="Sesle söyle" title="Sesle söyle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div>
-          <div class="od-iki"><div><label class="od-et">Miktar</label><div class="od-sat"><input id="odMik" type="number" min="1" max="5000" inputmode="numeric" placeholder="60" value="${esc(F.miktar)}"><select id="odBir">${OD_BIRIM.map(([k, a]) => `<option value="${k}" ${F.birim === k ? 'selected' : ''}>${a}</option>`).join('')}</select></div></div>
-            <div><label class="od-et">Teslim</label><input id="odTes" type="date" min="${odEkle(bugunISO(), 1)}" max="${odEkle(bugunISO(), 120)}" value="${esc(F.teslim)}"></div></div>
+        : `${siniflar.length > 1 || !F.sinif ? `<div class="od-blok"><label class="od-et">Sınıf</label><div class="od-izg">${(siniflar.length ? siniflar : []).map(s => `<button type="button" class="od-h ${F.sinif === s ? 'secili' : ''}" data-ods="${esc(s)}">${esc(s.replace('-', '/'))}</button>`).join('') || '<span class="soluk kucuk">Ders programında sınıfınız bulunamadı.</span>'}</div></div>` : ''}
+          ${(F.dersL || []).length > 1 ? `<div class="od-blok"><label class="od-et">Ders</label><div class="od-izg">${F.dersL.map(d => `<button type="button" class="od-h ${F.ders === d ? 'secili' : ''}" data-odd="${esc(d)}">${esc(d)}</button>`).join('')}</div></div>` : ''}
+          <div class="od-blok"><label class="od-et">Kaynak</label><div class="od-izg">${OD_KAYNAK.map(([k, a]) => `<button type="button" class="od-h ${F.kaynak === k ? 'secili' : ''}" data-odk="${k}">${a}</button>`).join('')}</div>
+          ${['kitap', 'pdf', 'link'].includes(F.kaynak) ? `<input id="odKad" ${F.kaynak === 'link' ? 'type="url" inputmode="url" maxlength="500" placeholder="https://… (video linki)"' : `maxlength="120" placeholder="${F.kaynak === 'pdf' ? "PDF'in adı" : 'Kitabın adı'}"`} value="${esc(F.kaynak_ad)}">` : ''}</div>
+          <div class="od-blok"><label class="od-et">Ne yapılacak</label><div class="od-sat od-giris"><input id="odMetin" maxlength="400" placeholder="${F.kaynak === 'link' ? 'Örnek: Türev konu anlatımı videosu' : 'Örnek: Türev ünitesi s. 40–52, tüm sorular'}" value="${esc(F.metin)}"><button type="button" class="od-mik" id="odSes" aria-label="Sesle söyle" title="Sesle söyle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div>
+          </div><div class="od-blok son"><div class="od-iki"><div><label class="od-et">Miktar</label><div class="od-sat od-mbox"><input id="odMik" type="number" min="1" max="5000" inputmode="numeric" placeholder="60" value="${esc(F.miktar)}"><select id="odBir">${OD_BIRIM.map(([k, a]) => `<option value="${k}" ${F.birim === k ? 'selected' : ''}>${a}</option>`).join('')}</select></div></div>
+            <div><label class="od-et">Teslim</label><input id="odTes" type="date" min="${odEkle(bugunISO(), 1)}" max="${odEkle(bugunISO(), 120)}" value="${esc(F.teslim)}"></div></div></div>
           <div class="od-bilgi soluk kucuk" id="odBilgi"></div>
-          <button class="birincil od-ana" type="button" id="odPlan">Planı göster</button>`}</div>`);
+          <div class="od-dug od-dug2"><button class="ikincil" type="button" id="odPlan">Planı göster</button><button class="birincil" type="button" id="odAta">Ödevi ata</button></div>
+          <div class="od-not soluk kucuk">Ödevi ata günlük planı kendisi hazırlayıp gönderir. Plan teslimden bir gün önce biter.</div>`}</div>`);
       const P = $('#pencereIcerik'), oku = () => { const v = id => (P.querySelector(id) || {}).value; if (P.querySelector('#odMetin')) { F.metin = (v('#odMetin') || '').trim(); F.miktar = v('#odMik') ? Math.max(0, Math.min(5000, parseInt(v('#odMik'), 10) || 0)) || '' : ''; F.birim = v('#odBir') || F.birim; F.teslim = v('#odTes') || F.teslim; if (P.querySelector('#odKad')) F.kaynak_ad = (v('#odKad') || '').trim(); } };
       P.querySelectorAll('[data-ods]').forEach(b => b.onclick = () => { oku(); F.sinif = b.dataset.ods; dersSec(); sinavAl(); ciz(); });
       P.querySelectorAll('[data-odd]').forEach(b => b.onclick = () => { oku(); F.ders = b.dataset.odd; ciz(); });
@@ -7428,8 +7429,9 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         r.onresult = e => { const s = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || ''; if (!s) return; odSesCoz(s, F); F.metin = [F.metin, F.metinEk && !F.metin.includes(F.metinEk) ? F.metinEk : '', s].filter(Boolean).join(' · ').slice(0, 400); delete F.metinEk; ciz(); };
         r.onerror = () => { ses.classList.remove('dinliyor'); $('#odBilgi').textContent = 'Ses alınamadı; yazarak girebilir ya da klavyedeki mikrofonu kullanabilirsiniz.'; };
         r.onend = () => ses.classList.remove('dinliyor'); try { r.start(); } catch (e) { ses.classList.remove('dinliyor'); } };
-      const pb = P.querySelector('#odPlan'); if (pb) pb.onclick = async () => { oku(); const hata = !F.sinif ? 'Sınıfı seçin.' : (F.dersL || []).length > 1 && !F.ders ? 'Dersi seçin.' : !F.metin ? 'Ödevin ne olduğunu yazın.' : !(F.teslim > bugunISO()) ? 'Teslim günü yarın ya da sonrası olmalı.' : '';
+      const pb = P.querySelector('#odPlan'); if (pb) pb.onclick = async () => { oku(); const hata = !F.sinif ? 'Sınıfı seçin.' : (F.dersL || []).length > 1 && !F.ders ? 'Dersi seçin.' : F.kaynak === 'link' && !/^https:\/\/[^\s<>"]+$/i.test(F.kaynak_ad) ? 'Video linkini https:// ile başlayarak yapıştırın.' : !F.metin ? 'Ödevin ne olduğunu yazın.' : !(F.teslim > bugunISO()) ? 'Teslim günü yarın ya da sonrası olmalı.' : '';
         if (hata) { $('#odBilgi').textContent = hata; return; } if (!F.sinav.length) await sinavAl(); F.plan = odevPlan(F); ciz(); };
+      const ata = P.querySelector('#odAta'); if (ata && pb) ata.onclick = async () => { F.hemen = true; ata.disabled = true; try { await pb.onclick(); } finally { F.hemen = false; if (ata.isConnected) ata.disabled = false; } };   // 20 Aralık 2026: plan kendiliğinden hazırlanır ve gönderilir
       P.querySelectorAll('[data-odm]').forEach(i => i.oninput = () => { F.plan[+i.dataset.odm].m = i.value; });
       P.querySelectorAll('[data-odgs]').forEach(b => b.onclick = () => { if (F.plan.length < 2) return; F.plan.splice(+b.dataset.odgs, 1); ciz(); });
       const gr = P.querySelector('#odGeri'); if (gr) gr.onclick = () => { F.plan = null; ciz(); };
@@ -7438,6 +7440,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         const { data, error } = await sb.rpc('umal_odev_ver', { p_sinif: F.sinif, p_ders: F.ders, p_kaynak: F.kaynak, p_kaynak_ad: F.kaynak_ad, p_metin: F.metin, p_miktar: F.miktar || null, p_birim: F.miktar ? F.birim : (F.kaynak === 'etkinlik' ? 'etkinlik' : ''), p_teslim: F.teslim, p_gunler: gunler });
         if (error || !data || !data.ok) { gn.disabled = false; gn.textContent = 'Yeniden dene'; uyar((data && data.hata) || 'Ödev gönderilemedi: ' + hataYaz(error)); return; }
         $('#pencere').classList.add('gizli'); atlasOnay('Ödev gönderildi', `${F.sinif.replace('-', '/')} · teslim ${odGunAd(F.teslim)}`); if (D.bolum === 'odev') odevBolumu(); };
+      if (gn && F.hemen) { F.hemen = false; gn.click(); }
     };
     ciz();
   }
@@ -7478,16 +7481,17 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const bulH = B.d === 'okunuyor' ? '<div class="od-bul">Atlas PDF\'i okuyor…</div>'
         : B.d === 'tamam' ? `<div class="od-bul ok"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.3 4.3L18.5 8"/></svg><span>Atlas PDF'te ${B.sayi} soru buldu${B.bolum > 1 ? ` (${B.bolum} bölüm)` : ` (1–${B.sayi})`}</span></div>`
         : `<div class="od-bul uyari"><span>${esc(B.m || 'Soru numaraları bulunamadı; sayıyı yazın.')}</span></div>`;
-      pencereAc(`<div class="od-p"><h2 style="margin-top:0">Ödev olarak ata</h2>
+      pencereAc(`<div class="od-p od-p2"><div class="od-bas2"><h2>Ödev olarak ata</h2>${o.ders ? `<small>${esc(baslik(o.ders))}</small>` : ''}</div>
         ${pl ? `<div class="od-oz"><b>${esc(F.miktar ? F.miktar + ' soru' : 'Ödev')} · ${pl.length} güne bölündü</b><span>${esc(F.sec.join(', '))} · teslim ${esc(gunAd(F.teslim))}; plan bir gün önce biter${F.sinav.length ? ', sınav günü hafif tutulur' : ''}.</span></div>
           <div class="od-gunler">${pl.map((g, i) => `<div class="od-gun ${F.sinav.includes(g.t) ? 'sinav' : ''}"><b>${esc(gunAd(g.t))}</b><input data-odm="${i}" value="${esc(g.m)}" maxlength="200"><button type="button" class="od-gsil" data-odgs="${i}" aria-label="Günü kaldır" title="Günü kaldır"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
           <div class="od-dug"><button class="ikincil" type="button" id="odGeri">Düzenle</button><button class="birincil" type="button" id="odGonder">Gönder</button></div>`
-        : `<label class="od-et">Ödev adı</label><input id="odAd" maxlength="120" value="${esc(F.ad)}">
-          <label class="od-et">Sınıflar</label>${hepsiVerildi ? '<div class="soluk kucuk" style="margin-bottom:6px">Bu PDF bütün sınıflara ödev olarak verildi. Yeniden vermek için sınıf seçin.</div>' : ''}<div class="od-cip">${(o.siniflar || []).map(s => `<button type="button" class="cip ${F.sec.includes(s) ? 'secili' : ''}" data-odps="${esc(s)}">${esc(s)}${(o.verilen || []).includes(s) ? ' · verildi' : ''}</button>`).join('')}</div>
-          <label class="od-et">Soru sayısı</label><div class="od-sat od-say"><input id="odMik" type="number" min="1" max="5000" inputmode="numeric" placeholder="Sayı" value="${esc(F.miktar)}">${bulH}</div>
-          <label class="od-et">Teslim</label><input id="odTes" type="date" min="${odEkle(bugunISO(), 1)}" max="${odEkle(bugunISO(), 120)}" value="${esc(F.teslim)}">
+        : `<div class="od-blok"><label class="od-et">Ödev adı</label><input id="odAd" maxlength="120" value="${esc(F.ad)}"></div>
+          <div class="od-blok"><label class="od-et">Sınıflar</label>${hepsiVerildi ? '<div class="soluk kucuk" style="margin-bottom:6px">Bu PDF bütün sınıflara ödev olarak verildi. Yeniden vermek için sınıf seçin.</div>' : ''}<div class="od-izg">${(o.siniflar || []).map(s => `<button type="button" class="od-h ${F.sec.includes(s) ? 'secili' : ''}" data-odps="${esc(s)}">${esc(s)}${(o.verilen || []).includes(s) ? ' · verildi' : ''}</button>`).join('')}</div></div>
+          <div class="od-blok son"><div class="od-iki"><div><label class="od-et">Soru sayısı</label><input id="odMik" type="number" min="1" max="5000" inputmode="numeric" placeholder="Sayı" value="${esc(F.miktar)}"></div>
+            <div><label class="od-et">Teslim</label><input id="odTes" type="date" min="${odEkle(bugunISO(), 1)}" max="${odEkle(bugunISO(), 120)}" value="${esc(F.teslim)}"></div></div>${bulH}</div>
           <div class="od-bilgi soluk kucuk" id="odBilgi"></div>
-          <button class="birincil od-ana" type="button" id="odPlan">Planı göster</button>`}</div>`);
+          <div class="od-dug od-dug2"><button class="ikincil" type="button" id="odPlan">Planı göster</button><button class="birincil" type="button" id="odAta">Ödevi ata</button></div>
+          <div class="od-not soluk kucuk">Ödevi ata günlük planı kendisi hazırlayıp gönderir. Plan teslimden bir gün önce biter.</div>`}</div>`);
       const P = $('#pencereIcerik'), oku = () => { const v = id => (P.querySelector(id) || {}).value; if (P.querySelector('#odAd')) { F.ad = (v('#odAd') || '').replace(/\s+/g, ' ').trim(); F.miktar = Math.max(0, Math.min(5000, parseInt(v('#odMik'), 10) || 0)) || ''; F.teslim = v('#odTes') || F.teslim; } };
       P.querySelectorAll('[data-odps]').forEach(b => b.onclick = () => { oku(); const s = b.dataset.odps, k = F.sec.indexOf(s); if (k >= 0) F.sec.splice(k, 1); else F.sec.push(s); F.sec.sort((a, b_) => a.localeCompare(b_, tr, { numeric: true })); ciz(); });
       const pb = P.querySelector('#odPlan'); if (pb) pb.onclick = async () => { oku(); const hata = !F.ad ? 'Ödevin adını yazın.' : !F.sec.length ? 'En az bir sınıf seçin.' : !(F.teslim > bugunISO()) ? 'Teslim günü yarın ya da sonrası olmalı.' : '';
@@ -7498,6 +7502,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         const pl = odevPlan({ teslim: F.teslim, sinav: F.sinav, miktar: F.miktar, birim: 'soru', metin: '' });
         if (F.miktar && !(F.bul.bolum > 1)) { let a = 1; pl.forEach(g => { if (g.n) { const b = a + g.n - 1; g.m = a === b ? `Soru ${a}` : `Soru ${a}–${b}`; a = b + 1; } }); }   // tek bölümlü PDF'te günler soru numarasıyla
         F.plan = pl; ciz(); };
+      const ata = P.querySelector('#odAta'); if (ata && pb) ata.onclick = async () => { F.hemen = true; ata.disabled = true; try { await pb.onclick(); } finally { F.hemen = false; if (ata.isConnected) ata.disabled = false; } };
       P.querySelectorAll('[data-odm]').forEach(i => i.oninput = () => { F.plan[+i.dataset.odm].m = i.value; });
       P.querySelectorAll('[data-odgs]').forEach(b => b.onclick = () => { if (F.plan.length < 2) return; F.plan.splice(+b.dataset.odgs, 1); ciz(); });
       const gr = P.querySelector('#odGeri'); if (gr) gr.onclick = () => { F.plan = null; ciz(); };
@@ -7511,6 +7516,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         $('#pencere').classList.add('gizli'); atlasOnay('Ödev gönderildi', `${ok.join(', ')} · teslim ${odGunAd(F.teslim)}`);
         if (hata.length) uyar('Bazı sınıflara gönderilemedi: ' + hata.join(' · '));
         if (typeof o.bitti === 'function') o.bitti(F.ad); };
+      if (gn && F.hemen) { F.hemen = false; gn.click(); }
     };
     ciz();
     try { const blob = await o.pdf(); if (blob.size > 40 * 1024 * 1024) throw new Error('büyük');
@@ -7533,7 +7539,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     // 19 Aralık 2026: sınıf sınıf klasör — sınıfa dokununca o sınıfın ödevleri açılır (teslimi geçenler en altta, soluk)
     const kartHtml = o => { const n = (o.gunler || []).length, S = o.ogrenciler || [], bit = S.filter(s => s.yapilan >= n).length, ort = S.length ? S.reduce((a, s) => a + Math.min(n, s.yapilan), 0) / (S.length * Math.max(1, n)) : 0;
       return `<div class="kart od-k ${o.teslim < bugun ? 'gecti' : ''}"><div class="od-kb"><div><b>${esc(o.sinif.replace('-', '/'))}${o.ders ? ' · ' + esc(baslik(o.ders)) : ''}</b><span class="soluk kucuk">${esc(odKaynakAd(o.kaynak, o.kaynak_ad))} · teslim ${esc(odGunAd(o.teslim))}</span></div>${o.benim ? `<button class="od-sil" type="button" data-odsil="${o.id}" aria-label="Ödevi kaldır" title="Ödevi kaldır"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>` : ''}</div>
-        <div class="od-metin">${esc(o.metin)}</div><div class="od-bar"><i style="width:${Math.round(ort * 100)}%"></i></div><div class="soluk kucuk">${bit} / ${S.length} öğrenci bitirdi · ${n} günlük plan</div>
+        <div class="od-metin">${esc(o.metin)}</div><div class="od-bar"><i style="width:${Math.round(ort * 100)}%"></i></div><div class="soluk kucuk">${bit} / ${S.length} öğrenci ${o.kaynak === 'link' ? 'izledi' : 'bitirdi'} · ${n} günlük plan</div>${o.kaynak === 'link' && /^https:\/\//i.test(o.kaynak_ad || '') ? `<a class="od-vlink" href="${esc(o.kaynak_ad)}" target="_blank" rel="noopener noreferrer">Videoyu aç</a>` : ''}
         <details><summary>Öğrenciler</summary><div class="od-ogr">${S.map(s => `<div><span>${esc(s.ad)}</span><b class="${s.yapilan >= n ? 'yeşil' : s.yapilan ? '' : 'soluk'}">${Math.min(n, s.yapilan)}/${n}</b></div>`).join('')}</div></details></div>`; };
     const SN = [...new Set(O.map(o => o.sinif))].sort((a, b) => a.localeCompare(b, tr, { numeric: true })), acik = odevBolumu.acik || (odevBolumu.acik = new Set());
     L.className = 'od-klasor'; L.innerHTML = SN.map(sf => { const K = O.filter(o => o.sinif === sf).sort((a, b) => (a.teslim < bugun) - (b.teslim < bugun) || (a.teslim < b.teslim ? -1 : a.teslim > b.teslim ? 1 : 0)), ak = K.filter(o => o.teslim >= bugun);

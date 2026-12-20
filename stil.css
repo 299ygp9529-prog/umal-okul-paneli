@@ -3992,3 +3992,24 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .od-sf-ic { display: none; gap: 10px; padding: 10px 0 2px 12px; } .od-sf.acik .od-sf-ic { display: grid; }
 .od-sf-ic .od-k { margin: 0; box-sizing: border-box; max-width: 100%; min-width: 0; overflow: hidden; }
 .od-sf-ic .od-metin { overflow-wrap: anywhere; }
+
+/* 20 Aralık 2026: Ödev ver / Ödev olarak ata penceresi — bölümler çizgiyle ayrılır, bütün seçenek ve düğmeler aynı boyda (ikişerli) */
+.od-p2 .od-bas2 { display: flex; flex-direction: column; gap: 4px; padding: 0 52px 16px 0; border-bottom: 1px solid #1e2f4a; }
+.od-p2 .od-bas2 h2 { margin: 0; font-size: 21px; color: #eef5ff; } .od-p2 .od-bas2 small { color: #8fa3bf; font-size: 13px; }
+.od-p2 .od-blok { padding: 14px 0 16px; border-bottom: 1px solid #1e2f4a; } .od-p2 .od-blok.son { border-bottom: 0; padding-bottom: 4px; }
+.od-p2 .od-et { margin: 0 0 10px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: #8fa3bf; }
+.od-p2 .od-izg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.od-p2 .od-h { height: 46px; min-width: 0; padding: 0 10px; border-radius: 12px; border: 1px solid #2a4468; background: #0f1b2f; color: #c9d6ea; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.od-p2 .od-h.secili { border: 1.5px solid #22e8ff; background: rgba(34, 232, 255, .14); color: #e9fdff; }
+.od-p2 input, .od-p2 select { height: 46px; border-radius: 12px; }
+.od-p2 #odKad { margin-top: 10px; }
+.od-p2 .od-giris { position: relative; } .od-p2 .od-giris input { padding-right: 54px; }
+.od-p2 .od-giris .od-mik { position: absolute; right: 5px; top: 5px; width: 36px; height: 36px; border-radius: 10px; }
+.od-p2 .od-mbox { gap: 0; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--koyu, #0f1c2e); overflow: hidden; }
+.od-p2 .od-mbox input, .od-p2 .od-mbox select { border: 0 !important; border-radius: 0; background: transparent; height: 44px; }
+.od-p2 .od-mbox input { flex: 1 1 50%; } .od-p2 .od-mbox select { flex: 1 1 50%; width: 50%; border-left: 1px solid var(--cizgi) !important; }
+.od-p2 .od-iki { gap: 10px; } .od-p2 .od-bul { margin-top: 10px; }
+.od-p2 .od-dug2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; } .od-p2 .od-dug2 button { height: 46px; border-radius: 12px; margin: 0; font-size: 15px; }
+.od-p2 .od-dug { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .od-p2 .od-dug button { height: 46px; border-radius: 12px; margin: 0; }
+.od-p2 .od-not { text-align: center; margin-top: 10px; }
+.od-vlink { display: inline-flex; align-items: center; margin-top: 8px; padding: 7px 12px; border-radius: 10px; border: 1px solid #22e8ff88; color: #7ff6ff; font-weight: 700; font-size: 13px; text-decoration: none; }

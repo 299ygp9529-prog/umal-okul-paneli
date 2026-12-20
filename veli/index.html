@@ -148,7 +148,7 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
     const b = VOD.bugun;
     return VOD.L.map(o => { const n = (o.gunler || []).length, y = (o.yapilan || []).filter(t => (o.gunler || []).some(g => g.t === t)).length, gecen = (o.gunler || []).filter(g => g.t < b && !(o.yapilan || []).includes(g.t)).length, bg = (o.gunler || []).find(g => g.t === b);
       return `<div class="gb vod"><span class="etk ${y >= n ? 'tebrik' : gecen ? 'uyari' : ''}">${y >= n ? 'TAMAMLANDI' : gecen ? gecen + ' GÜN GERİDE' : 'DEVAM EDİYOR'}</span><b>${esc(o.ders || 'Ödev')} · ${esc(o.metin)}</b>
-        <div class="soluk">${esc(o.kaynak_ad || VOD_KAY[o.kaynak] || '')} · teslim ${esc(vodGun(o.teslim))}${o.ogretmen ? ' · ' + esc(o.ogretmen) : ''}</div>
+        <div class="soluk">${esc(o.kaynak === 'link' ? 'Video' : (o.kaynak_ad || VOD_KAY[o.kaynak] || ''))} · teslim ${esc(vodGun(o.teslim))}${o.ogretmen ? ' · ' + esc(o.ogretmen) : ''}</div>
         <div class="vod-bar"><i style="width:${n ? Math.round(Math.min(y, n) / n * 100) : 0}%"></i></div><div class="soluk kucuk">${Math.min(y, n)} / ${n} günlük görev yapıldı${bg ? ` · bugün: ${esc(bg.m)} ${(o.yapilan || []).includes(b) ? '(yapıldı)' : '(bekliyor)'}` : ''}</div></div>`; }).join('')
       + '<div class="not">Görevleri öğrenci Atlas\'ta Ödevlerim bölümünde işaretler.</div>';
   }
