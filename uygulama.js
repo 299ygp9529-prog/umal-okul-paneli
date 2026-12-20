@@ -7691,21 +7691,21 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       if (D.bolum !== 'ilgi') return;
       const on = ILG.L.filter(x => x.durum === 'onayli'), of = ILG.L.filter(x => x.durum === 'oneri'), ac = ILG.L.find(x => x.id === ILG.ac && x.durum === 'onayli');
       const seri = x => `<div class="kart" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(x.ad)}</b><small class="soluk" style="display:block">${x.uye} üye · ${x.sorumlu ? 'Sorumlu: ' + esc(x.sorumlu) : 'Sorumlu öğretmen yok'}</small></div><button class="ikincil" data-ilg="${x.id}">Yönet</button></div>`;
-      const yon = x => `<div class="kart" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0">${esc(x.ad)} · ${x.uye} üye</h3><button class="ikincil" data-ilgk>Kapat</button></div>
+      const yon = x => `<div class="kart" id="ilgYon" style="margin-top:10px;scroll-margin-top:96px;border-color:var(--neon,#22e8ff)"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0">${esc(x.ad)} · ${x.uye} üye</h3><button class="ikincil" data-ilgk>Kapat</button></div>
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><input id="ilgSor" placeholder="Sorumlu öğretmen" value="${esc(x.sorumlu || '')}" style="flex:1;min-width:160px"><button class="birincil" data-ilgs="${x.id}">Kaydet</button></div>
           <h4 style="margin:16px 0 6px">Duyuru yaz</h4><div style="display:flex;gap:8px;align-items:flex-start"><textarea id="ilgDuy" rows="2" maxlength="500" style="flex:1" placeholder="Gruptakilere görünür"></textarea><button class="birincil" data-ilgd="${x.id}">Yayınla</button></div>
           ${x.duyurular.map(y => `<div class="soluk kucuk" style="margin-top:8px;display:flex;gap:8px;justify-content:space-between"><span>${zm(y.zaman)} · ${esc(y.metin)}</span><button class="ikincil" data-ilgds="${y.id}">Sil</button></div>`).join('')}
           <h4 style="margin:16px 0 6px">Üyeler</h4>${x.uyeler.length ? x.uyeler.map(u => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--cizgi,#e3e8ef)"><span>${esc(u.ad)} <small class="soluk">${esc(u.sinif || '')}</small></span><button class="ikincil" data-ilgu="${x.id}|${esc(u.no)}">Çıkar</button></div>`).join('') : '<div class="soluk kucuk">Henüz üye yok.</div>'}</div>`;
       I.innerHTML = `<h1>İlgi Alanı Grupları</h1><div class="soluk kucuk" style="margin-top:4px">Öğrenciler en çok 3 gruba katılır; grupta yalnız ad, sınıf ve duyuru görünür, mesajlaşma yoktur.</div>
         ${of.length ? `<h3 style="margin-top:18px">Öğrenci önerileri · ${of.length}</h3>${of.map(x => `<div class="kart" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1">${esc(x.ad)}</b><button class="ikincil" data-ilgr="${x.id}">Reddet</button><button class="birincil" data-ilgo="${x.id}">Onayla</button></div>`).join('')}` : ''}
-        <h3 style="margin-top:18px">Gruplar · ${on.length}</h3>${on.map(seri).join('')}
-        <div style="display:flex;gap:8px;margin-top:14px"><input id="ilgYeni" maxlength="40" placeholder="Yeni ilgi alanı ekle" style="flex:1"><button class="birincil" data-ilgy>Ekle</button></div>${ac ? yon(ac) : ''}`;
+        <h3 style="margin-top:18px">Gruplar · ${on.length}</h3>${on.map(x => ac && x.id === ac.id ? yon(x) : seri(x)).join('')}
+        <div style="display:flex;gap:8px;margin-top:14px"><input id="ilgYeni" maxlength="40" placeholder="Yeni ilgi alanı ekle" style="flex:1"><button class="birincil" data-ilgy>Ekle</button></div>`;
     };
     try { await yukle(); } catch (e) { I.innerHTML = '<h1>İlgi Alanı Grupları</h1><div class="kart" style="margin-top:12px">Yüklenemedi: ' + esc(hataYaz(e)) + '<br><small class="soluk">SQL dosyası henüz çalıştırılmadıysa önce onu çalıştırın.</small></div>'; return; }
     ciz();
     I.onclick = async ev => {
       const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
-      if (d.ilg) { ILG.ac = Number(d.ilg); ciz(); } else if (b.hasAttribute('data-ilgk')) { ILG.ac = null; ciz(); }
+      if (d.ilg) { ILG.ac = Number(d.ilg); ciz(); const y = $('#ilgYon'); if (y) y.scrollIntoView({ block: 'start', behavior: 'smooth' }); /* 20 Aralık 2026: açılan panel ekrana gelir */ } else if (b.hasAttribute('data-ilgk')) { ILG.ac = null; ciz(); }
       else if (d.ilgo) await islem('onayla', Number(d.ilgo)); else if (d.ilgr) { if (await onayla('Bu öneri reddedilsin mi?')) await islem('reddet', Number(d.ilgr)); }
       else if (b.hasAttribute('data-ilgy')) { const v = ($('#ilgYeni').value || '').trim(); if (v.length >= 2) await islem('ekle', null, v); }
       else if (d.ilgs) await islem('sorumlu', Number(d.ilgs), $('#ilgSor').value);
