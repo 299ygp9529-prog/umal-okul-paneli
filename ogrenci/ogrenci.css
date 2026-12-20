@@ -1080,3 +1080,13 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
   html:not(.hafif) body .il-kart { background: rgba(16, 28, 51, .62); }
   html:not(.hafif) body .bl-gordun { background: rgba(20, 35, 58, .62); }
 }
+
+/* 20 Aralık 2026 (Ahmet: "Bütün kutular") — saydamlık Hafta sonu kutusuyla aynı: koyu dolgu yok, yalnız ince renk (%13 → %5); zayıf telefonda eski hâli kalır. */
+@media (max-width: 760px) {
+  html:not(.hafif) { --kart: rgba(127, 178, 255, .09); --hs: linear-gradient(135deg, rgba(127, 178, 255, .13), rgba(34, 232, 255, .05) 55%, rgba(34, 232, 255, .05)); --hs-sec: linear-gradient(135deg, rgba(127, 178, 255, .20), rgba(34, 232, 255, .08) 55%, rgba(34, 232, 255, .08)); }
+  html:not(.hafif) body .yr-ana, html:not(.hafif) body .ay-liste, html:not(.hafif) body .eg-kat, html:not(.hafif) body .eg-oy,
+  html:not(.hafif) body .dd-k, html:not(.hafif) body .dd-yuk, html:not(.hafif) body .seri-kart, html:not(.hafif) body .ay-prof,
+  html:not(.hafif) body .il-kart, html:not(.hafif) body .bl-gordun { background: var(--hs); }
+  html:not(.hafif) body .bugun, html:not(.hafif) body .ob-ana { background: var(--hs-sec); }
+  html:not(.hafif) body.ogr-alt #kutular > button, html:not(.hafif) body.ogr-alt #gununSozu { background: var(--hs) !important; }
+}

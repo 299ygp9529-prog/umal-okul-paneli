@@ -4057,3 +4057,33 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   html body .msj-liste .msj-sat { background: linear-gradient(180deg, rgba(26, 40, 67, .62), rgba(21, 33, 58, .62)); }
   html body .od-ok { background: rgba(19, 35, 58, .62); }
 }
+
+/* 20 Aralık 2026 (Ahmet: "Bütün kutular") — saydamlık Hafta sonu kutusuyla (.gb-kart) aynı: koyu dolgu yok, yalnız ince renk
+   (sol üstte %13, sağa doğru %5); arkadaki okul logosu Hafta sonu kutusundaki kadar görünür. Seçili/öne çıkan kutularda renk biraz daha belirgin (%20).
+   Açılır pencere (--zemin), giriş kutuları ve yapışkan başlıklar (--koyu) dolu kalır. Yalnız renk, bulanıklık yok. */
+@media (max-width: 760px) {
+  :root { --kart: rgba(127, 178, 255, .09); --hs: linear-gradient(135deg, rgba(127, 178, 255, .13), rgba(34, 232, 255, .05) 55%, rgba(34, 232, 255, .05)); --hs-sec: linear-gradient(135deg, rgba(127, 178, 255, .20), rgba(34, 232, 255, .08) 55%, rgba(34, 232, 255, .08)); }
+  html body .nb-lb { background: var(--koyu); }
+  html body .tm-gk, html body .tm-ic .tm-oge, html body .tm-kr,
+  html body.rol-ogretmen .tumu-menu .tm-gk, html body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk { background: linear-gradient(135deg, color-mix(in srgb, var(--g, #7fb2ff) 13%, transparent), rgba(34, 232, 255, .05) 55%, rgba(34, 232, 255, .05)) !important; }
+  html body.rol-ogretmen .tumu-menu .tm-gruplar { background: transparent !important; }
+  html body .gk2-kart, html body .tfg-kart:not(.simdi), html body .ot-kart,
+  html body .od-sf-b, html body .od-ana-s, html body .tur-kart, html body .meb-kart,
+  html body .dd-arac .dd-kare, html body .dd-sz, html body .dd-satir.dd-kart2, html body .dd-seg,
+  html body .ist > div, html body .salon, html body .oz-satir, html body .rv-bos,
+  html body .tfg-o, html body .tfy-say div, html body .tfy-o, html body .ot-sat,
+  html body .dyu-gun, html body .dyo, html body .kur-adim li, html body .kd-kisi,
+  html body .msj-liste .msj-sat, html body .od-ok { background: var(--hs); }
+  html body .simdi-kart, html body .od-sf.acik .od-sf-b, html body .dd-arac .dd-yeni, html body .dd-sz.secili { background: var(--hs-sec); }
+  html body .tfg-kart.simdi { background: linear-gradient(135deg, rgba(255, 181, 71, .16), rgba(255, 181, 71, .05) 55%, rgba(34, 232, 255, .05)); }
+  html body .oz-satir.secili { background: linear-gradient(135deg, rgba(255, 181, 71, .16), rgba(255, 122, 61, .05) 55%, rgba(34, 232, 255, .05)); }
+  html body .ot-sat.ot-r-ac { background: linear-gradient(135deg, rgba(62, 240, 138, .14), rgba(62, 240, 138, .05) 55%, rgba(34, 232, 255, .05)); }
+  html body .ot-sat.ot-r-kl { background: linear-gradient(135deg, rgba(226, 75, 74, .16), rgba(226, 75, 74, .05) 55%, rgba(34, 232, 255, .05)); }
+  html body .ot-sat.ot-r-kp { background: var(--hs); }
+  html body .sr-kart { background: radial-gradient(120% 140% at 0% 0%, rgba(34,232,255,.13), transparent 55%), radial-gradient(90% 120% at 100% 100%, rgba(127,178,255,.08), transparent 60%), linear-gradient(135deg, rgba(34, 232, 255, .05), rgba(34, 232, 255, .05)); }
+  html body .op-nobet { background: linear-gradient(135deg, rgba(255, 196, 107, .13), rgba(255, 122, 61, .05) 55%, rgba(34, 232, 255, .05)); }
+  html body .bdp-ozet { background: linear-gradient(135deg, rgba(122, 60, 255, .14), rgba(122, 60, 255, .05) 55%, rgba(34, 232, 255, .05)); }
+  html body .ogt-ara-k { background: var(--hs-sec); }
+  html body .hz-k { background: linear-gradient(135deg, color-mix(in srgb, var(--g) 13%, transparent), rgba(34, 232, 255, .05) 55%, rgba(34, 232, 255, .05)); }
+  html body .alb-s { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 13%, transparent), rgba(34, 232, 255, .05) 55%, rgba(34, 232, 255, .05)); }
+}
