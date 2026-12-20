@@ -1090,3 +1090,11 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
   html:not(.hafif) body .bugun, html:not(.hafif) body .ob-ana { background: var(--hs-sec); }
   html:not(.hafif) body.ogr-alt #kutular > button, html:not(.hafif) body.ogr-alt #gununSozu { background: var(--hs) !important; }
 }
+
+/* 20 Aralık 2026 (Ahmet: "Logo %10", yazılar daha beyaz) — telefonda arka okul logosu %17 → %10; gri-mavi ikincil yazılar beyaza yaklaşır. Yalnız yazı rengi. */
+@media (max-width: 760px) {
+  :root { --soluk: #cfdcec; --cs: #a9b8cc; }
+  body.ogr-alt::before { opacity: .10; }
+  .gz-b-sol small, .gz-b-sag small, .gz-h-sira i.k, .gz-lej, .gb-alan .gb-et, .gb-form label, .bk-bul small, .bk-k small, .dd-m small, .dd-e, .dd-suz button, .dd-gun, .dd-yuk, .dd-s > small, .dd-sik small, .dd-puan small, .dd-tablo span small, .dd-tablo span.b, #ogrAlt button, .ay-prof small, .ay-sat .m small, .tk-kim, .seri-kart small, .ob-tur, .ob-rota small { color: #cfdcec; }
+  .ay-izgara button.hs { color: #b4c3d6; }
+}
