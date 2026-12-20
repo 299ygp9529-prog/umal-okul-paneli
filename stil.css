@@ -4098,7 +4098,7 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
    (#9fb3cf/#9fb3cc → #cfdcec, #8fa3bf/#7f93b0/#9db0cf → #b4c3d6, #b9cde5 → #dde7f3). Yalnız yazı rengi; seçiciler aynı. */
 @media (max-width: 760px) {
   :root { --soluk: #cfdcec; --cok-soluk: #a9b8cc; }
-  body.ogt-alt::before { opacity: .10; }
+  body.ogt-alt::before { opacity: .07; }   /* 20 Aralık 2026 (Ahmet: "biraz daha soluk"): %10 → %7 */
   .b-tur, .b-nokta small, .saat-kutu .tarih, .simdi-kart.bosta .s-ders, .ts-k, .tm-gk small, .dd-seg-b, .dy-ozet > div span, .dy-ogr small, .dy-sat em, .dy-th span, .dy-sayi, .dy-o .n, .dya-o .n, .dya-alt > div, .dy-h3, #ogtAlt button, .alb-s small, .dd-arac .dd-kare > span small, .dd-k-kutu, .dd-kart2 .dd-k-git svg, .yan #menu .mg-bas em, .yan #menu .mg-bas i, .td-sabit-y button, .dd-sinif-oz small, .od-ana-s span small, .od-ana-s .sag b, .od-sf-b small { color: #cfdcec; }
   .ay-izgara button.hs, .op-ok, .op-gun span, .op-saat small, .ot-bas, .ot-sat.ot-kp b, .gb-kart .gb-m small, .kur-yeni label, .kd-fil, .dd-sz small, .k-dg-bas, .od-p2 .od-bas2 small, .od-p2 .od-et { color: #b4c3d6; }
   #yenileDug, .yan .ust-dug > #yenileDug, .dd-sz, .dd-kart2 .dd-k-yuzde { color: #dde7f3; }
