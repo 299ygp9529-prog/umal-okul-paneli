@@ -21,6 +21,31 @@
   window.UmalSor = { onayla, girdiAl, uyar };
   const sb = window.supabase.createClient('https://ceqdghykweubeaokwadt.supabase.co', 'sb_publishable_YCctPAToPYgrvfeieRumPw_4SNsfaEZ',
     { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  // 20 Aralık 2026 (sunucu yükü ve hız): bölüm imzaları. umal_ogrenci_nabiz2 tek istekte her bölümün md5 imzasını verir;
+  // imzası telefonda saklananla aynı olan bölüm sunucuya sorulmaz, saklanan gösterilir. İmza alınamazsa (SQL yoksa, ağ yoksa) eskisi gibi her şey indirilir.
+  // Yalnız okuyan işlevler; acil durum, duyuru ve randevu 20 sn'lik nabızla canlı kalır. Telefonda bölüm başına en çok 120 KB.
+  const OB = { im: {}, bekle: null, ad: 'umalOb:' };
+  const OB_FN = { umal_ogrenci_acil: 'acil', umal_ogrenci_obil: 'obil', umal_ogrenci_randevu: 'randevu', umal_ogrenci_duyurular: 'duyurular', umal_ogrenci_odevler: 'odevler', umal_ogrenci_gezi: 'gezi', umal_ogrenci_mektuplarim: 'mektuplarim', umal_ogrenci_ozet: 'ozet', umal_ogrenci_notlar: 'notlar', umal_ogrenci_dd: 'dd', umal_ogrenci_rehber: 'rehber', umal_ogrenci_plan_al: 'plan_al', umal_ogrenci_sinavlar: 'sinavlar', umal_ogr_sohbetler: 'sohbetler', umal_ogrenci_gb: 'gb', umal_ogrenci_kod_gecici: 'kod_gecici', umal_sinav_takvimi_al: 'takvim' };
+  const obDepo = () => (S.hatirla ? localStorage : sessionStorage);
+  function obImzaKoy(d, anahtarlar) { if (!d || !d.ok) return; const t = Date.now(); for (const k of anahtarlar || Object.keys(d)) if (k !== 'ok' && typeof d[k] === 'string') OB.im[k] = { h: d[k], t }; }
+  function obNabiz2(no = S.no, kod = S.kod, acilis = false) {   // açılışta (bütün bölümler) ve iki dakikada bir (o turda indirilenler); aynı anda tek istek
+    if (!no || !kod) return Promise.resolve(null); if (OB.bekle) return OB.bekle;
+    OB.bekle = (async () => { try { const { data } = await sbRpc('umal_ogrenci_nabiz2', { p_no: no, p_kod: kod, p_acilis: acilis }); if (data && data.ok) { obImzaKoy(data); return data; } } catch (e) {} return null; })();
+    OB.bekle.finally(() => { OB.bekle = null; }); return OB.bekle;
+  }
+  function obArgUygun(f, a) { if (f === 'umal_sinav_takvimi_al') return !a || !Object.keys(a).length; if (!a || a.p_no !== S.no || a.p_kod !== S.kod) return false;
+    const n = Object.keys(a).length; if (f === 'umal_ogrenci_rehber' || f === 'umal_ogrenci_randevu') return n === 3 && a.p_gordu === false; return n === 2; }
+  async function obAl(k, getir) {   // imza tazeyse (45 sn) ve saklanan aynı imzaya aitse saklananı ver; değilse indir ve imzasıyla sakla
+    if (OB.bekle) await Promise.race([OB.bekle, new Promise(z => setTimeout(z, 1500))]);
+    const im = OB.im[k], taze = im && Date.now() - im.t < 45000, ad = OB.ad + S.no + ':' + k;
+    if (taze) { try { const v = JSON.parse(obDepo().getItem(ad) || 'null'); if (v && v.i === im.h) return { data: v.d, error: null }; } catch (e) {} }
+    const r = await getir();
+    if (taze && r && !r.error && r.data != null && !(r.data && r.data.ok === false)) { try { const s = JSON.stringify({ i: im.h, d: r.data }); if (s.length < 120000) obDepo().setItem(ad, s); else obDepo().removeItem(ad); } catch (e) {} }
+    return r;
+  }
+  function obSil() { for (const st of [localStorage, sessionStorage]) { try { for (let i = st.length - 1; i >= 0; i--) { const k = st.key(i); if (k && k.startsWith(OB.ad)) st.removeItem(k); } } catch (e) {} } OB.im = {}; }
+  const sbRpc = sb.rpc.bind(sb);
+  sb.rpc = (f, a, o) => (OB_FN[f] && !o && obArgUygun(f, a) ? obAl(OB_FN[f], () => sbRpc(f, a)) : sbRpc(f, a));
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tr = 'tr-TR';
@@ -59,6 +84,7 @@
     if (!no) { bilgi.textContent = 'Okul numaranı yaz.'; bilgi.classList.add('hata'); return; }
     if ((kod.length < 6 || kod.length > 20) && !anahtarMi(kod)) { bilgi.textContent = '6 haneli şifreni ya da sana verilen kodu yaz.'; bilgi.classList.add('hata'); return; }
     $('#girisBtn').disabled = true; bilgi.textContent = 'Kontrol ediliyor…';
+    if (anahtarMi(kod)) obNabiz2(no, kod, true);   // 20 Aralık 2026: kayıtlı oturumda bölüm imzaları girişle aynı anda sorulur
     const { data, error } = await sb.rpc('umal_ogrenci_giris', { p_no: no, p_kod: kod });
     $('#girisBtn').disabled = false;
     const otoAcik = document.documentElement.classList.contains('oturumlu');
@@ -73,6 +99,7 @@
     if (data.oturum) kod = data.oturum;   // K-904: bundan sonra şifre değil oturum anahtarı
     Object.assign(S, { no, kod, ad: data.ad, sinif: data.sinif, formlar: data.formlar || [] });
     oturumYaz(no, kod);   // K-576: sayfa yenilenince çıkış olmasın
+    obNabiz2(S.no, S.kod, true);   // 20 Aralık 2026: imzası değişmeyen bölümler telefondan gelir (zaten soruluyorsa aynı istek beklenir)
     onbYaz(); const onbCizildi = S.onbCiz; S.onbCiz = false; clearTimeout(onbYaz.z); onbYaz.z = setTimeout(onbAnaYaz, 8000);
     $('#kod').value = ''; bilgi.textContent = '';
     sifreDenetle();
@@ -213,7 +240,7 @@
     try { sessionStorage.setItem('umalOturum', v); } catch (e) {}
     try { if (S.hatirla) localStorage.setItem('umalOturum', v); else localStorage.removeItem('umalOturum'); } catch (e) {}
   }
-  function oturumSil() { onbSil(); try { sessionStorage.removeItem('umalOturum'); sessionStorage.removeItem('umalSelam'); } catch (e) {} try { localStorage.removeItem('umalOturum'); } catch (e) {} S.hatirla = true; const h_ = document.getElementById('hatirla'); if (h_) h_.classList.add('secili'); }
+  function oturumSil() { onbSil(); obSil(); try { sessionStorage.removeItem('umalOturum'); sessionStorage.removeItem('umalSelam'); } catch (e) {} try { localStorage.removeItem('umalOturum'); } catch (e) {} S.hatirla = true; const h_ = document.getElementById('hatirla'); if (h_) h_.classList.add('secili'); }
   $('#hatirla').onclick = () => { S.hatirla = !S.hatirla; $('#hatirla').classList.toggle('secili', S.hatirla); };
 
   // ---- form listesi
@@ -367,7 +394,7 @@
     for (const p of String(x.ad || '').split(/\s*\/\s*/)) { const v = K.get(['D', yil, d, n, sv, knDA(p)].join('|')); if (v) return v; } return null; }
   async function konuYukle() {
     if (!S.sinif) return false;
-    try { const { data, error } = await sb.from('umal_sinav_konu').select('anahtar,konular').eq('seviye', S.sinif.split('-')[0]); if (error || !data) { S.konular = S.konular || new Map(); return false; }
+    try { const { data, error } = await obAl('konu', () => sb.from('umal_sinav_konu').select('anahtar,konular').eq('seviye', S.sinif.split('-')[0])); if (error || !data) { S.konular = S.konular || new Map(); return false; }
       const y = new Map(data.filter(k => k.konular).map(k => [k.anahtar, k.konular])), e = JSON.stringify([...(S.konular || new Map())].sort()), d = JSON.stringify([...y].sort()); S.konular = y; return e !== d;
     } catch (e) { S.konular = S.konular || new Map(); return false; }
   }
@@ -788,7 +815,7 @@
   const BD_DUR = { alindi: ['Alındı', 'al'], inceleniyor: ['İnceleniyor', 'in'], planlandi: ['Planlandı', 'pl'], cozuldu: ['Çözüldü', 'ok'], yapilmayacak: ['Yapılmayacak', 'yk'] };
   const BD_BOLUM = ['Genel', 'Ana sayfa', 'Sınavlarım', 'Ders programım', 'Duyurular', 'Atlas Sınıf (ders dosyaları)', 'Notlarım', 'Gezi', 'Anketler', 'Rehberlik', 'Çalışma planım', 'Soru takibi', 'Giriş / şifre'];
   const BD_IK = '<svg class="ik-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9.5L4 20z" fill="currentColor" fill-opacity=".2"/><path d="M12 8.2v3.6M12 14.4v.1"/></svg>';
-  async function bdYukle(okudu) { try { const { data } = await sb.rpc('umal_ogr_bildirim_kutusuim', { p_no: S.no, p_kod: S.kod, p_okudu: !!okudu }); if (data && data.ok) { BD.L = data.liste || []; BD.P = data.pano || []; return true; } } catch (e) {} return false; }
+  async function bdYukle(okudu) { try { const { data } = await sb.rpc('umal_ogr_bildirimlerim', { p_no: S.no, p_kod: S.kod, p_okudu: !!okudu }); if (data && data.ok) { BD.L = data.liste || []; BD.P = data.pano || []; return true; } } catch (e) {} return false; }
   const bdYeni = () => BD.L.filter(b => !b.okudu).length;
   function bdKutu() { const n = bdYeni();
     return `<button data-git="bld" class="bd-ana ${n ? 'yeni' : ''}">${n ? ZARF : ''}<i class="ik" style="--c:#c99bff">${BD_IK}</i><b>Öneri bildir</b><small>${n ? (n > 1 ? n + ' yanıt geldi' : 'Yanıt geldi') : 'Hata, istek, öneri'}</small></button>`; }
@@ -2406,6 +2433,7 @@
     if (!S.kod || document.hidden) return;
     // 28 Kasım 2026 (hız ve trafik): önce tek istekte küçük imzalar sorulur; yalnız değişen indirilir. İmza alınamazsa (SQL yoksa) eskisi gibi hepsi.
     let nb = null; try { const { data } = await sb.rpc('umal_ogrenci_nabiz', { p_no: S.no, p_kod: S.kod }); if (data && data.ok) nb = data; } catch (e) {}
+    if (nb) obImzaKoy({ ok: true, acil: nb.acil, obil: nb.obil, randevu: nb.randevu, duyurular: nb.duyuru });   // 20 Aralık 2026: değişmeyen bölüm telefondan
     const NB = S.nabiz || (S.nabiz = {}), degisti = k => { if (!nb) return true; if (NB[k] === nb[k]) return false; NB[k] = nb[k]; return true; };
     if (degisti('acil')) acilYukle(); if (degisti('obil')) obYukle(); if (nb && nb.duyuru !== undefined && degisti('duyuru') && NB.duyuruIlk) dyYukle(); if (nb) NB.duyuruIlk = true;   // yeni duyuru 20 sn içinde tam ekran   // K-905: acil durum ve idare mesajı yazarken de gelsin
     if (yaziyor()) return;
@@ -2415,6 +2443,7 @@
     if (RV.gorunum === 'randevu' && !$('#s-reh').classList.contains('gizli')) { if (rvYeni()) rvYukle(true); rvCiz(); }
     else if (RV.gorunum === '' && !$('#s-reh').classList.contains('gizli') && rvDegisti) rehAc();
     if (canliSay % 6 === 0) {   // K-905: iki dakikada bir (önceden dakikada bir): formlar, duyurular ve mektup okundu bilgisi
+      await obNabiz2();   // 20 Aralık 2026: aşağıdakilerden imzası değişmeyenler sunucuya sorulmaz
       mektuplarYukle(); await rhYukle(false);
       if (PL.veri && !PL.form && !PL.acik && Date.now() - (PL.sonYaz || 0) > 30000) { const e = JSON.stringify(PL.veri); PL.veri = null; if (!(await plYukle())) PL.veri = JSON.parse(e); }   // K-601: öğretmenin düzenlemesi kendi planına da yansısın
       if (!$('#liste').classList.contains('gizli')) anaCiz(true); rpCiz(); tuYukle(); await dyYukle(); if (!$('#s-duy').classList.contains('gizli')) dyCiz(new Set());
