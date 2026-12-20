@@ -1066,4 +1066,8 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
   html body .ay-liste { background: rgba(19, 31, 53, .62); }
   html body .eg-kat { background: color-mix(in srgb, var(--bg) 62%, transparent); }
   html body .eg-oy { background: rgba(15, 28, 46, .58); }
+  /* 20 Aralık 2026 (Ahmet onayı, eşit saydamlık): ana sayfa kutuları ve günün sözü de duyuru kutusu kadar saydam; arka logo %17 */
+  html:not(.hafif) body.ogr-alt #kutular > button { background: linear-gradient(rgba(23, 41, 68, .62), rgba(17, 30, 52, .62)) !important; }
+  html:not(.hafif) body.ogr-alt #gununSozu { background: linear-gradient(160deg, rgba(23, 44, 77, .62), rgba(16, 28, 51, .62) 70%) !important; }
+  body.ogr-alt::before { opacity: .17; }
 }

@@ -4026,4 +4026,5 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   html body .simdi-kart { background: linear-gradient(135deg, rgba(22, 48, 90, .66), rgba(18, 35, 63, .66)); }
   html body .od-sf-b, html body .od-ana-s, html body .tur-kart, html body .meb-kart { background: rgba(16, 29, 51, .60); }
   html body .od-sf.acik .od-sf-b { background: rgba(23, 40, 74, .66); }
+  body.ogt-alt::before { opacity: .17; }   /* 20 Aralık 2026 (Ahmet onayı): arka logo öğrenciyle aynı, %17 */
 }
