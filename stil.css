@@ -4087,3 +4087,9 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   html body .hz-k { background: linear-gradient(135deg, color-mix(in srgb, var(--g) 13%, transparent), rgba(34, 232, 255, .05) 55%, rgba(34, 232, 255, .05)); }
   html body .alb-s { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 13%, transparent), rgba(34, 232, 255, .05) 55%, rgba(34, 232, 255, .05)); }
 }
+
+/* 20 Aralık 2026 — Hafta sonu kutusunun dolu görünme sebebi: içinde durduğu ders listesi kabı (.op-liste, öğretmen ana ekranı) dolu renkliydi (#0f1b2f);
+   kutu saydam olsa da arkasındaki kap logoyu örtüyordu. Kutuları içine alan öteki dolu kaplar da aynı saydamlığa alınır. */
+@media (max-width: 760px) {
+  html body .op-liste, html body .dye-sek, html body .gk2-seg, html body .mod-sec, html body .sinif-plan, html body .msj-ekran, html body .as-cevap { background: var(--hs); }
+}
