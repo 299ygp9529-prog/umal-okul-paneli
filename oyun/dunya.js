@@ -142,16 +142,16 @@
     if (!K.kok) return; const k = kayit.oku();
     if (S.ek === 'menu') {
       const en = k.en || {}; const enler = Object.entries(en).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, p]) => { const [m, b, n] = a.split('|'); return `<div><span>${esc(MODLAR[m][0])} · ${esc(b)} · ${n} soru</span><b>${p}</b></div>`; }).join('');
-      K.kok.innerHTML = `<div class="dt">${K.geri ? '<button class="dt-b kucuk" data-a="geri" style="margin-bottom:6px"><ok-s class=t></ok-s> Arena</button>' : ''}<div class="dt-bas">${PUSULA}<h2>Dünya Turu</h2><p>Haritada ülkeleri bul, bayrağını ve simgesini öğren</p></div>`
+      K.kok.innerHTML = `<div class="dt">${K.geri ? (K.dis ? GZ('geri') : '<button class="dt-b kucuk" data-a="geri" data-ustgeri style="margin-bottom:6px"><ok-s class=t></ok-s> Geri</button>') : ''}<div class="dt-bas">${PUSULA}<h2>Dünya Turu</h2><p>Haritada ülkeleri bul, bayrağını ve simgesini öğren</p></div>`
         + Object.entries(MODLAR).map(([m, [ad, ac, r]]) => `<button class="dt-mod" style="--r:${r}" data-a="basla" data-m="${m}"><i>${IKON[m]}</i><span><b>${ad}</b><small>${ac}</small></span><u><ok-r></ok-r></u></button>`).join('')
         + `<div class="dt-ayar">${[['Bölge', BOLGE[S.bolge], 'bolge'], ['Soru', S.adet, 'adet'], ['Zorluk', ZORLUK[S.zorluk], 'zorluk'], ['Ses', S.ses ? 'Açık' : 'Kapalı', 'ses']].map(([a, v, t]) => `<button data-a="ayar" data-t="${t}"><small>${a}</small><b>${v} <ok-r class=t></ok-r></b></button>`).join('')}</div>`
         + `<div class="dt-en"><h4>En iyi puanlarım</h4>${enler || '<small>Henüz tur oynanmadı.</small>'}<small>Puanlar yalnız bu telefonda saklanır. Bir tur: 3 hak, her doğru 10 puan.</small></div></div>`;
     } else if (S.ek === 'bitti') {
       const n = S.sorular.length || 1, yorum = S.dogru >= n * .8 ? 'Harika bir tur!' : (S.dogru >= n * .5 ? 'İyi gidiyorsun, bir tur daha?' : 'Çalışma Modu ile ülkelere göz atıp tekrar dene.');
-      K.kok.innerHTML = `<div class="dt dt-son">${PUSULA}<h2>Tur bitti</h2><div class="dt-buyuk">${S.dogru} / ${n} doğru</div><div class="dt-puan">Puan ${S.puan}</div>${S.yeniRekor ? '<div class="dt-rekor">Yeni en iyi puan</div>' : `<div class="dt-alt">En iyi puanın: ${S.eski}</div>`}<p>${yorum}</p><button class="dt-b yesil" data-a="basla" data-m="${S.mod}">Tekrar oyna</button><button class="dt-b" data-a="menu">Menü</button></div>`;
+      K.kok.innerHTML = `<div class="dt dt-son">${K.dis ? GZ('menu') : ''}${PUSULA}<h2>Tur bitti</h2><div class="dt-buyuk">${S.dogru} / ${n} doğru</div><div class="dt-puan">Puan ${S.puan}</div>${S.yeniRekor ? '<div class="dt-rekor">Yeni en iyi puan</div>' : `<div class="dt-alt">En iyi puanın: ${S.eski}</div>`}<p>${yorum}</p><button class="dt-b yesil" data-a="basla" data-m="${S.mod}">Tekrar oyna</button><button class="dt-b" data-a="menu">Menü</button></div>`;
     } else {
       const ust = S.mod === 'calis' ? '' : `<span>Soru ${Math.min(S.i + 1, S.sorular.length)}/${S.sorular.length}</span><span class="dt-can">${[0, 1, 2].map(i => KALP(i < S.can)).join('')}</span><span class="dt-pt">Puan ${S.puan}</span>`;
-      K.kok.innerHTML = `<div class="dt dt-oyun"><div class="dt-ust"><button class="dt-b kucuk" data-a="menu"><ok-s class=t></ok-s> Menü</button>${ust}</div><div class="dt-hrt"><canvas id="dtCv"></canvas><div class="dt-zoom"><button data-a="z" data-k="1.6">+</button><button data-a="z" data-k="0.625">−</button><button data-a="z" data-k="0">Tümü</button></div></div><div id="dtKart" class="dt-kart"></div></div>`;
+      K.kok.innerHTML = `<div class="dt dt-oyun">${K.dis ? GZ('menu') + (ust ? `<div class="dt-ust">${ust}</div>` : '') : `<div class="dt-ust"><button class="dt-b kucuk" data-a="menu" data-ustgeri><ok-s class=t></ok-s> Geri</button>${ust}</div>`}<div class="dt-hrt"><canvas id="dtCv"></canvas><div class="dt-zoom"><button data-a="z" data-k="1.6">+</button><button data-a="z" data-k="0.625">−</button><button data-a="z" data-k="0">Tümü</button></div></div><div id="dtKart" class="dt-kart"></div></div>`;
       cv = K.kok.querySelector('#dtCv'); cx = cv.getContext('2d'); { const [lo0, la0, lo1, la1] = GORUS[BOLGE[S.bolge]], w = cv.parentNode.clientWidth || 360; cv.style.height = Math.round(Math.max(230, Math.min(400, w * (la1 - la0) / (lo1 - lo0) + 24))) + 'px';
         /* 15 Aralık 2026: bilgisayarda harita ekranı kaplar, kart sağda */ if (matchMedia('(min-width: 1101px)').matches) cv.style.height = Math.round(Math.max(400, Math.min(w * (la1 - la0) / (lo1 - lo0) + 24, innerHeight - cv.getBoundingClientRect().top - 24))) + 'px'; } jest(); kart(); harita();
     }
@@ -169,6 +169,7 @@
 .dt-aranan{display:flex;align-items:center;gap:10px;border:2px solid #ffcc33;border-radius:12px;padding:8px 10px;margin-top:12px;background:#0d1726;flex-wrap:wrap}.dt-aranan small{width:100%;color:#9fb3cc}.dt-aranan b{color:#ffcc33;font-size:20px}.dt-ipucu{text-align:center;margin-top:8px}
 .dt-son{text-align:center;padding-top:20px}.dt-buyuk{font-size:40px;font-weight:800}.dt-rekor{color:#ffcc33;font-weight:800;margin:6px 0}.dt-son p{color:#c9d6ea}
 @media(min-width:1101px){.dt.dt-oyun{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 16px;align-items:stretch}.dt-oyun .dt-ust{grid-column:1/-1}.dt-oyun .dt-hrt{grid-column:1}.dt-oyun .dt-kart{grid-column:2;margin-top:0;display:flex;flex-direction:column}.dt-oyun .dt-kart .dt-b.yesil{margin-top:auto}.dt-oyun .dt-kart .dt-aranan{margin-bottom:12px}}`;
+  const GZ = a => `<button data-a="${a}" data-geri data-dis style="display:none" aria-hidden="true" tabindex="-1"></button>`;   // 20 Aralık 2026: tek Geri — sayfanın üstündeki Geri bu gizli düğmeye basar (bir üst ekran)
   function stil() { if (document.getElementById('dtStil')) return; const s = document.createElement('style'); s.id = 'dtStil'; s.textContent = CSS; document.head.appendChild(s); }
   function tik(e) {
     const b = e.target.closest('[data-a]'); if (!b || !K.kok.contains(b)) return; const a = b.dataset.a;
@@ -179,7 +180,7 @@
   }
   window.UmalDunya = {
     async ac(o) {
-      K.kok = o.kok; K.geri = o.geri || null; stil(); K.kok.innerHTML = '<div class="dt"><div class="dt-alt">Yükleniyor…</div></div>';
+      K.kok = o.kok; K.geri = o.geri || null; K.dis = !!o.dis; stil(); K.kok.innerHTML = '<div class="dt"><div class="dt-alt">Yükleniyor…</div></div>';
       try { await yukle(); } catch (e) { K.kok.innerHTML = '<div class="kart">Dünya Turu yüklenemedi; bağlantınızı kontrol edin.</div>'; return; }
       S = yeniDurum(); K.kok.onclick = tik; ciz();
     },

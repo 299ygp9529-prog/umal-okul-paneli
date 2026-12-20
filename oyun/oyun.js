@@ -135,6 +135,8 @@
   }
 
   // ---------------------------------------------------------------- giriş / çıkış
+  // 20 Aralık 2026: tek Geri — öğrencide sayfanın üstündeki Geri bu gizli düğmeye basar (bir üst ekran); kendi Geri'si olmayan yerde görünür
+  const GB = (x, sn) => C && C.dis ? `<button data-x="${x}" data-geri data-dis style="display:none" aria-hidden="true" tabindex="-1"></button>` : `<button class="${sn}" data-x="${x}"><ok-s class=t></ok-s> Geri</button>`;
   async function ac(ctx) {
     C = ctx; kok = ctx.kok; stil(); ekran = 'lobi'; oyun = null; if (ctx.tur && AD[ctx.tur]) tur = ctx.tur;
     kok.innerHTML = '<div class="oy"><div class="soluk" style="padding:20px 4px">Yükleniyor…</div></div>';
@@ -230,7 +232,7 @@
   }
   function trnKurallar() {
     ekran = 'kurallar'; const t = trn || { lig_tur: 5, eleme_kisi: 16 };
-    kok.innerHTML = `<div class="oy"><button class="oy-kucuk-btn" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button><h2 style="margin:12px 0 10px">Turnuva nasıl oynanır?</h2>
+    kok.innerHTML = `<div class="oy">${GB('lobi', 'oy-kucuk-btn')}<h2 style="margin:12px 0 10px">Turnuva nasıl oynanır?</h2>
       <div class="oy-kart"><ol class="oy-kural">
         <li><b>Kayıt.</b> Oyunlar sayfasındaki turnuva kartından "Turnuvaya katıl" dersin. Kayıt süresince kaydını geri alabilirsin.</li>
         <li><b>Lig (${t.lig_tur} tur).</b> Kimse elenmez. Her turda puanı sana yakın biriyle eşleşirsin. Galibiyet 1, beraberlik ½ puan. Tek sayıda oyuncu varsa biri o tur rakipsiz kalır ve 1 puan alır.</li>
@@ -244,7 +246,7 @@
     ekran = 'turnuva'; const t = trn; if (!t) { ekran = 'lobi'; return lobiCiz(); }
     const E = trnEleme(t), turlar = [...new Set(E.map(m => m.tur))].sort((a, b) => a - b), benM = (t.maclar || []).filter(m => m.ben && m.asama === 'lig');
     const kisi = (k, s) => k ? `<span>${esc(k.ad)} <small class="soluk">${esc(k.sinif || '')}</small></span>${s}` : '<span class="soluk">—</span>';
-    kok.innerHTML = `<div class="oy"><button class="oy-kucuk-btn" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button><h2 style="margin:12px 0 2px">${esc(t.ad)}</h2><div class="oy-alt">${esc(AD[t.tur])} · ${t.kayitli} katılımcı${t.durum === 'lig' || t.durum === 'eleme' ? ' · ' + esc(trnTurAd(t)) : t.durum === 'bitti' ? ' · bitti' : ''}</div>
+    kok.innerHTML = `<div class="oy">${GB('lobi', 'oy-kucuk-btn')}<h2 style="margin:12px 0 2px">${esc(t.ad)}</h2><div class="oy-alt">${esc(AD[t.tur])} · ${t.kayitli} katılımcı${t.durum === 'lig' || t.durum === 'eleme' ? ' · ' + esc(trnTurAd(t)) : t.durum === 'bitti' ? ' · bitti' : ''}</div>
       ${t.durum === 'bitti' ? `<div class="oy-kart oy-trn"><b>Şampiyon: ${esc(t.sampiyon ? t.sampiyon.ad + ' · ' + t.sampiyon.sinif : '—')}</b>${(t.seviye || []).length ? `<div class="soluk kucuk" style="margin-top:6px">Sınıf seviyelerinin en iyileri: ${t.seviye.map(x => `${esc(x.seviye)}. sınıflar ${esc(x.ad)} (${esc(x.sinif)})`).join(' · ')}</div>` : ''}</div>` : ''}
       ${E.length ? `<div class="oy-kart"><b>Eleme tablosu</b><div class="oy-agac" style="margin-top:8px">${turlar.map(tu => `<div>${E.filter(m => m.tur === tu).map(m => `<div class="m ${m.ben ? 'ben' : ''}"><div class="${m.sonuc === 'a' ? 'k' : ''}">${kisi(m.a, m.sonuc === 'a' ? '✓' : '')}</div><div class="${m.sonuc === 'b' ? 'k' : ''}">${kisi(m.b, m.sonuc === 'b' ? '✓' : '')}</div></div>`).join('')}</div>`).join('')}</div></div>` : ''}
       ${benM.length ? `<div class="oy-kart"><b>Lig maçlarım</b><table class="oy-tablo">${benM.map(m => { const ben_a = m.a && m.a.no === C.no(), r = ben_a ? m.b : m.a; const s = m.b === null ? 'bay · 1 puan' : m.sonuc === 'berabere' ? 'berabere' : m.sonuc ? ((m.sonuc === 'a') === ben_a ? 'kazandın' : 'kaybettin') : m.odurum === 'suruyor' ? 'sürüyor' : '—';
@@ -264,7 +266,7 @@
   let davetQ = '', davetSinif = true, davetL = [], davetZ = 0;
   function davetCiz() {
     ekran = 'davet';
-    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button><h2 style="margin:0 0 4px">Arkadaşını davet et</h2><div class="oy-alt">${AD[tur]} · yalnız okulumuzun öğrencileri</div>
+    kok.innerHTML = `<div class="oy">${GB('lobi', 'oy-geri')}<h2 style="margin:0 0 4px">Arkadaşını davet et</h2><div class="oy-alt">${AD[tur]} · yalnız okulumuzun öğrencileri</div>
       <input class="oy-girdi" id="oyAra" placeholder="Ad ya da sınıf yaz (ör. mert, 10-b)" value="${esc(davetQ)}" autocomplete="off">
       <div class="oy-cip" style="margin-bottom:10px"><button class="${davetSinif && !davetQ ? 's' : ''}" data-x="sinifim">Sınıfım</button></div>
       <div class="oy-kart" id="oyListe" style="padding:4px 14px">${davetListe()}</div></div>`;
@@ -292,7 +294,7 @@
   }
   function kodCiz() {
     ekran = 'kod';
-    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button><h2 style="margin:0 0 4px">Kodla oyna</h2><div class="oy-alt">${AD[tur]} · yan yana oynayanlar için</div>
+    kok.innerHTML = `<div class="oy">${GB('lobi', 'oy-geri')}<h2 style="margin:0 0 4px">Kodla oyna</h2><div class="oy-alt">${AD[tur]} · yan yana oynayanlar için</div>
       <div class="oy-kart"><b>Kod oluştur</b><div class="soluk kucuk" style="margin:4px 0 10px">Ekranında 4 haneli bir kod çıkar, arkadaşın kendi telefonunda girer.</div><button class="oy-kucuk-btn oy-evet" data-x="kodac">Kod oluştur</button><div id="oyKodAlan"></div></div>
       <div class="oy-kart"><b>Arkadaşının kodunu gir</b><input class="oy-girdi" id="oyKodGir" inputmode="numeric" maxlength="4" placeholder="4 haneli kod" style="margin-top:10px;letter-spacing:.3em;font-weight:800;text-align:center"><button class="oy-kucuk-btn oy-evet" data-x="kodgir">Oyuna katıl</button></div></div>`;
   }
@@ -391,7 +393,7 @@
     let tahta = '', durumYazi = '';
     const T = g.tur === 'satranc' ? satrancCiz() : g.tur === 'xox' ? xoCiz() : g.tur === 'dama' ? damaCiz() : g.tur === 'tavla' ? tavlaCiz() : g.tur === 'ikili' ? ikiliCiz() : g.tur === 'hikaye' ? hkCiz() : mangalaCiz(); tahta = T.h; durumYazi = T.d;
     const bitti = g.durum === 'bitti';
-    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> Oyunlar</button>${oyuncuSatir('rakip')}${tahta}${oyuncuSatir('ben')}
+    kok.innerHTML = `<div class="oy">${GB('lobi', 'oy-geri')}${oyuncuSatir('rakip')}${tahta}${oyuncuSatir('ben')}
       ${bitti || durumYazi ? `<div class="oy-durum ${bitti ? 'son' : benim ? 'sen' : ''}">${bitti ? esc(sonucYazi()) : esc(durumYazi)}</div>` : ''}
       <div class="oy-cip">${IFADE.map((t, i) => `<button data-ifade="${i}">${t}</button>`).join('')}</div>
       <div class="oy-alt-dug">${bitti ? `<button class="oy-kucuk-btn oy-evet" data-x="rovans">${g.tur === 'hikaye' ? 'Yeni hikâye iste' : 'Rövanş iste'}</button>` : '<button class="oy-kucuk-btn oy-hayir" data-x="teslim" style="color:#ff8a8a!important;border-color:rgba(255,59,78,.4)!important">Teslim ol</button>'}<button class="oy-kucuk-btn oy-hayir" data-x="engelle" style="margin-left:auto">Engelle</button></div>
@@ -668,14 +670,14 @@
   const ikRekor = () => { try { return JSON.parse(localStorage.getItem('umalIkiliRekor') || '{}'); } catch (e) { return {}; } };
   function ikTekCiz() {
     ekran = 'iktek'; const R = ikRekor();
-    kok.innerHTML = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> İkili Macera</button><h2 style="margin:0 0 4px">Tek başına</h2><div class="oy-alt">İki karakteri sırayla yönet; ikisi de kendi kapısına varınca bölüm biter.</div>
+    kok.innerHTML = `<div class="oy">${GB('lobi', 'oy-geri')}<h2 style="margin:0 0 4px">Tek başına</h2><div class="oy-alt">İki karakteri sırayla yönet; ikisi de kendi kapısına varınca bölüm biter.</div>
       <div class="oy-kart">${IK_BOLUM.map(([ad], i) => `<button class="oy-mac" data-ikbolum="${i}"><span class="oy-av" style="background:#1d3356">${i + 1}</span><span><b>${esc(ad)}</b><small>${R[i] ? 'En iyi süren ' + ikSure(R[i]) : 'Henüz oynamadın'}</small></span><span class="oy-et oy-bek">Oyna</span></button>`).join('')}</div></div>`;
   }
   function ikTekOyna(i) {
     IK.mod = 'tek'; ikOyna(i, (sure, yildiz) => { const R = ikRekor(), yeni = !R[i] || sure < R[i]; if (yeni) { R[i] = sure; try { localStorage.setItem('umalIkiliRekor', JSON.stringify(R)); } catch (e) {} }
       kok.querySelector('#ikNot').textContent = `Bölüm bitti: ${ikSure(sure)} · yıldız ${yildiz}/${IK.d.yTop}${yeni ? ' · yeni rekorun' : ''}`;
       const ad = kok.querySelector('.oy-alt-dug'); if (ad) ad.innerHTML = `<button class="oy-kucuk-btn oy-evet" data-ikbolum="${i}">Yeniden oyna</button>${i < IK_BOLUM.length - 1 ? `<button class="oy-kucuk-btn oy-evet" data-ikbolum="${i + 1}">Sonraki bölüm</button>` : ''}<button class="oy-kucuk-btn oy-hayir" data-x="iktek" style="margin-left:auto">Bölümler</button>`; },
-      `<button class="oy-geri" data-x="iktek"><ok-s class=t></ok-s> Bölümler</button>`);
+      GB('iktek', 'oy-geri'));
   }
   // düello ekranı
   const ikBolumNo = g => { const b = (g.durumj || {}).bolum; return Number.isInteger(b) && b >= 0 && b < IK_BOLUM.length ? b : [...String(g.id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) % IK_BOLUM.length; };
@@ -693,7 +695,7 @@
       const rs = oyun.rakip ? D.s[oyun.rakip.no] : undefined; ekran = 'oyun';
       let kaz = null; if (rs != null) kaz = sure < rs ? oyun.ben : sure > rs ? oyun.rakip.no : 'berabere';
       hamleGonder(D, { s: sure }, oyun.rakip.no, kaz, kaz ? 'ikili' : null);
-    }, `<button class="oy-geri" data-x="ikcik"><ok-s class=t></ok-s> Maça dön</button>`);
+    }, GB('ikcik', 'oy-geri'));
   }
 
   // ---------------------------------------------------------------- Hikâye Zinciri (19 Aralık 2026)
@@ -746,7 +748,7 @@
       const r = await rpc('umal_hikaye_grup_al', { p_id: GR.g.id }); if (!r.ok || ekran !== 'grup' || !GR.g || r.grup.id !== GR.g.id) return;
       const eski = GR.g; GR.g = r.grup; if (eski.guncel !== r.grup.guncel || eski.durum !== r.grup.durum) grCiz(); if (r.grup.durum === 'bitti') { clearInterval(grupZ); grupZ = 0; } }, 3000); }
   function grCiz() {
-    const g = GR.g, U = g.uyeler || [], ust = `<div class="oy"><button class="oy-geri" data-x="lobi"><ok-s class=t></ok-s> Hikâye Zinciri</button><h2 style="margin:0 0 10px">Grup hikâyesi</h2>`;
+    const g = GR.g, U = g.uyeler || [], ust = `<div class="oy">${GB('lobi', 'oy-geri')}<h2 style="margin:0 0 10px">Grup hikâyesi</h2>`;
     if (g.durum === 'bekliyor') {
       kok.innerHTML = ust + `<div class="oy-kart" style="text-align:center"><div class="soluk kucuk" style="font-weight:800;letter-spacing:.08em">ODA KODU</div><div class="oy-kod">${String(g.kod).split('').map(c => `<span>${esc(c)}</span>`).join('')}</div></div>
         ${[0, 1, 2, 3].map(i => { const u = U[i]; return `<div class="oy-gr-uye ${u ? '' : 'bos'}"><i style="background:${u ? GR_RENK[i] : '#2a4468'}"></i>${u ? esc(((u.kisi || {}).ad || 'Öğrenci') + ((u.kisi || {}).sinif ? ' · ' + u.kisi.sinif : '') + (u.no === g.ben ? ' (sen)' : '')) : 'Bekleniyor…'}</div>`; }).join('')}

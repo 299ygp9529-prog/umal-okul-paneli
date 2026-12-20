@@ -168,7 +168,7 @@
   const DIS_AD = { 'BİLGİ YARIŞMASI': 'Bilgi Yarışması', 'MEYDAN OKU': 'Meydan Oku', 'TEK BAŞINA': 'Tek Başına' };
   const ustTel = (baslik, geri) => {
     if (C && typeof C.disUst === 'function') { try { C.disUst(DIS_AD[baslik] || String(baslik || '')); } catch (e) {} return geri ? '<button class="bq-geri" data-geri data-dis style="display:none" aria-hidden="true" tabindex="-1"></button>' : ''; }
-    return `<div class="bq-ust">${geri ? `<button class="bq-geri" data-geri>${IK.geri}${esc(geri)}</button>` : ''}<b>${esc(baslik)}</b></div>`; };
+    return `<div class="bq-ust">${geri ? `<button class="bq-geri" data-geri data-ustgeri>${IK.geri}Geri</button>` : ''}<b>${esc(baslik)}</b></div>`; };   // 20 Aralık 2026: tek Geri — yazısı her yerde Geri; panelde telefonda üstteki Geri buna basar
   function ust(baslik, geri, sag, yol) {
     if (!pn()) return ustTel(baslik, geri);
     const b = PB[baslik] || baslik, Y = yol || (b === 'Bilgi yarışması' ? ['Atlas Arena', b] : ['Atlas Arena', 'Bilgi yarışması', b]);

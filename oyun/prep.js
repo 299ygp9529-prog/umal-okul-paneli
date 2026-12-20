@@ -93,6 +93,8 @@
   const benimP = (u, o) => { const x = ((durum && durum.ben) || []).find(z => z.u === u && z.o === o); return x ? x.p : 0; };
   const uniteY = u => Object.keys(OYUN).reduce((t, o) => t + benimY(u, o), 0);
 
+  // 20 Aralık 2026: tek Geri — öğrencide sayfanın üstündeki Geri bu gizli düğmeye basar (bir üst ekran); tahtada (C.dis yok) düğmeler eskisi gibi
+  const GP = (x, ad) => C && C.dis ? `<button data-x="${x}" data-geri data-dis style="display:none" aria-hidden="true" tabindex="-1"></button>` : `<button class="pp-geri" data-x="${x}">${ad}</button>`;
   async function ac(ctx, unite) {
     C = ctx; kok = ctx.kok; stil(); temizle(); oyunAcik = null; kok.classList.toggle('pp-tahta', !!ctx.sinif);
     kok.innerHTML = '<div class="pp"><div class="soluk" style="padding:20px 4px">Yükleniyor…</div></div>';
@@ -131,7 +133,7 @@
     if (C.sinif) return sinifMenu();
     temizle(); oyunAcik = null;
     const S = (durum && durum.sira) || [];
-    kok.innerHTML = `<div class="pp"><button class="pp-geri" data-x="liste">All units</button>
+    kok.innerHTML = `<div class="pp">${GP('liste', 'All units')}
       <div class="pp-bas"><span class="pp-et">${U.no ? 'UNIT ' + U.no : 'MIXED'}</span><b>${esc(U.ad)}</b></div>
       <div class="pp-alt">${U.c.length} expressions · ${U.s.length} questions · 4 games</div>
       ${Object.keys(OYUN).map(k => { const o = OYUN[k]; return `<button class="pp-btn" data-o="${k}"><i style="background:${o.renk};color:${o.yazi}">${o.h}</i><div><b>${o.ad}</b><small>${o.alt}${benimP(U.no, k) ? ' · best ' + benimP(U.no, k) : ''}</small></div><span class="yz">${yildizYaz(benimY(U.no, k))}</span></button>`; }).join('')}
@@ -151,7 +153,7 @@
       window.scrollTo(0, 0); return;
     }
     const eski = benimP(U.no, oyun), rekor = puan > eski;
-    kok.innerHTML = `<div class="pp"><div class="pp-kart pp-son"><div class="soluk">${OYUN[oyun].ad}</div><div class="yz">${yildizYaz(yildiz)}</div>
+    kok.innerHTML = `<div class="pp">${C.dis ? GP('menu') : ''}<div class="pp-kart pp-son"><div class="soluk">${OYUN[oyun].ad}</div><div class="yz">${yildizYaz(yildiz)}</div>
       <h3>${puan}</h3><div class="soluk">${rekor && eski ? 'New best score!' : eski ? 'Your best: ' + eski : 'points'}</div>
       <div style="margin-top:10px;font-size:14px">${satir || ''}</div></div>
       <button class="pp-ana" data-o="${oyun}">Play again</button><button class="pp-ana ik" data-x="menu">Other games</button>
@@ -181,7 +183,7 @@
     const ciz = () => {
       const q = L[i], ops = karistir([q.o[0]].concat(karistir(q.o.slice(1)).slice(0, 3)));
       const parca = esc(q.s).split('----');
-      kok.innerHTML = `<div class="pp"><button class="pp-geri" data-x="menu">Stop</button>
+      kok.innerHTML = `<div class="pp">${GP('menu', 'Stop')}
         <div class="pp-ser"><span>Question <b>${i + 1}</b> / ${L.length}</span><span id="ppSure">⏱ ${kalan}s</span><span>${T.aktif ? '' : `Score <b>${puan}</b>`}</span></div>
         ${takimBar()}<div class="pp-bar"><b style="width:${i / L.length * 100}%"></b></div>
         <div class="pp-cumle">${parca[0]}<span class="pp-bos" id="ppBos">&nbsp;</span>${parca.slice(1).join('----')}</div>
@@ -220,7 +222,7 @@
     const ciz = () => {
       P = tekCiftler(ADET); tamam = 0; sol = sag = null;
       const S = karistir(P.map((c, k) => ({ k, t: c.i }))), R = karistir(P.map((c, k) => ({ k, t: c.c })));
-      kok.innerHTML = `<div class="pp"><button class="pp-geri" data-x="menu">Stop</button>
+      kok.innerHTML = `<div class="pp">${GP('menu', 'Stop')}
         <div class="pp-ser"><span>Round <b>${tur + 1}</b> / ${TUR}</span><span id="ppSure">⏱ 0s</span><span>Mistakes <b id="ppHata">${hata}</b></span></div>
         ${takimBar()}<div class="pp-es">${S.map((s, j) => `<button data-yan="s" data-k="${s.k}">${esc(s.t)}</button><button data-yan="r" data-k="${R[j].k}">${esc(R[j].t)}</button>`).join('')}</div>
         <div class="pp-not">Tap an expression, then its preposition.</div></div>`;
@@ -247,7 +249,7 @@
     temizle();
     const P = tekCiftler(6), K = karistir(P.flatMap((c, k) => [{ k, t: c.i }, { k, t: c.c }]));
     let acik = [], hamle = 0, bulunan = 0, kilit = false, basla = Date.now();
-    kok.innerHTML = `<div class="pp"><button class="pp-geri" data-x="menu">Stop</button>
+    kok.innerHTML = `<div class="pp">${GP('menu', 'Stop')}
       <div class="pp-ser"><span>Pairs <b id="ppBul">0</b> / ${P.length}</span><span id="ppSure">⏱ 0s</span><span>Moves <b id="ppHam">0</b></span></div>
       ${takimBar()}<div class="pp-hk">${K.map((x, j) => `<button data-j="${j}"></button>`).join('')}</div>
       <div class="pp-not">Each expression goes with its preposition.</div></div>`;
@@ -274,7 +276,7 @@
     const gecer = {}; U.c.forEach(c => { (gecer[c.i] = gecer[c.i] || new Set()).add(c.c); });
     const W = karistir(U.c.filter(c => KUT.includes(c.c))).filter((c, j, a) => a.findIndex(z => z.i === c.i) === j).slice(0, 20);
     let i = 0, can = 3, dogru = 0, puan = 0, y = 0, hiz = 0, son_t = 0, bekle = false;
-    kok.innerHTML = `<div class="pp"><button class="pp-geri" data-x="menu">Stop</button>
+    kok.innerHTML = `<div class="pp">${GP('menu', 'Stop')}
       <div class="pp-ser"><span>${T.aktif ? '' : 'Lives <b id="ppCan">♥♥♥</b>'}</span><span><b id="ppSira">1</b> / ${W.length}</span><span${T.aktif ? ' style="visibility:hidden"' : ''}>Score <b id="ppPuan">0</b></span></div>
       ${takimBar()}<div class="pp-dus" id="ppDus"><div class="pp-kel" id="ppKel"></div><div class="pp-kut">${KUT.map(k => `<button data-b="${esc(k)}">${esc(k)}</button>`).join('')}</div></div>
       <div class="pp-not">Tap the right box before the word lands. Keyboard: ← ↓ →</div></div>`;

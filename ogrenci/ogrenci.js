@@ -561,6 +561,8 @@
     ['Yaratıcılık Laboratuvarı', '#f472b6', '#2a1222', [['Hikâye Zinciri', 'hikaye', 1]]],
     ['Dijital Öğrenme', '#2dd4bf', '#0d2624', [['Bilgi Yarışması', 'bilgi', 1], ['Kitap oyunları', 'kitap', 0]]]];
   const EG_KILIC = '<svg class="eg-kl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Arkadaşınla düello"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>';
+  // 20 Aralık 2026: tek Geri — oyunun içindeki gizli geri düğmesi varsa üstteki Geri ona basar (bir üst ekran), yoksa bölümden çıkar
+  function icGeri(ev, kok) { const ic = document.querySelector(kok + ' [data-geri][data-dis]'); if (!ic) return false; ev.preventDefault(); ev.stopImmediatePropagation(); ic.click(); window.scrollTo(0, 0); return true; }
   function egDon(ev) { if (!EG.ici) return; EG.ici = false; if (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); } egAc(); }
   function egCiz() {
     const k = $('#egKok'), h1 = $('#s-eglence .ust2 h1'); if (h1) h1.textContent = 'Eğlence';
@@ -582,7 +584,7 @@
     if (['satranc', 'mangala', 'xox', 'dama', 'tavla', 'ikili', 'hikaye'].includes(id)) { EG.ici = true; return oyunAc(id); }
     if (id === 'kitap') { EG.ici = true; return ppAc(); }
     if (id === 'bilgi') {
-      if (!window.UmalBilgiOyun) { try { await egYukle('../oyun/bilgi.js?v=202612191300'); } catch (e) { return uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); } }
+      if (!window.UmalBilgiOyun) { try { await egYukle('../oyun/bilgi.js?v=202612201200'); } catch (e) { return uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); } }
       window.scrollTo(0, 0);
       return window.UmalBilgiOyun.ac({ sb, kok: k, no: () => S.no, kod: () => S.kod, uyar, onayla, disUst: a => { if (h1) h1.textContent = a || 'Bilgi Yarışması'; }, prep: () => { window.UmalBilgiOyun.kapat(); EG.ici = true; ppAc(); }, geri: () => { window.UmalBilgiOyun.kapat(); egCiz(); } });
     }
@@ -597,35 +599,35 @@
       return window.UmalLabirent.ac({ kok: k });
     }
     if (id === 'turkiye') {   // 19 Aralık 2026: Türkiye Turu (oyun/turkiye.js, veri ilk açılışta bir kez iner)
-      if (!window.UmalTurkiye) { try { await egYukle('../oyun/turkiye.js?v=202612191500'); } catch (e) { return uyar('Türkiye Turu yüklenemedi; bağlantını kontrol et.'); } }
+      if (!window.UmalTurkiye) { try { await egYukle('../oyun/turkiye.js?v=202612201200'); } catch (e) { return uyar('Türkiye Turu yüklenemedi; bağlantını kontrol et.'); } }
       if (h1) h1.textContent = 'Türkiye Turu'; window.scrollTo(0, 0);
-      return window.UmalTurkiye.ac({ kok: k, geri: () => { window.UmalTurkiye.kapat(); egCiz(); } });
+      return window.UmalTurkiye.ac({ kok: k, dis: true, geri: () => { window.UmalTurkiye.kapat(); egCiz(); } });
     }
     if (id === 'dunya') {
-      if (!window.UmalDunya) { try { await egYukle('../oyun/dunya.js?v=202612160630'); } catch (e) { return uyar('Dünya Turu yüklenemedi; bağlantını kontrol et.'); } }
+      if (!window.UmalDunya) { try { await egYukle('../oyun/dunya.js?v=202612201200'); } catch (e) { return uyar('Dünya Turu yüklenemedi; bağlantını kontrol et.'); } }
       if (h1) h1.textContent = 'Dünya Turu'; window.scrollTo(0, 0);
-      return window.UmalDunya.ac({ kok: k, geri: () => { window.UmalDunya.kapat(); egCiz(); } });
+      return window.UmalDunya.ac({ kok: k, dis: true, geri: () => { window.UmalDunya.kapat(); egCiz(); } });
     }
   }
   // 27 Kasım 2026: Oyunlar (satranç, mangala) — kod yalnız ilk açılışta yüklenir
   // 6 Aralık 2026: kitap tekrar oyunları (PREPOSITIONS) — kitaptaki QR: /ogrenci/#git=pp&u=<ünite>
   async function ppAc(u) {
-    if (!window.UmalPrep) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/prep.js?v=202612160630'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalPrep) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/prep.js?v=202612201200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     if (window.UmalOyun) window.UmalOyun.kapat();
     goster('s-pp'); window.scrollTo(0, 0);
-    const g = $('#s-pp [data-ana]'); if (g && !g.dataset.pp) { g.dataset.pp = '1'; g.addEventListener('click', ev => { window.UmalPrep && window.UmalPrep.kapat(); egDon(ev); }, true); }
-    window.UmalPrep.ac({ sb, kok: $('#ppKok'), no: () => S.no, kod: () => S.kod, uyar }, u);
+    const g = $('#s-pp [data-ana]'); if (g && !g.dataset.pp) { g.dataset.pp = '1'; g.addEventListener('click', ev => { if (icGeri(ev, '#ppKok')) return; window.UmalPrep && window.UmalPrep.kapat(); egDon(ev); }, true); }
+    window.UmalPrep.ac({ sb, kok: $('#ppKok'), no: () => S.no, kod: () => S.kod, uyar, dis: true }, u);
   }
   async function oyunAc(tur) {
-    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612192200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612201200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-oyun'); window.scrollTo(0, 0);
-    const g = $('#s-oyun [data-ana]'); if (g && !g.dataset.oy) { g.dataset.oy = '1'; g.addEventListener('click', ev => { window.UmalOyun && window.UmalOyun.kapat(); egDon(ev); }, true); }
-    window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla, tur: typeof tur === 'string' ? tur : null });
+    const g = $('#s-oyun [data-ana]'); if (g && !g.dataset.oy) { g.dataset.oy = '1'; g.addEventListener('click', ev => { if (icGeri(ev, '#oyunKok')) return; window.UmalOyun && window.UmalOyun.kapat(); egDon(ev); }, true); }
+    window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla, dis: true, tur: typeof tur === 'string' ? tur : null });
   }
   // K-1098: Atlas Arena — canlı bilgi yarışması (kod ve müzik yalnız ilk açılışta yüklenir)
   async function arenaAc() {
     const yukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
-    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612191300')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612201200')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-arena'); window.scrollTo(0, 0);
     // 19 Aralık 2026: Bilgi Yarışması tam ekran — başlık ve tek Geri bu üst satırda; Geri önce yarışmanın kendi geri adımını yapar, Arena ana ekranında ana sayfaya döner
     const h1 = $('#s-arena .ust2 h1'), kk = $('#arenaKok');
@@ -1420,7 +1422,7 @@
   $('#rhKutular').onclick = ev => { const b = ev.target.closest('[data-rh]'); if (!b) return; b.dataset.rh === 'mektup' ? mkAc() : rvAc(); };
   $('#rhGeri').onclick = () => { if (RV.gorunum && !RV.dis) return rehAc(); RV.gorunum = ''; RV.dis = false; geriGit(); };
   const altAc = (g, baslik_) => { RV.gorunum = g; $('#rhKutular').classList.add('gizli'); $('#rhMesajlar').classList.add('gizli'); $('#rhMektup').classList.toggle('gizli', g !== 'mektup'); $('#rhRandevu').classList.toggle('gizli', g !== 'randevu');
-    $('#rhBaslik').textContent = baslik_; $('#rhGeri').innerHTML = GERI_SVG + (RV.dis ? 'Geri' : 'Rehberlik'); goster('s-reh'); window.scrollTo(0, 0); };
+    $('#rhBaslik').textContent = baslik_; $('#rhGeri').innerHTML = GERI_SVG + 'Geri'; goster('s-reh'); window.scrollTo(0, 0); };
   function mkAc() { altAc('mektup', 'Mektup'); }
   function rvAc() {
     blUrlOku('rv'); altAc('randevu', 'Randevu'); rvCiz();
@@ -2268,7 +2270,7 @@
   function ddDetayCiz() {
     const d = DD.L.find(x => x.id === DD.sec); if (!d) { DD.sec = null; return ddListeCiz(); }
     const b = d.ben || {}, A = d.ayar || {}, z = new Date(d.zaman), T = DD.test[d.id] || (DD.test[d.id] = []);
-    $('#ddBaslik').textContent = d.ders; $('#ddGeri').innerHTML = GERI_SVG + 'Atlas Sınıf';
+    $('#ddBaslik').textContent = d.ders; $('#ddGeri').innerHTML = GERI_SVG + 'Geri';
     const sorular = (d.sorular || []), benim = sorular.filter(s => s.benim), acik = sorular.filter(s => !s.benim);
     const test = d.test ? (b.test_cevap ? (() => { const a = b.test_anahtar || '', c = b.test_cevap || '';
         return `<div class="kart dd-testk"><h2>Test sonucun</h2><div class="dd-puan"><div><b>${b.test_puan.d}</b><small>doğru</small></div><div><b>${b.test_puan.y}</b><small>yanlış</small></div><div><b>${b.test_puan.b}</b><small>boş</small></div></div>

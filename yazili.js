@@ -433,7 +433,7 @@
     const T = FT.k, Q = denetle(T), esc = c.esc, I = document.getElementById('icerik');
     const sor = T.satir.filter(x => x.sorunlu).length, eksik = []; for (let p = 1; p <= T.sayfaSay; p++) if (!T.sayfalar.has(p)) eksik.push(p);
     const giris = (v, ek) => `<input class="nk-k" inputmode="decimal" maxlength="5" value="${esc(v == null ? '' : String(v).replace('.', ','))}" ${ek}>`;
-    I.innerHTML = `<div class="sinav-ust" style="margin-top:0"><button class="ikincil geri-hap" id="yzGeri">${GERI_SVG}Not Yükle</button><span class="neon-tabela">${esc(T.sinif)}</span><span class="soluk">${esc(T.ders)} · ${esc(T.sinav)}</span></div>
+    I.innerHTML = `<div class="sinav-ust" style="margin-top:0"><button class="ikincil geri-hap" id="yzGeri" data-ustgeri>${GERI_SVG}Geri</button><span class="neon-tabela">${esc(T.sinif)}</span><span class="soluk">${esc(T.ders)} · ${esc(T.sinav)}</span></div>
       ${eksik.length ? `<div class="kart nk-eksik"><b>Sayfa ${eksik.join(', ')} / ${T.sayfaSay} henüz çekilmedi.</b><span class="soluk kucuk">Bu sınıfın kâğıdı ${T.sayfaSay} sayfa; diğer sayfanın da fotoğrafını çekin, aynı listeye eklenir.</span><button class="birincil" id="yzDiger">Diğer sayfayı çek</button></div>` : ''}
       <div class="kart"><div class="nk-ozet"><b>${T.satir.length} öğrenci okundu</b>${sor ? `<span class="nk-rozet tur">${sor} satır kontrol bekliyor</span>` : '<span class="nk-rozet yes">Bütün satırlar tutarlı</span>'}<span class="soluk kucuk">Turuncu satırlarda öğretmenin yazdığı toplam okunan puanlarla tutmuyor ya da okuma emin değil. Satırın altındaki görüntüye bakıp düzeltin.</span></div>
       <div class="nk-tablo" style="--q:${Q}">

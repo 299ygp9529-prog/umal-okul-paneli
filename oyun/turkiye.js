@@ -149,10 +149,10 @@
         + `<div class="dt-en"><h4>En iyi puanlarım</h4>${enler || '<small>Henüz tur oynanmadı.</small>'}<small>Puanlar yalnız bu telefonda saklanır. Bir tur: 3 hak, her doğru 10 puan. Harita: ${esc(V.kaynak)}</small></div></div>`;
     } else if (S.ek === 'bitti') {
       const n = S.sorular.length || 1, yorum = S.dogru >= n * .8 ? 'Harika bir tur!' : (S.dogru >= n * .5 ? 'İyi gidiyorsun, bir tur daha?' : 'Çalışma Modu ile illere göz atıp tekrar dene.');
-      K.kok.innerHTML = `<div class="dt dt-son">${PUSULA}<h2>Tur bitti</h2><div class="dt-buyuk">${S.dogru} / ${n} doğru</div><div class="dt-puan">Puan ${S.puan}</div>${S.yeniRekor ? '<div class="dt-rekor">Yeni en iyi puan</div>' : `<div class="dt-alt">En iyi puanın: ${S.eski}</div>`}<p>${yorum}</p><button class="dt-b yesil" data-a="basla" data-m="${S.mod}">Tekrar oyna</button><button class="dt-b" data-a="menu">Menü</button></div>`;
+      K.kok.innerHTML = `<div class="dt dt-son">${K.dis ? GZ('menu') : ''}${PUSULA}<h2>Tur bitti</h2><div class="dt-buyuk">${S.dogru} / ${n} doğru</div><div class="dt-puan">Puan ${S.puan}</div>${S.yeniRekor ? '<div class="dt-rekor">Yeni en iyi puan</div>' : `<div class="dt-alt">En iyi puanın: ${S.eski}</div>`}<p>${yorum}</p><button class="dt-b yesil" data-a="basla" data-m="${S.mod}">Tekrar oyna</button><button class="dt-b" data-a="menu">Menü</button></div>`;
     } else {
       const ust = S.mod === 'calis' ? '' : `<span>Soru ${Math.min(S.i + 1, S.sorular.length)}/${S.sorular.length}</span><span class="dt-can">${[0, 1, 2].map(i => KALP(i < S.can)).join('')}</span><span class="dt-pt">Puan ${S.puan}</span>`;
-      K.kok.innerHTML = `<div class="dt dt-oyun"><div class="dt-ust"><button class="dt-b kucuk" data-a="menu"><ok-s class=t></ok-s> Menü</button>${ust}</div><div class="dt-hrt"><canvas id="dtCv"></canvas><div class="dt-zoom"><button data-a="z" data-k="1.6">+</button><button data-a="z" data-k="0.625">−</button><button data-a="z" data-k="0">Tümü</button></div></div><div id="dtKart" class="dt-kart"></div></div>`;
+      K.kok.innerHTML = `<div class="dt dt-oyun">${K.dis ? GZ('menu') + (ust ? `<div class="dt-ust">${ust}</div>` : '') : `<div class="dt-ust"><button class="dt-b kucuk" data-a="menu" data-ustgeri><ok-s class=t></ok-s> Geri</button>${ust}</div>`}<div class="dt-hrt"><canvas id="dtCv"></canvas><div class="dt-zoom"><button data-a="z" data-k="1.6">+</button><button data-a="z" data-k="0.625">−</button><button data-a="z" data-k="0">Tümü</button></div></div><div id="dtKart" class="dt-kart"></div></div>`;
       cv = K.kok.querySelector('#dtCv'); cx = cv.getContext('2d'); { const [lo0, la0, lo1, la1] = V.G[BOLGE[S.bolge]], w = cv.parentNode.clientWidth || 360; cv.style.height = Math.round(Math.max(200, Math.min(420, w * (la1 - la0) / (lo1 - lo0) + 16))) + 'px';
         if (matchMedia('(min-width: 1101px)').matches) cv.style.height = Math.round(Math.max(380, Math.min(w * (la1 - la0) / (lo1 - lo0) + 16, innerHeight - cv.getBoundingClientRect().top - 24))) + 'px'; } jest(); kart(); harita();
     }
@@ -172,6 +172,7 @@
 .tk-plk{display:inline-flex;align-items:stretch;border:2px solid #0d1726;border-radius:7px;background:#f4f6fb;color:#0d1726;font-weight:900;font-size:22px;line-height:1;padding:3px 10px 3px 3px;gap:8px;vertical-align:middle}.tk-plk i{font-style:normal;background:#1f4fbf;color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:14px 4px 2px;display:flex;align-items:flex-end}.dt-soru .tk-plk{font-size:34px}
 .tk-ik{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.tk-ik .dt-b{display:flex;justify-content:center;align-items:center;font-size:15px}.tk-sat{font-size:13.5px;color:#e3ecf7;margin-top:10px;line-height:1.45}.tk-sat small{display:block;color:#9fb3cc;font-size:12px;font-weight:700}
 @media(min-width:1101px){.dt.dt-oyun{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 16px;align-items:stretch}.dt-oyun .dt-ust{grid-column:1/-1}.dt-oyun .dt-hrt{grid-column:1}.dt-oyun .dt-kart{grid-column:2;margin-top:0;display:flex;flex-direction:column}.dt-oyun .dt-kart .dt-b.yesil{margin-top:auto}.dt-oyun .dt-kart .dt-aranan{margin-bottom:12px}}`;
+  const GZ = a => `<button data-a="${a}" data-geri data-dis style="display:none" aria-hidden="true" tabindex="-1"></button>`;   // 20 Aralık 2026: tek Geri — sayfanın üstündeki Geri bu gizli düğmeye basar (bir üst ekran)
   function stil() { if (document.getElementById('tkStil')) return; const s = document.createElement('style'); s.id = 'tkStil'; s.textContent = CSS; document.head.appendChild(s); }
   function tik(e) {
     const b = e.target.closest('[data-a]'); if (!b || !K.kok.contains(b)) return; const a = b.dataset.a;
@@ -182,7 +183,7 @@
   }
   window.UmalTurkiye = {
     async ac(o) {
-      K.kok = o.kok; K.geri = o.geri || null; stil(); K.kok.innerHTML = '<div class="dt"><div class="dt-alt">Yükleniyor…</div></div>';
+      K.kok = o.kok; K.geri = o.geri || null; K.dis = !!o.dis; stil(); K.kok.innerHTML = '<div class="dt"><div class="dt-alt">Yükleniyor…</div></div>';
       try { await yukle(); } catch (e) { K.kok.innerHTML = '<div class="kart">Türkiye Turu yüklenemedi; bağlantınızı kontrol edin.</div>'; return; }
       S = yeniDurum(); K.kok.onclick = tik; ciz();
     },

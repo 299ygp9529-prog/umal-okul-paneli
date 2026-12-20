@@ -144,13 +144,13 @@
   const dunyaKart = () => `<button data-dunya style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;cursor:pointer;color:#fff;font:inherit;text-align:left;width:100%;margin:0 0 14px;border:1px solid #ffcc3388;background:linear-gradient(120deg,#ffcc3322,#22e8ff1a)"><i style="width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,#ffcc33,#e8710a);box-shadow:inset 0 2px 0 #ffffff55,0 6px 16px #0006"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="#fff" fill-opacity=".35"/></svg></i><span style="flex:1;min-width:0"><b style="font-size:16px;font-weight:800;display:block">Dünya Turu</b><small style="color:#cfe0f5;font-size:13px;font-weight:600">Haritada ülkeleri bul, bayrağını ve simgesini öğren</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfe0f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>`;
   async function dunyaAc() {
     if (mesgul) return; zamanSil(); ekran = 'dunya';
-    if (!window.UmalDunya) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/dunya.js?v=202612160630'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Dünya Turu yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
+    if (!window.UmalDunya) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/dunya.js?v=202612201200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Dünya Turu yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
     if (ekran !== 'dunya') return;
-    window.UmalDunya.ac({ kok, geri: () => { ekran = 'liste'; kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Yükleniyor…</div></div>`; bagla(); listeYukle(); } });
+    window.UmalDunya.ac({ kok, dis: !!C.disUst, geri: () => { ekran = 'liste'; kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Yükleniyor…</div></div>`; bagla(); listeYukle(); } });
   }
   async function bilgiAc() {
     if (mesgul) return; zamanSil(); ekran = 'bilgi';
-    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/bilgi.js?v=202612191300'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
+    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/bilgi.js?v=202612201200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { ekran = 'liste'; uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); listeCiz(); return; } }
     if (ekran !== 'bilgi') return;
     window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: C.no, kod: C.kod, uyar: C.uyar, onayla: C.onayla, disUst: C.disUst, prep: C.prep, geri: () => { ekran = 'liste'; kok.innerHTML = `<div class="ar">${ust()}<div class="ar-bos">Yükleniyor…</div></div>`; bagla(); listeYukle(); } });
   }
@@ -223,7 +223,7 @@
   function ilerle(r) { const n = r.arena.n, i = r.evre === 'bitti' ? n : Math.max(0, r.i + (r.evre === 'sonuc' ? 1 : 0)); return `<div class="ar-ilerle">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'd' : ''}"></i>`).join('')}</div>`; }
   function oyunCiz() {
     const r = D, a = r.arena; clearInterval(sayZ); sayZ = 0;
-    const geri = `<button class="ar-ses" data-cik aria-label="Yarışma listesine dön" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="#cfe0f5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>`;
+    const geri = C.disUst ? '<button data-cik data-geri data-dis style="display:none" aria-hidden="true" tabindex="-1"></button>' : `<button class="ar-ses" data-cik aria-label="Yarışma listesine dön" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="#cfe0f5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>`;
     let h = '';
     if (r.evre === 'bekle') {
       if (a.mod === 'sureli' && !r.ben.basladi) {
@@ -231,10 +231,10 @@
           <div class="ar-not" style="margin-top:12px">"Başla"ya basınca sorular art arda gelir, ara verilemez. Sıralama yarışma kapanınca açıklanır.</div><button class="ar-btn" data-basla>Başla</button></div>`;
       } else {
         const L = r.son || [];
-        h = `<div class="ar-sayi">${a.sayi}<small> kişi hazır</small></div><div class="ar-ortala">${r.kalan != null && r.kalan < 3600000 ? 'İlk soru <b data-geri>—</b> sonra' : 'Yarışma başlayınca ilk soru gelecek'}</div>
+        h = `<div class="ar-sayi">${a.sayi}<small> kişi hazır</small></div><div class="ar-ortala">${r.kalan != null && r.kalan < 3600000 ? 'İlk soru <b data-gsay>—</b> sonra' : 'Yarışma başlayınca ilk soru gelecek'}</div>
           <div class="ar-avlar">${L.slice(0, 15).map((x, k) => av(x.ad, k < 3 ? 'ar-yeni' : '')).join('')}</div>
           <div class="ar-cam" style="padding:13px 16px;margin-top:26px"><div style="font-weight:800;font-size:14px">${esc(a.ad)}</div><div class="ar-not">${a.n} soru · her soru ${a.sure} saniye · ${esc(a.ogretmen)}</div></div>`;
-        if (r.kalan != null) { const hedef = performance.now() + kalanMs(r), gy = () => { const e = kok.querySelector('[data-geri]'); if (!e) return; const f = Math.max(0, Math.ceil((hedef - performance.now()) / 1000)); e.textContent = f >= 60 ? Math.floor(f / 60) + ' dk ' + String(f % 60).padStart(2, '0') + ' sn' : f + ' sn'; }; sayZ = setInterval(gy, 500); setTimeout(gy, 0); }
+        if (r.kalan != null) { const hedef = performance.now() + kalanMs(r), gy = () => { const e = kok.querySelector('[data-gsay]'); if (!e) return; const f = Math.max(0, Math.ceil((hedef - performance.now()) / 1000)); e.textContent = f >= 60 ? Math.floor(f / 60) + ' dk ' + String(f % 60).padStart(2, '0') + ' sn' : f + ' sn'; }; sayZ = setInterval(gy, 500); setTimeout(gy, 0); }
       }
     } else if (r.evre === 'hazir') {
       h = `<div class="ar-ortala" style="margin-top:40px;font-size:15px;font-weight:700;color:#fff">${esc(a.ad)}</div><div class="ar-nabiz"><b data-hz>3</b></div><div class="ar-ortala" style="margin-top:22px">Hazır ol, ilk soru geliyor</div>`;

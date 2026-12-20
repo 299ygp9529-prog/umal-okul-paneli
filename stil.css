@@ -4104,3 +4104,6 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   #yenileDug, .yan .ust-dug > #yenileDug, .dd-sz, .dd-kart2 .dd-k-yuzde { color: #dde7f3; }
   .dd-bilgi { color: #dde7f3 !important; }
 }
+
+/* 20 Aralık 2026: tek Geri — telefonda üstte Geri varken sayfanın kendi geri düğmesi gizlenir; üstteki Geri ona basar (bir üst ekran) */
+@media (max-width: 760px) { body.icg #icerik [data-ustgeri] { display: none !important; } }

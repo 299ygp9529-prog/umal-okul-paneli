@@ -107,13 +107,13 @@
   }
   async function dunyaAc() {
     clearInterval(izZ); izZ = 0;
-    if (!window.UmalDunya) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/dunya.js?v=202612160630'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Dünya Turu yüklenemedi; bağlantınızı kontrol edin.'); return; } }
+    if (!window.UmalDunya) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/dunya.js?v=202612201200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Dünya Turu yüklenemedi; bağlantınızı kontrol edin.'); return; } }
     if (!kok.isConnected) return;
     window.UmalDunya.ac({ kok, geri: () => liste() });
   }
   async function bilgiAc() {
     clearInterval(izZ); izZ = 0;
-    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612191000'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
+    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612201200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
     if (!kok.isConnected) return;
     window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: () => '', kod: () => '', uyar: C.uyar, onayla: C.onayla, ogretmen: true, panel: true, kokYol: 'oyun/', geri: () => liste() });
   }
@@ -176,7 +176,7 @@
   // ---------------------------------------------------------------- canlı izleme ve rapor
   async function izle(id) {
     clearInterval(izZ); izZ = 0;
-    kok.innerHTML = `<div class="ao"><div class="ao-ust"><button class="ikincil" data-geri><ok-s class=t></ok-s> Yarışmalar</button></div><div id="aoIz" class="ao-bos">Yükleniyor…</div></div>`;
+    kok.innerHTML = `<div class="ao"><div class="ao-ust"><button class="ikincil" data-geri data-ustgeri><ok-s class=t></ok-s> Geri</button></div><div id="aoIz" class="ao-bos">Yükleniyor…</div></div>`;
     kok.querySelector('[data-geri]').onclick = () => liste();
     const ciz = async () => {
       const r = await rpc('umal_arena_izle', { p_id: id }); const y = kok.querySelector('#aoIz'); if (!y) { clearInterval(izZ); return; }
