@@ -378,8 +378,7 @@
     return Object.keys(p.salonlar || {}).filter(x => String(gozcuAdi(syPlan(p), x) || '').toLocaleUpperCase(tr).split(/\s*,\s*/).some(g => { g = g.replace(/\s+/g, ' ').trim(); return g && (g === ad || g.includes(ad) || ad.includes(g)); })).sort(sinifSira); };
   const syDurum = s => { const y = (s || {}).yk; return !y || !y.zaman ? 'Yoklama yok' : y.gelmedi ? `Gelmeyen ${y.gelmedi}` : 'Tam'; };
   async function syYukle() {
-    clearTimeout(SY.zam); if (gizliBekle('sy', () => syYukle().catch(() => {}))) { syBekleyenGonder(); return; }   // K-HIZ2: bekleyen yoklama yine gönderilir
-    SY.zam = setTimeout(() => syYukle().catch(() => {}), 3 * 60e3);
+    clearTimeout(SY.zam); SY.zam = setTimeout(() => syYukle().catch(() => {}), 3 * 60e3);   // sınav salon yoklaması sekme arka plandayken de güncellenir (Ahmet, 20 Aralık 2026)
     if (!['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol)) return;
     let r = null; try { ({ data: r } = await sb.rpc('umal_sinav_yoklama_benim')); } catch (e) { return; } if (!r || !r.ok) return;
     SY.L = r.planlar || []; SY.bugun = r.bugun || bugunISO();
