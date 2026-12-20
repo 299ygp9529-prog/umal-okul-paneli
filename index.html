@@ -102,8 +102,8 @@ html.aa-oyna #aa{display:flex;position:fixed;inset:0;z-index:10000;flex-directio
 </svg></div>
 <div id="giris" class="giris gizli"><i class="isik bir"></i><i class="isik iki"></i>
   <aside class="gt" aria-hidden="true">
-    <div class="gt-ust"><img class="gt-logo" src="okul-logo.png" alt=""><div class="gt-ad"><span class="gt-ad1">ÜMRANİYE MERKEZ</span><span class="gt-ad2">Anadolu Lisesi</span><span class="gt-yil"><i></i>1965'ten bu yana<i></i></span><span class="gt-slogan">1965 yılından bugüne ve bugünden geleceğe nitelikli eğitimin adresiyiz.</span></div></div>
-    <figure class="gt-ata"><div class="gt-cerceve"><img src="giris-ataturk.jpg" alt=""></div>
+    <div class="gt-ust"><img class="gt-logo" src="okul-logo.webp" alt=""><div class="gt-ad"><span class="gt-ad1">ÜMRANİYE MERKEZ</span><span class="gt-ad2">Anadolu Lisesi</span><span class="gt-yil"><i></i>1965'ten bu yana<i></i></span><span class="gt-slogan">1965 yılından bugüne ve bugünden geleceğe nitelikli eğitimin adresiyiz.</span></div></div>
+    <figure class="gt-ata"><div class="gt-cerceve"><img src="giris-ataturk.jpg" alt="" loading="lazy"></div>
       <figcaption><q>Öğretmenler! Yeni nesil sizin eseriniz olacaktır.</q><cite>Mustafa Kemal Atatürk · 1924</cite></figcaption></figure>
     <div class="gt-alt"><span class="gt-atlas">ATLAS</span>
       <div class="gt-baglar">
@@ -112,7 +112,7 @@ html.aa-oyna #aa{display:flex;position:fixed;inset:0;z-index:10000;flex-directio
       </div></div>
   </aside>
   <div class="kutu">
-    <div class="logo-cerceve"><i class="halka"></i><i class="halka iki"></i><img src="okul-logo.png" alt="Ümraniye Merkez Anadolu Lisesi"></div>
+    <div class="logo-cerceve"><i class="halka"></i><i class="halka iki"></i><img src="okul-logo.webp" alt="Ümraniye Merkez Anadolu Lisesi"></div>
     <div class="atlas" aria-label="Atlas"><span>A</span><span>T</span><span>L</span><span>A</span><span>S</span></div>
     <div class="baslik">Okul Yönetim Paneli</div>
     <div class="alt">Ümraniye Merkez Anadolu Lisesi</div>
@@ -127,8 +127,8 @@ html.aa-oyna #aa{display:flex;position:fixed;inset:0;z-index:10000;flex-directio
       <label for="sifre">Şifreniz</label>
       <div class="sifre-kutu"><input id="sifre" name="pin" type="text" class="pin-gizli" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="6 haneli şifreniz"><button type="button" id="sifreGoz" class="sifre-goz" aria-label="Şifreyi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <button id="sifreGiris" type="submit" class="birincil">Giriş</button>
-      <button id="kodGonder" type="button" class="ikincil kod-link">İlk giriş ya da şifremi unuttum: e-postama kod gönder</button>
-    </form>
+      <button id="kodGonder" type="button" class="ikincil kod-link">İlk Giriş ya da Şifremi Unuttum: E-postama Kod Gönder</button>
+    </form><div id="kurKodKutu" class="kur-kodkutu"><button type="button" class="ikincil kod-link" id="kurKodAc">Kurucudan Kurulum Kodu Aldım</button><div class="kur-kodform"><label for="kurKod">Kurulum kodu (6 haneli)</label><input id="kurKod" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" placeholder="000 000"><button type="button" class="birincil" id="kurKodGir">Atlas'a Gir</button></div></div>
     <div id="adim2" class="gizli">
       <label for="kod">E-postanıza gelen kod</label>
       <input id="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Kod">
@@ -142,11 +142,11 @@ html.aa-oyna #aa{display:flex;position:fixed;inset:0;z-index:10000;flex-directio
       <input id="yeniSifre" type="text" class="pin-gizli" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Yeni şifre">
       <label for="yeniSifre2">Şifreyi tekrar yazın</label>
       <input id="yeniSifre2" type="text" class="pin-gizli" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="Yeni şifre (tekrar)">
-      <button id="sifreKaydet" type="submit" class="birincil">Şifreyi kaydet ve gir</button>
-      <button id="sifreGec" type="button" class="ikincil">Şimdilik geç</button>
+      <button id="sifreKaydet" type="submit" class="birincil">Şifreyi Kaydet ve Gir</button>
+      <button id="sifreGec" type="button" class="ikincil">Şimdilik Geç</button>
     </form>
     <div id="girisBilgi" class="bilgi"></div>
-    <button id="yukleGiris" class="ikincil yukle gizli">Simge olarak ekle</button>
+    <button id="yukleGiris" class="ikincil yukle gizli">Simge Olarak Ekle</button>
     <a class="kurlink" href="kur.html">Telefona ya da bilgisayara simge ekle →</a>
     <script>try { if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) document.querySelector('.kurlink').style.display = 'none'; } catch (e) {}</script>
     <div class="not">İlk girişte e-postanıza kod gelir, sonra kendi şifrenizi belirlersiniz · Panelde hesabınız yoksa koddan sonra «Erişim İste» ile isteyin, idare onaylar</div>
@@ -162,7 +162,7 @@ html.aa-oyna #aa{display:flex;position:fixed;inset:0;z-index:10000;flex-directio
 <div id="uygulama" class="uygulama gizli">
   <nav class="yan">
     <button id="telGeri" class="tel-geri gizli" type="button" aria-label="Bölümlere dön"><ok-s class=t></ok-s> Geri</button>
-    <div class="logo3d" title="Ümraniye Merkez Anadolu Lisesi"><div class="para"><i style="transform:translateZ(-4px)"></i><i style="transform:translateZ(-3px)"></i><i style="transform:translateZ(-2px)"></i><i style="transform:translateZ(-1px)"></i><i style="transform:translateZ(0px)"></i><i style="transform:translateZ(1px)"></i><i style="transform:translateZ(2px)"></i><i style="transform:translateZ(3px)"></i><img class="yuz on" src="okul-logo.png" alt="Ümraniye Merkez Anadolu Lisesi"><img class="yuz arka" src="okul-logo.png" alt=""></div></div>
+    <div class="logo3d" title="Ümraniye Merkez Anadolu Lisesi"><div class="para"><i style="transform:translateZ(-4px)"></i><i style="transform:translateZ(-3px)"></i><i style="transform:translateZ(-2px)"></i><i style="transform:translateZ(-1px)"></i><i style="transform:translateZ(0px)"></i><i style="transform:translateZ(1px)"></i><i style="transform:translateZ(2px)"></i><i style="transform:translateZ(3px)"></i><img class="yuz on" src="okul-logo.webp" alt="Ümraniye Merkez Anadolu Lisesi"><img class="yuz arka" src="okul-logo.webp" alt=""></div></div>
     <div class="ust-ad">Atlas<small>OKUL YÖNETİM PANELİ</small></div>
     <div id="menu"></div>
     <div class="saat-kutu" id="saatKutu">
@@ -170,9 +170,9 @@ html.aa-oyna #aa{display:flex;position:fixed;inset:0;z-index:10000;flex-directio
         <filter id="neonLogo" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix type="matrix" values="0 0 0 0 0.13  0 0 0 0 0.91  0 0 0 0 1  0.33 0.33 0.33 0 0" result="m"/><feGaussianBlur in="m" stdDeviation="1.2" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="m"/></feMerge></filter>
         <clipPath id="logoKes"><circle cx="50" cy="50" r="30"/></clipPath>
         <linearGradient id="isikBant" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#bff9ff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <mask id="logoMaske"><image href="okul-logo.png" x="20" y="20" width="60" height="60" style="filter:grayscale(1) brightness(1.6)"/></mask></defs>
+        <mask id="logoMaske"><image href="okul-logo.webp" x="20" y="20" width="60" height="60" style="filter:grayscale(1) brightness(1.6)"/></mask></defs>
         <circle cx="50" cy="50" r="47" class="kadran"/>
-        <image href="okul-logo.png" x="20" y="20" width="60" height="60" opacity=".22" filter="url(#neonLogo)"/>
+        <image href="okul-logo.webp" x="20" y="20" width="60" height="60" opacity=".22" filter="url(#neonLogo)"/>
         <g mask="url(#logoMaske)" clip-path="url(#logoKes)"><rect x="-10" y="10" width="22" height="80" fill="url(#isikBant)" transform="skewX(-18)" opacity=".7"><animate attributeName="x" values="-10;-10;95" keyTimes="0;.55;1" dur="6s" repeatCount="indefinite"/></rect></g><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(0 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(6 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(12 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(18 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(24 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(30 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(36 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(42 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(48 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(54 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(60 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(66 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(72 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(78 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(84 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(90 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(96 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(102 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(108 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(114 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(120 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(126 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(132 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(138 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(144 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(150 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(156 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(162 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(168 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(174 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(180 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(186 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(192 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(198 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(204 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(210 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(216 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(222 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(228 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(234 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(240 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(246 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(252 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(258 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(264 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(270 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(276 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(282 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(288 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(294 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(300 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(306 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(312 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(318 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(324 50 50)" class="kucuk"/><line x1="50" y1="5" x2="50" y2="10.2" transform="rotate(330 50 50)" class="buyuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(336 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(342 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(348 50 50)" class="kucuk"/><line x1="50" y1="7" x2="50" y2="9.5" transform="rotate(354 50 50)" class="kucuk"/>
         <circle cx="50" cy="50" r="39.6" class="ic-halka"/><g class="rakamlar"><text x="50.00" y="15.60" class="rakam">12</text><text x="67.20" y="20.21" class="rakam">1</text><text x="79.79" y="32.80" class="rakam">2</text><text x="84.40" y="50.00" class="rakam">3</text><text x="79.79" y="67.20" class="rakam">4</text><text x="67.20" y="79.79" class="rakam">5</text><text x="50.00" y="84.40" class="rakam">6</text><text x="32.80" y="79.79" class="rakam">7</text><text x="20.21" y="67.20" class="rakam">8</text><text x="15.60" y="50.00" class="rakam">9</text><text x="20.21" y="32.80" class="rakam">10</text><text x="32.80" y="20.21" class="rakam">11</text></g>
         <path id="akrep" d="M50 55.5 L48.3 50 L50 27.5 L51.7 50 Z" class="akrep"/><path id="yelkovan" d="M50 56.5 L48.9 50 L50 13.5 L51.1 50 Z" class="yelkovan"/>
@@ -187,17 +187,29 @@ html.aa-oyna #aa{display:flex;position:fixed;inset:0;z-index:10000;flex-directio
 
 <div id="pencere" class="pencere gizli"><div class="pencere-ic"><button class="kapat x-kapat" id="pencereKapat" aria-label="Kapat" title="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="pencereIcerik"></div></div></div>
 <div id="yazdir" class="yazdir"></div>
-<script src="zip.js?v=202611161840"></script>
-<script src="qr.js?v=202611122300"></script>
-<script src="meb-formlar.js?v=202611141300"></script>
-<script src="bicim.js?v=202612191200"></script>
 <link rel="stylesheet" href="senaryo/senaryo.css?v=202611160830">
-<script src="senaryo/senaryo.js?v=202612131055"></script>
-<script src="bildirim.js?v=202611191405"></script>
-<script src="sohbet-klavye.js?v=202612171740"></script>
-<script src="telsiz.js?v=202611240400"></script>
-<script src="odev-kart.js?v=202612070615"></script>
-<script src="uygulama.js?v=202612201000"></script>
+<script>/* K-HIZ (20 Aralık 2026): uygulama betikleri. Oturumu açık olan (ya da adreste #/? taşıyan, yenile düğmesiyle gelen) herkeste
+   eskisi gibi hemen ve aynı sırayla yüklenir. Oturumu olmayan giriş ekranında ise ekran belirdikten sonra (2,6 sn) ya da ilk dokunuşta
+   iner: telefonda giriş ekranının yazıları, logosu ve yazı tipleri önce gelir (PageSpeed mobil puanı). Sıra her iki yolda aynıdır. */
+(function () {
+  var B = ['zip.js?v=202611161840', 'qr.js?v=202611122300', 'meb-formlar.js?v=202611141300', 'bicim.js?v=202612191200',
+    'senaryo/senaryo.js?v=202612131055', 'bildirim.js?v=202611191405', 'sohbet-klavye.js?v=202612171740', 'telsiz.js?v=202611240400',
+    'odev-kart.js?v=202612070615', 'uygulama.js?v=202612201100'];
+  var hemen = true;
+  try { var k = 'sb-ceqdghykweubeaokwadt-auth-token'; hemen = !!(localStorage.getItem(k) || sessionStorage.getItem(k) || location.hash || location.search || window.__atlasYenile || (/iP(hone|ad|od)/.test(navigator.userAgent) && navigator.standalone)); } catch (e) { hemen = true; }
+  if (hemen) { document.write(B.map(function (s) { return '<script src="' + s + '"><\/script>'; }).join('')); return; }
+  var g = document.getElementById('giris'); if (g) g.classList.remove('gizli');   // oturum yok: giriş ekranı uygulama.js'yi beklemeden görünür
+  addEventListener('beforeinstallprompt', function (e) {   // simge ekleme olayı erken gelirse saklanır (uygulama.js yüklenince kullanır); düğme de hemen görünür
+    e.preventDefault(); window.__kurOlay = e; var d = document.getElementById('yukleGiris'), l = document.querySelector('.giris .kurlink');
+    if (d) { d.classList.remove('gizli'); if (!d.onclick) d.onclick = function () { var o = window.__kurOlay; if (o) { window.__kurOlay = null; o.prompt(); } }; }
+    if (l) l.classList.add('gizli'); });
+  var T = ['pointerdown', 'touchstart', 'keydown', 'focusin'], y = 0;
+  function yukle() { if (y) return; y = 1; T.forEach(function (t) { removeEventListener(t, yukle, true); });
+    B.forEach(function (s) { var e = document.createElement('script'); e.src = s; e.async = false; document.body.appendChild(e); }); }
+  T.forEach(function (t) { addEventListener(t, yukle, true); });
+  setTimeout(yukle, 2600);
+})();
+</script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});</script>
 <script>/* Panel açılınca simgedeki kırmızı sayı ve paneldeki bildirimler silinir (öğrenci uygulamasınınkilere dokunulmaz) */
 (function () { const sil = async () => { if (document.hidden) return;

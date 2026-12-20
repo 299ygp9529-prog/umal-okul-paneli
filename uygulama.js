@@ -31,7 +31,7 @@
   let tcBekleyen = new Set(), tcZaman = 0;
   const tcCalis = () => { tcZaman = 0; const L = [...tcBekleyen]; tcBekleyen.clear(); L.forEach(k => { if (!k.isConnected) return; if (k.matches && k.matches(TC_SEC)) tcIsle(k); else if (k.closest && k.closest(TC_SEC)) tcIsle(k.closest(TC_SEC)); if (k.querySelectorAll) k.querySelectorAll(TC_SEC).forEach(tcIsle); }); };
   try { new MutationObserver(M => { M.forEach(m => { const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (t) tcBekleyen.add(t); }); if (!tcZaman) tcZaman = requestAnimationFrame(tcCalis); }).observe(document.documentElement, { childList: true, subtree: true });
-    document.addEventListener('DOMContentLoaded', () => { tcBekleyen.add(document.body); tcCalis(); }); } catch (e) {}
+    const tcIlk = () => { tcBekleyen.add(document.body); tcCalis(); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tcIlk); else tcIlk(); } catch (e) {}   // K-HIZ: betik geç yüklenince de ilk tarama yapılır
   const sinifSira = (a, b) => a.localeCompare(b, tr, { numeric: true });
   const yuzde = (a, b) => b > 0 ? Math.round(a * 100 / b) : 0;
   const virgul = x => x.toFixed(1).replace('.', ',');
@@ -1656,6 +1656,7 @@
   const yukleGoster = var_ => { yukleDugmeleri().forEach(b => b.classList.toggle('gizli', !var_)); if (kurBag()) kurBag().classList.toggle('gizli', var_); };
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurulum = e; yukleGoster(true); });
   window.addEventListener('appinstalled', () => { kurulum = null; yukleGoster(false); });
+  if (window.__kurOlay && !kurulum) { kurulum = window.__kurOlay; yukleGoster(true); }   // K-HIZ: betik geç yüklendiyse önceden saklanan olay
   yukleDugmeleri().forEach(b => b.onclick = async () => { if (!kurulum) return; kurulum.prompt(); await kurulum.userChoice.catch(() => {}); kurulum = null; yukleGoster(false); });
 
   // Yan menüdeki saat: saniye ibresi her saniye tık diye atlar
@@ -10836,9 +10837,11 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     setTimeout(() => { try { k.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 300);
   }
   function kurKodFormu(acik) {   // giriş ekranı: "Kurucudan kurulum kodu aldım"
-    if ($('#kurKodKutu')) return; const f = document.createElement('div'); f.id = 'kurKodKutu'; f.className = 'kur-kodkutu' + (acik ? ' acik' : '');
+    let f = $('#kurKodKutu'); if (f && f.dataset.bagli) return;   // K-HIZ: index.html'deki hazır kutuya bağlanır; yoksa eskisi gibi oluşturulur
+    if (!f) { f = document.createElement('div'); f.id = 'kurKodKutu';
     f.innerHTML = `<button type="button" class="ikincil kod-link" id="kurKodAc">Kurucudan kurulum kodu aldım</button><div class="kur-kodform"><label for="kurKod">Kurulum kodu (6 haneli)</label><input id="kurKod" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" placeholder="000 000"><button type="button" class="birincil" id="kurKodGir">Atlas'a gir</button></div>`;
-    $('#adim1').after(f);
+    $('#adim1').after(f); }
+    f.className = 'kur-kodkutu' + (acik ? ' acik' : ''); f.dataset.bagli = '1';
     $('#kurKodAc').onclick = () => { f.classList.add('acik'); setTimeout(() => $('#kurKod').focus(), 50); };
     const gir = async () => { const v = $('#kurKod').value.replace(/\D/g, ''); if (v.length !== 6) { $('#girisBilgi').textContent = 'Kurucunun ekranındaki 6 haneli kodu yazın.'; return; } $('#kurKodGir').disabled = true; const ok = await kurulumGir({ p_kod: v }); $('#kurKodGir').disabled = false; if (ok) f.remove(); };
     $('#kurKodGir').onclick = gir; $('#kurKod').addEventListener('keydown', ev => { if (ev.key === 'Enter') gir(); });
