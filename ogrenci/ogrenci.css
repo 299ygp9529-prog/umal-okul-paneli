@@ -1071,3 +1071,12 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
   html:not(.hafif) body.ogr-alt #gununSozu { background: linear-gradient(160deg, rgba(23, 44, 77, .62), rgba(16, 28, 51, .62) 70%) !important; }
   body.ogr-alt::before { opacity: .17; }
 }
+
+/* 20 Aralık 2026 (Ahmet: "Hepsine uygula") — rengi sabit dolu yazıldığı için saydam kurala uymayan öğrenci kutuları (zayıf telefonda opak kalır). */
+@media (max-width: 760px) {
+  html:not(.hafif) body .dd-k, html:not(.hafif) body .dd-yuk { background: rgba(19, 35, 58, .62); }
+  html:not(.hafif) body .seri-kart { background: linear-gradient(180deg, rgba(23, 41, 68, .62), rgba(17, 30, 52, .62)); }
+  html:not(.hafif) body .ay-prof { background: linear-gradient(180deg, rgba(23, 42, 70, .62), rgba(18, 31, 54, .62)); }
+  html:not(.hafif) body .il-kart { background: rgba(16, 28, 51, .62); }
+  html:not(.hafif) body .bl-gordun { background: rgba(20, 35, 58, .62); }
+}

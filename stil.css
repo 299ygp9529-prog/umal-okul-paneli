@@ -4028,3 +4028,32 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   html body .od-sf.acik .od-sf-b { background: rgba(23, 40, 74, .66); }
   body.ogt-alt::before { opacity: .17; }   /* 20 Aralık 2026 (Ahmet onayı): arka logo öğrenciyle aynı, %17 */
 }
+
+/* 20 Aralık 2026 (Ahmet: "Hepsine uygula") — saydam kutu kuralının dışında kalanlar: rengi sabit dolu yazıldığı için ortak --kart'a uymayan kutular.
+   Atlas Sınıf (üst kartlar, çipler, paylaşım kartları) ve öteki ekranlardaki kutular aynı saydamlığa alınır. Yalnız renk; açılır pencere, giriş kutusu, alt çubuk ve düğmeler dokunulmaz. */
+@media (max-width: 760px) {
+  html body .dd-arac .dd-kare { background: rgba(19, 33, 58, .62); }
+  html body .dd-arac .dd-yeni { background: linear-gradient(150deg, rgba(27, 58, 92, .66), rgba(19, 36, 63, .62)); }
+  html body .dd-sz { background: rgba(17, 30, 52, .60); }
+  html body .dd-sz.secili { background: rgba(27, 45, 74, .66); }
+  html body .dd-satir.dd-kart2 { background: linear-gradient(180deg, rgba(23, 41, 68, .62), rgba(17, 30, 52, .62)); }
+  html body .dd-seg { background: rgba(12, 22, 38, .60); }
+  html body .ist > div, html body .salon, html body .oz-satir { background: rgba(22, 36, 58, .62); }
+  html body .oz-satir.secili { background: rgba(40, 20, 4, .5); }
+  html body .rv-bos { background: rgba(22, 41, 74, .62); }
+  html body .tfg-o, html body .tfy-say div, html body .tfy-o { background: rgba(15, 27, 49, .62); }
+  html body .bdp-ozet { background: linear-gradient(150deg, rgba(122, 60, 255, .22), rgba(16, 28, 51, .62) 70%); }
+  html body .ogt-ara-k { background: linear-gradient(150deg, rgba(19, 48, 79, .66), rgba(15, 29, 51, .62)); }
+  html body .op-nobet { background: radial-gradient(120% 140% at 0% 0%, rgba(255,196,92,.22), transparent 55%), radial-gradient(90% 120% at 100% 100%, rgba(255,120,60,.14), transparent 60%), linear-gradient(160deg, rgba(28, 26, 36, .66), rgba(19, 21, 31, .62) 70%); }
+  html body .ot-sat { background: rgba(15, 27, 47, .62); }
+  html body .ot-sat.ot-r-ac { background: rgba(15, 42, 27, .62); }
+  html body .ot-sat.ot-r-kl { background: rgba(46, 18, 22, .62); }
+  html body .ot-sat.ot-r-kp { background: rgba(20, 28, 42, .62); }
+  html body .dyu-gun, html body .dyo { background: rgba(15, 27, 47, .62); }
+  html body .kur-adim li, html body .kd-kisi { background: rgba(15, 29, 51, .62); }
+  html body .hz-k { background: color-mix(in srgb, var(--g) 9%, rgba(15, 29, 51, .62)); }
+  html body .alb-s { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, rgba(19, 35, 58, .62)), rgba(15, 28, 46, .62)); }
+  html body .tm-kr { background: linear-gradient(150deg, color-mix(in srgb, var(--g) 16%, rgba(18, 33, 58, .60)), rgba(16, 28, 49, .60)); }
+  html body .msj-liste .msj-sat { background: linear-gradient(180deg, rgba(26, 40, 67, .62), rgba(21, 33, 58, .62)); }
+  html body .od-ok { background: rgba(19, 35, 58, .62); }
+}
