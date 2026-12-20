@@ -378,7 +378,8 @@
     return Object.keys(p.salonlar || {}).filter(x => String(gozcuAdi(syPlan(p), x) || '').toLocaleUpperCase(tr).split(/\s*,\s*/).some(g => { g = g.replace(/\s+/g, ' ').trim(); return g && (g === ad || g.includes(ad) || ad.includes(g)); })).sort(sinifSira); };
   const syDurum = s => { const y = (s || {}).yk; return !y || !y.zaman ? 'Yoklama yok' : y.gelmedi ? `Gelmeyen ${y.gelmedi}` : 'Tam'; };
   async function syYukle() {
-    clearTimeout(SY.zam); SY.zam = setTimeout(() => syYukle().catch(() => {}), 3 * 60e3);
+    clearTimeout(SY.zam); if (gizliBekle('sy', () => syYukle().catch(() => {}))) { syBekleyenGonder(); return; }   // K-HIZ2: bekleyen yoklama yine gönderilir
+    SY.zam = setTimeout(() => syYukle().catch(() => {}), 3 * 60e3);
     if (!['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol)) return;
     let r = null; try { ({ data: r } = await sb.rpc('umal_sinav_yoklama_benim')); } catch (e) { return; } if (!r || !r.ok) return;
     SY.L = r.planlar || []; SY.bugun = r.bugun || bugunISO();
@@ -472,6 +473,7 @@
   const tfgBen = o => Array.isArray(o.benimDers) ? o.benimDers : (o.sorumlu || []).filter(z => String(z.eposta).toLowerCase() === String(D.eposta).toLowerCase()).map(z => z.ders);
   const tfgDersEs = (a, b) => { const k = x => String(x || '').toLocaleLowerCase(tr).replace(/\([^)]*\)/g, '').replace(/seçmeli|ve ahlak bilgisi|ve atatürkçülük|t\.c\.|\bs\.\s*/g, '').replace(/[^a-zçğıöşüâî]/g, ''); a = k(a); b = k(b); return a && b && (a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)))); };
   async function tfgYukle() {
+    clearTimeout(TFG.zam); if (gizliBekle('tfg', tfgYukle)) { tfgBekleyenGonder(); return; }   // K-HIZ2: bekleyen telafi yoklaması yine gönderilir
     try { const { data } = await sb.rpc('umal_telafi_gorevlerim'); if (data && data.ok) { TFG.L = data.oturumlar || []; TFG.bugun = data.bugun || ''; } } catch (e) {}
     tfgBekleyenGonder(); tfgKartlar();
     clearTimeout(TFG.zam); TFG.zam = setTimeout(tfgYukle, 3 * 60e3);
@@ -720,9 +722,15 @@
     if ($('#msjSik')) $('#msjSik').onclick = async () => { if (!await onayla('Bu konuşma rehberlik servisine iletilsin mi? Rehberlik yalnız bu konuşmayı görür.')) return; const { data } = await sb.rpc('umal_sohbet_sikayet_et', { p_sohbet: x.id, p_aciklama: 'Öğretmen iletti' }); if (data && data.ok) uyar('Konuşma rehberlik servisine iletildi.'); };
   }
   // K-808: Gezi Telsizi — Kurucu açar/kapatır; geziye katılan öğrenciler, görevli öğretmenler ve idare içeride. Ekran telsiz.js'te (öğrenci paneliyle ortak).
+  // K-HIZ2 (20 Aralık 2026): sekme arka plandayken (bilgisayarda panel açık bırakılınca) yavaş sayaçlar sunucuya sormaz;
+  // sekmeye dönülünce bekleyenler hemen, sırayla tazelenir. Acil durum, duyuru, anlık bildirim ve ders yoklaması bu kurala girmez.
+  const gizliBekle = (ad, fn) => { if (!document.hidden) return false; gizliBekle.L.set(ad, fn); return true; };
+  gizliBekle.L = new Map();
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !gizliBekle.L.size) return; const L = [...gizliBekle.L.values()]; gizliBekle.L.clear(); L.forEach((f, i) => setTimeout(() => { try { f(); } catch (e) {} }, 300 + i * 400)); });
   const TZ = { L: [], H: null, kurucu: false, ins: null, i: 0, imza: '' };
   async function tzDurum() {
-    clearTimeout(tzDurum.z); tzDurum.z = setTimeout(() => tzDurum().catch(() => {}), 60000);
+    clearTimeout(tzDurum.z); if (!(TZ.L || []).length && gizliBekle('tz', () => tzDurum().catch(() => {}))) return;   // K-HIZ2: açık telsiz yoksa arka planda sorulmaz
+    tzDurum.z = setTimeout(() => tzDurum().catch(() => {}), 60000);
     let r = null; try { ({ data: r } = await sb.rpc('umal_gezi_telsiz_benim')); } catch (e) { return; } if (!r || !r.ok) return;
     TZ.L = r.acik || []; TZ.H = r.hepsi || null; TZ.kurucu = !!r.kurucu;
     tzVarlikKur();   // K-89x: telsiz açıkken panel açık olan her görevli telsizde 'açık' görünür (yalnız telsiz sayfasındayken değil)
@@ -1489,11 +1497,12 @@
     if (['bas', 'yonetici', 'rehberlik'].includes(rol)) yrRozet();   // 13 Aralık 2026: onay bekleyen öğrenci yorumu sayısı
     tfgYukle().catch(() => {});   // K-716cr: telafi görevleri
     syYukle().catch(() => {});   // K-1134: bugün sınav varsa salon yoklaması (menü ve ana ekran kartı)
-    tatilYukle();   // K-841: okul tatil takvimi
+    tatilYukle(true);   // K-841: okul tatil takvimi · K-HIZ2: son 1 saatte alındıysa bu cihazdan
     tzDurum().then(() => { if (ILK_HASH === 'telsiz' && D.bolum !== 'telsiz' && tzGorunur()) ac('telsiz'); }).catch(() => {});   // K-808: açık Gezi Telsizi var mı (gezideysem menüde ve ana ekranda görünür)
   }
   // K-684: bekleyen erişim isteği sayısı Öğretmenler menüsünde (dakikada bir)
   async function erisimRozet() {
+    clearTimeout(erisimRozet.z); if (gizliBekle('er', erisimRozet)) return;   // K-HIZ2
     try { const { count } = await sb.from('umal_erisim_talep').select('eposta', { count: 'exact', head: true });
       const m = document.querySelector('.menu-oge[data-b="ogretmenler"] .mad'); if (m) m.innerHTML = 'Öğretmenler' + (count ? ` <span class="mk-sayi">${count}</span>` : ''); } catch (e) {}
     clearTimeout(erisimRozet.z); erisimRozet.z = setTimeout(erisimRozet, 60000);
@@ -2335,7 +2344,9 @@
   // K-841/K-842: okul tatil takvimi (Tahta Kontrol › Tatil günleri + resmî tatiller) ve ders olmayan günün sıcak kartı
   const TATIL_RESMI = { '01-01': 'Yılbaşı', '04-23': '23 Nisan', '05-01': '1 Mayıs', '05-19': '19 Mayıs', '07-15': '15 Temmuz', '08-30': '30 Ağustos', '10-29': 'Cumhuriyet Bayramı' };
   let TATIL = null;
-  async function tatilYukle() { try { const { data } = await sb.rpc('umal_okul_tatil_durum'); if (data && data.ok) TATIL = data; } catch (e) {} return TATIL; }
+  async function tatilYukle(hafiza) {   // K-HIZ2: açılışta (hafiza=true) son 1 saat içinde alınan takvim bu cihazdan okunur
+    if (hafiza) { try { const v = JSON.parse(localStorage.getItem('umalTatil') || 'null'); if (v && v.d && v.d.ok && Date.now() - v.t < 36e5 && v.g === bugunISO()) { TATIL = v.d; return TATIL; } } catch (e) {} }
+    try { const { data } = await sb.rpc('umal_okul_tatil_durum'); if (data && data.ok) { TATIL = data; try { localStorage.setItem('umalTatil', JSON.stringify({ d: data, t: Date.now(), g: bugunISO() })); } catch (e) {} } } catch (e) {} return TATIL; }
   // K-1063: MEB 2026-2027 çalışma takvimi ve 2027 dinî bayramlar (resmî kaynak: meb.gov.tr çalışma takvimi; bayramlar Diyanet takvimi)
   const TATIL_MEB = [
     { ad: 'Ramazan Bayramı', bas: '2027-03-09', bit: '2027-03-11' }, { ad: 'Ramazan Bayramı arifesi', bas: '2027-03-08', bit: '2027-03-08' },
