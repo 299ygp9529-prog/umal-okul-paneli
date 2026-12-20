@@ -1323,7 +1323,7 @@
   function ustBilgi() {
     const g = !!S.kod; $('#cikisUst').classList.toggle('gizli', !g); if ($('#yenileUst')) $('#yenileUst').classList.toggle('gizli', !g); sesDugme();
     document.body.classList.toggle('ozel', g && ozel()); if (!ustBilgi.t) ustBilgi.t = document.title; document.title = g && ozel() ? baslik(S.ad) + ' · Çalışma planı' : ustBilgi.t;   // K-598: özel ders öğrencisi — okul adı/logosu yok, yalnız adı
-    const ob = $('.ust b'); if (g && ozel()) { ob.classList.remove('okul-ad'); ob.textContent = baslik(S.ad); } else if (!ob.classList.contains('okul-ad')) { ob.classList.add('okul-ad'); ob.innerHTML = '<span class="oa1">ÜMRANİYE MERKEZ</span><span class="oa2">Anadolu Lisesi</span>'; }   // K-622
+    const ob = $('.ust b'); if (g && ozel()) { ob.classList.remove('aa-ad'); ob.removeAttribute('data-aa-hedef'); ob.textContent = baslik(S.ad); } else if (!ob.classList.contains('aa-ad')) { ob.classList.add('aa-ad'); ob.setAttribute('data-aa-hedef', ''); ob.innerHTML = '<span class="k1">A</span><span class="k2">t</span><span class="k3">l</span><span class="k4">a</span><span class="k5">s</span>'; }   // K-622 · K-1300: okul adı yerine altın Atlas
     $('#ustAlt').textContent = g ? (ozel() ? 'Haftalık çalışma planın' : baslik(S.ad) + ' · ' + S.sinif) : 'Öğrenci';
   }
   const HI = {
