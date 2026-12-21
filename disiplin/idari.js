@@ -3615,7 +3615,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
   async function denetim() {
     dnStil();
     if (!DN.M) { kok.innerHTML = bas('Ders Denetimi') + '<div class="soluk">Yükleniyor…</div>';
-      try { DN.M = (await oku(dnAnahtar())) || {}; } catch (e) { kok.innerHTML = bas('Ders Denetimi') + `<div class="kart">${kurulumHata(e)}</div>`; return; } }
+      try { DN.M = (await oku(dnAnahtar())) || {}; DN.taban = JSON.parse(JSON.stringify(DN.M)); } catch (e) { kok.innerHTML = bas('Ders Denetimi') + `<div class="kart">${kurulumHata(e)}</div>`; return; } }
     DN.M.D = DN.M.D || []; DN.M.T = DN.M.T || {}; if (!DN.don) DN.don = dnDonem();
     dnCiz();
   }
@@ -3693,8 +3693,22 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     if (d.dnba) { r.Ba[d.dnba] = t.value; DN.degisti = true; }
   }
   const dnSecGoster = (ad, k, v) => kok.querySelectorAll(`[data-${ad}="${k}"]`).forEach(b => b.classList.toggle('secili', b.dataset.v === String(v)));
+  function dnBirlestir(B, L, U) {
+    const J = v => JSON.stringify(v === undefined ? null : v), DZ = ['D', 'R', 'K', 'SR'];
+    for (const k of new Set([...Object.keys(U), ...Object.keys(B)])) {
+      if (DZ.includes(k)) continue;
+      if (k === 'T') { if (!(DN.ekran === 'takvim' && J(L.T) !== J(B.T)) && U.T) L.T = U.T; continue; }
+      if (J(L[k]) === J(B[k])) { if (k in U) L[k] = U[k]; else delete L[k]; } }
+    for (const k of DZ) { const b = new Map((B[k] || []).map(x => [x.id, x])), u = new Map((U[k] || []).map(x => [x.id, x])), l = new Map((L[k] || []).map(x => [x.id, x])), S = [];
+      for (const x of (L[k] || [])) { const o = b.get(x.id); if (!o || J(o) !== J(x)) S.push(x); else if (u.has(x.id)) S.push(u.get(x.id)); }
+      for (const x of (U[k] || [])) if (!l.has(x.id) && !b.has(x.id)) S.push(x);
+      if (S.length || L[k] || U[k]) L[k] = S; }
+  }
   async function dnKaydet() {
-    try { await yaz(dnAnahtar(), DN.M); DN.degisti = false; return true; } catch (e) { bilgi('Kaydedilemedi: ' + C.hataYaz(e), 'kirmizi'); uyar('Kaydedilemedi: ' + C.hataYaz(e)); return false; }
+    try { let bir = false;
+      try { const U = (await oku(dnAnahtar())) || {}; if (DN.taban && JSON.stringify(U) !== JSON.stringify(DN.taban)) { dnBirlestir(DN.taban, DN.M, U); bir = true; } } catch (e) {}
+      await yaz(dnAnahtar(), DN.M); DN.taban = JSON.parse(JSON.stringify(DN.M)); DN.degisti = false;
+      if (bir) setTimeout(() => bilgi('Bu arada başka bir cihazdan yapılan kayıtlar korundu ve birleştirildi.', 'yesil'), 0); return true; } catch (e) { bilgi('Kaydedilemedi: ' + C.hataYaz(e), 'kirmizi'); uyar('Kaydedilemedi: ' + C.hataYaz(e)); return false; }
   }
   async function dnTik(ev) {
     if (await rkTik(ev)) return;
