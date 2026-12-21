@@ -1,0 +1,209 @@
+/* 21 Aralık 2026 (Ahmet: "Atlas'ın renklerinde, emanet gibi durmasın"): Sorumluluk ve Beceri Sınavı ekranının Atlas renkleri.
+   disiplin/sorumluluk2.css'ten otomatik çıkarılan YALNIZ renk bildirimleri; kod, düzen ve çalışma planı değişmez. Orijinal dosyadan SONRA yüklenir.
+   Belge önizlemesi ve yazdırma (tutanak, çizelge) beyaz kâğıt olarak kalır. Kutular Atlas'ın saydam kutusuyla aynı (arka logo hafifçe görünür). */
+.umal-sr2 { color:#ffffff; }
+.umal-sr2 .btn { border-radius:11px; font-weight:800; }
+.umal-sr2 .btn.secondary { border:1px solid rgba(34,232,255,.7); }
+.umal-sr2 .merlif-table th { color:#e8f6ff; }
+.umal-sr2 .merlif-topbar-save { background:#22e8ff; border-color:#22e8ff; color:#0d1726; }
+.umal-sr2 .btn{background:#22e8ff;color:#0d1726}
+.umal-sr2 .btn.secondary{background:rgba(255,255,255,.045);color:#7ff6ff}
+.umal-sr2 input, .umal-sr2 select, .umal-sr2 textarea{border:1px solid rgba(34,232,255,.35);background:rgba(19,35,58,.62);color:#ffffff}
+.umal-sr2 textarea{color:#ffffff}
+.umal-sr2 table{background:rgba(19,35,58,.62)}
+.umal-sr2 th, .umal-sr2 td{border-bottom:1px solid #2a4468}
+.umal-sr2 th{color:#e8f6ff}
+.umal-sr2 .merlif-shell{color:#ffffff;background:rgba(19,35,58,.62);border:1px solid #2a4468}
+.umal-sr2 .merlif-brand{background:rgba(19,35,58,.62);border-bottom:2px solid rgba(34,232,255,.35)}
+.umal-sr2 .merlif-brand p{color:#7ff6ff}
+.umal-sr2 .merlif-brand h1{color:#7ff6ff}
+.umal-sr2 .merlif-brand small{color:#e8f6ff}
+.umal-sr2 .merlif-logo{color:#7ff6ff}
+.umal-sr2 .merlif-group{border:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-group h2{background:rgba(255,255,255,.045);color:#7ff6ff}
+.umal-sr2 .merlif-tile{border:2px solid #2a4468;background:rgba(19,35,58,.62);color:#7ff6ff}
+.umal-sr2 .merlif-tile:hover,.umal-sr2 .merlif-tile:focus-visible{border-color:rgba(34,232,255,.6);background:rgba(34,232,255,.10)}
+.umal-sr2 .merlif-sidebar{border:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-sidebar section{border:1px solid #2a4468}
+.umal-sr2 .merlif-sidebar h2{color:#7ff6ff}
+.umal-sr2 .merlif-sidebar dt{color:#e8f6ff}
+.umal-sr2 .merlif-new-exam{border:1px solid rgba(34,232,255,.35);background:rgba(19,35,58,.62);color:#7ff6ff}
+.umal-sr2 .merlif-help{color:#7ff6ff}
+.umal-sr2 .merlif-program-list button{border:1px solid #2a4468;background:rgba(19,35,58,.62);color:#7ff6ff}
+.umal-sr2 .merlif-program-list button.selected{border-color:rgba(34,232,255,.6);background:rgba(34,232,255,.10)}
+.umal-sr2 .merlif-program-list span{color:#e8f6ff}
+.umal-sr2 .merlif-module-heading{border:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-module-heading p{color:#e8f6ff}
+.umal-sr2 .merlif-module-heading h2{color:#7ff6ff}
+.umal-sr2 .merlif-student-picker{border:1px solid #2a4468}
+.umal-sr2 .merlif-student-picker summary{color:#7ff6ff}
+.umal-sr2 .merlif-student-list small{color:#e8f6ff}
+.umal-sr2 .merlif-simple-list li{border-bottom:1px solid #2a4468}
+.umal-sr2 .merlif-simple-list span{color:#e8f6ff}
+.umal-sr2 .merlif-simple-list button{background:rgba(255,255,255,.045);color:#ff8794}
+.umal-sr2 .merlif-message{border:1px solid rgba(47,191,113,.5);background:rgba(19,35,58,.62);color:#5be39a}
+.umal-sr2 .merlif-report-header{border:2px solid rgba(34,232,255,.6)}
+.umal-sr2 .merlif-report-sign strong{border-top:1px solid rgba(34,232,255,.6)}
+.umal-sr2 .merlif-counter-row strong{border:1px solid rgba(47,191,113,.5);background:rgba(47,191,113,.16);color:#5be39a}
+.umal-sr2 .merlif-exam-row.registered{background:rgba(47,191,113,.16)}
+.umal-sr2 .merlif-exam-row.conflict{background:rgba(255,255,255,.045);color:#ff8794}
+.umal-sr2 .merlif-grid-table th{background:rgba(34,232,255,.10)}
+.umal-sr2 .merlif-slot-button{border:1px solid rgba(34,232,255,.35);background:rgba(19,35,58,.62);color:#7ff6ff}
+.umal-sr2 .merlif-slot-button.placed{border-color:rgba(47,191,113,.5);background:rgba(47,191,113,.16);color:#5be39a}
+.umal-sr2 .merlif-slot-button:hover{border-color:rgba(34,232,255,.6)}
+.umal-sr2 .responsibility-exam-shell{border:1px solid rgba(34,232,255,.35);background:rgba(19,35,58,.62)}
+.umal-sr2 .responsibility-exam-titlebar{border-bottom:1px solid #2a4468;background:rgba(19,35,58,.62);color:#ffffff}
+.umal-sr2 .merlif-mark{color:#7ff6ff}
+.umal-sr2 .responsibility-exam-year{color:#e8f6ff}
+.umal-sr2 .responsibility-exam-sidebar{border-right:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-brand strong{color:#7ff6ff}
+.umal-sr2 .merlif-brand small{color:#e8f6ff}
+.umal-sr2 .merlif-symbol{border:3px solid rgba(245,158,11,.5);color:#7ff6ff}
+.umal-sr2 .merlif-home-button,.umal-sr2 .merlif-nav-button{color:#ffffff}
+.umal-sr2 .merlif-home-button:hover,.umal-sr2 .merlif-nav-button:hover,.umal-sr2 .merlif-home-button.active,.umal-sr2 .merlif-nav-button.active{border-color:rgba(47,191,113,.5);background:rgba(47,191,113,.16);color:#7ff6ff}
+.umal-sr2 .merlif-nav-group{border-top:1px solid #2a4468}
+.umal-sr2 .merlif-nav-group h2{color:#e8f6ff}
+.umal-sr2 .merlif-nav-button span{background:rgba(47,191,113,.16);color:#7ff6ff}
+.umal-sr2 .merlif-save-button{border:1px solid rgba(34,232,255,.6);background:#22e8ff;color:#0d1726}
+.umal-sr2 .merlif-sidebar-foot{color:#e8f6ff}
+.umal-sr2 .merlif-workspace-header{border-bottom:1px solid #2a4468}
+.umal-sr2 .merlif-workspace-header p{color:#7ff6ff}
+.umal-sr2 .merlif-workspace-header h1{color:#ffffff}
+.umal-sr2 .responsibility-exam-sideinfo{border-left:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .responsibility-exam-sideinfo h2{color:#7ff6ff}
+.umal-sr2 .responsibility-exam-sideinfo dt{color:#e8f6ff}
+.umal-sr2 .responsibility-exam-sideinfo dd{color:#7ff6ff}
+.umal-sr2 .merlif-side-stat{border-top:1px solid #2a4468;color:#e8f6ff}
+.umal-sr2 .merlif-side-stat b{background:rgba(47,191,113,.16);color:#5be39a}
+.umal-sr2 .responsibility-exam-message{border:1px solid rgba(245,158,11,.5);background:rgba(19,35,58,.62);color:#ffc26b}
+.umal-sr2 .responsibility-exam-message.success{border-color:rgba(47,191,113,.5);background:rgba(47,191,113,.16);color:#5be39a}
+.umal-sr2 .merlif-active-card{border:1px solid rgba(47,191,113,.5)}
+.umal-sr2 .merlif-kicker{color:#7ff6ff}
+.umal-sr2 .merlif-active-card h2{color:#7ff6ff}
+.umal-sr2 .merlif-active-card p{color:#e8f6ff}
+.umal-sr2 .merlif-active-stats span{background:rgba(19,35,58,.62);color:#e8f6ff}
+.umal-sr2 .merlif-active-stats b{color:#7ff6ff}
+.umal-sr2 .merlif-home-group{border:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-home-group h2{color:#e8f6ff}
+.umal-sr2 .merlif-shortcut{border:1px solid #2a4468;background:rgba(19,35,58,.62);color:#e8f6ff}
+.umal-sr2 .merlif-shortcut:hover{border-color:rgba(34,232,255,.35);background:rgba(47,191,113,.16)}
+.umal-sr2 .merlif-shortcut span{background:rgba(47,191,113,.16);color:#7ff6ff}
+.umal-sr2 .merlif-saved-panel{border:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-saved-head h2{color:#7ff6ff}
+.umal-sr2 .merlif-saved-item{border:1px solid #2a4468}
+.umal-sr2 .merlif-saved-item.selected{border-color:rgba(34,232,255,.35);background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-saved-item>button:first-child{color:#7ff6ff}
+.umal-sr2 .merlif-saved-item span{color:#e8f6ff}
+.umal-sr2 .merlif-delete-record,.umal-sr2 .merlif-remove-button{color:#ff8794}
+.umal-sr2 .merlif-empty{color:#e8f6ff}
+.umal-sr2 .merlif-section-panel{border:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-section-heading span{color:#7ff6ff}
+.umal-sr2 .merlif-section-heading h2{color:#7ff6ff}
+.umal-sr2 .merlif-section-heading p{color:#e8f6ff}
+.umal-sr2 .merlif-form-grid label,.umal-sr2 .merlif-import-row label{color:#e8f6ff}
+.umal-sr2 .merlif-info-note{border-left:3px solid rgba(245,158,11,.5);background:rgba(19,35,58,.62);color:#ffc26b}
+.umal-sr2 .merlif-import-row{border:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-table-wrap{border:1px solid rgba(34,232,255,.35)}
+.umal-sr2 .merlif-table th,.umal-sr2 .merlif-table td{border:1px solid rgba(34,232,255,.35)}
+.umal-sr2 .merlif-table th{background:rgba(34,232,255,.16);color:#ffffff}
+.umal-sr2 .merlif-table td{color:#e8f6ff}
+.umal-sr2 .merlif-table tbody tr:nth-child(even){background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-table td>input:not([type=checkbox]),.umal-sr2 .merlif-table td>select{border-color:#2a4468}
+.umal-sr2 .merlif-schedule-controls>label:not(.merlif-check){color:#e8f6ff}
+.umal-sr2 .merlif-check{color:#e8f6ff}
+.umal-sr2 .merlif-calendar-grid{border:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-calendar-grid h3{color:#7ff6ff}
+.umal-sr2 .merlif-calendar-grid section{border:1px solid rgba(34,232,255,.35);background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-calendar-grid h4{color:#7ff6ff}
+.umal-sr2 .merlif-calendar-grid article{border-left:3px solid rgba(34,232,255,.6);background:rgba(255,255,255,.045)}
+.umal-sr2 .merlif-calendar-grid article small{color:#e8f6ff}
+.umal-sr2 .merlif-report-group{border-top:1px solid #2a4468}
+.umal-sr2 .merlif-report-group h3{color:#7ff6ff}
+.umal-sr2 .merlif-report-button{border:1px solid rgba(34,232,255,.35);background:rgba(19,35,58,.62);color:#7ff6ff}
+.umal-sr2 .merlif-report-button:hover{border-color:rgba(34,232,255,.35);background:rgba(47,191,113,.16)}
+.umal-sr2 .merlif-report-button span{color:#7ff6ff}
+.umal-sr2 .merlif-report-button.active{outline:2px solid var(--accent, rgba(34,232,255,.6))}
+@media(max-width:1250px){.umal-sr2 .responsibility-exam-sideinfo{border-top:1px solid #2a4468}}
+@media(max-width:900px){.umal-sr2 .responsibility-exam-sidebar{border-bottom:1px solid #2a4468}}
+.umal-sr2 .merlif-row-placed td{background:rgba(47,191,113,.16)!important}
+.umal-sr2 .merlif-row-conflict td{background:rgba(255,255,255,.045)!important}
+.umal-sr2 .merlif-row-warning td{background:rgba(245,158,11,.16)!important}
+.umal-sr2 .merlif-text-danger{color:#ff8794}
+.umal-sr2 .merlif-text-warning{color:#ffc26b}
+.umal-sr2 .merlif-muted{color:#e8f6ff}
+.umal-sr2 .merlif-badge{background:rgba(47,191,113,.16);color:#7ff6ff}
+.umal-sr2 .merlif-link-button{color:#7ff6ff}
+.umal-sr2 .merlif-chip{border:1px solid rgba(47,191,113,.5);background:rgba(19,35,58,.62);color:#7ff6ff}
+.umal-sr2 .merlif-chip button{color:#ff8794}
+.umal-sr2 .merlif-expanded>td{background:rgba(19,35,58,.62)!important}
+.umal-sr2 .merlif-subtable th,.umal-sr2 .merlif-subtable td{border:1px solid #2a4468}
+.umal-sr2 .merlif-subtable th{background:rgba(255,255,255,.045);color:#7ff6ff}
+.umal-sr2 .merlif-duty-panel{border:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-duty-panel h3,.umal-sr2 .merlif-def-layout h3,.umal-sr2 .merlif-subheading{color:#7ff6ff}
+.umal-sr2 .merlif-def-teachers{border:1px solid #2a4468;background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-def-teachers button{color:#7ff6ff}
+.umal-sr2 .merlif-def-teachers button.active,.umal-sr2 .merlif-def-teachers button:hover{border-color:rgba(34,232,255,.35);background:rgba(47,191,113,.16)}
+.umal-sr2 .merlif-def-teachers small{color:#e8f6ff}
+.umal-sr2 .merlif-cell-off{background:rgba(255,255,255,.045)!important}
+.umal-sr2 .merlif-grid-exam{border-left:3px solid rgba(34,232,255,.6);background:rgba(255,255,255,.045)}
+.umal-sr2 .merlif-grid-exam.merlif-row-conflict{border-left-color:#ff3b4e;background:rgba(255,255,255,.045)}
+.umal-sr2 .merlif-grid-exam.merlif-row-warning{border-left-color:rgba(245,158,11,.5);background:rgba(245,158,11,.16)}
+.umal-sr2 .merlif-steps button{border:1px solid #2a4468;background:rgba(19,35,58,.62);color:#e8f6ff}
+.umal-sr2 .merlif-steps li.done button{border-color:rgba(47,191,113,.5);background:rgba(47,191,113,.16);color:#5be39a}
+.umal-sr2 .merlif-side-alert{background:rgba(255,255,255,.045);color:#ff8794}
+.umal-sr2 .merlif-wide-label{color:#e8f6ff}
+.umal-sr2 .merlif-rule-box{border-left:3px solid rgba(34,232,255,.6);background:rgba(34,232,255,.10);color:#7ff6ff}
+.umal-sr2 .merlif-card-notes-input textarea{border:1px solid #2a4468}
+.umal-sr2 .responsibility-exam-topbar{background:#0f1c2e}
+.umal-sr2 .merlif-topbar-title small{color:#7ff6ff}
+.umal-sr2 .merlif-topbar-year{color:#5be39a}
+.umal-sr2 .merlif-topbar-select{color:#5be39a}
+.umal-sr2 .merlif-topbar-select select{background:rgba(19,35,58,.62);color:#7ff6ff}
+.umal-sr2 .responsibility-exam-topbar .btn.secondary{border-color:rgba(34,232,255,.6)}
+.umal-sr2 .merlif-topbar-save{background:#22e8ff;border-color:rgba(34,232,255,.6)}
+.umal-sr2 .merlif-nav-group h2 button{color:#e8f6ff}
+.umal-sr2 .merlif-nav-group h2 button:hover{color:#7ff6ff}
+.umal-sr2 .merlif-home-button span{background:rgba(47,191,113,.16);color:#7ff6ff}
+.umal-sr2 .merlif-nav-button.active,.umal-sr2 .merlif-home-button.active{background:#0f1c2e;border-color:rgba(34,232,255,.6)}
+.umal-sr2 .merlif-badge-pill{background:rgba(34,232,255,.10);color:#7ff6ff}
+.umal-sr2 .merlif-badge-pill.ok{color:#5be39a}
+.umal-sr2 .merlif-badge-pill.warn{background:rgba(245,158,11,.16);color:#ffc26b}
+.umal-sr2 .merlif-badge-pill.danger{background:rgba(255,255,255,.045);color:#ff8794}
+.umal-sr2 .merlif-nav-button.active .merlif-badge-pill{background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-nav-button.active .merlif-badge-pill.ok{color:#5be39a}
+.umal-sr2 .merlif-home-intro h2{color:#7ff6ff}
+.umal-sr2 .merlif-home-intro h2 span{color:#7ff6ff}
+.umal-sr2 .merlif-home-intro p{color:#7ff6ff}
+.umal-sr2 .merlif-step-card{border:1px solid rgba(34,232,255,.35);border-top:4px solid rgba(34,232,255,.6);background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-step-card.warn{border-top-color:rgba(245,158,11,.5)}
+.umal-sr2 .merlif-step-card.danger{border-top-color:#ff3b4e}
+.umal-sr2 .merlif-step-card.idle{border-top-color:rgba(34,232,255,.35)}
+.umal-sr2 .merlif-step-no{color:#7ff6ff}
+.umal-sr2 .merlif-step-card strong{color:#7ff6ff}
+.umal-sr2 .merlif-step-card p{color:#7ff6ff}
+.umal-sr2 .merlif-step-card.ok p{color:#5be39a}
+.umal-sr2 .merlif-step-card.warn p{color:#ffc26b}
+.umal-sr2 .merlif-step-card.danger p{color:#ff8794}
+.umal-sr2 .merlif-step-links button,.umal-sr2 .merlif-home-tools button{border:1px solid rgba(34,232,255,.35);background:rgba(19,35,58,.62);color:#7ff6ff}
+.umal-sr2 .merlif-step-links button:hover,.umal-sr2 .merlif-home-tools button:hover{border-color:rgba(34,232,255,.6);color:#7ff6ff}
+.umal-sr2 .merlif-home-tools{color:#7ff6ff}
+.umal-sr2 .merlif-side-exam b{color:#7ff6ff}
+.umal-sr2 .merlif-side-exam span{color:#7ff6ff}
+.umal-sr2 .merlif-side-alert.danger{background:rgba(255,255,255,.045);color:#ff8794}
+.umal-sr2 .merlif-side-alert.warn{background:rgba(245,158,11,.16);color:#ffc26b}
+.umal-sr2 .merlif-side-ok{background:rgba(47,191,113,.16);color:#5be39a}
+.umal-sr2 .merlif-search-row{border:1px solid rgba(34,232,255,.35);background:rgba(19,35,58,.62)}
+.umal-sr2 .merlif-table th{background:#0f1c2e;border-color:rgba(34,232,255,.6)}
+.umal-sr2 .merlif-table tbody tr:nth-child(even){background:rgba(255,255,255,.045)}
+.umal-sr2 .merlif-table tbody tr:hover{background:rgba(47,191,113,.16)}
+.umal-sr2 .merlif-report-list button b{color:#7ff6ff}
+.umal-sr2 .merlif-report-list button small{color:#7ff6ff}
+.umal-sr2 .merlif-report-list button:hover{background:rgba(34,232,255,.10)}
+.umal-sr2 .merlif-report-list button.active{border-color:rgba(34,232,255,.6);background:rgba(47,191,113,.16)}
+.umal-sr2 .merlif-exclude-button{border:1px solid rgba(255,59,78,.5);background:rgba(19,35,58,.62);color:#ff8794}
+.umal-sr2 .merlif-exclude-button:hover{background:rgba(255,59,78,.30)}
+.umal-sr2 .merlif-excluded-list h3{color:#ffc26b}
+.umal-sr2 .merlif-table tbody tr.merlif-row-excluded td{color:#e8f6ff}
+.umal-sr2 .merlif-table tbody tr.merlif-row-excluded td input,.umal-sr2 .merlif-table tbody tr.merlif-row-excluded td select{color:#e8f6ff}
+.umal-sr2{color:#ffffff}
+.umal-sr2 input[type=checkbox], .umal-sr2 input[type=radio]{color:#ffffff}

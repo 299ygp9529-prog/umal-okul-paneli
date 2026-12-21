@@ -4262,6 +4262,7 @@ td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:le
     };
     try {
       if (!document.getElementById('sr2Stil')) { const l = document.createElement('link'); l.id = 'sr2Stil'; l.rel = 'stylesheet'; l.href = 'disiplin/sorumluluk2.css?v=202612121600'; document.head.appendChild(l); }
+      if (!document.getElementById('sr2AtlasStil')) { const l2 = document.createElement('link'); l2.id = 'sr2AtlasStil'; l2.rel = 'stylesheet'; l2.href = 'disiplin/sorumluluk-atlas.css?v=202612211835'; document.head.appendChild(l2); }   /* 21 Aralık 2026: Atlas renkleri (yalnız renk, orijinalden sonra) */
       if (!window.UmalSorumluluk2) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/sorumluluk2.js?v=202612121600'; sc.onload = ok; sc.onerror = () => red(new Error('Sorumluluk ekranı yüklenemedi')); document.head.appendChild(sc); });
       window.UmalSorumluluk2.ac(kok.querySelector('#sr2Kok'), { sb: C.sb, eposta: C.eposta, israrla: C.israrla, programYukle: C.programYukle, xlsxSatirlar: C.xlsxSatirlar, xlsSatirlar: C.xlsSatirlar, egitimYili: egitimYili(),
         okul: { schoolName: 'Ümraniye Merkez Anadolu Lisesi', schoolCode: '', district: 'Ümraniye', province: 'İstanbul', principal: MUDUR, address: '' } });
