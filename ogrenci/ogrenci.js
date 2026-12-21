@@ -1272,7 +1272,7 @@
   // ---- 13 Aralık 2026: Atlas'a yorum yaz. Öğrenci okul hakkında yorum yazar (en çok 240 karakter); adının nasıl görüneceğini ve kitaplarda
   // yer alıp alamayacağını seçer. Yorum, Okul Paneli > Öğrenci Yorumları'nda onaylanınca teneffüste sınıf tahtalarında görünür.
   // Ana sayfa kartı yorumların toplandığı hafta boyunca (18 Aralık Cuma gününün sonuna kadar) en üstte durur.
-  const YR = { bicim: 'bas_harf', kitap: false, L: null, bitis: new Date('2026-12-19T00:00:00+03:00') };
+  const YR = { bicim: 'bas_harf', kitap: false, L: null, bitis: new Date('2099-01-01T00:00:00+03:00') };
   const yrAcik = () => !!S.kod && S.sinif !== 'ÖZEL' && simdi() < YR.bitis;
   const yrBaslik = t => String(t || '').trim().split(/\s+/).filter(Boolean).map(w => w.charAt(0).toLocaleUpperCase('tr') + w.slice(1).toLocaleLowerCase('tr')).join(' ');
   const yrAdlar = () => { const p = String(S.ad || '').trim().split(/\s+/).filter(Boolean), tam = yrBaslik(S.ad);
@@ -1281,7 +1281,7 @@
   function yrAnaCiz() { try { yrAnaCiz_(); } catch (e) {} }   // anaCiz bu bölüm yüklenmeden çağrılırsa ana sayfa bozulmasın
   function yrAnaCiz_() {
     const k = $('#yorumAnaKart'); if (!k) return;
-    const h = yrAcik() ? `<div class="kart yr-ana"><span class="yr-yeni">YENİ</span><h2>Atlas'a yorum yaz</h2><div class="yr-ana-y">Yazdığın yorum öğretmen onayından sonra okuldaki tahtalarda görünür. Yorumlar bu hafta, 18 Aralık Cuma gününe kadar toplanıyor.</div><button class="birincil" type="button" data-yr>Yorum yaz</button></div>` : '';
+    const h = yrAcik() ? `<div class="kart yr-ana"><span class="yr-yeni">YENİ</span><h2>Atlas'a yorum yaz</h2><div class="yr-ana-y">Yazdığın yorum öğretmen onayından sonra okuldaki tahtalarda görünür.</div><button class="birincil" type="button" data-yr>Yorum yaz</button></div>` : '';
     if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; }
   }
   $('#yorumAnaKart').onclick = ev => { if (ev.target.closest('[data-yr]')) yrAc(); };
