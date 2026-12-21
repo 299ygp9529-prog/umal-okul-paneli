@@ -3802,6 +3802,33 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     plan.sort((a, b) => a.t.localeCompare(b.t) || a.r - b.r); plan.forEach(p => delete p.r);
     T.plan = plan; T.kalan = kalan.concat(dersiz.map(q => q.o)); T.olusturma = bugun();
   }
+  async function dnPdfOku(f) {
+    const pdfjs = await import(new URL('soru/pdf.min.mjs', location.href).href); pdfjs.GlobalWorkerOptions.workerSrc = new URL('soru/pdf.worker.min.mjs', location.href).href;
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise, P = [], TR = /^(\d{2})\.(\d{2})\.(\d{4})$/;
+    for (let s = 1; s <= doc.numPages; s++) {
+      const S = []; for (const i of (await (await doc.getPage(s)).getTextContent()).items) { const t = (i.str || '').trim(); if (!t) continue; const x = i.transform[4], y = i.transform[5], l = S.find(q => Math.abs(q.y - y) < 2.5); (l || (S.push({ y, W: [] }), S[S.length - 1])).W.push({ x, t }); }
+      S.sort((a, b) => b.y - a.y).forEach(l => l.W.sort((a, b) => a.x - b.x));
+      const B = S.filter(l => TR.test(l.W[0].t) && l.W.length >= 6 && l.W[1].t !== '–'); if (!B.length) continue;
+      const K = B[0].W.map(w => w.x);
+      B.forEach((l, k) => { const alt = k + 1 < B.length ? B[k + 1].y : -1e9, c = K.map(() => '');
+        for (const m of S) { if (m.y > l.y + 1 || m.y <= alt + 1 || l.y - m.y > 28) continue;
+          for (const w of m.W) { let j = 0; K.forEach((x, n) => { if (w.x >= x - 3) j = n; }); c[j] += (c[j] && !c[j].endsWith('-') ? ' ' : '') + w.t; } }
+        P.push(c); }); }
+    const plan = []; for (const c of P) { const m = TR.exec(c[0]), sa = /(\d+)\.\s*ders/.exec(c.join(' ')); if (!m || !sa || c.length < 7) continue;
+      plan.push({ t: `${m[3]}-${m[2]}-${m[1]}`, z: c[2].trim(), o: c[3].trim(), saat: +sa[1], sinif: c[c.length - 2].replace(/\s+/g, ''), ders: c[c.length - 1].trim(), h: false }); }
+    return plan;
+  }
+  async function dnPdfYukle(ev) {
+    const t = ev.target, f = t.files && t.files[0]; t.value = ''; if (!f) return;
+    let plan; try { bilgi('PDF okunuyor…'); plan = await dnPdfOku(f); } catch (e) { bilgi(''); uyar('PDF okunamadı: ' + (e.message || e)); return; }
+    if (!plan.length) { bilgi(''); uyar('Bu PDF\'te denetim takvimi satırı bulunamadı. Atlas\'ın "Yazdır (öğretmenler odası panosu)" çıktısını seçin.'); return; }
+    plan.sort((a, b) => a.t.localeCompare(b.t) || a.saat - b.saat);
+    const T = DN.M.T, gun = new Map(); plan.forEach(p => gun.set(p.t, (gun.get(p.t) || 0) + 1));
+    if ((T.plan || []).length && !await onayla(`Mevcut takvim (${T.plan.length} gözlem) silinip PDF'teki ${plan.length} gözlem aynen yüklensin mi?`)) { bilgi(''); return; }
+    T.plan = plan; T.bas = plan[0].t; T.bit = plan[plan.length - 1].t; T.gunde = Math.max(...gun.values()); T.kalan = []; T.olusturma = bugun();
+    DN.degisti = true; DN.ekran = 'takvim';
+    if (await dnKaydet()) { dnTakvimCiz(); bilgi(`PDF'teki ${plan.length} gözlem (${gun.size} gün) takvime yüklendi ve kaydedildi.`, 'yesil'); } else dnTakvimCiz();
+  }
   function dnTakas(i) {
     const P = DN.M.T.plan, a = P[i]; if (!a) return;
     if (DN.sec == null) { DN.sec = i; dnTakvimCiz(); return; }
@@ -3828,7 +3855,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
         <span class="id-et">Zümre sırası · sürükleyip bırakın; dokununca takvime alınır / çıkarılır</span>
         <div class="dn-zm" id="dnZm">${T.sira.map((z, i) => { const ha = T.haric.includes(z); return `<button type="button" class="dn-zc${ha ? ' haric' : ''}" draggable="true" data-dnzh="${esc(z)}" data-dnsira="${i}"><i>${ha ? '' : i + 1 - T.sira.slice(0, i).filter(y => T.haric.includes(y)).length}</i>${esc(z)} · ${(Zm.get(z) || []).filter(o => !dnMuafMi(T, o)).length}</button>`; }).join('')}</div>
         <div class="soluk kucuk" style="margin-top:8px">Seçilen aralıkta ve açık saatlerde en çok öğretmen denetlenecek şekilde planlanır; zümre sırası mümkün olduğunca korunur (sığdırmak için bir zümre bitmeden diğerine geçilebilir) · öğretmenin o gün kendi branş dersi olan saat seçilir (hedef temelli destek, sanat ve başka branş dersleri seçilmez) · aynı gün iki gözlem aynı saate düşmez${T.saatKapali.length ? ' · kapalı saatlere (' + T.saatKapali.slice().sort((a, b) => a - b).map(n => n + '.').join(', ') + ' ders) gözlem konmaz' : ''}${T.atla ? ' · bu dönem denetlenmiş öğretmenler atlanır' : ''}.</div>
-        <div class="dugmeler" style="justify-content:flex-start;margin:12px 0 0;flex-wrap:wrap"><button class="birincil" data-dnx="olustur">Takvimi oluştur</button><button class="ikincil" data-dnx="tyazdir">Yazdır (öğretmenler odası panosu)</button><button class="ikincil" data-dnx="duyuru">Duyuru metni</button></div><div id="idBilgi" class="id-bilgi"></div></div>` +
+        <div class="dugmeler" style="justify-content:flex-start;margin:12px 0 0;flex-wrap:wrap"><button class="birincil" data-dnx="olustur">Takvimi oluştur</button><button class="ikincil" data-dnx="tyazdir">Yazdır (öğretmenler odası panosu)</button><button class="ikincil" data-dnx="duyuru">Duyuru metni</button><label class="ikincil" style="cursor:pointer">PDF'den takvim yükle<input type="file" data-dnpdf accept=".pdf" hidden></label></div><div id="idBilgi" class="id-bilgi"></div></div>` +
       (P.length ? `<div class="kart"><div class="soluk kucuk" style="margin-bottom:8px">${P.length} gözlem · ${gunler.length} gün${DN.sec != null ? ' · <b style="color:var(--neon)">yer değiştirilecek ikinci öğretmene dokunun</b>' : ' · yer değiştirmek için iki öğretmenin adına sırayla dokunun'}</div><div class="id-kaydir"><table class="ds-tablo dn-tk"><tr><th>Gün</th><th>Zümre</th>${Array.from({ length: en }, (_, i) => `<th>${i + 1}. gözlem</th>`).join('')}</tr>
         ${gunler.map(t => { const G = P.map((p, i) => [p, i]).filter(([p]) => p.t === t), zs = [...new Set(G.map(([p]) => p.z))].join(' → ');
           return `<tr><td style="white-space:nowrap"><b>${dnTarih(t)}</b><div class="soluk kucuk">${dnGunAd(t)}</div></td><td>${esc(zs)}</td>${G.map(([p, i]) => { const L = dnBransDers(p.z, p.o, p.t).filter(x => x.saat === p.saat || !(T.saatKapali || []).includes(x.saat)), ok = dnYapildi(p);
@@ -4239,7 +4266,7 @@ td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:le
       if (ev.target.closest('[data-id-geri]')) { if (degisti() && !await onayla('Kaydedilmemiş değişiklikler var. Kaydetmeden çıkılsın mı?')) return; aktif = null; kok.onclick = kok.oninput = kok.onkeydown = kok.onchange = null; geri.fn(); return; }
       ({ sorumluluk: sbTik, telafi: tfTik, kurul: krTik, sinifOlustur: soTik, veli: vtTik, sok: skTik, evrak: evTik, zumre: zmTik, devam: dvTik, dyk: dyTik, dilek: dlTik, video: vdTik, site: siTik, evde: eeTik, sosyal: seTik, turnuva: trTik, sorumluOgr: srTik, tahliye: thTik, ariza: lmTik, kutuphane: lmTik, ziyaretci: lmTik, demirbas: lmTik, mezun: lmTik, denetim: dnTik }[aktif])(ev);
     };
-    kok.onchange = async ev => { const t = ev.target; if (aktif === 'sok' && t.dataset && t.dataset.skdosya) return skDevamDosya(ev); if (aktif === 'sok' && t.dataset && t.dataset.sknot) return skNotDosya(ev); if (aktif === 'sorumluluk' && t.dataset && 'sbliste' in t.dataset) return sbDosya(ev); if (aktif === 'dyk') return dyDosya(ev); if (aktif === 'evde') return eeDosya(ev); if (aktif === 'sosyal') return seDosya(ev); if (LMC[aktif]) { const t_ = ev.target; if (t_.dataset && (t_.dataset.lmfoto || t_.dataset.lmexcel)) return lmDosya(ev); return lmGirdi(ev); } if (aktif === 'evrak' && t.dataset && t.dataset.egdosya) return egDosya(ev); if (aktif === 'evrak') return evDosya(ev); if (aktif === 'zumre' && t.dataset && t.dataset.zssec != null) { ZS.A = ZS.A || {}; ZS.A[t.dataset.zssec] = t.value; ZS.degisti = true; zsCiz(); return; } if (aktif === 'zumre') return zmDosya(ev); if (aktif === 'devam') return dvDosya(ev); if (aktif !== 'veli' || !t.dataset || !t.dataset.vtdosya || !t.files.length) return; const M = VT.M; let top = 0, hata = '';
+    kok.onchange = async ev => { const t = ev.target; if (aktif === 'denetim' && t.dataset && 'dnpdf' in t.dataset) return dnPdfYukle(ev); if (aktif === 'sok' && t.dataset && t.dataset.skdosya) return skDevamDosya(ev); if (aktif === 'sok' && t.dataset && t.dataset.sknot) return skNotDosya(ev); if (aktif === 'sorumluluk' && t.dataset && 'sbliste' in t.dataset) return sbDosya(ev); if (aktif === 'dyk') return dyDosya(ev); if (aktif === 'evde') return eeDosya(ev); if (aktif === 'sosyal') return seDosya(ev); if (LMC[aktif]) { const t_ = ev.target; if (t_.dataset && (t_.dataset.lmfoto || t_.dataset.lmexcel)) return lmDosya(ev); return lmGirdi(ev); } if (aktif === 'evrak' && t.dataset && t.dataset.egdosya) return egDosya(ev); if (aktif === 'evrak') return evDosya(ev); if (aktif === 'zumre' && t.dataset && t.dataset.zssec != null) { ZS.A = ZS.A || {}; ZS.A[t.dataset.zssec] = t.value; ZS.degisti = true; zsCiz(); return; } if (aktif === 'zumre') return zmDosya(ev); if (aktif === 'devam') return dvDosya(ev); if (aktif !== 'veli' || !t.dataset || !t.dataset.vtdosya || !t.files.length) return; const M = VT.M; let top = 0, hata = '';
       for (const f of t.files) { try { const sat = /\.xlsx$/i.test(f.name) ? await C.xlsxSatirlar(f) : /\.(xls|html?|xml)$/i.test(f.name) ? await C.xlsSatirlar(f) : (await f.text()).split(/\r?\n/).map(x => x.split(x.includes('\t') ? '\t' : x.includes(';') ? ';' : ',').map(z => z.replace(/^"|"$/g, '')));
           const r = vtDevamOku(sat); if (r.n) { M.devam = Object.assign(M.devam || {}, r.R); top += r.n; } else hata = `${f.name}: ${r.hata}`; } catch (e) { hata = `${f.name}: okunamadı (${e.message || e})`; } }
       VT.degisti = true; vtCiz(); if (top) bilgi(`${top} öğrencinin devamsızlığı yüklendi. Kaydet'e basmayı unutmayın.`, 'yesil'); if (hata) uyar(hata); };
