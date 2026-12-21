@@ -3724,6 +3724,9 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     if (d.dnss) { const T = DN.M.T, H = T.saatKapali = T.saatKapali || [], n = +d.dnss, i = H.indexOf(n); if (i < 0) H.push(n); else H.splice(i, 1); DN.degisti = true; dnTakvimCiz(); return; }
     if (d.dnzk) { const T = DN.M.T; T.kapali = (T.kapali || []).filter(x => x !== d.dnzk); DN.degisti = true; dnTakvimCiz(); return; }
     if (d.dnsw != null) return dnTakas(+d.dnsw);
+    if (d.dndz) { const T = DN.M.T, H = T.duzeyKapali = T.duzeyKapali || [], i = H.indexOf(d.dndz); if (i < 0) H.push(d.dndz); else H.splice(i, 1); DN.degisti = true; dnTakvimCiz(); return; }
+    if (d.dndh != null) { (DN.M.T.dHaric || []).splice(+d.dndh, 1); DN.degisti = true; dnTakvimCiz(); return; }
+    if (d.dns != null) { const p = DN.M.T.plan[+d.dns]; if (p) { if (p.s) delete p.s; else p.s = true; DN.degisti = true; dnTakvimCiz(); } return; }
     if (d.dnh != null) { const p = DN.M.T.plan[+d.dnh]; if (p) { p.h = !p.h; DN.degisti = true; dnTakvimCiz(); } return; }
     if (d.dnbas != null) { const p = DN.M.T.plan[+d.dnbas]; if (!p) return; if (DN.degisti && !await dnKaydet()) return;
       DN.r = dnYeni({ ogr: p.o, brans: dnBransi(p.o) || p.z, tarih: p.t, saat: String(p.saat || ''), sinif: p.sinif || '', ders: p.ders || '', tur: p.h ? 'Habersiz' : 'Planlı', tk: `${p.t}|${p.o}`, mevcut: String(OGR.filter(o => o.sinif === p.sinif).length || '') });
@@ -3749,8 +3752,9 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     if (x === 'ozbu' && r) { C.belgeOnizle(dnOzBelge(r), 'Öz Değerlendirme Formu · ' + (r.ogr || '')); return; }
     if (x === 'rapor') { belgeGoster(dnRapor(), `Ders Denetimi ${DN.don}. Dönem Raporu`, false); return; }
     if (x === 'kilavuz') { try { const y = await fetch('disiplin/denetim-kilavuz.html?v=202612161200'); if (!y.ok) throw new Error(y.status); C.belgeOnizle(dnResmi('Ders Denetimi Kılavuzu', await y.text()), 'Ders Denetimi Kılavuzu'); } catch (e) { uyar('Kılavuz açılamadı: ' + (e.message || e)); } return; }
+    if (x === 'dhEkle') { const T = DN.M.T, dd = (kok.querySelector('#dnDhD') || {}).value, z = (kok.querySelector('#dnDhZ') || {}).value; if (!dd || !z) return; T.dHaric = T.dHaric || []; if (!T.dHaric.some(h => h.d === dd && h.z === z)) T.dHaric.push({ d: dd, z }); DN.degisti = true; dnTakvimCiz(); return; }
     if (x === 'muafEkle') { const el = kok.querySelector('#dnMuafAd'), T = DN.M.T, a = el ? el.value.trim() : ''; if (!a) { uyar('Adı yazın.'); return; } if (!dnMuafMi(T, a)) T.muaf.push(a); DN.degisti = true; dnTakvimCiz(); return; }
-    if (x === 'olustur') { const T = DN.M.T; if ((T.saatKapali || []).length >= dnSaatSay()) { uyar('Bütün ders saatleri kapalı. En az bir saati açın.'); return; } if ((T.plan || []).length && !await onayla('Mevcut takvim silinip yeniden oluşturulsun mu? Habersiz işaretleri ve elle yaptığınız değişiklikler kaybolur.')) return; dnOlustur(); DN.degisti = true; dnTakvimCiz(); return; }
+    if (x === 'olustur') { const T = DN.M.T; if ((T.saatKapali || []).length >= dnSaatSay()) { uyar('Bütün ders saatleri kapalı. En az bir saati açın.'); return; } if ((T.plan || []).length && !await onayla('Mevcut takvim silinip yeniden oluşturulsun mu? Habersiz işaretleri ve elle yaptığınız değişiklikler kaybolur; "sabit" işaretli gözlemler yerinde kalır.')) return; dnOlustur(); DN.degisti = true; dnTakvimCiz(); return; }
     if (x === 'kapat') { const el = kok.querySelector('#dnKapaliT'), T = DN.M.T; if (!el || !el.value) { uyar('Kapatılacak günü seçin.'); return; } T.kapali = [...new Set([...(T.kapali || []), el.value])].sort(); DN.degisti = true; dnTakvimCiz(); return; }
     if (x === 'tkaydet') { if (await dnKaydet()) { dnTakvimCiz(); bilgi('Takvim kaydedildi.', 'yesil'); } return; }
     if (x === 'tyazdir') { if (!(DN.M.T.plan || []).length) { uyar('Önce takvimi oluşturun.'); return; } belgeGoster(dnTakvimBelge(), 'Ders Denetim Takvimi', false); return; }
@@ -3771,26 +3775,29 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
   const dnMuafMi = (T, o) => (T.muaf || []).some(m => dnAdAnah(m) === dnAdAnah(o));
   const dnDersUygun = (z, d) => !/hedef temelli|htde|destek|rehberlik|sosyal etkinlik/i.test(d) && (!/sanat/i.test(d) || z === 'Görsel Sanatlar') && zmBrans(d) === z;
   const dnBransDers = (z, o, t) => dnDersleri(o, t).filter(x => dnDersUygun(z, x.ders));
-  const dnAcik = (T, L) => L.filter(x => !(T.saatKapali || []).includes(x.saat));
+  const dnDuzey_ = s => (/^(\d+)/.exec(String(s || '')) || [])[1] || '';
+  const dnSinifAcik = (T, z, s) => { const d = dnDuzey_(s); return !(T.duzeyKapali || []).includes(d) && !(z && (T.dHaric || []).some(h => h.d === d && h.z === z)); };
+  const dnAcik = (T, L, z) => L.filter(x => !(T.saatKapali || []).includes(x.saat) && dnSinifAcik(T, z, x.sinif));
   const dnSaatSay = () => Math.max((((PRG && PRG.zil) || {}).normal || []).length, 8);
   const dnYapildi = p => (DN.M.D || []).some(r => r.ogr === p.o && (r.tk === `${p.t}|${p.o}` || r.tarih === p.t));
   const dnKapaliMi = (T, t) => (T.kapali || []).includes(t) || DY_RESMI.includes(t.slice(5));
   function dnOlustur() {
     const T = dnTakvimVars(), Zm = new Map(zmZumreler().map(z => [z.ad, z.O])), don = dnDonem(T.bas);
     const den = new Set(T.atla ? DN.M.D.filter(r => dnDonem(r.tarih) === don).map(r => r.ogr) : []);
+    const SP = (T.plan || []).filter(p => p.s && p.t >= T.bas && p.t <= T.bit), SBk = new Set(SP.map(p => p.t + '|' + p.saat)); SP.forEach(p => den.add(p.o));
     const Q0 = T.sira.filter(z => !T.haric.includes(z)).flatMap(z => (Zm.get(z) || []).filter(o => !den.has(o) && !dnMuafMi(T, o)).map(o => ({ o, z })));
-    const hafta = Array.from({ length: 7 }, (_, k) => dnGunEk(T.bas, k)), dersVar = q => hafta.some(t => dnAcik(T, dnBransDers(q.z, q.o, t)).length);
+    const hafta = Array.from({ length: 7 }, (_, k) => dnGunEk(T.bas, k)), dersVar = q => hafta.some(t => dnAcik(T, dnBransDers(q.z, q.o, t), q.z).length);
     const Q = Q0.filter(q => dersVar(q)), dersiz = Q0.filter(q => !dersVar(q));
     const G = []; for (let t = T.bas; t <= T.bit; t = dnGunEk(t, 1)) { const g = new Date(t + 'T12:00').getDay(); if (g !== 0 && g !== 6 && !dnKapaliMi(T, t)) G.push(t); }
     const n = Q.length, gunde = Math.max(1, +T.gunde || 2), SL = [], slotNo = new Map(), E = [], ilk = [], ekle = (u, v, c, w) => { E.push({ v, c, w, s: ilk[u] }); ilk[u] = E.length - 1; E.push({ v: u, c: 0, w: -w, s: ilk[v] }); ilk[v] = E.length - 1; };
     const TA = [];
     Q.forEach((q, r) => { const hedef = Math.floor(r / gunde);
-      G.forEach((t, di) => { for (const x of dnAcik(T, dnBransDers(q.z, q.o, t))) { const k = t + '|' + x.saat; if (!slotNo.has(k)) { slotNo.set(k, SL.length); SL.push({ t, di, saat: x.saat }); }
+      G.forEach((t, di) => { for (const x of dnAcik(T, dnBransDers(q.z, q.o, t), q.z)) { const k = t + '|' + x.saat; if (SBk.has(k)) continue; if (!slotNo.has(k)) { slotNo.set(k, SL.length); SL.push({ t, di, saat: x.saat }); }
         TA.push([r, slotNo.get(k), Math.abs(di - hedef) * 20 + Math.abs(x.saat - 4), x]); } }); });
     const kS = 0, kT = 1, kSl = 1 + n, kG = kSl + SL.length, kH = kG + G.length, N = kH + 1; for (let i = 0; i < N; i++) ilk[i] = -1;
     for (let r = 0; r < n; r++) ekle(kS, kT + r, 1, 0);
     const ders = new Map(); for (const [r, sl, w, x] of TA) { ekle(kT + r, kSl + sl, 1, w); ders.set(E.length - 2, x); }
-    SL.forEach((x, i) => ekle(kSl + i, kG + x.di, 1, 0)); G.forEach((_, di) => ekle(kG + di, kH, gunde, 0));
+    SL.forEach((x, i) => ekle(kSl + i, kG + x.di, 1, 0)); G.forEach((t, di) => ekle(kG + di, kH, Math.max(0, gunde - SP.filter(p => p.t === t).length), 0));
     for (;;) { const d = new Array(N).fill(Infinity), on = new Array(N).fill(-1), ic = new Array(N).fill(false), K = [kS]; d[kS] = 0;
       while (K.length) { const u = K.shift(); ic[u] = false; for (let e = ilk[u]; e !== -1; e = E[e].s) { const x = E[e]; if (x.c > 0 && d[u] + x.w < d[x.v]) { d[x.v] = d[u] + x.w; on[x.v] = e; if (!ic[x.v]) { ic[x.v] = true; K.push(x.v); } } } }
       if (d[kH] === Infinity) break;
@@ -3799,6 +3806,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     Q.forEach((q, r) => { let bul = null; for (let e = ilk[kT + r]; e !== -1; e = E[e].s) if (ders.has(e) && E[e].c === 0) { bul = e; break; }
       if (!bul && bul !== 0) { kalan.push(q.o); return; } const sl = SL[E[bul].v - kSl], x = ders.get(bul);
       plan.push({ t: sl.t, z: q.z, o: q.o, saat: x.saat, sinif: x.sinif, ders: x.ders, h: false, r }); });
+    SP.forEach(p => plan.push(Object.assign({}, p, { r: -1 })));
     plan.sort((a, b) => a.t.localeCompare(b.t) || a.r - b.r); plan.forEach(p => delete p.r);
     T.plan = plan; T.kalan = kalan.concat(dersiz.map(q => q.o)); T.olusturma = bugun();
   }
@@ -3833,7 +3841,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
     const P = DN.M.T.plan, a = P[i]; if (!a) return;
     if (DN.sec == null) { DN.sec = i; dnTakvimCiz(); return; }
     const j = DN.sec; DN.sec = null; if (j === i) { dnTakvimCiz(); return; }
-    const b = P[j], yer = (p, o, t, diger) => { const z = o === a.o ? a.z : b.z, L = dnAcik(DN.M.T, dnBransDers(z, o, t)).filter(x => !P.some(q => q !== p && q !== diger && q.t === t && q.saat === x.saat)); return L.find(x => x.saat === p.saat) || L[0]; };
+    const b = P[j], yer = (p, o, t, diger) => { const z = o === a.o ? a.z : b.z, L = dnAcik(DN.M.T, dnBransDers(z, o, t), z).filter(x => !P.some(q => q !== p && q !== diger && q.t === t && q.saat === x.saat)); return L.find(x => x.saat === p.saat) || L[0]; };
     const xa = yer(a, b.o, a.t, b), xb = yer(b, a.o, b.t, a);
     if (!xa || !xb) { uyar(`${!xa ? b.o + ', ' + dnTarih(a.t) : a.o + ', ' + dnTarih(b.t)} günü ders programında uygun dersi olmadığı için yer değiştirilemedi.`); dnTakvimCiz(); return; }
     [a.o, b.o] = [b.o, a.o]; [a.z, b.z] = [b.z, a.z];
@@ -3850,6 +3858,10 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
         ${T.kapali.length ? `<div class="id-satir" style="margin-top:8px"><span class="soluk kucuk">Kapalı günler:</span>${T.kapali.map(t => `<button class="cip mini" data-dnzk="${t}" title="Kaldır">${dnTarih(t)} ✕</button>`).join('')}</div>` : ''}
         <span class="id-et">Denetime açık ders saatleri · dokununca kapanır / açılır</span>
         <div class="id-satir">${Array.from({ length: dnSaatSay() }, (_, i) => { const n = i + 1, ka = T.saatKapali.includes(n); return `<button type="button" class="cip${ka ? '' : ' secili'}" data-dnss="${n}" title="${esc(dnZil(n))}">${ka ? '✕ ' : ''}${n}. ders</button>`; }).join('')}</div>
+        <span class="id-et">Denetime açık sınıf düzeyleri · dokununca kapanır / açılır</span>
+        <div class="id-satir">${['9', '10', '11', '12'].map(d => { const ka = (T.duzeyKapali || []).includes(d); return `<button type="button" class="cip${ka ? '' : ' secili'}" data-dndz="${d}">${ka ? '✕ ' : ''}${d}. sınıf</button>`; }).join('')}</div>
+        <span class="id-et">Düzeye göre hariç dersler · ör. 11. sınıf Türk Dili ve Edebiyatı</span>
+        <div class="id-satir">${(T.dHaric || []).map((h, i) => `<button type="button" class="cip mini" data-dndh="${i}" title="Kaldır">${esc(h.d)}. sınıf · ${esc(h.z)} ✕</button>`).join('')}<select id="dnDhD" style="max-width:110px">${['9', '10', '11', '12'].map(d => `<option value="${d}">${d}. sınıf</option>`).join('')}</select><select id="dnDhZ" style="max-width:240px">${T.sira.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join('')}</select><button type="button" class="ikincil" data-dnx="dhEkle">Ekle</button></div>
         <span class="id-et">Denetim dışı (müdür, müdür yardımcıları) · takvime alınmaz</span>
         <div class="id-satir">${T.muaf.map((m, i) => `<button type="button" class="cip mini" data-dnmk="${i}" title="Listeden çıkar">${esc(m)} ✕</button>`).join('')}<input id="dnMuafAd" list="dnMuafL" placeholder="Ad soyad ekle" style="max-width:200px"><datalist id="dnMuafL">${ogretmenler().map(o => `<option value="${esc(o.ad)}">`).join('')}</datalist><button type="button" class="ikincil" data-dnx="muafEkle">Ekle</button></div>
         <span class="id-et">Zümre sırası · sürükleyip bırakın; dokununca takvime alınır / çıkarılır</span>
@@ -3858,10 +3870,10 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:.6
         <div class="dugmeler" style="justify-content:flex-start;margin:12px 0 0;flex-wrap:wrap"><button class="birincil" data-dnx="olustur">Takvimi oluştur</button><button class="ikincil" data-dnx="tyazdir">Yazdır (öğretmenler odası panosu)</button><button class="ikincil" data-dnx="duyuru">Duyuru metni</button><label class="ikincil" style="cursor:pointer">PDF'den takvim yükle<input type="file" data-dnpdf accept=".pdf" hidden></label></div><div id="idBilgi" class="id-bilgi"></div></div>` +
       (P.length ? `<div class="kart"><div class="soluk kucuk" style="margin-bottom:8px">${P.length} gözlem · ${gunler.length} gün${DN.sec != null ? ' · <b style="color:var(--neon)">yer değiştirilecek ikinci öğretmene dokunun</b>' : ' · yer değiştirmek için iki öğretmenin adına sırayla dokunun'}</div><div class="id-kaydir"><table class="ds-tablo dn-tk"><tr><th>Gün</th><th>Zümre</th>${Array.from({ length: en }, (_, i) => `<th>${i + 1}. gözlem</th>`).join('')}</tr>
         ${gunler.map(t => { const G = P.map((p, i) => [p, i]).filter(([p]) => p.t === t), zs = [...new Set(G.map(([p]) => p.z))].join(' → ');
-          return `<tr><td style="white-space:nowrap"><b>${dnTarih(t)}</b><div class="soluk kucuk">${dnGunAd(t)}</div></td><td>${esc(zs)}</td>${G.map(([p, i]) => { const L = dnBransDers(p.z, p.o, p.t).filter(x => x.saat === p.saat || !(T.saatKapali || []).includes(x.saat)), ok = dnYapildi(p);
+          return `<tr><td style="white-space:nowrap"><b>${dnTarih(t)}</b><div class="soluk kucuk">${dnGunAd(t)}</div></td><td>${esc(zs)}</td>${G.map(([p, i]) => { const L = dnBransDers(p.z, p.o, p.t).filter(x => x.saat === p.saat || (!(T.saatKapali || []).includes(x.saat) && dnSinifAcik(T, p.z, x.sinif))), ok = dnYapildi(p);
             return `<td class="dn-hc${DN.sec === i ? ' sec' : ''}"><button type="button" class="dn-ad" data-dnsw="${i}">${ok ? '✓ ' : ''}${esc(p.o)}</button>
               <select data-dnsl="${i}">${L.length && !L.some(x => x.saat === p.saat) ? `<option value="${p.saat}|${esc(p.sinif)}|${esc(p.ders)}" selected>${p.saat}. ders · ${esc(p.sinif)} · ${esc(p.ders)}</option>` : ''}${L.map(x => `<option value="${x.saat}|${esc(x.sinif)}|${esc(x.ders)}" ${x.saat === p.saat ? 'selected' : ''}>${x.saat}. ders · ${esc(x.sinif)} · ${esc(x.ders)}</option>`).join('') || `<option>${p.saat}. ders · ${esc(p.sinif)}</option>`}</select>
-              <div class="id-satir" style="margin-top:4px"><button type="button" class="cip mini${p.h ? ' secili' : ''}" data-dnh="${i}">habersiz</button>${ok ? '<span class="soluk kucuk">denetlendi</span>' : `<button type="button" class="cip mini" data-dnbas="${i}">Denetime başla</button>`}</div></td>`; }).join('')}${'<td></td>'.repeat(en - G.length)}</tr>`; }).join('')}</table></div>
+              <div class="id-satir" style="margin-top:4px"><button type="button" class="cip mini${p.h ? ' secili' : ''}" data-dnh="${i}">habersiz</button><button type="button" class="cip mini${p.s ? ' secili' : ''}" data-dns="${i}" title="Takvim yeniden oluşturulurken bu gözlem yerinde kalır">sabit</button>${ok ? '<span class="soluk kucuk">denetlendi</span>' : `<button type="button" class="cip mini" data-dnbas="${i}">Denetime başla</button>`}</div></td>`; }).join('')}${'<td></td>'.repeat(en - G.length)}</tr>`; }).join('')}</table></div>
         ${(T.kalan || []).length ? `<div class="id-uyari">Takvime sığmayan ya da bu aralıkta programında dersi bulunmayan öğretmenler (${T.kalan.length}): ${T.kalan.map(esc).join(', ')}. Bitiş tarihini ileri alıp yeniden oluşturabilirsiniz.</div>` : ''}</div>`
         : '<div class="kart soluk">Henüz takvim yok. Tarihleri ve zümre sırasını seçip "Takvimi oluştur"a basın.</div>');
     const zm = kok.querySelector('#dnZm');
