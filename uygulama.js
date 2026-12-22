@@ -1027,7 +1027,7 @@
       const sat = b.closest('.ot-r'); if (sat) { sat.classList.remove('ot-r-ac', 'ot-r-kl'); sat.classList.add('ot-r-bk'); sat.querySelector('.ot-r-durum').innerHTML = `<i></i>Bekleniyor`; sat.querySelector('.ot-r-yazi small').textContent = 'komut gönderildi'; b.style.pointerEvents = 'none'; }
       const { data: r, error: er } = await sb.rpc('umal_tahta_ogretmen_her', { p_sinif: s_, p_islem: i });
       if (er || !r || !r.ok) { delete D._otBekle[s_]; alert(er ? hataYaz(er) : (r && r.hata) || 'Gönderilemedi'); }
-      else { sinyalVer(); kilitPenceresi(s_, i === 'kilitle' ? 'kilit' : 'acik', otOku(s_, i === 'kilitle')); }
+      else { sinyalVer(); kilitPenceresi(s_, i === 'kilitle' ? 'kilit' : 'acik', otOku(s_, i === 'kilitle'), otSessiz(s_)); }
       if (D.bolum === 'otahta') ogtTahta();
       clearTimeout(D._otT); const tur = () => { if (D.bolum === 'otahta' && Object.keys(D._otBekle).length) { ogtTahta(); D._otT = setTimeout(tur, 4000); } }; D._otT = setTimeout(tur, 3000);
     });
@@ -1035,9 +1035,13 @@
       if (i === 'kapat' && !await onayla(`${x.sinif} tahtası kapatılsın mı?`)) return;
       b.disabled = true; const { data: r, error: er } = await sb.rpc('umal_tahta_ogretmen', { p_sinif: x.sinif, p_islem: i });
       $('#otBilgi').innerHTML = er || !r || !r.ok ? `<span class="kirmizi">${esc(er ? hataYaz(er) : (r && r.hata) || 'Gönderilemedi')}</span>` : '<span class="yeşil">Gönderildi; tahta en geç 20 saniyede uygular.</span>';
-      if (!er && r && r.ok) { sinyalVer(); if (i === 'ac' || i === 'kilitle') kilitPenceresi(x.sinif, i === 'kilitle' ? 'kilit' : 'acik', otOku(x.sinif, i === 'kilitle')); }
+      if (!er && r && r.ok) { sinyalVer(); if (i === 'ac' || i === 'kilitle') kilitPenceresi(x.sinif, i === 'kilitle' ? 'kilit' : 'acik', otOku(x.sinif, i === 'kilitle'), otSessiz(x.sinif)); }
       setTimeout(() => { if (D.bolum === 'otahta') ogtTahta(); }, 22000); });
   }
+  const otSessiz = sinif => async () => {
+    const { data } = await sb.from('umal_tahtalar').select('gorulme').eq('durum->>sinif', sinif).order('gorulme', { ascending: false }).limit(1);
+    return !!(data && data[0] && Date.now() - new Date(data[0].gorulme) > 180000);
+  };
   const otOku = (sinif, kil) => async () => {
     const { data } = await sb.rpc('umal_tahta_ogretmen_liste'); const z = ((data && data.liste) || []).find(q => q.sinif === sinif);
     const ok = !!(z && z.acik && (z.erisim || {}).durum === (kil ? 'kilitli' : 'acik'));
@@ -2281,7 +2285,7 @@
       if (D.bolum !== 'dersyoklama' || document.hidden) return; if (!document.getElementById('dyaKd') && D.rol !== 'ogretmen') dersYoklamaBolumu(true); }, 800); }).subscribe(); } catch (e) { yoklamaKanali = null; }
   }
   // 22 Aralık 2026: tek tahtaya komutta büyük kilit; kilit yalnız tahta durumunu bildirince hareket eder
-  function kilitPenceresi(sinif, hedef, oku) {
+  function kilitPenceresi(sinif, hedef, oku, kapali) {
     document.getElementById('kilitOnay')?.remove();
     const kil = hedef === 'kilit', el = document.createElement('div'); el.id = 'kilitOnay'; el.className = 'ko bekle';
     el.innerHTML = `<div class="ko-kart" role="dialog" aria-live="polite"><b class="ko-sinif">${esc(sinif)}</b>
@@ -2289,7 +2293,7 @@
       <div class="ko-durum">Bekleniyor</div><div class="ko-alt">komut tahtaya gönderildi</div><button class="ko-kapat">Kapat</button></div>`;
     document.body.appendChild(el);
     el.onclick = ev => { if (ev.target === el || ev.target.closest('.ko-kapat')) el.remove(); };
-    const bas = Date.now();
+    const bas = Date.now(); let sessiz = null;   // 22 Aralık 2026: tahtadan bir süredir haber yoksa beklemeden söylenir (yoklamaya devam edilir)
     const tur = async () => {
       if (!el.isConnected) return;
       let oldu = false; try { oldu = await oku(); } catch (e) {}
@@ -2301,6 +2305,8 @@
         try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
         setTimeout(() => el.remove(), 2500); return;
       }
+      if (sessiz === null && kapali) { try { sessiz = !!(await kapali()); } catch (e) { sessiz = false; } if (!el.isConnected) return;
+        if (sessiz) { el.className = 'ko yok'; el.querySelector('.ko-durum').textContent = 'Tahta kapalı görünüyor'; el.querySelector('.ko-alt').textContent = '3 dakikadır haber yok · komut gönderildi'; } }
       if (Date.now() - bas > 45000) { el.className = 'ko yok'; el.querySelector('.ko-durum').textContent = 'Yanıt yok'; el.querySelector('.ko-alt').textContent = (kil ? 'kilitlendiği' : 'açıldığı') + ' doğrulanamadı'; return; }
       setTimeout(tur, 1500);
     };
@@ -10469,7 +10475,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
         const s1 = hedef.length === 1 && hedef[0] !== '*' ? hedef[0] : '', h = beklenen || { ac: 'acik', kilitle: 'kilit', bosders: 'kilit' }[islem];
         if (s1 && h && !odaMi(s1) && etkili(s1, zilDurumu()).sinif !== 'kp') kilitPenceresi(s1, h, async () => {
           await yukle(); const d = etkili(s1, zilDurumu()), ok = !!d.kod && (h === 'kilit' ? (d.sinif === 'kl' || d.sinif === 'bs') : (d.sinif === 'ok' || d.sinif === 'ac'));
-          if (ok) { delete D._kBekle[s1]; ciz(); } return ok; });
+          if (ok) { delete D._kBekle[s1]; ciz(); } return ok; }, async () => { const t = tahtalar[s1]; return !!(t && Date.now() - new Date(t.gorulme) > 180000); });
       }
       await yukle(); ciz();
     };
