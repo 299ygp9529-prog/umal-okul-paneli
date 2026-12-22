@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="simge-192.png">
 <link rel="apple-touch-icon" href="simge-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Atlas">
-<link rel="stylesheet" href="stil.css?v=202612221030">
+<link rel="stylesheet" href="stil.css?v=202612221120">
 <script src="supabase.min.js?v=2.45.4"></script>
 <script>window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <style>/* K-755: yenile düğmesinde Atlas açılışı (öğrenci ekranındakiyle aynı) */
@@ -210,7 +210,7 @@ body.okul-site .giris-marka { display: none; }
 (function () {
   var B = ['zip.js?v=202611161840', 'qr.js?v=202611122300', 'meb-formlar.js?v=202611141300', 'bicim.js?v=202612191200',
     'senaryo/senaryo.js?v=202612131055', 'bildirim.js?v=202612211045', 'sohbet-klavye.js?v=202612171740', 'telsiz.js?v=202611240400',
-    'odev-kart.js?v=202612070615', 'uygulama.js?v=202612221030'];
+    'odev-kart.js?v=202612070615', 'uygulama.js?v=202612221120'];
   var hemen = true;
   try { var k = 'sb-ceqdghykweubeaokwadt-auth-token'; hemen = !!(localStorage.getItem(k) || sessionStorage.getItem(k) || location.hash || location.search || window.__atlasYenile || (/iP(hone|ad|od)/.test(navigator.userAgent) && navigator.standalone)); } catch (e) { hemen = true; }
   if (hemen) { document.write(B.map(function (s) { return '<script src="' + s + '"><\/script>'; }).join('')); return; }

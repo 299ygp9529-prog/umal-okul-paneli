@@ -4139,3 +4139,9 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   .yan .ust-dug { margin-top: 0; }
   .yan .ust-dug > #yenileDug, .yan .ust-dug > #cikis { height: 44px; border-radius: 14px; }
 }
+/* K-1312 (22 Aralık 2026): Ahmet "Bu şekilde üst üste gelmeleri daha önce konuşmuştuk bir daha olmasın" — K-1310 ile yan şerit tek parça kayınca kaydırma çubuğu
+   menü kutularının sağ kenarının üstüne biniyordu. Bilgisayarda yan şeridin çubuğu gizli (fare tekerleği ve dokunmatik yüzeyle kaydırma aynen çalışır); hiçbir öge üst üste gelmez. */
+@media (min-width: 761px) {
+  .yan { scrollbar-width: none; -ms-overflow-style: none; }
+  .yan::-webkit-scrollbar { display: none; width: 0; height: 0; }
+}
