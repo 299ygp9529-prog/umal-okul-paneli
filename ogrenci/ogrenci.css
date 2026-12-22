@@ -1098,3 +1098,9 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
   .gz-b-sol small, .gz-b-sag small, .gz-h-sira i.k, .gz-lej, .gb-alan .gb-et, .gb-form label, .bk-bul small, .bk-k small, .dd-m small, .dd-e, .dd-suz button, .dd-gun, .dd-yuk, .dd-s > small, .dd-sik small, .dd-puan small, .dd-tablo span small, .dd-tablo span.b, #ogrAlt button, .ay-prof small, .ay-sat .m small, .tk-kim, .seri-kart small, .ob-tur, .ob-rota small { color: #cfdcec; }
   .ay-izgara button.hs { color: #b4c3d6; }
 }
+
+/* 22 Aralık 2026 (Ahmet: "android kısmından kaldır") — Android telefonda saydam kutuların renk geçişi yer yer beyazımsı çiziliyor;
+   Android'de (html.andr) aynı tonda düz saydam renk. iPhone ve bilgisayar değişmez. Yalnız renk; yük yok. */
+@media (max-width: 760px) {
+  html.andr:not(.hafif) { --hs: rgba(90, 196, 255, .075); --hs-sec: rgba(90, 196, 255, .12); }
+}

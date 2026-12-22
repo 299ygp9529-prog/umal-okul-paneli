@@ -4181,3 +4181,24 @@ select.asl-acik { border-color: #22e8ff !important; }
     background: linear-gradient(160deg, #25375c, #18253f); border: 1px solid #3a5088; box-shadow: 0 2px 8px #0006; color: #eaf2ff; stroke-width: 2.4; }
   html body .geri-hap:hover svg { border-color: #5a74b8; background: linear-gradient(160deg, #2c4170, #1b2a48); }
 }
+
+/* 22 Aralık 2026 (Ahmet: "bu yarı dolu beyaz boyayı istemiyorum, android kısmından kaldır") — Android telefonda saydam kutuların
+   renk geçişi (gradyan) kutunun bir bölümünde olması gerekenden açık, beyazımsı çiziliyor; açık bölüm her kutuda o kutunun kendi renginde
+   (Tahta Kontrol'de turkuaz, Verdiğim ödevler'de sarı, Atlas Sınıf'ta mavi). Android'de (html.andr) bu kutular geçişsiz, aynı tonda düz
+   saydam renge geçer; saydamlık ve arkadaki logo aynı kalır. iPhone, bilgisayar ve tahta değişmez. Yalnız renk; yük yok. */
+@media (max-width: 760px) {
+  html.andr { --hs: rgba(90, 196, 255, .075); --hs-sec: rgba(90, 196, 255, .12); }
+  html.andr body .tm-gk, html.andr body .tm-ic .tm-oge, html.andr body .tm-kr,
+  html.andr body.rol-ogretmen .tumu-menu .tm-gk, html.andr body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk { background: color-mix(in srgb, var(--g, #7fb2ff) 9%, transparent) !important; }
+  html.andr body .tfg-kart.simdi { background: rgba(255, 181, 71, .10); }
+  html.andr body .oz-satir.secili { background: rgba(255, 150, 66, .10); }
+  html.andr body .ot-sat.ot-r-ac { background: rgba(62, 240, 138, .09); }
+  html.andr body .ot-sat.ot-r-kl { background: rgba(226, 75, 74, .10); }
+  html.andr body .sr-kart { background: rgba(34, 232, 255, .08); }
+  html.andr body .op-nobet { background: rgba(255, 170, 90, .09); }
+  html.andr body .bdp-ozet { background: rgba(122, 60, 255, .09); }
+  html.andr body .hz-k { background: color-mix(in srgb, var(--g) 9%, transparent); }
+  html.andr body .alb-s { background: color-mix(in srgb, var(--c) 9%, transparent); }
+  html.andr body .gb-kart { background: rgba(255, 170, 90, .08); }
+  html.andr body .zm-k { background: color-mix(in srgb, var(--g) 10%, transparent); }
+}
