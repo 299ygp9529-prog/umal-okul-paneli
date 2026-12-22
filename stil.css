@@ -4224,3 +4224,10 @@ select.asl-acik { border-color: #22e8ff !important; }
 .ko-alt { font-size: 13px; opacity: .85; }
 .ko-kapat { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: #fff; font: inherit; }
 @media (prefers-reduced-motion: reduce) { .ko-kilit .ko-kol { transition: none; } .ko.bekle .ko-kilit { animation: none; } }
+
+/* 22 Aralık 2026: Kelebek zarflama kilidi */
+.kb-zarf { display: flex; flex-direction: column; gap: 10px; }
+.kb-zarf.kilitli { border-color: var(--yesil); }
+.kb-zarf-ust { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 16px; }
+.kb-zarf.kilitli .kb-zarf-ust b { color: var(--yesil); }
+.kb-zarf-ust span { font-size: 12px; color: var(--soluk); }
