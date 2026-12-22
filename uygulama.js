@@ -1068,7 +1068,9 @@
   }
   // 4 Aralık 2026: okulun ders ve sınıf düzeyi planları (bütün öğretmenler; kişiye özel plan varsa o öncelikli)
   const YPDERS = [{ dosya: 'yillik-plan/ingilizce-9.json?v=202612041000', duzey: '9', ders: /^ingilizce$/, veri: null },   // 9. sınıf İngilizce ünitelendirilmiş yıllık plan
-    { dosya: 'yillik-plan/proje-tasarimi.json?v=202612041000', duzey: '', ders: /^s?proje(uygulama|tasarım)/, veri: null }];   // Seçmeli Proje Tasarımı ve Uygulamaları (programda «S. Proje Uygulamaları»), bütün sınıflar
+    { dosya: 'yillik-plan/proje-tasarimi.json?v=202612041000', duzey: '', ders: /^s?proje(uygulama|tasarım)/, veri: null },   // Seçmeli Proje Tasarımı ve Uygulamaları (programda «S. Proje Uygulamaları»), bütün sınıflar
+    { dosya: 'yillik-plan/felsefe-10.json?v=202612211130', duzey: '10', ders: /^felsefe$/, veri: null },   // K-1302 (21 Aralık 2026): okulun TYMM felsefe planları, kazanım numaralı (FEL.10.x.x)
+    { dosya: 'yillik-plan/felsefe-11.json?v=202612211130', duzey: '11', ders: /^felsefe$/, veri: null }];   // K-1302: FEL.11.x.x
   async function ypDersYukle() { await Promise.all(YPDERS.map(async P => { if (!P.veri) { try { P.veri = await (await fetch(P.dosya)).json(); } catch (e) { P.veri = { haftalar: [] }; } } })); return YPDERS; }
   function ypDers(x, tarih) {
     if (!x || x.bos) return null; const sv = (String(x.sinif || '').match(/^(\d+)/) || [])[1] || '', P = YPDERS.find(q => q.veri && (!q.duzey || q.duzey === sv) && q.ders.test(ypNk(x.ders))); if (!P) return null;
@@ -1099,11 +1101,21 @@
     const h = yap(i); if (!h || !h.konu.length) return null;
     return { P: { meb: true }, h, sonraki: yap(i + 1) };
   }
+  // K-1303 (22 Aralık 2026): MEB taslak çerçeve planları (Anadolu lisesi, xlsx) kazanım numaralarıyla — ders/sınıf başına küçük dosya, yalnız öğretmenin o haftaki dersleri için indirilir; yoksa eski MEB planı (YPMEB) aynen
+  const YPMK = { liste: new Set(['beden-egitimi-ve-spor-10', 'beden-egitimi-ve-spor-11', 'beden-egitimi-ve-spor-12', 'beden-egitimi-ve-spor-9', 'biyoloji-10', 'biyoloji-11', 'biyoloji-12', 'biyoloji-9', 'cografya-10', 'cografya-11-2', 'cografya-11-4', 'cografya-12-2', 'cografya-12-4', 'cografya-9', 'fizik-10', 'fizik-11', 'fizik-12', 'fizik-9', 'gorsel-sanatlar-10', 'gorsel-sanatlar-11', 'gorsel-sanatlar-12', 'gorsel-sanatlar-9', 'inkilap-12', 'kimya-10', 'kimya-11', 'kimya-12', 'kimya-9', 'matematik-10', 'matematik-11', 'matematik-12', 'matematik-9', 'muzik-10', 'muzik-11', 'muzik-12', 'muzik-9', 'tarih-10', 'tarih-11', 'tarih-9', 'temel-matematik-11', 'temel-matematik-12', 'turk-dili-ve-edebiyati-10', 'turk-dili-ve-edebiyati-11', 'turk-dili-ve-edebiyati-9']), veri: {} };
+  const ypMkAd = (ders, sinif) => { const k = ypMebAnahtar(ders, sinif); return k ? k.split('|').filter(Boolean).join('-') : ''; };
+  async function ypMebKYukle(L) { const A = [...new Set((L || []).map(x => ypMkAd(x.ders, x.sinif)))].filter(a => YPMK.liste.has(a) && !(a in YPMK.veri));
+    await Promise.all(A.map(async a => { try { YPMK.veri[a] = await (await fetch('yillik-plan/meb-kazanim/' + a + '.json?v=202612220600')).json(); } catch (e) { YPMK.veri[a] = null; } })); }
+  function ypMebK(x, tarih) { if (!x || x.bos) return null; const V = YPMK.veri[ypMkAd(x.ders, x.sinif)]; if (!V) return null;
+    const H = V.haftalar || [], i = H.findIndex(h => h.bas <= tarih && tarih <= h.bit); return i < 0 ? null : { P: { meb: true }, h: H[i], sonraki: H[i + 1] || null }; }
   const ypKisa = h => h.rehb ? (h.konu || []).join(' · ') : h.tema ? String((h.konu || [])[0] || '') : ypTitle(String((h.konu || [])[0] || '').split(/\s+-\s+/).slice(0, 2).join(' · '));   // K-1097: MEB planı olduğu gibi
   // K-1301 (21 Aralık 2026): numarası olan planlarda (12. sınıf biyoloji/fizik/kimya/beden eğitimi, 11-12 görsel sanatlar, Proje Tasarımı) kazanım numarası yazıdan ayrılıp önünde etikette gösterilir; numarasız planlar aynen kalır
   const ypHarf = '[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]';
-  const ypNoAyir = s => { const t = String(s || '').trim(); if (!new RegExp('^\\d{1,2}(?:\\.\\d{1,2})+\\.?\\s*' + ypHarf).test(t)) return null;
-    const ilk = t.split('.')[0], M = [...t.matchAll(new RegExp('(^|\\s)(\\d{1,2}(?:\\.\\d{1,2})+)\\.?\\s*(?=' + ypHarf + ')', 'g'))].filter((m, i) => i === 0 || m[2].split('.')[0] === ilk);
+  const ypKod = '(?:(?:[A-ZÇĞİÖŞÜ]{1,4}\\.){1,2}(?:[A-Z]\\.)?|[A-ZÇĞİÖŞÜ]{2,4})?';   // K-1302: Maarif modeli kazanım kodu da numara sayılır (FEL.11.1.1., MAT.T.11.1.1., T.MAT.11.2.1., COĞ.9.1.1., TDE2.1.)
+  const ypNo = ypKod + '\\d{1,2}(?:\\.(?:\\d{1,2}|[A-Z]))*\\.\\d{1,2}', ypBas = '[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû“"‘(]';   // 11.A.1. gibi harfli ara basamak; metin tırnakla da başlayabilir
+  const ypAyr = '(?:\\.+\\s+(?=\\S)|\\.?\\s*(?=' + ypBas + '))';   // numaradan sonra nokta ve boşluk varsa metin rakamla da başlayabilir (TAR.10.2.2. 1299-1453 …)
+  const ypNoAyir = s => { const t = String(s || '').trim(); if (!new RegExp('^' + ypNo + ypAyr).test(t)) return null;
+    const ilk = t.split('.')[0], M = [...t.matchAll(new RegExp('(^|\\s)(' + ypNo + ')' + ypAyr, 'g'))].filter((m, i) => i === 0 || m[2].split('.')[0] === ilk);
     const L = M.map((m, i) => ({ no: m[2], t: t.slice(m.index + m[0].length, i + 1 < M.length ? M[i + 1].index : undefined).trim().replace(/[,;]\s*$/, '') })).filter(x => x.t); return L.length ? L : null; };
   const ypNoEt = no => `<span class="yp-no">${esc(no)}</span>`;
   const ypKisaH = h => { const A = !h.rehb && h.tema ? ypNoAyir((h.konu || [])[0]) : null; return A ? ypNoEt(A[0].no) + esc(A[0].t) : esc(ypKisa(h)); };
@@ -1139,7 +1151,7 @@
     I.querySelectorAll('[data-opk]').forEach(b => b.onclick = () => kay(+b.dataset.opk));
     const { ben, L, zil } = await ogtDersleriGun(OP.tarih); const E = $('#opListe'); if (!E) return;
     const YPh = await ypHafta(ben, OP.tarih).catch(() => null);   // K-1080
-    const YMv = await ypMebYukle().catch(() => null), RPv = await rpYukle().catch(() => null); await ypDersYukle().catch(() => null); const ypOf = x => ypUygun(YPh, x) ? YPh : (ypDers(x, OP.tarih) || ypReh(RPv, x, OP.tarih) || ypMeb(YMv, x, OP.tarih));   // K-1097; 4 Aralık 2026: rehberlik planı
+    const YMv = await ypMebYukle().catch(() => null), RPv = await rpYukle().catch(() => null); await ypDersYukle().catch(() => null); await ypMebKYukle(L).catch(() => null); const ypOf = x => ypUygun(YPh, x) ? YPh : (ypDers(x, OP.tarih) || ypReh(RPv, x, OP.tarih) || ypMebK(x, OP.tarih) || ypMeb(YMv, x, OP.tarih));   // K-1303: kazanım numaralı MEB planı önce   // K-1097; 4 Aralık 2026: rehberlik planı
     if (!ben) { E.innerHTML = '<div class="kart soluk">Adınız ders programında bulunamadı. İdare, Öğretmenler sayfasındaki «Ders programında bulunamayan hesaplar» kartından sizi programdaki adınızla eşleyebilir.</div>'; return; }
     const nb = await ogtNobetGun(OP.tarih, ben), bas_ = a => String(a || '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toLocaleUpperCase(tr);
     const nbCip = (et, ad, my) => `<span class="nb-cip ${my ? 'my' : ''}"><i>${esc(bas_(ad))}</i><span><small>${et}</small><b>${esc(baslik(ad))}</b></span></span>`;
