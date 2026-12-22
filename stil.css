@@ -4120,3 +4120,9 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 .kullanici #kim { display: none; }
 /* K-1308 (22 Aralık 2026): Ahmet "Menü açıkken değiyor değmesin" — bilgisayarda menü grubu açılıp menü kaydırılınca son kutu Kurucu/Öğretmen geçişine değiyordu (menünün -6 px alt payı); geçişin üstüne 12 px boşluk */
 @media (min-width: 761px) { .yan > .kullanici { margin-top: 12px; } }
+/* 22 Aralık 2026: Ahmet "Kutu yüksekliği de farklı" — bilgisayar yan menüsünde Son kullanılanlar kutuları grup kutularıyla aynı (52 px), simge alanı grup simgesiyle aynı genişlikte (yazılar hizalı); Kurucu/Öğretmen geçişi Güncel ve Çıkış ile aynı (40 px). Telefon değişmez. */
+@media (min-width: 761px) {
+  .yan #menu .mn-sk { min-height: 52px; }
+  .yan #menu .mn-sk .mi { width: 28px; }
+  .yan .kullanici .mod-sec { min-height: 40px; }
+}
