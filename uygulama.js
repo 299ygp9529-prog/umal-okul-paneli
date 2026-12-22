@@ -1142,11 +1142,11 @@
   async function ogtProgram() {
     if (!OP.tarih) OP.tarih = bugunISO();
     const I = $('#icerik'), bug = bugunISO(), d0 = new Date(OP.tarih + 'T12:00:00'), pzt = new Date(d0); pzt.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
-    const G = Array.from({ length: 5 }, (_, i) => { const x = new Date(pzt); x.setDate(pzt.getDate() + i); return x.toISOString().slice(0, 10); }), GA = ['Pzt', 'Sal', 'Çrş', 'Prş', 'Cum'];
+    const G = Array.from({ length: 5 }, (_, i) => { const x = new Date(pzt); x.setDate(pzt.getDate() + i); return x.toISOString().slice(0, 10); }), GA = ['Pzt', 'Sal', 'Çrş', 'Prş', 'Cum'], GAU = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];   // K-1306: bilgisayarda tam gün adı
     const kay = n => { const x = new Date(pzt); x.setDate(pzt.getDate() + n * 7); OP.tarih = x.toISOString().slice(0, 10); ogtProgram(); };
     if (!TATIL) await tatilYukle();   // K-1063: tatil günleri şeritte işaretli
     I.innerHTML = `<div class="op"><div class="op-ust"><h1>Ders Programım</h1><span class="soluk kucuk">${esc(d0.toLocaleDateString(tr, { month: 'long', year: 'numeric' }))}</span></div>
-      <div class="op-serit"><button class="op-ok" data-opk="-1" aria-label="Önceki hafta"><ok-s></ok-s></button>${G.map((g, i) => `<button class="op-gun ${g === OP.tarih ? 'secili' : ''} ${g === bug ? 'bugun' : ''} ${tatilOf(g) ? 'tatil' : ''}" data-opg="${g}" ${tatilOf(g) ? `title="${esc(tatilOf(g).ad)}"` : ''}><b>${+g.slice(8)}</b><span>${GA[i]}</span></button>`).join('')}<button class="op-ok" data-opk="1" aria-label="Sonraki hafta"><ok-r></ok-r></button></div><div id="opListe" class="op-liste"><div class="soluk">Yükleniyor…</div></div></div>`;
+      <div class="op-serit"><button class="op-ok" data-opk="-1" aria-label="Önceki hafta"><ok-s></ok-s></button>${G.map((g, i) => `<button class="op-gun ${g === OP.tarih ? 'secili' : ''} ${g === bug ? 'bugun' : ''} ${tatilOf(g) ? 'tatil' : ''}" data-opg="${g}" ${tatilOf(g) ? `title="${esc(tatilOf(g).ad)}"` : ''}><b>${+g.slice(8)}</b><span><i class="op-kisa">${GA[i]}</i><i class="op-uzun">${GAU[i]}</i></span></button>`).join('')}<button class="op-ok" data-opk="1" aria-label="Sonraki hafta"><ok-r></ok-r></button></div><div id="opListe" class="op-liste"><div class="soluk">Yükleniyor…</div></div></div>`;
     I.querySelectorAll('[data-opg]').forEach(b => b.onclick = () => { OP.tarih = b.dataset.opg; ogtProgram(); });
     I.querySelectorAll('[data-opk]').forEach(b => b.onclick = () => kay(+b.dataset.opk));
     const { ben, L, zil } = await ogtDersleriGun(OP.tarih); const E = $('#opListe'); if (!E) return;
