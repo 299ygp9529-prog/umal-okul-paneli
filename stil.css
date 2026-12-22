@@ -4115,3 +4115,6 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 /* K-1306 (22 Aralık 2026): Ders Programım gün şeridi — telefonda kısa gün adı aynen; bilgisayarda tarih küçük, gün adı tam, şerit alçak */
 .op-gun i { font-style: normal; } .op-gun .op-uzun { display: none; }
 @media (min-width: 761px) { .op-gun { padding: 6px 0; gap: 1px; } .op-gun b { font-size: 16px; line-height: 1.2; } .op-gun span { font-size: 12px; white-space: nowrap; } .op-gun .op-kisa { display: none; } .op-gun .op-uzun { display: inline; } }
+
+/* K-1307 (22 Aralık 2026): Ahmet "Mail adresini de oradan kaldır gereksiz" — yan menünün altındaki e-posta bilgisayarda da gizli */
+.kullanici #kim { display: none; }
