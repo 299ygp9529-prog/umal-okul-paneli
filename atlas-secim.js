@@ -36,6 +36,7 @@
       else if (c.tagName === 'OPTION') ekle(c, false);
     });
     if (!sat.length) return false;
+    var cs = getComputedStyle(s); kutu.style.fontFamily = cs.fontFamily; kutu.style.fontSize = Math.min(parseFloat(cs.fontSize) || 13, 14) + 'px';   // K-1316: liste, açıldığı kutunun yazısıyla aynı boyda
     document.body.appendChild(kutu);
     var r = s.getBoundingClientRect(), vh = innerHeight, vw = innerWidth, w = Math.max(r.width, 180);
     kutu.style.minWidth = w + 'px'; kutu.style.maxWidth = Math.max(w, Math.min(480, vw - 16)) + 'px';
