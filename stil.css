@@ -4118,3 +4118,5 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 
 /* K-1307 (22 Aralık 2026): Ahmet "Mail adresini de oradan kaldır gereksiz" — yan menünün altındaki e-posta bilgisayarda da gizli */
 .kullanici #kim { display: none; }
+/* K-1308 (22 Aralık 2026): Ahmet "Menü açıkken değiyor değmesin" — bilgisayarda menü grubu açılıp menü kaydırılınca son kutu Kurucu/Öğretmen geçişine değiyordu (menünün -6 px alt payı); geçişin üstüne 12 px boşluk */
+@media (min-width: 761px) { .yan > .kullanici { margin-top: 12px; } }
