@@ -4171,3 +4171,13 @@ select.asl-acik { border-color: #22e8ff !important; }
 .asl-sat.asl-secili.asl-uzer { color: #7ff6ff; font-weight: 700; }
 /* K-1317 (22 Aralık 2026): Ahmet "Açılan satırlar çok büyük" — kök neden: telefonun Atlas seçim paneli (bicim.js) de .as-sat/.as-ic/.as-grup adlarını kullanıyordu;
    onun 50 px'lik çerçeveli satırları bilgisayar listesine biniyordu. Bilgisayar listesinin adları asl- yapıldı (atlas-secim.js), telefon paneli değişmedi. */
+/* K-1318 (22 Aralık 2026): Ahmet "Bu oklar çok ezik duruyor" — önizleme onayı "Uygun hepsine uygula". Bilgisayarda panelin bütün iç sayfalarındaki
+   geri düğmeleri (.geri-hap: İdari İşlemler, Disiplin, yazılı, asistan, panel ekranları) Atlas'ın ok düğmesi biçiminde: 36 px yuvarlak kare içinde
+   beyazımsı ince chevron, yanında gidilecek yerin adı. Telefon görünümü (hap düğme) değişmez. */
+@media (min-width: 761px) {
+  html body .geri-hap { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 !important; background: none !important; border: 0 !important;
+    box-shadow: none !important; color: #e6eef9 !important; font-weight: 700; font-size: 15px; line-height: 1.2; cursor: pointer; }
+  html body .geri-hap svg { box-sizing: border-box; width: 36px !important; height: 36px !important; padding: 7px; flex: none; border-radius: 12px;
+    background: linear-gradient(160deg, #25375c, #18253f); border: 1px solid #3a5088; box-shadow: 0 2px 8px #0006; color: #eaf2ff; stroke-width: 2.4; }
+  html body .geri-hap:hover svg { border-color: #5a74b8; background: linear-gradient(160deg, #2c4170, #1b2a48); }
+}
