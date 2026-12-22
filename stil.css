@@ -4202,3 +4202,25 @@ select.asl-acik { border-color: #22e8ff !important; }
   html.andr body .gb-kart { background: rgba(255, 170, 90, .08); }
   html.andr body .zm-k { background: color-mix(in srgb, var(--g) 10%, transparent); }
 }
+
+/* 22 Aralık 2026: kilit onayı (büyük kilit) ve "Bekleniyor" kartı */
+.k-r-bk, .ot-sat.ot-r.ot-r-bk { background: rgba(42, 34, 16, .86); border: 2px dashed #ffcf4a; color: #fff3cf; }
+.k-r-bk .k-r-durum, .ot-r-bk .ot-r-durum { color: #ffcf4a; }
+.k-r-bk .k-r-nokta, .ot-r-bk .ot-r-durum i { background: #ffcf4a; }
+.k-r-bk .k-r-neden { color: #e8d79a; }
+.ko { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(6, 10, 18, .78); }
+.ko-kart { --c: #ffcf4a; --k: #ffe08a; width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 18px; border-radius: 18px; border: 2px solid var(--c); background: rgba(20, 28, 42, .96); color: #fff; }
+.ko.kilitli .ko-kart { --c: #e24b4a; --k: #ff8a8a; background: rgba(46, 18, 22, .96); }
+.ko.acildi .ko-kart { --c: #2fbf71; --k: #5ee69a; background: rgba(15, 42, 27, .96); }
+.ko-sinif { font-size: 24px; }
+.ko-kilit { width: 200px; height: 236px; }
+.ko-kilit .ko-kol { fill: none; stroke: var(--k); stroke-width: 18; stroke-linecap: round; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.ko-kilit.acik .ko-kol { transform: translateY(-32px); }
+.ko-kilit .ko-govde { fill: var(--c); }
+.ko-kilit circle, .ko-kilit rect:not(.ko-govde) { fill: #14090a; }
+.ko.bekle .ko-kilit { animation: ko-nabiz 1s ease-in-out infinite; }
+@keyframes ko-nabiz { 50% { opacity: .45; } }
+.ko-durum { font-size: 26px; font-weight: 700; color: var(--k); }
+.ko-alt { font-size: 13px; opacity: .85; }
+.ko-kapat { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: #fff; font: inherit; }
+@media (prefers-reduced-motion: reduce) { .ko-kilit .ko-kol { transition: none; } .ko.bekle .ko-kilit { animation: none; } }
