@@ -3351,6 +3351,7 @@ body.hafif .op-nobet .nb-cerceve, body.hafif .op-nobet::after, body.hafif .op-no
 .yp-no { display: inline-block; white-space: nowrap; margin-right: 6px; padding: 0 6px; border-radius: 6px; font-size: .86em; font-weight: 800; line-height: 1.45; letter-spacing: .02em; color: #ffcf6e; background: rgba(255,207,110,.12); border: 1px solid rgba(255,207,110,.45); vertical-align: 1px; font-variant-numeric: tabular-nums; }
 .yp-b li.yp-nol { list-style: none; margin-left: -18px; } .yp-b li.yp-nol + li.yp-nol { margin-top: 4px; }
 .op-ic .yp-konu .yp-no { display: inline-block; flex: none; overflow: visible; white-space: nowrap; -webkit-line-clamp: unset; color: #ffcf6e; font-size: 11px; line-height: 1.4; }   /* ders satırında da tek parça */
+.op-ic .yp-konu span:not(.yp-no) { color: #e6eef9; font-weight: 600; }   /* K-1305 (22 Aralık 2026): Ders Programım satırında kazanım metni beyazımsı (plan penceresiyle aynı); numara etiketi ve kitap simgesi altın */
 /* 2 Aralık 2026: idarecinin telefon menüsü — İdare üçerli eş kutular, Bölümler ikişerli eş kartlar */
 @media (max-width: 760px) {
   .tm-idare .tm-bs { margin: 4px 2px 8px; color: #8ea3c0; font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
