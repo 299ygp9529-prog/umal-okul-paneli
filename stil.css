@@ -4147,25 +4147,27 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
 }
 /* K-1315 (22 Aralık 2026): Atlas açılır listesi (atlas-secim.js) — bilgisayarda gri sistem menüsü yerine; koyu Atlas kutusu, 36 px satır,
    seçili satır camgöbeği ve tikli, fare üstündeki satır camgöbeği dolgulu, liste kendi içinde kayar. */
-.as-liste { position: fixed; z-index: 10000; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; padding: 6px; display: flex; flex-direction: column; gap: 4px;
+.asl-liste { position: fixed; z-index: 10000; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; padding: 6px; display: flex; flex-direction: column; gap: 4px;
   background: #13233a; border: 1px solid #2a4468; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,.5); scrollbar-width: thin; scrollbar-color: #2a4468 transparent;
   font: 13px/1.3 -apple-system, "Segoe UI", system-ui, sans-serif; color: #e6eef9; }
-.as-sat { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; box-sizing: border-box; padding: 6px 10px; border-radius: 9px; cursor: pointer; }
-.as-sat span { min-width: 0; overflow-wrap: anywhere; }
-.as-sat.as-ic { padding-left: 18px; }
-.as-sat.as-secili { color: #7ff6ff; font-weight: 700; background: rgba(34,232,255,.12); }
-.as-sat.as-secili::after { content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
+.asl-sat { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; box-sizing: border-box; padding: 6px 10px; border-radius: 9px; cursor: pointer; }
+.asl-sat span { min-width: 0; overflow-wrap: anywhere; }
+.asl-sat.asl-ic { padding-left: 18px; }
+.asl-sat.asl-secili { color: #7ff6ff; font-weight: 700; background: rgba(34,232,255,.12); }
+.asl-sat.asl-secili::after { content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
-.as-sat.as-uzer { color: #04222b; font-weight: 700; background: linear-gradient(140deg, #2ff0ff, #12b6d6); }
-.as-sat.as-kapali { opacity: .45; cursor: default; }
-.as-sat.as-kapali.as-uzer { background: none; color: #e6eef9; }
-.as-grup { flex: none; padding: 8px 10px 2px; font-size: 11.5px; font-weight: 700; color: #9fb3cc; }
-select.as-acik { border-color: #22e8ff !important; }
+.asl-sat.asl-uzer { color: #04222b; font-weight: 700; background: linear-gradient(140deg, #2ff0ff, #12b6d6); }
+.asl-sat.asl-kapali { opacity: .45; cursor: default; }
+.asl-sat.asl-kapali.asl-uzer { background: none; color: #e6eef9; }
+.asl-grup { flex: none; padding: 8px 10px 2px; font-size: 11.5px; font-weight: 700; color: #9fb3cc; }
+select.asl-acik { border-color: #22e8ff !important; }
 /* K-1316 (22 Aralık 2026): Ahmet "Bu büyüklük sence normal mi" — Atlas açılır listesi fazla iri ve fare üstündeki satır çok parlaktı.
    Liste yazısı açıldığı kutunun yazısıyla aynı boy ve yazı tipi (en çok 14 px), satırlar 32 px, fare üstü hafif camgöbeği zemin, seçili satır camgöbeği yazı ve tik. */
-.as-liste { padding: 4px; gap: 2px; border-radius: 10px; line-height: 1.25; }
-.as-sat { min-height: 32px; padding: 4px 10px; border-radius: 7px; font-weight: 500; }
-.as-sat.as-secili { background: none; }
-.as-sat.as-uzer { color: #ffffff; font-weight: 500; background: rgba(34,232,255,.16); }
-.as-sat.as-secili.as-uzer { color: #7ff6ff; font-weight: 700; }
+.asl-liste { padding: 4px; gap: 2px; border-radius: 10px; line-height: 1.25; }
+.asl-sat { min-height: 32px; padding: 4px 10px; border-radius: 7px; font-weight: 500; }
+.asl-sat.asl-secili { background: none; }
+.asl-sat.asl-uzer { color: #ffffff; font-weight: 500; background: rgba(34,232,255,.16); }
+.asl-sat.asl-secili.asl-uzer { color: #7ff6ff; font-weight: 700; }
+/* K-1317 (22 Aralık 2026): Ahmet "Açılan satırlar çok büyük" — kök neden: telefonun Atlas seçim paneli (bicim.js) de .as-sat/.as-ic/.as-grup adlarını kullanıyordu;
+   onun 50 px'lik çerçeveli satırları bilgisayar listesine biniyordu. Bilgisayar listesinin adları asl- yapıldı (atlas-secim.js), telefon paneli değişmedi. */

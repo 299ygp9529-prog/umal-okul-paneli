@@ -7,7 +7,7 @@
   var mq = window.matchMedia ? matchMedia('(pointer: fine) and (min-width: 761px)') : null;
   var acik = null; // { sel, kutu, sat: [], i }
   function uygun(s) { return s && s.tagName === 'SELECT' && !s.multiple && !(s.size > 1) && !s.disabled && mq && mq.matches && !s.closest('[data-yerel-secim]'); }
-  function kapat(odak) { if (!acik) return; var a = acik; acik = null; a.kutu.remove(); a.sel.classList.remove('as-acik'); if (odak) try { a.sel.focus({ preventScroll: true }); } catch (e) {} }
+  function kapat(odak) { if (!acik) return; var a = acik; acik = null; a.kutu.remove(); a.sel.classList.remove('asl-acik'); if (odak) try { a.sel.focus({ preventScroll: true }); } catch (e) {} }
   function sec(a, i) {
     var o = a.sat[i] && a.sat[i].o; if (!o || o.disabled) return;
     if (a.sel.selectedIndex !== o.index) {
@@ -17,22 +17,22 @@
     }
     kapat(true);
   }
-  function isaretle(a, i) { a.sat.forEach(function (r, k) { r.el.classList.toggle('as-uzer', k === i); }); a.i = i; var el = a.sat[i] && a.sat[i].el; if (el) el.scrollIntoView({ block: 'nearest' }); }
+  function isaretle(a, i) { a.sat.forEach(function (r, k) { r.el.classList.toggle('asl-uzer', k === i); }); a.i = i; var el = a.sat[i] && a.sat[i].el; if (el) el.scrollIntoView({ block: 'nearest' }); }
   function ac(s) {
     kapat(false);
-    var kutu = document.createElement('div'); kutu.className = 'as-liste'; kutu.setAttribute('role', 'listbox');
+    var kutu = document.createElement('div'); kutu.className = 'asl-liste'; kutu.setAttribute('role', 'listbox');
     var sat = [], secili = -1;
     Array.prototype.forEach.call(s.children, function (c) {
       var ekle = function (o, ic) {
         if (o.hidden) return;
-        var d = document.createElement('div'); d.className = 'as-sat' + (ic ? ' as-ic' : '') + (o.disabled ? ' as-kapali' : ''); d.setAttribute('role', 'option');
+        var d = document.createElement('div'); d.className = 'asl-sat' + (ic ? ' asl-ic' : '') + (o.disabled ? ' asl-kapali' : ''); d.setAttribute('role', 'option');
         var y = document.createElement('span'); y.textContent = o.label || o.text; d.appendChild(y);
-        if (o.selected) { d.classList.add('as-secili'); d.setAttribute('aria-selected', 'true'); secili = sat.length; }
+        if (o.selected) { d.classList.add('asl-secili'); d.setAttribute('aria-selected', 'true'); secili = sat.length; }
         var k = sat.length; d.addEventListener('mousedown', function (e) { e.preventDefault(); }); d.addEventListener('click', function () { sec(acik, k); });
         d.addEventListener('mousemove', function () { if (acik && acik.i !== k && !o.disabled) isaretle(acik, k); });
         sat.push({ o: o, el: d }); kutu.appendChild(d);
       };
-      if (c.tagName === 'OPTGROUP') { var b = document.createElement('div'); b.className = 'as-grup'; b.textContent = c.label; kutu.appendChild(b); Array.prototype.forEach.call(c.children, function (o) { ekle(o, true); }); }
+      if (c.tagName === 'OPTGROUP') { var b = document.createElement('div'); b.className = 'asl-grup'; b.textContent = c.label; kutu.appendChild(b); Array.prototype.forEach.call(c.children, function (o) { ekle(o, true); }); }
       else if (c.tagName === 'OPTION') ekle(c, false);
     });
     if (!sat.length) return false;
@@ -46,7 +46,7 @@
     var kh = Math.min(kutu.scrollHeight, mh);
     kutu.style.top = (asagi ? r.bottom + 6 : r.top - 6 - kh) + 'px';
     var sol = Math.min(r.left, vw - kutu.offsetWidth - 8); kutu.style.left = Math.max(8, sol) + 'px';
-    s.classList.add('as-acik');
+    s.classList.add('asl-acik');
     acik = { sel: s, kutu: kutu, sat: sat, i: -1 };
     isaretle(acik, secili >= 0 ? secili : 0);
     return true;
