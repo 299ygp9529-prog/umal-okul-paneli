@@ -4126,3 +4126,16 @@ button:disabled > ok-s, button:disabled > ok-r { opacity: .45; }
   .yan #menu .mn-sk .mi { width: 28px; }
   .yan .kullanici .mod-sec { min-height: 40px; }
 }
+/* K-1310 (22 Aralık 2026): Ahmet "Öğrenci ve Velinin alt kısmı kesik ve kutular eşit boyda değil" ve "aynı ekranda aynı görüntüdeki her şeyin eşit boyutta olması lazım" (önizleme onayı "İkisi de uygun").
+   Bilgisayar yan menüsü: menü kendi içinde değil, yan şerit tek parça kayar (aradaki kutu kesilmez); grup ve tek kutular 52 px;
+   Kurucu/Öğretmen geçişi, Güncel ve Çıkış menü kutularıyla aynı genişlik ve hizada, üçü de 44 px ve 14 px köşe. Telefon düzeni değişmez. */
+@media (min-width: 761px) {
+  .yan { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #1d3150 transparent; }
+  .yan #menu { flex: 1 0 auto; min-height: auto; overflow: visible; }
+  .yan > .kullanici { margin-top: 0; padding: 12px 0 0; gap: 8px; }
+  .yan #menu .mg-bas, .yan #menu .mn-sk { min-height: 52px; box-sizing: border-box; }
+  .yan .kullanici .mod-sec { height: 44px; box-sizing: border-box; border-radius: 14px; align-items: stretch; }
+  .yan .kullanici .mod-sec button { border-radius: 11px; }
+  .yan .ust-dug { margin-top: 0; }
+  .yan .ust-dug > #yenileDug, .yan .ust-dug > #cikis { height: 44px; border-radius: 14px; }
+}

@@ -4254,15 +4254,21 @@ td,th{border:.25mm solid #000;padding:1mm 1.6mm;vertical-align:top;text-align:le
   // Kayıtlar umal_idari'de "sorumluluk2:…" anahtarlarıyla; eski "sorumluluk" kaydı değişmez ve "Eski ekran" düğmesiyle açılır.
   async function sorumluluk2() {
     kok.onclick = kok.oninput = kok.onkeydown = kok.onchange = null;
-    kok.innerHTML = bas('Sorumluluk ve Beceri Sınavı', 'Sınav hazırlama · MERLİF işleyişi', '<button class="ikincil kucuk" data-sr2-eski="1">Eski ekran</button>') + '<div id="sr2Kok"><div class="soluk">Yükleniyor…</div></div>';
-    const cik = () => { if (window.UmalSorumluluk2) window.UmalSorumluluk2.kapat(); kok.onclick = null; };
+    // K-1309 (22 Aralık 2026, Ahmet "Orada yazan eski ekran butonu da gereksiz"): Eski ekran düğmesi ve alt yazı kalktı. Eklentinin iç menüsü gizli (sorumluluk-atlas.css);
+    // adım sayfasındayken Atlas başlığındaki tek Geri düğmesi eklentinin kendi "Ana ekran" düğmesine basar, ana ekrandayken eskisi gibi İdari İşlemler'e döner.
+    kok.innerHTML = bas('Sorumluluk ve Beceri Sınavı', '', '') + '<div id="sr2Kok"><div class="soluk">Yükleniyor…</div></div>';
+    const srEv = () => kok.querySelector('#sr2Kok .merlif-home-button'), srEvde = () => { const b = srEv(); return !b || b.classList.contains('active'); };
+    const srEtiket = () => { const g = kok.querySelector('[data-id-geri]'), t = g && g.lastChild; if (t && t.nodeType === 3) { const y = srEvde() ? geri.ad : 'Geri'; if (t.nodeValue !== y) t.nodeValue = y; } };
+    const srGoz = new MutationObserver(srEtiket); srGoz.observe(kok.querySelector('#sr2Kok'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    const cik = () => { srGoz.disconnect(); if (window.UmalSorumluluk2) window.UmalSorumluluk2.kapat(); kok.onclick = null; };
     kok.onclick = async ev => {
+      if (ev.target.closest('[data-id-geri]') && !srEvde()) { srEv().click(); kok.scrollIntoView({ block: 'start' }); return; }
       if (ev.target.closest('[data-id-geri]')) { if (!await onayla('Sorumluluk ekranından çıkılsın mı? Kaydetmediğiniz değişiklikler kaybolur.')) return; cik(); aktif = null; geri.fn(); return; }
       if (ev.target.closest('[data-sr2-eski]')) { cik(); window.UMAL_SR_ESKI = true; ac('sorumluluk', kok, C, geri); }
     };
     try {
       if (!document.getElementById('sr2Stil')) { const l = document.createElement('link'); l.id = 'sr2Stil'; l.rel = 'stylesheet'; l.href = 'disiplin/sorumluluk2.css?v=202612121600'; document.head.appendChild(l); }
-      if (!document.getElementById('sr2AtlasStil')) { const l2 = document.createElement('link'); l2.id = 'sr2AtlasStil'; l2.rel = 'stylesheet'; l2.href = 'disiplin/sorumluluk-atlas.css?v=202612211835'; document.head.appendChild(l2); }   /* 21 Aralık 2026: Atlas renkleri (yalnız renk, orijinalden sonra) */
+      if (!document.getElementById('sr2AtlasStil')) { const l2 = document.createElement('link'); l2.id = 'sr2AtlasStil'; l2.rel = 'stylesheet'; l2.href = 'disiplin/sorumluluk-atlas.css?v=202612221030'; document.head.appendChild(l2); }   /* 21 Aralık 2026: Atlas renkleri (yalnız renk, orijinalden sonra) */
       if (!window.UmalSorumluluk2) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/sorumluluk2.js?v=202612121600'; sc.onload = ok; sc.onerror = () => red(new Error('Sorumluluk ekranı yüklenemedi')); document.head.appendChild(sc); });
       window.UmalSorumluluk2.ac(kok.querySelector('#sr2Kok'), { sb: C.sb, eposta: C.eposta, israrla: C.israrla, programYukle: C.programYukle, xlsxSatirlar: C.xlsxSatirlar, xlsSatirlar: C.xlsSatirlar, egitimYili: egitimYili(),
         okul: { schoolName: 'Ümraniye Merkez Anadolu Lisesi', schoolCode: '', district: 'Ümraniye', province: 'İstanbul', principal: MUDUR, address: '' } });

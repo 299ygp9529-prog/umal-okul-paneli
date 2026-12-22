@@ -207,3 +207,37 @@
 .umal-sr2 .merlif-table tbody tr.merlif-row-excluded td input,.umal-sr2 .merlif-table tbody tr.merlif-row-excluded td select{color:#e8f6ff}
 .umal-sr2{color:#ffffff}
 .umal-sr2 input[type=checkbox], .umal-sr2 input[type=radio]{color:#ffffff}
+
+/* K-1309 (22 Aralık 2026): Ahmet "ekran için de ekran gibi bir saçmalık oluşmuş ... ikonlar bizim uygulamaya asla uygun değil ... U harfi saçma sapan" — önizleme onayı "İkisi de uygun".
+   Yalnız görünüm: eklentinin işleyişi, verisi ve kodu değişmez. İçteki sol menü gizlenir; adımlar ana ekrandaki kartlardan açılır ve tam genişlikte kendi sayfasında görünür,
+   Atlas başlığındaki tek Geri düğmesi adım sayfasından ana ekrana döner (idari.js). Dış çerçeve, U kutusu ve "Ana ekran" başlığı kalkar; adım kartları eşit boyda, saydam Atlas kutusunda, ince çizgili Atlas ikonlarıyla. */
+.umal-sr2 .responsibility-exam-shell { border: 0; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+.umal-sr2 .responsibility-exam-topbar { background: none; border: 0; padding: 0 0 12px; min-height: 0; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.umal-sr2 .merlif-topbar-title, .umal-sr2 .merlif-topbar-year { display: none; }
+.umal-sr2 .merlif-topbar-select { margin-left: 0; }
+.umal-sr2 .responsibility-exam-layout { display: grid; grid-template-columns: minmax(0, 1fr) 255px; gap: 14px; min-height: 0; }
+.umal-sr2 .responsibility-exam-sidebar { display: none !important; }
+.umal-sr2 .responsibility-exam-workspace { padding: 0; grid-column: 1; }
+.umal-sr2 .responsibility-exam-sideinfo { grid-column: 2; border: 1px solid #2a4468; border-radius: 14px; background: rgba(19,35,58,.62); align-self: start; }
+.umal-sr2 .responsibility-exam-layout:not(:has(.merlif-home)) { grid-template-columns: minmax(0, 1fr); }
+.umal-sr2 .responsibility-exam-layout:not(:has(.merlif-home)) .responsibility-exam-sideinfo { display: none; }
+@media (max-width: 1100px) { .umal-sr2 .responsibility-exam-layout { grid-template-columns: minmax(0, 1fr); } .umal-sr2 .responsibility-exam-sideinfo { grid-column: 1; } }
+.umal-sr2 .merlif-home-intro h2 { font-size: 13px; font-weight: 700; color: #b8c6da; letter-spacing: .02em; }
+.umal-sr2 .merlif-home-intro h2 span { color: #b8c6da; font-size: 13px; }
+.umal-sr2 .merlif-home-intro p { color: #e6eef9; font-size: 14px; font-weight: 600; }
+.umal-sr2 .merlif-step-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 12px; }
+@media (max-width: 900px) { .umal-sr2 .merlif-step-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .umal-sr2 .merlif-step-cards { grid-template-columns: minmax(0, 1fr); } }
+.umal-sr2 .merlif-step-cards > .merlif-step-card { --g: #22e8ff; min-height: 190px; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--g) 55%, transparent); border-top-width: 1px; border-radius: 14px; background: linear-gradient(150deg, color-mix(in srgb, var(--g) 14%, transparent), rgba(16,28,49,.6)); padding: 14px; gap: 7px; }
+.umal-sr2 .merlif-step-card.next { box-shadow: 0 0 0 1.5px var(--g), 0 0 14px color-mix(in srgb, var(--g) 40%, transparent); }
+.umal-sr2 .merlif-step-no { display: flex; align-items: center; gap: 8px; color: #b8c6da; font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+.umal-sr2 .merlif-step-no::before { content: ""; width: 22px; height: 22px; flex: none; background: var(--g); -webkit-mask: var(--ik) center / contain no-repeat; mask: var(--ik) center / contain no-repeat; }
+.umal-sr2 .merlif-step-card strong { color: #ffffff; font-size: 15px; }
+.umal-sr2 .merlif-step-card > .btn { margin-top: auto; align-self: flex-start; }
+.umal-sr2 .merlif-step-links button { border-color: color-mix(in srgb, var(--g) 60%, transparent); color: #e6eef9; border-radius: 9px; }
+.umal-sr2 .merlif-step-card:nth-child(1) { --g: #3b82c9; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203%203%208h18zM5%2010v8M10%2010v8M14%2010v8M19%2010v8M3%2020h18%22/%3E%3C/svg%3E"); }
+.umal-sr2 .merlif-step-card:nth-child(2) { --g: #3f9a5b; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%228%22%20r%3D%223.5%22/%3E%3Cpath%20d%3D%22M3%2020c0-3.5%202.7-6%206-6s6%202.5%206%206M16%204.5a3.5%203.5%200%200%201%200%207M21%2020c0-3-1.6-5.2-4-5.8%22/%3E%3C/svg%3E"); }
+.umal-sr2 .merlif-step-card:nth-child(3) { --g: #c9963a; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%2216%22%20height%3D%2215%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M4%2010h16M9%203v4M15%203v4%22/%3E%3C/svg%3E"); }
+.umal-sr2 .merlif-step-card:nth-child(4) { --g: #6c4fe0; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%2216%22%20height%3D%2215%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M4%2010h16M9%203v4M15%203v4M8%2014h3M13%2014h3M8%2017h3%22/%3E%3C/svg%3E"); }
+.umal-sr2 .merlif-step-card:nth-child(5) { --g: #3aa1a3; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M2%2012s4-7%2010-7%2010%207%2010%207-4%207-10%207S2%2012%202%2012z%22/%3E%3C/svg%3E"); }
+.umal-sr2 .merlif-step-card:nth-child(6) { --g: #c0566a; --ik: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2020V10M12%2020V4M19%2020v-7%22/%3E%3C/svg%3E"); }
