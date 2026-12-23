@@ -1033,7 +1033,7 @@
     });
     I.querySelectorAll('[data-oti]').forEach(b => b.onclick = async () => { const i = b.dataset.oti;
       if (i === 'kapat' && !await onayla(`${x.sinif} tahtası kapatılsın mı?`)) return;
-      b.disabled = true; const { data: r, error: er } = await sb.rpc('umal_tahta_ogretmen', { p_sinif: x.sinif, p_islem: i });
+      b.disabled = true; const { data: r, error: er } = await sb.rpc(i === 'kapat' ? 'umal_tahta_ogretmen' : 'umal_tahta_ogretmen_her', { p_sinif: x.sinif, p_islem: i });   // 23 Aralık 2026: kilitle / aç teneffüste de çalışır
       $('#otBilgi').innerHTML = er || !r || !r.ok ? `<span class="kirmizi">${esc(er ? hataYaz(er) : (r && r.hata) || 'Gönderilemedi')}</span>` : '<span class="yeşil">Gönderildi; tahta en geç 20 saniyede uygular.</span>';
       if (!er && r && r.ok) { sinyalVer(); if (i === 'ac' || i === 'kilitle') kilitPenceresi(x.sinif, i === 'kilitle' ? 'kilit' : 'acik', otOku(x.sinif, i === 'kilitle'), otSessiz(x.sinif)); }
       setTimeout(() => { if (D.bolum === 'otahta') ogtTahta(); }, 22000); });
