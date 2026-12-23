@@ -144,7 +144,7 @@
     benKanal();
     await lobiYukle(); lobiZamanla();
   }
-  function kapat() { ikDur(); clearInterval(grupZ); grupZ = 0; clearInterval(trnZ); trnZ = 0; clearTimeout(lobiZ); clearTimeout(oyunZ); clearInterval(aramaZ); aramaZ = 0; oyunKanalKapat(); if (kanalBen) { try { C.sb.removeChannel(kanalBen); } catch (e) {} kanalBen = null; } ekran = 'kapali'; }
+  function kapat() { if (window.UmalSatrancBot) window.UmalSatrancBot.kapat(); ikDur(); clearInterval(grupZ); grupZ = 0; clearInterval(trnZ); trnZ = 0; clearTimeout(lobiZ); clearTimeout(oyunZ); clearInterval(aramaZ); aramaZ = 0; oyunKanalKapat(); if (kanalBen) { try { C.sb.removeChannel(kanalBen); } catch (e) {} kanalBen = null; } ekran = 'kapali'; }
   function benKanal() { if (kanalBen) return; try { kanalBen = C.sb.channel('oyuncu-' + C.no()).on('broadcast', { event: 'yeni' }, () => { if (ekran === 'lobi') lobiYukle(); else if (ekran === 'oyun' && oyun) oyunYenile(); }).subscribe(); } catch (e) {} }
   function durt(no) { if (!no) return; try { const k = C.sb.channel('oyuncu-' + no); k.subscribe(d => { if (d === 'SUBSCRIBED') { k.send({ type: 'broadcast', event: 'yeni', payload: {} }); setTimeout(() => { try { C.sb.removeChannel(k); } catch (e) {} }, 1500); } }); } catch (e) {} }
   function lobiZamanla() { clearTimeout(lobiZ); lobiZ = setTimeout(async () => { if (ekran === 'lobi' && !document.hidden) await lobiYukle(); if (ekran !== 'kapali') lobiZamanla(); }, 15000); }
@@ -179,6 +179,7 @@
       ${trnKart()}
       ${KLASIK.includes(tur) ? `<div class="oy-sek">${KLASIK.map(k => `<button class="${tur === k ? 's' : ''}" data-tur="${k}">${SEKIK[k]}${AD[k]}</button>`).join('')}</div>` : ''}
       ${tur === 'ikili' ? '<button class="oy-btn" data-x="iktek"><i style="background:rgba(34,232,255,.14)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22e8ff" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/></svg></i><span><b>Tek başına oyna</b><small>5 bölüm · en iyi sürelerin bu telefonda</small></span></button>' : ''}
+      ${tur === 'satranc' ? BOTDUG : ''}
       <button class="oy-btn ana" data-x="bul"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22e8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><span><b>Rakip bul</b><small>Şu an ${AD[tur].toLocaleLowerCase('tr')} oynamak isteyen biriyle eşleş</small></span></button>
       <div class="oy-ikili"><button class="oy-btn" data-x="davet"><i style="background:rgba(255,206,92,.14)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.2 2.8-5 5.5-5s5 1.8 5.5 5M18 8v6M15 11h6"/></svg></i><span><b>Arkadaşını davet et</b><small>Ad ya da sınıfla ara</small></span></button>
         <button class="oy-btn" data-x="kod"><i style="background:rgba(62,240,138,.12)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5be39b" stroke-width="1.9"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01" stroke-width="2.6" stroke-linecap="round"/></svg></i><span><b>Kodla oyna</b><small>Yan yanaysanız 4 haneli kodla</small></span></button></div>
@@ -316,6 +317,7 @@
     if (d.x === 'prep') { kapat(); return C.prep(); }
     if (d.x === 'lobi') { clearInterval(aramaZ); aramaZ = 0; clearInterval(grupZ); grupZ = 0; GR.g = null; oyunKanalKapat(); ekran = 'lobi'; lobiCiz(); lobiYukle(); return; }
     if (d.x === 'bul') return rakipBul();
+    if (d.sbot || d.x === 'sanaliz') return satrancEk(d);
     if (d.x === 'aramaiptal') { ekran = 'lobi'; clearInterval(aramaZ); aramaZ = 0; const id = rakipBul.id && rakipBul.id(); if (id) rpc('umal_oyun_iptal', { p_id: id }); lobiCiz(); return; }
     if (d.x === 'davet') { davetQ = ''; davetSinif = true; davetL = []; davetCiz(); davetAra(); return; }
     if (d.x === 'sinifim') { davetQ = ''; davetSinif = true; davetCiz(); davetAra(); return; }
@@ -396,7 +398,7 @@
     kok.innerHTML = `<div class="oy">${GB('lobi', 'oy-geri')}${oyuncuSatir('rakip')}${tahta}${oyuncuSatir('ben')}
       ${bitti || durumYazi ? `<div class="oy-durum ${bitti ? 'son' : benim ? 'sen' : ''}">${bitti ? esc(sonucYazi()) : esc(durumYazi)}</div>` : ''}
       <div class="oy-cip">${IFADE.map((t, i) => `<button data-ifade="${i}">${t}</button>`).join('')}</div>
-      <div class="oy-alt-dug">${bitti ? `<button class="oy-kucuk-btn oy-evet" data-x="rovans">${g.tur === 'hikaye' ? 'Yeni hikâye iste' : 'Rövanş iste'}</button>` : '<button class="oy-kucuk-btn oy-hayir" data-x="teslim" style="color:#ff8a8a!important;border-color:rgba(255,59,78,.4)!important">Teslim ol</button>'}<button class="oy-kucuk-btn oy-hayir" data-x="engelle" style="margin-left:auto">Engelle</button></div>
+      <div class="oy-alt-dug">${bitti && g.tur === 'satranc' ? '<button class="oy-kucuk-btn oy-evet" data-x="sanaliz">Analiz et</button>' : ''}${bitti ? `<button class="oy-kucuk-btn oy-evet" data-x="rovans">${g.tur === 'hikaye' ? 'Yeni hikâye iste' : 'Rövanş iste'}</button>` : '<button class="oy-kucuk-btn oy-hayir" data-x="teslim" style="color:#ff8a8a!important;border-color:rgba(255,59,78,.4)!important">Teslim ol</button>'}<button class="oy-kucuk-btn oy-hayir" data-x="engelle" style="margin-left:auto">Engelle</button></div>
       ${g.tur === 'mangala' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar</b><br>Kendi tarafındaki bir kuyuya dokun. İlk taş aynı kuyuya bırakılır, kalanlar saatin tersi yönde birer birer dağıtılır (kuyuda tek taş varsa yandaki kuyuya geçer). Son taş hazinene düşerse bir daha oynarsın. Son taş rakibin kuyusundaki taşları çift yaparsa hepsini alırsın. Son taş kendi boş kuyuna düşerse karşısındaki taşlarla birlikte alırsın. Kuyuları ilk boşalan, rakibin kuyularında kalan taşları da alır. Hazinesinde çok taş olan kazanır.</div>' : ''}
       ${g.tur === 'xox' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar</b><br>Sırayla boş bir kareye işaretini koyarsın. Yan yana, alt alta ya da çapraz üç işaret yapan turu alır. İki turu ilk alan maçı kazanır. Her turu sırayla öteki oyuncu başlatır; en çok 5 tur oynanır.</div>' : ''}
       ${g.tur === 'tavla' ? '<div class="oy-kart oy-kural" style="margin-top:14px"><b style="color:#fff">Kurallar</b><br>Sıran gelince Zar at dersin; zar sunucuda atılır. Taşına, sonra gideceği yere dokunursun. Zarların hepsini kullanman gerekir; tek zar oynayabiliyorsan büyüğünü oynarsın. Tek taşlı hane kırılır, kırık taş önce oyuna girer. Bütün taşların evine girince toplamaya başlarsın. Önce 15 taşını toplayan kazanır; rakip hiç toplamadıysa mars olur.</div>' : ''}
@@ -413,6 +415,20 @@
   }
 
   // ---------------------------------------------------------------- satranç
+  // 23 Aralık 2026: bilgisayara karşı oyun ve maç analizi ayrı dosyada (satranc-bot.js), yalnız istenince yüklenir; puan tablosunu etkilemez.
+  const BOTDUG = '<div class="oy-kart"><b>Bilgisayara karşı</b><div class="soluk kucuk" style="margin:2px 0 10px">Puan tablosunu etkilemez</div><div class="oy-seg">' + [['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']].map(([k, a]) => `<button data-sbot="${k}">${a}</button>`).join('') + '</div></div>';
+  async function satrancEk(d) {
+    if (mesgul) return; mesgul = true;
+    try {
+      if (!chessMod) chessMod = await import(new URL('/oyun/chess.js?v=1', location.href).href);
+      if (!window.UmalSatrancBot) await new Promise((ok, red) => { const s = document.createElement('script'); s.src = new URL('/oyun/satranc-bot.js?v=202612232300', location.href).href; s.onload = ok; s.onerror = () => { s.remove(); red(); }; document.head.appendChild(s); });
+    } catch (e) { mesgul = false; return uyar('Yüklenemedi; bağlantını kontrol et.'); }
+    mesgul = false;
+    const pgn = d.sbot ? null : ((oyun || {}).durumj || {}).pgn, benim = d.sbot || !oyun ? 'w' : oyun.beyaz === oyun.ben ? 'w' : 'b';
+    clearTimeout(lobiZ); clearTimeout(oyunZ); oyunKanalKapat(); ekran = 'bot';
+    window.UmalSatrancBot.ac({ kok, Chess: chessMod.Chess, TAS, GB, uyar, onayla: C.onayla, seviye: d.sbot || null, pgn, renk: benim,
+      cik: () => { kok.onclick = tik; ekran = 'lobi'; oyun = null; lobiCiz(); lobiYukle(); lobiZamanla(); } });
+  }
   function satranc() { const c = new chessMod.Chess(); const p = (oyun.durumj || {}).pgn; if (p) { try { c.loadPgn(p); } catch (e) {} } return c; }
   function satrancCiz() {
     const g = oyun, c = satranc(), renk = g.beyaz === g.ben ? 'w' : 'b', benim = g.durum === 'suruyor' && g.sira === g.ben && c.turn() === renk;

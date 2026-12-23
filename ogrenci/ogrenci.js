@@ -619,7 +619,7 @@
     window.UmalPrep.ac({ sb, kok: $('#ppKok'), no: () => S.no, kod: () => S.kod, uyar, dis: true }, u);
   }
   async function oyunAc(tur) {
-    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612201200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612232300'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-oyun'); window.scrollTo(0, 0);
     const g = $('#s-oyun [data-ana]'); if (g && !g.dataset.oy) { g.dataset.oy = '1'; g.addEventListener('click', ev => { if (icGeri(ev, '#oyunKok')) return; window.UmalOyun && window.UmalOyun.kapat(); egDon(ev); }, true); }
     window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla, dis: true, tur: typeof tur === 'string' ? tur : null });
@@ -1294,7 +1294,7 @@
     YR.L = L || []; $('#yrGecmisKart').classList.toggle('gizli', !YR.L.length);
     const D = { yayinda: ['Yayında', 'ok'], bekliyor: ['Onay bekliyor', 'bk'], gizli: ['Yayınlanmadı', 'gz'] };
     $('#yrGecmis').innerHTML = YR.L.map(y => { const d = D[y.durum] || D.bekliyor;
-      return `<div class="yr-g"><div class="yr-g-ust"><span>${esc(new Date(y.zaman).toLocaleDateString(tr, { day: 'numeric', month: 'long' }))} · ${esc(y.gorunen || '')}</span><b class="${d[1]}">${d[0]}</b></div><p>${esc(y.metin)}</p></div>`; }).join('');
+      return `<div class="yr-g"><div class="yr-g-ust"><span>${esc(new Date(y.zaman).toLocaleDateString(tr, { day: 'numeric', month: 'long' }))} · ${esc(y.gorunen || '')}</span><b class="${d[1]}">${d[0]}</b></div><p>${esc(y.metin)}</p>${y.cevap ? `<div class="yr-cvp"><b>Atlas Yönetimi</b>${esc(y.cevap)}</div>` : ''}</div>`; }).join('');
   };
   async function yrYukle() {
     let data = null; try { ({ data } = await sb.rpc('umal_ogrenci_yorumlarim', { p_no: S.no, p_kod: S.kod })); } catch (e) {}

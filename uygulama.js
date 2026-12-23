@@ -7873,10 +7873,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const kart = y => `<div class="kart yr-k${y.durum === 'bekliyor' ? ' bek' : ''}">
           <div class="yr-k-ust"><div><b>${esc(y.gorunen)}</b><small>${esc(y.sinif || '')} · ${esc(y.ad || '')} · ${zaman(y.zaman)}</small></div>
             <span class="yr-dr ${y.durum}">${y.durum === 'yayinda' ? 'Yayında' : y.durum === 'gizli' ? 'Gizli' : 'Onay bekliyor'}</span></div>
-          <p class="yr-k-m">${esc(y.metin)}</p>
+          <p class="yr-k-m">${esc(y.metin)}</p>${y.cevap ? `<div class="yr-cvp"><b>Atlas Yönetimi</b>${esc(y.cevap)}</div>` : ''}
           <div class="yr-k-alt"><span class="yr-e ${y.kitap ? 'kt' : ''}">${y.kitap ? 'Kitaba izin var' : 'Yalnız Atlas'}</span>${y.duzeltildi ? '<span class="yr-e">Düzeltildi</span>' : ''}
             ${y.durum === 'yayinda' && y.kitap ? `<label class="yr-kal"><input type="checkbox" data-yrkal="${y.id}" ${YRP.haric.has(y.id) ? '' : 'checked'}> Kitaba al</label>` : ''}
-            <span class="yr-dg"><button class="ikincil" data-yrc="${y.id}">Kopyala</button><button class="ikincil" data-yrd="${y.id}">Düzelt</button>${y.durum !== 'gizli' ? `<button class="ikincil" data-yrg="${y.id}">Gizle</button>` : ''}${y.durum !== 'yayinda' ? `<button class="birincil" data-yry="${y.id}">Yayınla</button>` : ''}${(YRP.E || []).some(e => e.no === y.no) ? '<span class="yr-e">Engelli</span>' : `<button class="ikincil" data-yre="${y.id}">Engelle</button>`}<button class="tehlike" data-yrsil="${y.id}">Sil</button></span></div></div>`;
+            <span class="yr-dg"><button class="ikincil" data-yrcv="${y.id}">${y.cevap ? 'Cevabı düzenle' : 'Cevapla'}</button><button class="ikincil" data-yrc="${y.id}">Kopyala</button><button class="ikincil" data-yrd="${y.id}">Düzelt</button>${y.durum !== 'gizli' ? `<button class="ikincil" data-yrg="${y.id}">Gizle</button>` : ''}${y.durum !== 'yayinda' ? `<button class="birincil" data-yry="${y.id}">Yayınla</button>` : ''}${(YRP.E || []).some(e => e.no === y.no) ? '<span class="yr-e">Engelli</span>' : `<button class="ikincil" data-yre="${y.id}">Engelle</button>`}<button class="tehlike" data-yrsil="${y.id}">Sil</button></span></div></div>`;
       I.innerHTML = `<h1>Öğrenci Yorumları</h1><div class="soluk kucuk" style="margin-top:4px">Öğrencilerin Atlas'tan yazdığı yorumlar. Yayınladığınız yorumlar teneffüste sınıf tahtalarında görünür; öğrencinin tam adını yalnız yöneticiler görür.</div>
         <div class="yr-say"><div data-yrt="bekliyor" class="${YRP.suz === 'bekliyor' ? 'sec' : ''}"><b>${say('bekliyor')}</b><span>Onay bekleyen</span></div><div data-yrt="yayinda" class="${YRP.suz === 'yayinda' ? 'sec' : ''}"><b>${yay}</b><span>Yayında</span></div><div data-yrt="kitap" class="${YRP.suz === 'kitap' ? 'sec' : ''}"><b>${YRP.L.filter(y => y.kitap).length}</b><span>Kitaba izin veren</span></div><div data-yrt="gizli" class="${YRP.suz === 'gizli' ? 'sec' : ''}"><b>${say('gizli')}</b><span>Gizlenen</span></div></div>
         <div class="yr-izgara"><section>
@@ -7916,6 +7916,11 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         await yrpYukle(); ciz(); return; }
       if (b.dataset.yrek) { const { error } = await israrla(() => sb.rpc('umal_yorum_engel_kaldir', { p_no: b.dataset.yrek })); if (error) { uyar('Kaldırılamadı: ' + hataYaz(error)); return; }
         YRP.E = (YRP.E || []).filter(e => e.no !== b.dataset.yrek); ciz(); return; }
+      if (b.dataset.yrcv) { const y = YRP.L.find(x => x.id === b.dataset.yrcv); if (!y) return;   // 23 Aralık 2026: yönetim cevabı
+        const m = await girdiAl('Yorumun altında “Atlas Yönetimi” cevabı olarak görünür (en çok 240 karakter). Boş bırakırsanız cevap kaldırılır.', y.cevap || ''); if (m === null) return;
+        const v = m.replace(/\s+/g, ' ').trim(); if (v.length > 240) { uyar('Cevap en çok 240 karakter olabilir (şu an ' + v.length + ').'); return; }
+        const { error } = await israrla(() => sb.rpc('umal_yorum_cevapla', { p_id: y.id, p_metin: v })); if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return; }
+        y.cevap = v || null; ciz(); return; }
       if (b.dataset.yry) return durum(b.dataset.yry, 'yayinda');
       if (b.dataset.yrg) return durum(b.dataset.yrg, 'gizli');
       if (b.dataset.yrd) { const y = YRP.L.find(x => x.id === b.dataset.yrd); if (!y) return;
