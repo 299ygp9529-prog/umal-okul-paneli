@@ -200,6 +200,7 @@ html.aa-gizle [data-aa-hedef]{visibility:hidden}
   async function odVeliYukle() { if (!O) return; VOD.yuk = true; VOD.hata = '';
     try { const { data } = await sb.rpc('umal_veli_odevler', { p_no: O.no, p_kod: O.kod }); if (data && data.ok) { VOD.L = data.odevler || []; VOD.bugun = data.bugun; } else VOD.hata = (data && data.hata) || 'Ödevler yüklenemedi.'; } catch (e) { VOD.hata = 'Ödevler yüklenemedi. İnternet bağlantınızı kontrol edin.'; }
     VOD.yuk = false; if (sek === 'odev') ciz(); }
+  const odPdfBag = o => { const y = ((o.gunler || []).find(g => g && /^odev\/[\w-]+\.pdf$/.test(g.dosya || '')) || {}).dosya; return y ? `<a class="od-pdfac" style="display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:0 16px;border-radius:12px;border:1px solid #22e8ff;color:#22e8ff;font-weight:700;text-decoration:none" href="${esc(sb.storage.from('umal-testler').getPublicUrl(y).data.publicUrl)}" target="_blank" rel="noopener noreferrer">PDF'i aç</a>` : ''; };
   function odVeliHtml() {
     if (VOD.hata) return `<div class="soluk">${esc(VOD.hata)}</div>`;
     if (!VOD.L) return '<div class="soluk">Yükleniyor…</div>';
@@ -208,7 +209,7 @@ html.aa-gizle [data-aa-hedef]{visibility:hidden}
     return VOD.L.map(o => { const n = (o.gunler || []).length, y = (o.yapilan || []).filter(t => (o.gunler || []).some(g => g.t === t)).length, gecen = (o.gunler || []).filter(g => g.t < b && !(o.yapilan || []).includes(g.t)).length, bg = (o.gunler || []).find(g => g.t === b);
       return `<div class="gb vod"><span class="etk ${y >= n ? 'tebrik' : gecen ? 'uyari' : ''}">${y >= n ? 'TAMAMLANDI' : gecen ? gecen + ' GÜN GERİDE' : 'DEVAM EDİYOR'}</span><b>${esc(o.ders || 'Ödev')} · ${esc(o.metin)}</b>
         <div class="soluk">${esc(o.kaynak === 'link' ? 'Video' : (o.kaynak_ad || VOD_KAY[o.kaynak] || ''))} · teslim ${esc(vodGun(o.teslim))}${o.ogretmen ? ' · ' + esc(o.ogretmen) : ''}</div>
-        <div class="vod-bar"><i style="width:${n ? Math.round(Math.min(y, n) / n * 100) : 0}%"></i></div><div class="soluk kucuk">${Math.min(y, n)} / ${n} günlük görev yapıldı${bg ? ` · bugün: ${esc(bg.m)} ${(o.yapilan || []).includes(b) ? '(yapıldı)' : '(bekliyor)'}` : ''}</div></div>`; }).join('')
+        <div class="vod-bar"><i style="width:${n ? Math.round(Math.min(y, n) / n * 100) : 0}%"></i></div><div class="soluk kucuk">${Math.min(y, n)} / ${n} günlük görev yapıldı${bg ? ` · bugün: ${esc(bg.m)} ${(o.yapilan || []).includes(b) ? '(yapıldı)' : '(bekliyor)'}` : ''}</div>${odPdfBag(o)}</div>`; }).join('')
       + '<div class="not">Görevleri öğrenci Atlas\'ta Ödevlerim bölümünde işaretler.</div>';
   }
   try { O = JSON.parse(localStorage.getItem('umalVeli') || 'null'); } catch (e) {}

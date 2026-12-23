@@ -7471,6 +7471,11 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     if (/yarın/.test(k)) F.teslim = odEkle(bugunISO(), 1);
     else { const g = [1, 2, 3, 4, 6, 5, 0].find(i => new RegExp(gunler[i] + "('?[a-zçğıöşü]*)?\\b").test(k)); if (g != null) { let t = odEkle(bugunISO(), 1); while (odTarih(t).getDay() !== g) t = odEkle(t, 1); F.teslim = t; } }
   }
+  // 23 Aralık 2026: Atlas PDF kaynağında telefondan PDF yükleme. Dosya "Gönder"de yüklenir (vazgeçilirse depoda artık kalmaz);
+  // yolu günlük planın içinde gider (gunler[].dosya), öğrenci ve veli "PDF'i aç" ile açar. Veritabanı fonksiyonu değişmedi.
+  const OD_PDF_SINIR = 10 * 1024 * 1024;
+  const odDosyaKutu = F => !F.dosya ? '<button type="button" class="od-yukle" id="odYukle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg>PDF yükle</button>'
+    : `<div class="od-dosya"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg><span><b>${esc(F.dosya.name.replace(/\.pdf$/i, ''))}</b><small>${F.dosyaSayfa ? F.dosyaSayfa + ' sayfa · ' : F.dosyaSayfa === 0 ? '' : 'Okunuyor… · '}${esc((F.dosya.size / 1048576).toFixed(1).replace('.', ','))} MB</small></span><button type="button" id="odDosyaSil" aria-label="PDF'i kaldır" title="PDF'i kaldır"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   async function odevPencere(sinif, ders) {
     const F = { sinif: sinif || '', ders: ders || '', kaynak: 'umal', kaynak_ad: '', metin: '', miktar: '', birim: 'soru', teslim: odEkle(bugunISO(), 7), plan: null, sinav: [] };
     let siniflar = [], V = null;
@@ -7491,7 +7496,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         : `${siniflar.length > 1 || !F.sinif ? `<div class="od-blok"><label class="od-et">Sınıf</label><div class="od-izg">${(siniflar.length ? siniflar : []).map(s => `<button type="button" class="od-h ${F.sinif === s ? 'secili' : ''}" data-ods="${esc(s)}">${esc(s.replace('-', '/'))}</button>`).join('') || '<span class="soluk kucuk">Ders programında sınıfınız bulunamadı.</span>'}</div></div>` : ''}
           ${(F.dersL || []).length > 1 ? `<div class="od-blok"><label class="od-et">Ders</label><div class="od-izg">${F.dersL.map(d => `<button type="button" class="od-h ${F.ders === d ? 'secili' : ''}" data-odd="${esc(d)}">${esc(d)}</button>`).join('')}</div></div>` : ''}
           <div class="od-blok"><label class="od-et">Kaynak</label><div class="od-izg">${OD_KAYNAK.map(([k, a]) => `<button type="button" class="od-h ${F.kaynak === k ? 'secili' : ''}" data-odk="${k}">${a}</button>`).join('')}</div>
-          ${['kitap', 'pdf', 'link'].includes(F.kaynak) ? `<input id="odKad" ${F.kaynak === 'link' ? 'type="url" inputmode="url" maxlength="500" placeholder="https://… (video linki)"' : `maxlength="120" placeholder="${F.kaynak === 'pdf' ? "PDF'in adı" : 'Kitabın adı'}"`} value="${esc(F.kaynak_ad)}">` : ''}</div>
+          ${['kitap', 'pdf', 'link'].includes(F.kaynak) ? `<input id="odKad" ${F.kaynak === 'link' ? 'type="url" inputmode="url" maxlength="500" placeholder="https://… (video linki)"' : `maxlength="120" placeholder="${F.kaynak === 'pdf' ? "PDF'in adı" : 'Kitabın adı'}"`} value="${esc(F.kaynak_ad)}">` : ''}${F.kaynak === 'pdf' ? odDosyaKutu(F) : ''}</div>
           <div class="od-blok"><label class="od-et">Ne yapılacak</label><div class="od-sat od-giris"><input id="odMetin" maxlength="400" placeholder="${F.kaynak === 'link' ? 'Örnek: Türev konu anlatımı videosu' : 'Örnek: Türev ünitesi s. 40–52, tüm sorular'}" value="${esc(F.metin)}"><button type="button" class="od-mik" id="odSes" aria-label="Sesle söyle" title="Sesle söyle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div>
           </div><div class="od-blok son"><div class="od-iki"><div><label class="od-et">Miktar</label><div class="od-sat od-mbox"><input id="odMik" type="number" min="1" max="5000" inputmode="numeric" placeholder="60" value="${esc(F.miktar)}"><select id="odBir">${OD_BIRIM.map(([k, a]) => `<option value="${k}" ${F.birim === k ? 'selected' : ''}>${a}</option>`).join('')}</select></div></div>
             <div><label class="od-et">Teslim</label><input id="odTes" type="date" min="${odEkle(bugunISO(), 1)}" max="${odEkle(bugunISO(), 120)}" value="${esc(F.teslim)}"></div></div></div>
@@ -7502,6 +7507,20 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       P.querySelectorAll('[data-ods]').forEach(b => b.onclick = () => { oku(); F.sinif = b.dataset.ods; dersSec(); sinavAl(); ciz(); });
       P.querySelectorAll('[data-odd]').forEach(b => b.onclick = () => { oku(); F.ders = b.dataset.odd; ciz(); });
       P.querySelectorAll('[data-odk]').forEach(b => b.onclick = () => { oku(); F.kaynak = b.dataset.odk; if (F.kaynak === 'etkinlik' && !F.miktar) F.birim = 'etkinlik'; ciz(); });
+      const yk = P.querySelector('#odYukle'); if (yk) yk.onclick = () => { oku(); const i = document.createElement('input'); i.type = 'file'; i.accept = 'application/pdf,.pdf'; i.style.display = 'none'; document.body.appendChild(i);
+        i.onchange = async () => { const f = i.files && i.files[0]; i.remove(); if (!f) return;
+          if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { uyar('Yalnız PDF dosyası yüklenebilir.'); return; }
+          if (f.size > OD_PDF_SINIR) { uyar('PDF 10 MB’tan büyük olamaz.'); return; }
+          oku(); const ad = f.name.replace(/\.pdf$/i, '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Belge';
+          F.dosya = f; F.dosyaYol = ''; F.dosyaSayfa = undefined; F.kaynak_ad = ad; if (!F.metin) F.metin = ad; ciz();
+          let r = null; try { r = await odSoruSay(f); } catch (e) {}
+          if (F.dosya !== f) return;
+          if (!$('#pencere').classList.contains('gizli') && $('#pencereIcerik #odMetin')) oku();
+          F.dosyaSayfa = r ? r.sayfa : 0;
+          if (r && !F.miktar) { F.miktar = r.sayi || r.sayfa; F.birim = r.sayi ? 'soru' : 'sayfa'; }
+          if (!F.plan && !$('#pencere').classList.contains('gizli') && $('#pencereIcerik #odMetin')) ciz(); };
+        i.click(); };
+      const ds = P.querySelector('#odDosyaSil'); if (ds) ds.onclick = () => { oku(); F.dosya = null; F.dosyaYol = ''; ciz(); };
       const ses = P.querySelector('#odSes'); if (ses) ses.onclick = () => { oku(); const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) { const m = P.querySelector('#odMetin'); m.focus(); $('#odBilgi').textContent = 'Klavyedeki mikrofona basıp söyleyebilirsiniz.'; return; }
         const r = new SR(); r.lang = 'tr-TR'; r.interimResults = false; r.maxAlternatives = 1; ses.classList.add('dinliyor'); $('#odBilgi').textContent = 'Dinliyorum… Örnek: "UMAL kitabı sayfa 40 ile 52, 60 soru, cumaya"';
@@ -7516,6 +7535,14 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const gr = P.querySelector('#odGeri'); if (gr) gr.onclick = () => { F.plan = null; ciz(); };
       const gn = P.querySelector('#odGonder'); if (gn) gn.onclick = async () => { gn.disabled = true; gn.textContent = 'Gönderiliyor…';
         const gunler = F.plan.map(g => ({ t: g.t, m: String(g.m || '').trim().slice(0, 200) || 'Ödev', n: g.n }));
+        if (F.kaynak === 'pdf' && F.dosya) {
+          if (!F.dosyaYol) { gn.textContent = 'PDF yükleniyor…';
+            const yol = 'odev/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)) + '.pdf';
+            const { error: e1 } = await sb.storage.from('umal-testler').upload(yol, F.dosya, { contentType: 'application/pdf', upsert: false });
+            if (e1) { gn.disabled = false; gn.textContent = 'Yeniden dene'; uyar('PDF yüklenemedi: ' + hataYaz(e1)); return; }
+            F.dosyaYol = yol; }
+          gunler.forEach(g => { g.dosya = F.dosyaYol; });
+        }
         const { data, error } = await sb.rpc('umal_odev_ver', { p_sinif: F.sinif, p_ders: F.ders, p_kaynak: F.kaynak, p_kaynak_ad: F.kaynak_ad, p_metin: F.metin, p_miktar: F.miktar || null, p_birim: F.miktar ? F.birim : (F.kaynak === 'etkinlik' ? 'etkinlik' : ''), p_teslim: F.teslim, p_gunler: gunler });
         if (error || !data || !data.ok) { gn.disabled = false; gn.textContent = 'Yeniden dene'; uyar((data && data.hata) || 'Ödev gönderilemedi: ' + hataYaz(error)); return; }
         $('#pencere').classList.add('gizli'); atlasOnay('Ödev gönderildi', `${F.sinif.replace('-', '/')} · teslim ${odGunAd(F.teslim)}`); if (D.bolum === 'odev') odevBolumu(); };
@@ -7607,6 +7634,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     if (F.bul.d === 'tamam' && !F.miktar) F.miktar = F.bul.sayi;
     if (acik) ciz();
   }
+  const odPdfBag = o => { const y = ((o.gunler || []).find(g => g && /^odev\/[\w-]+\.pdf$/.test(g.dosya || '')) || {}).dosya; return y ? `<a class="od-pdfac" href="${esc(sb.storage.from('umal-testler').getPublicUrl(y).data.publicUrl)}" target="_blank" rel="noopener noreferrer">PDF'i aç</a>` : ''; };
   const odevListem = async () => { try { const { data } = await sb.rpc('umal_odev_ogretmen'); return (data && data.ok && data.odevler) || []; } catch (e) { return []; } };
   async function odevBolumu() {
     const I = $('#icerik'); I.innerHTML = `<div class="ust" style="align-items:center"><h1>Verdiğim ödevler</h1>${odevDugme('', '')}</div><div class="soluk" id="odListe" style="margin-top:12px">Yükleniyor…</div>`;
@@ -7618,7 +7646,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     // 19 Aralık 2026: sınıf sınıf klasör — sınıfa dokununca o sınıfın ödevleri açılır (teslimi geçenler en altta, soluk)
     const kartHtml = o => { const n = (o.gunler || []).length, S = o.ogrenciler || [], bit = S.filter(s => s.yapilan >= n).length, ort = S.length ? S.reduce((a, s) => a + Math.min(n, s.yapilan), 0) / (S.length * Math.max(1, n)) : 0;
       return `<div class="kart od-k ${o.teslim < bugun ? 'gecti' : ''}"><div class="od-kb"><div><b>${esc(o.sinif.replace('-', '/'))}${o.ders ? ' · ' + esc(baslik(o.ders)) : ''}</b><span class="soluk kucuk">${esc(odKaynakAd(o.kaynak, o.kaynak_ad))} · teslim ${esc(odGunAd(o.teslim))}</span></div>${o.benim ? `<button class="od-sil" type="button" data-odsil="${o.id}" aria-label="Ödevi kaldır" title="Ödevi kaldır"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>` : ''}</div>
-        <div class="od-metin">${esc(o.metin)}</div><div class="od-bar"><i style="width:${Math.round(ort * 100)}%"></i></div><div class="soluk kucuk">${bit} / ${S.length} öğrenci ${o.kaynak === 'link' ? 'izledi' : 'bitirdi'} · ${n} günlük plan</div>${o.kaynak === 'link' && /^https:\/\//i.test(o.kaynak_ad || '') ? `<a class="od-vlink" href="${esc(o.kaynak_ad)}" target="_blank" rel="noopener noreferrer">Videoyu aç</a>` : ''}
+        <div class="od-metin">${esc(o.metin)}</div>${odPdfBag(o)}<div class="od-bar"><i style="width:${Math.round(ort * 100)}%"></i></div><div class="soluk kucuk">${bit} / ${S.length} öğrenci ${o.kaynak === 'link' ? 'izledi' : 'bitirdi'} · ${n} günlük plan</div>${o.kaynak === 'link' && /^https:\/\//i.test(o.kaynak_ad || '') ? `<a class="od-vlink" href="${esc(o.kaynak_ad)}" target="_blank" rel="noopener noreferrer">Videoyu aç</a>` : ''}
         <details><summary>Öğrenciler</summary><div class="od-ogr">${S.map(s => `<div><span>${esc(s.ad)}</span><b class="${s.yapilan >= n ? 'yeşil' : s.yapilan ? '' : 'soluk'}">${Math.min(n, s.yapilan)}/${n}</b></div>`).join('')}</div></details></div>`; };
     const SN = [...new Set(O.map(o => o.sinif))].sort((a, b) => a.localeCompare(b, tr, { numeric: true })), acik = odevBolumu.acik || (odevBolumu.acik = new Set());
     L.className = 'od-klasor'; L.innerHTML = SN.map(sf => { const K = O.filter(o => o.sinif === sf).sort((a, b) => (a.teslim < bugun) - (b.teslim < bugun) || (a.teslim < b.teslim ? -1 : a.teslim > b.teslim ? 1 : 0)), ak = K.filter(o => o.teslim >= bugun);

@@ -4231,3 +4231,13 @@ select.asl-acik { border-color: #22e8ff !important; }
 .kb-zarf-ust { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 16px; }
 .kb-zarf.kilitli .kb-zarf-ust b { color: var(--yesil); }
 .kb-zarf-ust span { font-size: 12px; color: var(--soluk); }
+
+/* 23 Aralık 2026: Ödev ver · PDF yükleme */
+.od-p2 .od-yukle { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; margin-top: 8px; border-radius: 12px; border: 1.5px solid #22e8ff; background: transparent; color: #22e8ff; font: inherit; font-weight: 700; cursor: pointer; }
+.od-p2 .od-dosya { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid #2fbf71; background: #0f1b2f; }
+.od-p2 .od-dosya > svg { flex: none; color: #22e8ff; }
+.od-p2 .od-dosya span { flex: 1; min-width: 0; }
+.od-p2 .od-dosya b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-p2 .od-dosya small { color: #9fb3cc; }
+.od-p2 .od-dosya button { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: #9fb3cc; cursor: pointer; }
+.od-k .od-pdfac { display: inline-flex; align-items: center; min-height: 40px; margin: 4px 0 8px; padding: 0 16px; border-radius: 12px; border: 1px solid #22e8ff; color: #22e8ff; font-weight: 700; text-decoration: none; }
