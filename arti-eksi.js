@@ -7,6 +7,12 @@
 
   function ciz(kok, o) {   // o: { kimlik, siniflar: [{ sinif, ders }], ogrenciler(sinif), not }
     var A = 'atlasArtiEksi:' + o.kimlik, V = oku(A, {}), sec = o.siniflar[0];
+    // 23 Aralık 2026: kriter ve başlıklar öğretmenin hesabında durur (kişiye özel; telefon silse ya da başka cihazdan girse de gelir). Yeni olan kazanır.
+    var hesapta = o.kayit, bekle = 0, hata = false;
+    if (hesapta && hesapta.kriter && !((V.z || 0) > (hesapta.z || 0))) V = JSON.parse(JSON.stringify(hesapta));
+    var gonder = function () { clearTimeout(bekle); bekle = 0; if (!o.kaydet) return; o.kaydet(JSON.parse(JSON.stringify(V))).then(function () { hata = false; }, function () { hata = true; var e = kok.querySelector('.ae-hata'); if (e) e.hidden = false; }); };
+    var sakla = function () { V.z = Date.now(); yaz(A, V); clearTimeout(bekle); bekle = setTimeout(gonder, 700); };
+    var ilk = !!(V.kriter && !(hesapta && hesapta.kriter));   // telefonda eskiden kalan kayıt bir kez hesaba taşınır
     V.kriter = V.kriter || ['Ödev', 'Derse katılım']; V.baslik = V.baslik || {}; V.kutu = V.kutu || {};   // 23 Aralık 2026: her kriterin kare sayısı
     var EN = 36, kare = function (k) { return V.kutu[k] || 5; }, toplam = function () { return V.kriter.reduce(function (t, k) { return t + kare(k); }, 0); };
     var v1 = function () { return V.ust != null ? V.ust : 'Ümraniye Merkez Anadolu Lisesi'; };
@@ -17,17 +23,18 @@
         '<div class="kart ae">' + (o.not ? '<div class="kucuk turuncu">' + esc(o.not) + '</div>' : '') +
         '<div class="ae-et">Sınıfım</div><div class="ae-sinif">' + o.siniflar.map(function (s, i) { return '<button type="button" class="ae-s' + (s === sec ? ' secili' : '') + '" data-s="' + i + '">' + esc(s.sinif) + '</button>'; }).join('') + '</div>' +
         '<div class="ae-et">Kâğıdın üstündeki yazılar</div><input data-b="ust" maxlength="70" value="' + esc(v1()) + '"><input data-b="orta" maxlength="70" value="' + esc(v2()) + '"><input data-b="alt" maxlength="90" value="' + esc(v3()) + '">' +
+        '<div class="kucuk turuncu ae-hata"' + (hata ? '' : ' hidden') + '>Hesaba kaydedilemedi; internet bağlantısını kontrol edin.</div>' +
         '<div class="ae-et">Kriterlerim · her biri için kare sayısı (toplam ' + toplam() + ' / ' + EN + ')</div><div class="ae-liste">' + V.kriter.map(function (k, i) { return '<div><span>' + esc(k) + '</span><button type="button" data-az="' + i + '" aria-label="Kare azalt">−</button><b>' + kare(k) + '</b><button type="button" data-cok="' + i + '" aria-label="Kare artır"' + (toplam() >= EN || kare(k) >= 20 ? ' disabled' : '') + '>+</button><button type="button" class="ae-x" data-sil="' + i + '" aria-label="Sil">×</button></div>'; }).join('') + '</div>' +
         '<form class="ae-ekle"><input maxlength="28" placeholder="Yeni kriter yazın…"' + (V.kriter.length >= 8 ? ' disabled' : '') + '><button class="ikincil"' + (V.kriter.length >= 8 ? ' disabled' : '') + '>Ekle</button></form>' +
         '<button type="button" class="birincil ae-pdf">PDF indir</button></div>');
       if (!sec) return;
       kok.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { sec = o.siniflar[+b.dataset.s]; kur(); }; });
-      kok.querySelectorAll('[data-b]').forEach(function (i) { i.oninput = function () { if (i.dataset.b === 'orta') V.baslik[sec.sinif] = i.value; else V[i.dataset.b] = i.value; yaz(A, V); }; });
-      kok.querySelectorAll('[data-sil]').forEach(function (b) { b.onclick = function () { V.kriter.splice(+b.dataset.sil, 1); yaz(A, V); kur(); }; });
-      var deg = function (i, f) { var k = V.kriter[i]; V.kutu[k] = Math.max(1, Math.min(20, kare(k) + f)); yaz(A, V); kur(); };
+      kok.querySelectorAll('[data-b]').forEach(function (i) { i.oninput = function () { if (i.dataset.b === 'orta') V.baslik[sec.sinif] = i.value; else V[i.dataset.b] = i.value; sakla(); }; });
+      kok.querySelectorAll('[data-sil]').forEach(function (b) { b.onclick = function () { V.kriter.splice(+b.dataset.sil, 1); sakla(); kur(); }; });
+      var deg = function (i, f) { var k = V.kriter[i]; V.kutu[k] = Math.max(1, Math.min(20, kare(k) + f)); sakla(); kur(); };
       kok.querySelectorAll('[data-az]').forEach(function (b) { b.onclick = function () { deg(+b.dataset.az, -1); }; });
       kok.querySelectorAll('[data-cok]').forEach(function (b) { b.onclick = function () { deg(+b.dataset.cok, 1); }; });
-      kok.querySelector('.ae-ekle').onsubmit = function (ev) { ev.preventDefault(); var t = ev.target.querySelector('input').value.trim(); if (!t || V.kriter.length >= 8 || V.kriter.indexOf(t) >= 0) return; if (toplam() >= EN) { alert('En çok ' + EN + ' kare sığar; önce bir kriterin karesini azaltın.'); return; } V.kutu[t] = Math.min(5, EN - toplam()); V.kriter.push(t); yaz(A, V); kur(); };
+      kok.querySelector('.ae-ekle').onsubmit = function (ev) { ev.preventDefault(); var t = ev.target.querySelector('input').value.trim(); if (!t || V.kriter.length >= 8 || V.kriter.indexOf(t) >= 0) return; if (toplam() >= EN) { alert('En çok ' + EN + ' kare sığar; önce bir kriterin karesini azaltın.'); return; } V.kutu[t] = Math.min(5, EN - toplam()); V.kriter.push(t); sakla(); kur(); };
       kok.querySelector('.ae-pdf').onclick = async function (ev) {
         var d = ev.target; d.disabled = true; d.textContent = 'PDF hazırlanıyor…';
         try { var L = o.ogrenciler(sec.sinif); if (!L.length) throw new Error('Bu sınıfta öğrenci bulunamadı');
@@ -36,7 +43,7 @@
         d.disabled = false; d.textContent = 'PDF indir';
       };
     };
-    kur();
+    kur(); if (ilk) sakla();
   }
 
   // A4, 200 dpi. Kareler dikey sayfaya sığmazsa (≈23'ten fazla) yatay; satırlar 5 mm'nin altına inecekse sınıf iki sayfaya bölünür.

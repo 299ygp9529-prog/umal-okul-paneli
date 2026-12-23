@@ -1040,8 +1040,10 @@
   }
   async function artiEksiBolumu() {   // 23 Aralık 2026: öğretmenin kendi sınıfları (ders programından)
     const I = $('#icerik'); I.innerHTML = '<div class="ust"><h1>Artı – Eksi Listesi</h1></div><div class="kart soluk">Yükleniyor…</div>';
+    const hesap = sb.auth.getUser().then(r => (((r.data || {}).user || {}).user_metadata || {}).artieksi, () => null);   // başka cihazdaki güncel kayıt
     await Promise.all([programYukle(), ogrencileriYukle(), kisiAdlariYukle().catch(() => {})]);
-    if (!window.UmalArtiEksi) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'arti-eksi.js?v=202612231250'; sc.onload = ok; sc.onerror = () => red(new Error('modül yüklenemedi')); document.head.appendChild(sc); });
+    const kayit = (await hesap) || (D.kullanici || {}).artieksi;
+    if (!window.UmalArtiEksi) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'arti-eksi.js?v=202612231325'; sc.onload = ok; sc.onerror = () => red(new Error('modül yüklenemedi')); document.head.appendChild(sc); });
     if (D.bolum !== 'artieksi') return;
     const nk = x => String(x || '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü]/g, ''), S_ = (D.program || {}).siniflar || {};
     let ben = (await ogtEsle()) || KISI.get(String(D.eposta).toLowerCase()) || ''; const adlar = new Set();
@@ -1050,7 +1052,7 @@
     let L = []; Object.entries(S_).forEach(([sinif, S]) => { const h = Object.values(S || {}).find(h => ben && ((h && h.ogretmen) || []).some(o => nk(String(o).replace(/\s+\d+$/, '')) === nk(ben))); if (h) L.push({ sinif, ders: h.ders ? baslik(h.ders) : '' }); });
     const hepsiMi = !L.length; if (hepsiMi) L = [...new Set(D.ogrenciler.map(o => o.sinif))].map(sinif => ({ sinif, ders: '' }));
     L.sort((a, b) => sinifSira(a.sinif, b.sinif));
-    window.UmalArtiEksi.ciz(I, { kimlik: D.eposta, siniflar: L, not: hepsiMi ? 'Ders programında adınıza ders bulunamadı; bütün sınıflar gösteriliyor.' : '',
+    window.UmalArtiEksi.ciz(I, { kimlik: D.eposta, kayit, kaydet: async v => { (D.kullanici || (D.kullanici = {})).artieksi = v; const r = await sb.auth.updateUser({ data: { artieksi: v } }); if (r.error) throw r.error; }, siniflar: L, not: hepsiMi ? 'Ders programında adınıza ders bulunamadı; bütün sınıflar gösteriliyor.' : '',
       ogrenciler: sf => D.ogrenciler.filter(o => o.sinif === sf).sort((a, b) => (+a.no) - (+b.no)).map(o => ({ no: o.no, ad: baslik(o.ad) })) });
   }
   const otSessiz = sinif => async () => {
