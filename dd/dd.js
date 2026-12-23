@@ -58,6 +58,7 @@
     return (/umal_dd_tahtaya/.test(son) ? 'Paylaşım yapıldı; tahtaya göndermek için Supabase\'de 20261203100000_umal_dd_tahta.sql çalıştırılmalı.' : `Paylaşım yapıldı, ancak ${hata} PDF sınıf tahtasına gönderilemedi: ${son}`);
   }
   async function dosyaAc(f) {
+    if (window.atlasPdfAc && /\/umal-testler\/odev\/[\w-]+\.pdf$/.test(f.url || '')) return window.atlasPdfAc(f.url, String(f.ad || 'PDF').replace(/\.pdf$/i, ''));   // 23 Aralık 2026
     const w = window.open('', '_blank'); if (w) w.document.write('<p style="font:16px system-ui;padding:20px">Dosya açılıyor…</p>');
     try { const blob = f.url ? await (await fetch(f.url)).blob() : await driveOku(f.id); const u = URL.createObjectURL(blob); if (w) w.location.href = u; else window.open(u, '_blank'); }
     catch (e) { if (w) w.close(); C.uyar('Dosya açılamadı: ' + C.hataYaz(e)); }

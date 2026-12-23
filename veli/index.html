@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="UMAL Veli">
 <link rel="icon" href="../simge-192.png"><link rel="apple-touch-icon" href="../simge-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="../pdf-goster.js?v=202612231040" defer></script>
 <script src="../supabase.min.js?v=2.45.4"></script>
 <script src="../bildirim.js?v=202612211045"></script>
 <style>
@@ -200,7 +201,7 @@ html.aa-gizle [data-aa-hedef]{visibility:hidden}
   async function odVeliYukle() { if (!O) return; VOD.yuk = true; VOD.hata = '';
     try { const { data } = await sb.rpc('umal_veli_odevler', { p_no: O.no, p_kod: O.kod }); if (data && data.ok) { VOD.L = data.odevler || []; VOD.bugun = data.bugun; } else VOD.hata = (data && data.hata) || 'Ödevler yüklenemedi.'; } catch (e) { VOD.hata = 'Ödevler yüklenemedi. İnternet bağlantınızı kontrol edin.'; }
     VOD.yuk = false; if (sek === 'odev') ciz(); }
-  const odPdfBag = o => { const y = ((o.gunler || []).find(g => g && /^odev\/[\w-]+\.pdf$/.test(g.dosya || '')) || {}).dosya; return y ? `<a class="od-pdfac" style="display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:0 16px;border-radius:12px;border:1px solid #22e8ff;color:#22e8ff;font-weight:700;text-decoration:none" href="${esc(sb.storage.from('umal-testler').getPublicUrl(y).data.publicUrl)}" target="_blank" rel="noopener noreferrer">PDF'i aç</a>` : ''; };
+  const odPdfBag = o => { const y = ((o.gunler || []).find(g => g && /^odev\/[\w-]+\.pdf$/.test(g.dosya || '')) || {}).dosya; return y ? `<a class="od-pdfac" data-ad="${esc(o.kaynak_ad || 'PDF')}" style="display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:0 16px;border-radius:12px;border:1px solid #22e8ff;color:#22e8ff;font-weight:700;text-decoration:none" href="${esc(sb.storage.from('umal-testler').getPublicUrl(y).data.publicUrl)}" target="_blank" rel="noopener noreferrer">PDF'i aç</a>` : ''; };
   function odVeliHtml() {
     if (VOD.hata) return `<div class="soluk">${esc(VOD.hata)}</div>`;
     if (!VOD.L) return '<div class="soluk">Yükleniyor…</div>';

@@ -7476,6 +7476,19 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   const OD_PDF_SINIR = 10 * 1024 * 1024;
   const odDosyaKutu = F => !F.dosya ? '<button type="button" class="od-yukle" id="odYukle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg>PDF yükle</button>'
     : `<div class="od-dosya"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg><span><b>${esc(F.dosya.name.replace(/\.pdf$/i, ''))}</b><small>${F.dosyaSayfa ? F.dosyaSayfa + ' sayfa · ' : F.dosyaSayfa === 0 ? '' : 'Okunuyor… · '}${esc((F.dosya.size / 1048576).toFixed(1).replace('.', ','))} MB</small></span><button type="button" id="odDosyaSil" aria-label="PDF'i kaldır" title="PDF'i kaldır"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+  // 23 Aralık 2026: ödeve yüklenen PDF Atlas Sınıf'ta da paylaşılır (aynı dosya, ikinci kez yüklenmez; tahtaya gönderilmez).
+  // Başlık = PDF'in adı: kart "Ödev verildi" olarak tanınır. Aynı PDF aynı sınıfa zaten paylaşıldıysa yeniden eklenmez.
+  async function odPdfPaylas(F) {
+    try {
+      const url = sb.storage.from('umal-testler').getPublicUrl(F.dosyaYol).data.publicUrl, baslik = (F.kaynak_ad || F.dosya.name.replace(/\.pdf$/i, '')).trim().slice(0, 120) || 'Belge';
+      const { data: var_ } = await sb.from('umal_dd').select('id').eq('yukleyen', D.eposta).eq('baslik', baslik).contains('siniflar', [F.sinif]).gte('olusturma', new Date(Date.now() - 10 * 60000).toISOString()).limit(1);
+      if (var_ && var_.length) return '';
+      let ad = ''; try { const { data } = await sb.from('umal_ogretmenler').select('ad').eq('eposta', D.eposta).maybeSingle(); ad = (data && data.ad) || ''; } catch (e) {}
+      const { error } = await sb.from('umal_dd').insert({ yukleyen_ad: ad || null, ders: (F.ders || 'Genel').slice(0, 80), baslik, aciklama: F.metin && F.metin !== baslik ? F.metin : null, tur: 'dosya',
+        dosyalar: [{ url, ad: baslik + '.pdf', mime: 'application/pdf', boyut: F.dosya.size }], siniflar: [F.sinif], ayar: { soru: true, tepki: true, calistim: true, tahta: false } });
+      return error ? hataYaz(error) : '';
+    } catch (e) { return hataYaz(e); }
+  }
   async function odevPencere(sinif, ders) {
     const F = { sinif: sinif || '', ders: ders || '', kaynak: 'umal', kaynak_ad: '', metin: '', miktar: '', birim: 'soru', teslim: odEkle(bugunISO(), 7), plan: null, sinav: [] };
     let siniflar = [], V = null;
@@ -7545,7 +7558,9 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         }
         const { data, error } = await sb.rpc('umal_odev_ver', { p_sinif: F.sinif, p_ders: F.ders, p_kaynak: F.kaynak, p_kaynak_ad: F.kaynak_ad, p_metin: F.metin, p_miktar: F.miktar || null, p_birim: F.miktar ? F.birim : (F.kaynak === 'etkinlik' ? 'etkinlik' : ''), p_teslim: F.teslim, p_gunler: gunler });
         if (error || !data || !data.ok) { gn.disabled = false; gn.textContent = 'Yeniden dene'; uyar((data && data.hata) || 'Ödev gönderilemedi: ' + hataYaz(error)); return; }
-        $('#pencere').classList.add('gizli'); atlasOnay('Ödev gönderildi', `${F.sinif.replace('-', '/')} · teslim ${odGunAd(F.teslim)}`); if (D.bolum === 'odev') odevBolumu(); };
+        const paylasHata = F.kaynak === 'pdf' && F.dosya ? await odPdfPaylas(F) : '';
+        $('#pencere').classList.add('gizli'); atlasOnay('Ödev gönderildi', `${F.sinif.replace('-', '/')} · teslim ${odGunAd(F.teslim)}`); if (D.bolum === 'odev') odevBolumu();
+        if (paylasHata) uyar('Ödev gönderildi; PDF Atlas Sınıf’ta paylaşılamadı: ' + paylasHata); else if (F.dosya && F.kaynak === 'pdf' && D.bolum === 'dosyalar') ac('dosyalar'); };
       if (gn && F.hemen) { F.hemen = false; gn.click(); }
     };
     ciz();
@@ -7634,7 +7649,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     if (F.bul.d === 'tamam' && !F.miktar) F.miktar = F.bul.sayi;
     if (acik) ciz();
   }
-  const odPdfBag = o => { const y = ((o.gunler || []).find(g => g && /^odev\/[\w-]+\.pdf$/.test(g.dosya || '')) || {}).dosya; return y ? `<a class="od-pdfac" href="${esc(sb.storage.from('umal-testler').getPublicUrl(y).data.publicUrl)}" target="_blank" rel="noopener noreferrer">PDF'i aç</a>` : ''; };
+  const odPdfBag = o => { const y = ((o.gunler || []).find(g => g && /^odev\/[\w-]+\.pdf$/.test(g.dosya || '')) || {}).dosya; return y ? `<a class="od-pdfac" data-ad="${esc(o.kaynak_ad || 'PDF')}" href="${esc(sb.storage.from('umal-testler').getPublicUrl(y).data.publicUrl)}" target="_blank" rel="noopener noreferrer">PDF'i aç</a>` : ''; };
   const odevListem = async () => { try { const { data } = await sb.rpc('umal_odev_ogretmen'); return (data && data.ok && data.odevler) || []; } catch (e) { return []; } };
   async function odevBolumu() {
     const I = $('#icerik'); I.innerHTML = `<div class="ust" style="align-items:center"><h1>Verdiğim ödevler</h1>${odevDugme('', '')}</div><div class="soluk" id="odListe" style="margin-top:12px">Yükleniyor…</div>`;
@@ -8214,7 +8229,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   }
   async function dersDosyalariBolumu() {   // K-716
     // K-1078: dd.js ve kişi adları arka planda yüklenirken iPhone'dan gelen dosyanın sorusu hemen çıkar (beklemeden)
-    const ddY = window.UmalDD ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dd/dd.js?v=202612191100'; sc.onload = ok; sc.onerror = () => red(new Error('Ders Dosyaları yüklenemedi')); document.head.appendChild(sc); });
+    const ddY = window.UmalDD ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dd/dd.js?v=202612231040'; sc.onload = ok; sc.onerror = () => red(new Error('Ders Dosyaları yüklenemedi')); document.head.appendChild(sc); });
     const kaY = kisiAdlariYukle(); ddY.catch(() => {}); kaY.catch(() => {});
     let gelen = null; try { gelen = JSON.parse(sessionStorage.getItem('atlasGelen') || 'null'); sessionStorage.removeItem('atlasGelen'); } catch (e) {}
     // K-716br: "Atlas'a gönder" kısayoluyla PDF geldiyse önce sor: okulda yazdır mı, Atlas Sınıf'ta paylaş mı

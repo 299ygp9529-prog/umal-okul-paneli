@@ -1712,7 +1712,7 @@
   const OD_KAY = { umal: 'UMAL Kitabı', meb: 'MEB Kitabı', kitap: 'Kitap', pdf: 'Atlas PDF', etkinlik: 'Etkinlik', link: 'Video' }, odKayAd = o => o.kaynak === 'link' ? 'Video' : (o.kaynak_ad || OD_KAY[o.kaynak] || ''), odVid = o => o.kaynak === 'link' && /^https:\/\/[^\s<>"]+$/i.test(o.kaynak_ad || ''), OD_GA = ['Paz', 'Pzt', 'Sal', 'Çrş', 'Prş', 'Cum', 'Cmt'];
   // 23 Aralık 2026: öğretmenin ödeve yüklediği PDF (gunler[].dosya)
   const odPdf = o => { const y = ((o.gunler || []).find(g => g && /^odev\/[\w-]+\.pdf$/.test(g.dosya || '')) || {}).dosya; return y ? sb.storage.from('umal-testler').getPublicUrl(y).data.publicUrl : ''; };
-  const odPdfBag = o => { const u = odPdf(o); return u ? `<a class="od-vid od-pdfac" href="${esc(u)}" target="_blank" rel="noopener noreferrer">PDF'i aç</a>` : ''; };
+  const odPdfBag = o => { const u = odPdf(o); return u ? `<a class="od-vid od-pdfac" data-ad="${esc(o.kaynak_ad || 'PDF')}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">PDF'i aç</a>` : ''; };
   const OD_RENK = ['#22e8ff', '#b06bff', '#ffb867', '#3ef08a', '#ff8a95', '#ffd166', '#7fb2ff'];
   const odGun = s => { const [y, m, g] = String(s).split('-').map(Number), d = new Date(y, m - 1, g); return OD_GA[d.getDay()] + ' ' + g; };
   const odRenk = ders => OD_RENK[[...String(ders || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % OD_RENK.length];
