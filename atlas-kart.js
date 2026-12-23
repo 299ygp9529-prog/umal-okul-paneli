@@ -83,7 +83,15 @@
     for (var i = 0; i < b.sayfalar.length; i++) {
       var c = await resim(b.sayfalar[i]);
       if (i) doc.addPage('a4', 'portrait');
-      doc.addImage(c.toDataURL('image/jpeg', 0.8), 'JPEG', 0, 0, 210, 297);
+      // 23 Aralık 2026: toplam dosya her cihazda 40 MB altında kalsın (iPhone'un JPEG'i büyük çıkıyor) — sayfa başına pay aşılırsa kalite / ölçü kademeli düşer
+      var pay = Math.min(700000, 28e6 / b.sayfalar.length), KD = [[1, 0.8], [1, 0.62], [0.82, 0.68], [0.82, 0.5], [0.7, 0.5]], veri = '';
+      for (var k = 0; k < KD.length; k++) {
+        var cc = c;
+        if (KD[k][0] < 1) { cc = document.createElement('canvas'); cc.width = Math.round(c.width * KD[k][0]); cc.height = Math.round(c.height * KD[k][0]); cc.getContext('2d').drawImage(c, 0, 0, cc.width, cc.height); }
+        veri = cc.toDataURL('image/jpeg', KD[k][1]);
+        if (veri.length * 0.75 <= pay) break;
+      }
+      doc.addImage(veri, 'JPEG', 0, 0, 210, 297);
       if (opt.ilerle) opt.ilerle(i + 1, b.sayfalar.length);
     }
     return doc.output('blob');
