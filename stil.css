@@ -4274,3 +4274,30 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 .ae-liste div button { flex: none; } .ae-liste div button[disabled] { opacity: .35; }
 .ae-liste b { width: 26px; flex: none; text-align: center; color: #8fe9ff; font-size: 17px; }
 .ae-liste .ae-x { margin-left: 8px; }
+
+/* 24 Aralık 2026 (Ahmet: "Tamam yap") — Android telefonda saydam kutunun bir bölümü üst üste boyanıp parlak kalıyordu (düz kesik çizgi).
+   Yalnız Android (html.adolu): kutular aynı tonda ama saydam olmayan renk; üst üste boyansa da renk değişmez. Logo kutuların arasından görünür.
+   iPhone, bilgisayar ve tahta değişmez. Yalnız renk; yük yok. */
+@media (max-width: 760px) {
+  html.adolu { --kart: #172539; --hs: #132436; --hs-sec: #162c40; }
+  html.adolu body .tm-gk, html.adolu body .tm-ic .tm-oge, html.adolu body .tm-kr,
+  html.adolu body.rol-ogretmen .tumu-menu .tm-gk, html.adolu body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk { background: color-mix(in srgb, var(--g, #7fb2ff) 9%, #0a1320) !important; box-shadow: none !important; }
+  html.adolu body .tfg-kart.simdi { background: color-mix(in srgb, #ffb547 10%, #0d1726); }
+  html.adolu body .oz-satir.secili { background: color-mix(in srgb, #ff9642 10%, #0d1726); }
+  html.adolu body .ot-sat.ot-r-ac { background: color-mix(in srgb, #3ef08a 9%, #0d1726); }
+  html.adolu body .ot-sat.ot-r-kl { background: color-mix(in srgb, #e24b4a 10%, #0d1726); }
+  html.adolu body .sr-kart { background: color-mix(in srgb, #22e8ff 8%, #0d1726); }
+  html.adolu body .op-nobet { background: color-mix(in srgb, #ffaa5a 9%, #0d1726); }
+  html.adolu body .bdp-ozet { background: color-mix(in srgb, #7a3cff 9%, #0d1726); }
+  html.adolu body .hz-k { background: color-mix(in srgb, var(--g) 9%, #0d1726); }
+  html.adolu body .alb-s { background: color-mix(in srgb, var(--c) 9%, #0d1726); }
+  html.adolu body .gb-kart { background: color-mix(in srgb, #ffaa5a 8%, #0d1726); }
+  html.adolu body .zm-k { background: color-mix(in srgb, var(--g) 10%, #0d1726); }
+  html.adolu body .dd-bilgi { background: color-mix(in srgb, #22e8ff 6%, #0d1726); }
+  html.adolu body .k-hava, html.adolu body .vk-svb { background: color-mix(in srgb, #22e8ff 6%, #172539); }
+  html.adolu body .nb-hucre2.my { background: color-mix(in srgb, #ff9a3a 7%, #172539); }
+  html.adolu body .dy-sat.dy-tik { background: color-mix(in srgb, #ff6b72 7%, #172539); }
+  html.adolu body .dya-sec.gb-sek { background: #0a1322; }
+  html.adolu body .tahta.acik { background: linear-gradient(180deg, #1c150f, var(--kart)); }
+  html.adolu body .kart.og-davet { background: linear-gradient(160deg, #0f283a, var(--kart) 60%); }
+}

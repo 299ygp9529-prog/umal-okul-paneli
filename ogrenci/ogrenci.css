@@ -1105,3 +1105,20 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
 @media (max-width: 760px) {
   html.andr:not(.hafif) { --hs: rgba(90, 196, 255, .075); --hs-sec: rgba(90, 196, 255, .12); }
 }
+
+/* 24 Aralık 2026 (Ahmet: "Tamam yap") — Android telefonda saydam kutunun bir bölümü üst üste boyanıp parlak kalıyordu (düz kesik çizgi).
+   Yalnız Android (html.adolu): kutular aynı tonda ama saydam olmayan renk; üst üste boyansa da renk değişmez. Logo kutuların arasından görünür.
+   iPhone, bilgisayar ve tahta değişmez. Yalnız renk; yük yok. */
+@media (max-width: 760px) {
+  html.adolu:not(.hafif) { --kart: #172539; --hs: #132436; --hs-sec: #162c40; }
+  html.adolu.hafif { --kart: #13233a; }
+  html.adolu.hafif body .bugun:not(button) { background: linear-gradient(160deg, #16325a, #13233a 60%); }
+  html.adolu.hafif body .ob-ana { background: linear-gradient(135deg, #16305a 0%, #12233f 55%, #0f1c33 100%); }
+  html.adolu.hafif body .yr-ana { background: linear-gradient(150deg, #16325a, #13233a 70%); }
+  html.adolu.hafif body .ay-liste { background: #131f35; }
+  html.adolu.hafif body .eg-oy { background: #0f1c2e; }
+  html.adolu.hafif body .eg-kat { background: var(--bg); }
+  html.adolu.hafif body .dd-k { background: #13233a; }
+  html.adolu body .bld { background: color-mix(in srgb, #22e8ff 6%, var(--kart)); }
+  html.adolu body .gb-kart { background: color-mix(in srgb, #ffaa5a 8%, #0d1726); }
+}

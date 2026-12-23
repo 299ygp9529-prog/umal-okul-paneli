@@ -6,6 +6,7 @@
 <title>UMAL Veli</title>
 <meta name="theme-color" content="#0d1726">
 <script>/* 22 Aralık 2026 (Ahmet: "android kısmından kaldır"): Android telefonda saydam kutuların renk geçişi yer yer açık/beyazımsı çiziliyor; html.andr ile kutular aynı tonda düz saydam renge geçer. iPhone ve bilgisayar aynı kalır. */ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('andr');</script>
+<script>/* 24 Aralık 2026 (Ahmet: "Tamam yap"): yalnız Android telefonda saydam kutular üst üste boyanıp yarı parlak kalıyor; html.adolu ile kutular aynı tonda, saydam olmayan renge geçer. iPhone ve bilgisayar aynı. */ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('adolu');</script>
 <script>/* 23 Aralık 2026 (Ahmet: "Bu kutu içindeki yarı dolu şeyleri kaldır"): aynı yarım renk şeridi iPhone'da da çiziliyor; Android için yapılan düz saydam renk düzeltmesi iPhone'a da uygulanır (yalnız telefon görünümü, bilgisayar değişmez). */ if (/iPhone|iPod/i.test(navigator.userAgent)) document.documentElement.classList.add('andr');</script>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -90,6 +91,8 @@ input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid 
 @media (max-width: 760px) { :root { --kart: rgba(19, 35, 58, .62); } }
 /* 22 Aralık 2026 (Ahmet: "android kısmından kaldır"): Android telefonda renk geçişli kutular düz renk (aynı ton); geçiş yer yer beyazımsı çiziliyordu. */
 @media (max-width: 760px) { html.andr .ekduy, html.andr .yenimes.onemli { background: color-mix(in srgb, #ffb867 7%, var(--kart)); } html.andr .bld { background: color-mix(in srgb, #22e8ff 6%, var(--kart)); } }
+/* 24 Aralık 2026 (Ahmet: "Tamam yap"): yalnız Android'de kutular saydam olmayan renk (saydam kutu üst üste boyanıp yarı parlak kalıyordu). */
+@media (max-width: 760px) { html.adolu { --kart: #111f33; } }
 </style>
 <script>/* K-1300: Atlas açılışı — oturum başına bir kez (öğrenci ve panelle ortak), hareket azaltılmışsa ya da zayıf cihazda yok */try{var d=document.documentElement;if(!sessionStorage.getItem('aaGor')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.deviceMemory&&navigator.deviceMemory<=2)){sessionStorage.setItem('aaGor','1');d.classList.add('aa-oyna','aa-gizle');setTimeout(function(){d.classList.remove('aa-oyna','aa-gizle')},6000);['cormorant','marcellus'].forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff';l.crossOrigin='anonymous';l.href='../fontlar/'+f+'.woff';document.head.appendChild(l)})}}catch(e){}</script>
 <style>/* K-1300 (20 Aralık 2026): altın Atlas yazısı + Atlas açılışı. Yazı ortada yazılır, sol üstteki altın Atlas'ın yerine uçar ve orada kalır.
