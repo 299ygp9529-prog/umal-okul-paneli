@@ -4241,3 +4241,19 @@ select.asl-acik { border-color: #22e8ff !important; }
 .od-p2 .od-dosya small { color: #9fb3cc; }
 .od-p2 .od-dosya button { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: #9fb3cc; cursor: pointer; }
 .od-k .od-pdfac { display: inline-flex; align-items: center; min-height: 40px; margin: 4px 0 8px; padding: 0 16px; border-radius: 12px; border: 1px solid #22e8ff; color: #22e8ff; font-weight: 700; text-decoration: none; }
+
+/* 23 Aralık 2026 (Ahmet): sade tahta penceresi (Aç · Kilitle · Diğer işlemler); kilit düğmelerinde yazı yok, yalnız simge ve renk */
+#pencereIcerik .dugmeler.td-ana { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+#pencereIcerik .td-ana button { width: 100%; padding: 13px; border-radius: 16px; font-size: 19px; font-weight: 700; border: 2px solid; }
+#pencereIcerik .td-ana small { display: block; font-size: 13px; font-weight: 500; margin-top: 2px; opacity: .85; }
+#pencereIcerik .td-ana .td-ac { background: #14532d; border-color: #2fbf71; color: #fff; }
+#pencereIcerik .td-ana .td-kil { background: #2e1216; border-color: #e24b4a; color: #ffe3e3; }
+.td-diger summary { list-style: none; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 14px 0 4px; color: #a9b8cd; font-size: 14px; cursor: pointer; }
+.td-diger summary::-webkit-details-marker { display: none; }
+.td-diger summary svg { width: 16px; height: 16px; } .td-diger[open] summary svg { transform: rotate(180deg); }
+#pencereIcerik .td-diger .dugmeler { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin-top: 8px; border-top: 1px solid #ffffff18; }
+#pencereIcerik .td-diger button.td-s { width: 100%; text-align: left; justify-content: flex-start; background: none; border: 0; border-bottom: 1px solid #ffffff12; border-radius: 0; padding: 13px 4px; color: #8fe9ff; font-size: 15px; font-weight: 600; box-shadow: none; }
+#pencereIcerik .td-diger button.td-o { color: #9be8b0; } #pencereIcerik .td-diger button.td-k { color: #ff6b6b; }
+#pencereIcerik .td-diger button small { display: block; color: #8fa3bf; font-weight: 400; font-size: 12px; margin-top: 2px; }
+html body .ot-sat.ot-r .ot-r-dug { width: 44px; height: 40px; padding: 0; }
+html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizli-ad { display: none; }
