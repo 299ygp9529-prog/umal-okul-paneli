@@ -6,6 +6,7 @@
 <title>UMAL Veli</title>
 <meta name="theme-color" content="#0d1726">
 <script>/* 22 Aralık 2026 (Ahmet: "android kısmından kaldır"): Android telefonda saydam kutuların renk geçişi yer yer açık/beyazımsı çiziliyor; html.andr ile kutular aynı tonda düz saydam renge geçer. iPhone ve bilgisayar aynı kalır. */ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('andr');</script>
+<script>/* 23 Aralık 2026 (Ahmet: "Bu kutu içindeki yarı dolu şeyleri kaldır"): aynı yarım renk şeridi iPhone'da da çiziliyor; Android için yapılan düz saydam renk düzeltmesi iPhone'a da uygulanır (yalnız telefon görünümü, bilgisayar değişmez). */ if (/iPhone|iPod/i.test(navigator.userAgent)) document.documentElement.classList.add('andr');</script>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="UMAL Veli">
