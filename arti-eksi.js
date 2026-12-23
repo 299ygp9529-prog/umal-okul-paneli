@@ -51,7 +51,7 @@
   function sayfalar(L, K, bas) {
     var T = K.reduce(function (t, k) { return t + k.n; }, 0), M = 55, sira = 70, no = 92, son = 95;
     var g0 = document.createElement('canvas').getContext('2d'); g0.font = '400 27px -apple-system, "Segoe UI", Arial, sans-serif';
-    var ad = Math.min(400, Math.max(280, Math.max.apply(null, L.map(function (r) { return g0.measureText(r.ad).width; })) + 30));
+    var ad = Math.ceil(Math.min(520, Math.max(220, Math.max.apply(null, L.map(function (r) { return g0.measureText(r.ad).width; })) + 32)));   // ad sütunu en uzun ada göre (23 Aralık 2026, Ahmet)
     var yatay = T > 0 && (1654 - 2 * M - sira - no - ad - son) / T < 39, W = yatay ? 2339 : 1654, H = yatay ? 1654 : 2339;
     var sig = Math.floor((H - M - 265 - 130) / 40), say = Math.max(1, Math.ceil(L.length / sig)), her = Math.ceil(L.length / say), P = [];
     for (var i = 0; i < say; i++) P.push(sayfa(L.slice(i * her, (i + 1) * her), i * her, K, bas, { W: W, H: H, M: M, sira: sira, no: no, ad: ad, son: son, T: T }));
@@ -65,7 +65,7 @@
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#0d2a4a'; g.textBaseline = 'middle'; g.textAlign = 'center';
     sigdir(bas[0], 40, true, W - 2 * M); g.fillText(bas[0], W / 2, 95); sigdir(bas[1], 34, false, W - 2 * M); g.fillText(bas[1], W / 2, 150);
     g.textAlign = 'left'; sigdir(bas[2], 28, false, W - 2 * M); g.fillText(bas[2], M, 215);
-    var bos = W - 2 * M - o.sira - o.no - o.ad - o.son, U = o.T ? Math.min(90, bos / o.T) : 0, ad = o.ad + (bos - U * o.T);
+    var bos = W - 2 * M - o.sira - o.no - o.ad - o.son, U = o.T ? bos / o.T : 0, ad = o.T ? o.ad : o.ad + bos;   // kalan genişliğin hepsi kriter kutularına
     var y0 = 250, hb = 130, ust = 86, sh = Math.min(70, (H - M - y0 - hb) / L.length), p = Math.min(27, Math.floor(sh * 0.62)), yson = y0 + hb + L.length * sh;
     g.fillStyle = '#e6f0fa'; g.fillRect(M, y0, W - 2 * M, hb); g.fillStyle = '#0d2a4a';
     var x = M, orta = y0 + hb / 2, kalin = [], ince = [M];
