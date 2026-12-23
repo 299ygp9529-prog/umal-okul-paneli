@@ -112,7 +112,7 @@
 .oy-renk{margin-left:auto;font-weight:800;font-size:12.5px;padding:5px 11px;border-radius:10px;background:var(--koyu,#0f1c2e)}.oy-renk.sira{background:var(--neon,#22e8ff);color:#06202a}
 .oy-balon{position:absolute;left:52px;top:-6px;background:#fff;color:#14213d;font-weight:700;font-size:13px;padding:6px 11px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:oyBalon 4s forwards;pointer-events:none;z-index:3}
 @keyframes oyBalon{0%{opacity:0;transform:translateY(6px)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
-.oy-tahta{display:grid;grid-template-columns:repeat(8,1fr);border-radius:10px;overflow:hidden;border:3px solid #2a4468;aspect-ratio:1;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.oy-tahta{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,minmax(0,1fr));border-radius:10px;overflow:hidden;border:3px solid #2a4468;aspect-ratio:1;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .oy-tahta button{all:unset;display:grid;place-items:center;font-size:min(9vw,44px);line-height:1;position:relative;cursor:pointer}
 .oy-tahta .a{background:#e9eef5}.oy-tahta .k{background:#5b7aa3}.oy-tahta .w{color:#fff;-webkit-text-stroke:1.3px #0d1726}.oy-tahta .bl{color:#0d1726}
 .oy-tahta .son{background:#f4dc7a!important}.oy-tahta .k.son{background:#c9b75a!important}.oy-tahta .sec{box-shadow:inset 0 0 0 3px #ffd43b}
