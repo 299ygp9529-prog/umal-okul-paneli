@@ -7,7 +7,8 @@
 
   function ciz(kok, o) {   // o: { kimlik, siniflar: [{ sinif, ders }], ogrenciler(sinif), not }
     var A = 'atlasArtiEksi:' + o.kimlik, V = oku(A, {}), sec = o.siniflar[0];
-    V.kriter = V.kriter || ['Ödev', 'Derse katılım']; V.baslik = V.baslik || {};
+    V.kriter = V.kriter || ['Ödev', 'Derse katılım']; V.baslik = V.baslik || {}; V.kutu = V.kutu || {};   // 23 Aralık 2026: her kriterin kare sayısı
+    var EN = 36, kare = function (k) { return V.kutu[k] || 5; }, toplam = function () { return V.kriter.reduce(function (t, k) { return t + kare(k); }, 0); };
     var v1 = function () { return V.ust != null ? V.ust : 'Ümraniye Merkez Anadolu Lisesi'; };
     var v2 = function () { return V.baslik[sec.sinif] != null ? V.baslik[sec.sinif] : [sec.sinif, sec.ders, 'Artı – Eksi Listesi'].filter(Boolean).join(' · '); };
     var v3 = function () { return V.alt != null ? V.alt : 'Öğretmen: ..........  Dönem: 2026–2027 / 1'; };
@@ -16,18 +17,21 @@
         '<div class="kart ae">' + (o.not ? '<div class="kucuk turuncu">' + esc(o.not) + '</div>' : '') +
         '<div class="ae-et">Sınıfım</div><div class="ae-sinif">' + o.siniflar.map(function (s, i) { return '<button type="button" class="ae-s' + (s === sec ? ' secili' : '') + '" data-s="' + i + '">' + esc(s.sinif) + '</button>'; }).join('') + '</div>' +
         '<div class="ae-et">Kâğıdın üstündeki yazılar</div><input data-b="ust" maxlength="70" value="' + esc(v1()) + '"><input data-b="orta" maxlength="70" value="' + esc(v2()) + '"><input data-b="alt" maxlength="90" value="' + esc(v3()) + '">' +
-        '<div class="ae-et">Kriterlerim</div><div class="ae-liste">' + V.kriter.map(function (k, i) { return '<div><span>' + esc(k) + '</span><button type="button" data-sil="' + i + '" aria-label="Sil">×</button></div>'; }).join('') + '</div>' +
+        '<div class="ae-et">Kriterlerim · her biri için kare sayısı (toplam ' + toplam() + ' / ' + EN + ')</div><div class="ae-liste">' + V.kriter.map(function (k, i) { return '<div><span>' + esc(k) + '</span><button type="button" data-az="' + i + '" aria-label="Kare azalt">−</button><b>' + kare(k) + '</b><button type="button" data-cok="' + i + '" aria-label="Kare artır"' + (toplam() >= EN || kare(k) >= 20 ? ' disabled' : '') + '>+</button><button type="button" class="ae-x" data-sil="' + i + '" aria-label="Sil">×</button></div>'; }).join('') + '</div>' +
         '<form class="ae-ekle"><input maxlength="28" placeholder="Yeni kriter yazın…"' + (V.kriter.length >= 8 ? ' disabled' : '') + '><button class="ikincil"' + (V.kriter.length >= 8 ? ' disabled' : '') + '>Ekle</button></form>' +
         '<button type="button" class="birincil ae-pdf">PDF indir</button></div>');
       if (!sec) return;
       kok.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { sec = o.siniflar[+b.dataset.s]; kur(); }; });
       kok.querySelectorAll('[data-b]').forEach(function (i) { i.oninput = function () { if (i.dataset.b === 'orta') V.baslik[sec.sinif] = i.value; else V[i.dataset.b] = i.value; yaz(A, V); }; });
       kok.querySelectorAll('[data-sil]').forEach(function (b) { b.onclick = function () { V.kriter.splice(+b.dataset.sil, 1); yaz(A, V); kur(); }; });
-      kok.querySelector('.ae-ekle').onsubmit = function (ev) { ev.preventDefault(); var t = ev.target.querySelector('input').value.trim(); if (!t || V.kriter.length >= 8) return; V.kriter.push(t); yaz(A, V); kur(); };
+      var deg = function (i, f) { var k = V.kriter[i]; V.kutu[k] = Math.max(1, Math.min(20, kare(k) + f)); yaz(A, V); kur(); };
+      kok.querySelectorAll('[data-az]').forEach(function (b) { b.onclick = function () { deg(+b.dataset.az, -1); }; });
+      kok.querySelectorAll('[data-cok]').forEach(function (b) { b.onclick = function () { deg(+b.dataset.cok, 1); }; });
+      kok.querySelector('.ae-ekle').onsubmit = function (ev) { ev.preventDefault(); var t = ev.target.querySelector('input').value.trim(); if (!t || V.kriter.length >= 8 || V.kriter.indexOf(t) >= 0) return; if (toplam() >= EN) { alert('En çok ' + EN + ' kare sığar; önce bir kriterin karesini azaltın.'); return; } V.kutu[t] = Math.min(5, EN - toplam()); V.kriter.push(t); yaz(A, V); kur(); };
       kok.querySelector('.ae-pdf').onclick = async function (ev) {
         var d = ev.target; d.disabled = true; d.textContent = 'PDF hazırlanıyor…';
         try { var L = o.ogrenciler(sec.sinif); if (!L.length) throw new Error('Bu sınıfta öğrenci bulunamadı');
-          await indir(sayfa(L, V.kriter, [v1(), v2(), v3()]), 'Artı eksi ' + sec.sinif + '.pdf'); }
+          await indir(sayfalar(L, V.kriter.map(function (k) { return { ad: k, n: kare(k) }; }), [v1(), v2(), v3()]), 'Artı eksi ' + sec.sinif + '.pdf'); }
         catch (e) { alert('PDF hazırlanamadı: ' + (e.message || e)); }
         d.disabled = false; d.textContent = 'PDF indir';
       };
@@ -35,44 +39,62 @@
     kur();
   }
 
-  function sayfa(L, kriter, bas) {   // A4, 200 dpi
-    var W = 1654, H = 2339, M = 80, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+  // A4, 200 dpi. Kareler dikey sayfaya sığmazsa (≈23'ten fazla) yatay; satırlar 5 mm'nin altına inecekse sınıf iki sayfaya bölünür.
+  function sayfalar(L, K, bas) {
+    var T = K.reduce(function (t, k) { return t + k.n; }, 0), M = 55, sira = 70, no = 92, son = 95;
+    var g0 = document.createElement('canvas').getContext('2d'); g0.font = '400 27px -apple-system, "Segoe UI", Arial, sans-serif';
+    var ad = Math.min(400, Math.max(280, Math.max.apply(null, L.map(function (r) { return g0.measureText(r.ad).width; })) + 30));
+    var yatay = T > 0 && (1654 - 2 * M - sira - no - ad - son) / T < 39, W = yatay ? 2339 : 1654, H = yatay ? 1654 : 2339;
+    var sig = Math.floor((H - M - 265 - 130) / 40), say = Math.max(1, Math.ceil(L.length / sig)), her = Math.ceil(L.length / say), P = [];
+    for (var i = 0; i < say; i++) P.push(sayfa(L.slice(i * her, (i + 1) * her), i * her, K, bas, { W: W, H: H, M: M, sira: sira, no: no, ad: ad, son: son, T: T }));
+    return P;
+  }
+  function sayfa(L, ilk, K, bas, o) {
+    var W = o.W, H = o.H, M = o.M, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
     var F = function (p, k) { g.font = (k ? '700 ' : '400 ') + p + 'px -apple-system, "Segoe UI", Arial, sans-serif'; };
-    var sigdir = function (t, p, k, gen) { F(p, k); while (p > 10 && g.measureText(t).width > gen) F(--p, k); };
+    var sigdir = function (t, p, k, gen) { F(p, k); while (p > 9 && g.measureText(t).width > gen) F(--p, k); };
+    var cizgi = function (x1, y1, x2, y2, k) { g.strokeStyle = k ? '#0d2a4a' : '#8aa0bd'; g.lineWidth = k ? 5 : 2; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#0d2a4a'; g.textBaseline = 'middle'; g.textAlign = 'center';
-    sigdir(bas[0], 40, true, W - 2 * M); g.fillText(bas[0], W / 2, 105); sigdir(bas[1], 34, false, W - 2 * M); g.fillText(bas[1], W / 2, 160);
-    g.textAlign = 'left'; sigdir(bas[2], 28, false, W - 2 * M); g.fillText(bas[2], M, 225);
-    F(27); var adG = Math.min(480, Math.max(300, Math.max.apply(null, L.map(function (r) { return g.measureText(r.ad).width; })) + 32));
-    var siraG = 85, noG = 105, kol = (W - 2 * M - siraG - noG - adG) / (kriter.length + 1);
-    var G = [siraG, noG, adG].concat(kriter.map(function () { return kol; }), [kol]), T = ['Sıra', 'No', 'Ad Soyad'].concat(kriter, ['Toplam']);
-    var y0 = 265, hb = 100, sh = Math.min(84, (H - M - y0 - hb) / L.length), p = Math.min(28, Math.floor(sh * 0.62));
+    sigdir(bas[0], 40, true, W - 2 * M); g.fillText(bas[0], W / 2, 95); sigdir(bas[1], 34, false, W - 2 * M); g.fillText(bas[1], W / 2, 150);
+    g.textAlign = 'left'; sigdir(bas[2], 28, false, W - 2 * M); g.fillText(bas[2], M, 215);
+    var bos = W - 2 * M - o.sira - o.no - o.ad - o.son, U = o.T ? Math.min(90, bos / o.T) : 0, ad = o.ad + (bos - U * o.T);
+    var y0 = 250, hb = 130, ust = 86, sh = Math.min(70, (H - M - y0 - hb) / L.length), p = Math.min(27, Math.floor(sh * 0.62)), yson = y0 + hb + L.length * sh;
     g.fillStyle = '#e6f0fa'; g.fillRect(M, y0, W - 2 * M, hb); g.fillStyle = '#0d2a4a';
-    var x = M;
-    T.forEach(function (t, i) {
-      var pb = 25, S;
-      for (;;) { F(pb, true); S = ['']; t.split(/\s+/).forEach(function (k) { var d = (S[S.length - 1] + ' ' + k).trim(); if (g.measureText(d).width <= G[i] - 12 || !S[S.length - 1]) S[S.length - 1] = d; else S.push(k); });
-        if (pb <= 12 || (S.length * pb * 1.15 <= hb - 10 && S.every(function (s) { return g.measureText(s).width <= G[i] - 12; }))) break; pb--; }
-      g.textAlign = i === 2 ? 'left' : 'center';
-      S.forEach(function (s, j) { g.fillText(s, i === 2 ? x + 14 : x + G[i] / 2, y0 + hb / 2 + (j - (S.length - 1) / 2) * pb * 1.15); });
-      x += G[i];
+    var x = M, orta = y0 + hb / 2, kalin = [], ince = [M];
+    [['Sıra', o.sira], ['No', o.no], ['Ad Soyad', ad]].forEach(function (b, i) { g.textAlign = i === 2 ? 'left' : 'center'; F(24, true); g.fillText(b[0], i === 2 ? x + 14 : x + b[1] / 2, orta); x += b[1]; ince.push(x); });
+    K.forEach(function (k) {
+      var w = k.n * U; kalin.push(x); g.textAlign = 'center';
+      if (w < 120) {   // dar sütun: ad dikey yazılır
+        g.save(); g.translate(x + w / 2, orta); g.rotate(-Math.PI / 2); sigdir(k.ad, Math.min(22, Math.floor(w * 0.6)), true, hb - 10); g.fillText(k.ad, 0, 0); g.restore();
+        for (var j = 1; j < k.n; j++) cizgi(x + j * U, y0 + hb, x + j * U, yson);
+      } else {
+        var P = 25, S;
+        for (;;) { F(P, true); S = ['']; k.ad.split(/\s+/).forEach(function (s) { var d = (S[S.length - 1] + ' ' + s).trim(); if (g.measureText(d).width <= w - 10 || !S[S.length - 1]) S[S.length - 1] = d; else S.push(s); });
+          if (P <= 11 || (S.length * P * 1.15 <= ust - 8 && S.every(function (s) { return g.measureText(s).width <= w - 10; }))) break; P--; }
+        S.forEach(function (s, j) { g.fillText(s, x + w / 2, y0 + ust / 2 + (j - (S.length - 1) / 2) * P * 1.15); });
+        cizgi(x, y0 + ust, x + w, y0 + ust);
+        F(Math.min(19, Math.floor(U * 0.45)));
+        for (var n = 0; n < k.n; n++) { g.fillText(String(n + 1), x + n * U + U / 2, y0 + ust + (hb - ust) / 2); if (n) cizgi(x + n * U, y0 + ust, x + n * U, yson); }
+      }
+      x += w;
     });
+    kalin.push(x); g.textAlign = 'center'; F(22, true); g.fillText('Toplam', x + o.son / 2, orta);
     L.forEach(function (r, n) {
       var y = y0 + hb + n * sh + sh / 2;
-      g.textAlign = 'center'; F(p); g.fillText(String(n + 1), M + siraG / 2, y); g.fillText(String(r.no), M + siraG + noG / 2, y);
-      g.textAlign = 'left'; sigdir(r.ad, p, false, adG - 22); g.fillText(r.ad, M + siraG + noG + 14, y);
+      g.textAlign = 'center'; F(p); g.fillText(String(ilk + n + 1), M + o.sira / 2, y); g.fillText(String(r.no), M + o.sira + o.no / 2, y);
+      g.textAlign = 'left'; sigdir(r.ad, p, false, ad - 22); g.fillText(r.ad, M + o.sira + o.no + 14, y);
     });
-    g.strokeStyle = '#8aa0bd'; g.lineWidth = 2; g.beginPath();
-    var son = y0 + hb + L.length * sh;
-    [y0].concat(L.map(function (r, n) { return y0 + hb + n * sh; }), [son]).forEach(function (y) { g.moveTo(M, y); g.lineTo(W - M, y); });
-    x = M; [0].concat(G).forEach(function (w) { x += w; g.moveTo(x, y0); g.lineTo(x, son); }); g.stroke();
+    cizgi(M, y0, W - M, y0); for (var i = 0; i <= L.length; i++) cizgi(M, y0 + hb + i * sh, W - M, y0 + hb + i * sh);
+    ince.concat([W - M]).forEach(function (xx) { cizgi(xx, y0, xx, yson); }); kalin.forEach(function (xx) { cizgi(xx, y0, xx, yson, true); });
     return c;
   }
 
-  async function indir(c, ad) {
+  async function indir(P, ad) {
     if (!window.html2pdf) await new Promise(function (ok, red) { var s = document.createElement('script'); s.src = 'html2pdf.bundle.min.js?v=0101'; s.onload = ok; s.onerror = function () { red(new Error('PDF aracı yüklenemedi')); }; document.head.appendChild(s); });
-    var kc = document.createElement('canvas'); kc.width = kc.height = 2;
-    var doc = await window.html2pdf().set({ margin: 0, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true } }).from(kc, 'canvas').toPdf().get('pdf');
-    doc.addImage(c.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, 297);
+    var kc = document.createElement('canvas'); kc.width = 2; kc.height = 1;
+    var doc = await window.html2pdf().set({ margin: 0, jsPDF: { unit: 'mm', format: 'a4', orientation: P[0].width > P[0].height ? 'landscape' : 'portrait', compress: true } }).from(kc, 'canvas').toPdf().get('pdf');
+    var yatay = P[0].width > P[0].height, W = yatay ? 297 : 210, H = yatay ? 210 : 297;
+    P.forEach(function (c, i) { if (i) doc.addPage('a4', yatay ? 'landscape' : 'portrait'); doc.addImage(c.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, W, H); });
     var a = document.createElement('a'); a.href = URL.createObjectURL(doc.output('blob')); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
   window.UmalArtiEksi = { ciz: ciz };

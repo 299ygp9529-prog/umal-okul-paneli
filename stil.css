@@ -4270,3 +4270,6 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 .ae-liste button { width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 0; background: #0f1b2f; color: #a9b8cd; font-size: 20px; }
 .ae-ekle { display: flex; gap: 8px; margin: 0; } .ae-ekle input { flex: 1; min-width: 0; }
 .ae-pdf { margin-top: 8px; }
+.ae-liste div button { flex: none; } .ae-liste div button[disabled] { opacity: .35; }
+.ae-liste b { width: 26px; flex: none; text-align: center; color: #8fe9ff; font-size: 17px; }
+.ae-liste .ae-x { margin-left: 8px; }
