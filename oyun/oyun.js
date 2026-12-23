@@ -421,7 +421,7 @@
     if (mesgul) return; mesgul = true;
     try {
       if (!chessMod) chessMod = await import(new URL('/oyun/chess.js?v=1', location.href).href);
-      if (!window.UmalSatrancBot) await new Promise((ok, red) => { const s = document.createElement('script'); s.src = new URL('/oyun/satranc-bot.js?v=202612232300', location.href).href; s.onload = ok; s.onerror = () => { s.remove(); red(); }; document.head.appendChild(s); });
+      if (!window.UmalSatrancBot) await new Promise((ok, red) => { const s = document.createElement('script'); s.src = new URL('/oyun/satranc-bot.js?v=202612232340', location.href).href; s.onload = ok; s.onerror = () => { s.remove(); red(); }; document.head.appendChild(s); });
     } catch (e) { mesgul = false; return uyar('Yüklenemedi; bağlantını kontrol et.'); }
     mesgul = false;
     const pgn = d.sbot ? null : ((oyun || {}).durumj || {}).pgn, benim = d.sbot || !oyun ? 'w' : oyun.beyaz === oyun.ben ? 'w' : 'b';
