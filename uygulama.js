@@ -1043,16 +1043,17 @@
     const hesap = sb.auth.getUser().then(r => (((r.data || {}).user || {}).user_metadata || {}).artieksi, () => null);   // başka cihazdaki güncel kayıt
     await Promise.all([programYukle(), ogrencileriYukle(), kisiAdlariYukle().catch(() => {})]);
     const kayit = (await hesap) || (D.kullanici || {}).artieksi;
-    if (!window.UmalArtiEksi) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'arti-eksi.js?v=202612231325'; sc.onload = ok; sc.onerror = () => red(new Error('modül yüklenemedi')); document.head.appendChild(sc); });
+    if (!window.UmalArtiEksi) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'arti-eksi.js?v=202612231505'; sc.onload = ok; sc.onerror = () => red(new Error('modül yüklenemedi')); document.head.appendChild(sc); });
     if (D.bolum !== 'artieksi') return;
     const nk = x => String(x || '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü]/g, ''), S_ = (D.program || {}).siniflar || {};
     let ben = (await ogtEsle()) || KISI.get(String(D.eposta).toLowerCase()) || ''; const adlar = new Set();
+    const tamAd = KISI.get(String(D.eposta).toLowerCase()) || ben;
     Object.values(S_).forEach(S => Object.values(S || {}).forEach(h => ((h && h.ogretmen) || []).forEach(o => adlar.add(String(o).replace(/\s+\d+$/, '')))));
     if (ben) ben = programAdBul(ben, [...adlar]) || ben;
     let L = []; Object.entries(S_).forEach(([sinif, S]) => { const h = Object.values(S || {}).find(h => ben && ((h && h.ogretmen) || []).some(o => nk(String(o).replace(/\s+\d+$/, '')) === nk(ben))); if (h) L.push({ sinif, ders: h.ders ? baslik(h.ders) : '' }); });
     const hepsiMi = !L.length; if (hepsiMi) L = [...new Set(D.ogrenciler.map(o => o.sinif))].map(sinif => ({ sinif, ders: '' }));
     L.sort((a, b) => sinifSira(a.sinif, b.sinif));
-    window.UmalArtiEksi.ciz(I, { kimlik: D.eposta, kayit, kaydet: async v => { (D.kullanici || (D.kullanici = {})).artieksi = v; const r = await sb.auth.updateUser({ data: { artieksi: v } }); if (r.error) throw r.error; }, siniflar: L, not: hepsiMi ? 'Ders programında adınıza ders bulunamadı; bütün sınıflar gösteriliyor.' : '',
+    window.UmalArtiEksi.ciz(I, { kimlik: D.eposta, ogretmen: tamAd ? baslik(tamAd) : '', kayit, kaydet: async v => { (D.kullanici || (D.kullanici = {})).artieksi = v; const r = await sb.auth.updateUser({ data: { artieksi: v } }); if (r.error) throw r.error; }, siniflar: L, not: hepsiMi ? 'Ders programında adınıza ders bulunamadı; bütün sınıflar gösteriliyor.' : '',
       ogrenciler: sf => D.ogrenciler.filter(o => o.sinif === sf).sort((a, b) => (+a.no) - (+b.no)).map(o => ({ no: o.no, ad: baslik(o.ad) })) });
   }
   const otSessiz = sinif => async () => {

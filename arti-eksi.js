@@ -17,7 +17,8 @@
     var EN = 36, kare = function (k) { return V.kutu[k] || 5; }, toplam = function () { return V.kriter.reduce(function (t, k) { return t + kare(k); }, 0); };
     var v1 = function () { return V.ust != null ? V.ust : 'Ümraniye Merkez Anadolu Lisesi'; };
     var v2 = function () { return V.baslik[sec.sinif] != null ? V.baslik[sec.sinif] : [sec.sinif, sec.ders, 'Artı – Eksi Listesi'].filter(Boolean).join(' · '); };
-    var v3 = function () { return V.alt != null ? V.alt : 'Öğretmen: ..........  Dönem: 2026–2027 / 1'; };
+    // 23 Aralık 2026 (Ahmet): öğretmen adı kendiliğinden yazılır; yalnız noktalı boşluk doldurulur, elle yazılan ad aynen kalır.
+    var v3 = function () { var t = V.alt != null ? V.alt : 'Öğretmen: ..........  Dönem: 2026–2027 / 1'; return o.ogretmen ? t.replace(/(Öğretmen\s*:\s*)(?:\.{3,}|…+)/, function (m, a) { return a + o.ogretmen; }) : t; };
     var kur = function () {
       kok.innerHTML = '<div class="ust"><h1>Artı – Eksi Listesi</h1></div>' + (!sec ? '<div class="kart soluk">Sınıf bulunamadı.</div>' :
         '<div class="kart ae">' + (o.not ? '<div class="kucuk turuncu">' + esc(o.not) + '</div>' : '') +
