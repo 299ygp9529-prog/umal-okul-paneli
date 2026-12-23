@@ -1038,6 +1038,21 @@
       if (!er && r && r.ok) { sinyalVer(); if (i === 'ac' || i === 'kilitle') kilitPenceresi(x.sinif, i === 'kilitle' ? 'kilit' : 'acik', otOku(x.sinif, i === 'kilitle'), otSessiz(x.sinif)); }
       setTimeout(() => { if (D.bolum === 'otahta') ogtTahta(); }, 22000); });
   }
+  async function artiEksiBolumu() {   // 23 Aralık 2026: öğretmenin kendi sınıfları (ders programından)
+    const I = $('#icerik'); I.innerHTML = '<div class="ust"><h1>Artı – Eksi Listesi</h1></div><div class="kart soluk">Yükleniyor…</div>';
+    await Promise.all([programYukle(), ogrencileriYukle(), kisiAdlariYukle().catch(() => {})]);
+    if (!window.UmalArtiEksi) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'arti-eksi.js?v=202612231240'; sc.onload = ok; sc.onerror = () => red(new Error('modül yüklenemedi')); document.head.appendChild(sc); });
+    if (D.bolum !== 'artieksi') return;
+    const nk = x => String(x || '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü]/g, ''), S_ = (D.program || {}).siniflar || {};
+    let ben = (await ogtEsle()) || KISI.get(String(D.eposta).toLowerCase()) || ''; const adlar = new Set();
+    Object.values(S_).forEach(S => Object.values(S || {}).forEach(h => ((h && h.ogretmen) || []).forEach(o => adlar.add(String(o).replace(/\s+\d+$/, '')))));
+    if (ben) ben = programAdBul(ben, [...adlar]) || ben;
+    let L = []; Object.entries(S_).forEach(([sinif, S]) => { const h = Object.values(S || {}).find(h => ben && ((h && h.ogretmen) || []).some(o => nk(String(o).replace(/\s+\d+$/, '')) === nk(ben))); if (h) L.push({ sinif, ders: h.ders ? baslik(h.ders) : '' }); });
+    const hepsiMi = !L.length; if (hepsiMi) L = [...new Set(D.ogrenciler.map(o => o.sinif))].map(sinif => ({ sinif, ders: '' }));
+    L.sort((a, b) => sinifSira(a.sinif, b.sinif));
+    window.UmalArtiEksi.ciz(I, { kimlik: D.eposta, siniflar: L, not: hepsiMi ? 'Ders programında adınıza ders bulunamadı; bütün sınıflar gösteriliyor.' : '',
+      ogrenciler: sf => D.ogrenciler.filter(o => o.sinif === sf).sort((a, b) => (+a.no) - (+b.no)).map(o => ({ no: o.no, ad: baslik(o.ad) })) });
+  }
   const otSessiz = sinif => async () => {
     const { data } = await sb.from('umal_tahtalar').select('gorulme').eq('durum->>sinif', sinif).order('gorulme', { ascending: false }).limit(1);
     return !!(data && data[0] && Date.now() - new Date(data[0].gorulme) > 180000);
@@ -1732,6 +1747,7 @@
     { id: 'dpistek', ad: 'Ders Programı İsteğim', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => dpAc('ogretmen') },   // K-700
     { id: 'gb', ad: 'Tebrik ve Uyarı', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => gbAc('gb') },   // K-720
     { id: 'veli', ad: 'Veli Erişimi', roller: ['bas', 'yonetici', 'rehberlik'], ciz: () => gbAc('veli') },   // K-720
+    { id: 'artieksi', ad: 'Artı – Eksi Listesi', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => artiEksiBolumu() },   // 23 Aralık 2026
     { id: 'otahta', ad: 'Tahta Kontrol', roller: ['ogretmen'], ciz: () => ogtTahta() },   // K-742: öğretmen kendi dersindeki tahtayı yönetir
     { id: 'oprogram', ad: 'Ders Programım', roller: ['ogretmen', 'yonetici'], ciz: () => ogtProgram() },   // K-741: öğretmen günlük programı (telefon alt sekmesi)
     { id: 'obil', ad: 'Okul Bildirimleri', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => gbAc('obil') },   // K-723
@@ -1812,6 +1828,7 @@
     odev: OD_IK_MENU,
     kus: '<image href="kus.svg" x="0" y="4.3" width="24" height="15.4"/>',   // K-1111: tahtadaki kuşun birebir aynısı (renkli kus.svg)
     ogretmenler: '<circle cx="9" cy="8.500" r="3.200"/><path d="M3 19.500c.5-3.300 2.800-5.300 6-5.300s5.500 2 6 5.300"/><path d="M15.500 5.600a3.200 3.200 0 0 1 0 5.800M17.500 14.600c2 .7 3.200 2.400 3.500 4.900"/>',
+    artieksi: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9.500h4M10 7.500v4M13 15.500h4"/>',
     cikti: '<path d="M7 9V4h10v5"/><rect x="3.500" y="9" width="17" height="8" rx="2"/><path d="M7 14.500h10V20H7v-5.500Z"/><path d="M17 12h.01"/>',
     telkur: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path d="M10.500 18.500h3"/><path d="M9.500 10.500l2 2 3.500-4"/>',
     print: '<path d="M7 9V4h10v5"/><rect x="3.500" y="9" width="17" height="8" rx="2"/><path d="M7 14.500h10V20H7v-5.500Z"/>',
@@ -1893,7 +1910,7 @@
     let d = document.querySelector('.tumu-menu'); if (!d) { d = document.createElement('div'); d.className = 'tumu-menu'; document.body.appendChild(d); }
     const KISA = { obil: 'bildirim', gb: 'tebrik · uyarı', veli: 'veli kodları', dersyoklama: 'yoklama', gorev: 'görevlendirme', dersprog: 'ders programı', dpistek: 'program isteği', cikti: 'Çıktı al', sinav: 'Sınav merkezi', takvim: 'takvim', kelebek: 'kelebek', konu: 'senaryolar', giriskod: 'Giriş kodları', duyuru: 'duyuru', yorum: 'yorumlar', anket: 'anket', gezikayit: 'gezi kaydı', gezi: 'gezi', harita: 'Kim nerede', kontrol: 'tahtalar', ogretmenler: 'öğretmenler', print: 'yazıcılar', notlar: 'Not', soru: 'test hazırla', yazili: 'yazılı hazırla', sinavhaz: 'sınav hazırla', testler: 'testler', pdfhavuz: 'PDF havuzu', kus: 'Kuşa gönder', yonlendir: 'yönlendirme' };
     const grupAck = L => { const t = L.map(id => KISA[id] || '').filter(Boolean).join(', '); return t ? t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) : ''; };   // K-716ai
-    const OG_ACK = { odev: 'Sınıfına ödev ver, kimin yaptığını gör', otahta: 'Dersinizdeki tahtayı kilitle, aç, kapat', oprogram: 'Günlük ders programınız', obil: D.rol === 'ogretmen' ? 'İdareden gelen bildirimler' : 'Veliye, öğrenciye, öğretmene bildirim', gb: 'Öğrenciye ve veliye tebrik, uyarı', veli: 'Veli giriş kodları ve kartları', dersyoklama: 'Tahtada alınan yoklamalar', gorev: 'Gelmeyen öğretmenin derslerine görevli', dersprog: 'Dersleri dağıt, taslak, yayın', dpistek: 'Boş gün, uygun olmadığın saatler', cikti: 'PDF seç, okul yazıcısına gönder', takvim: 'Hangi sınav, hangi gün', konu: 'Sınav konusu ve senaryo seç', giriskod: 'Öğrenci giriş kodlarını yazdır', duyuru: 'Sınıfa duyuru, kim okudu', yorum: 'Öğrenci yorumlarını onayla, tahtada göster',
+    const OG_ACK = { artieksi: 'Kriterlerinizi belirleyin, sınıf listesini PDF alın', odev: 'Sınıfına ödev ver, kimin yaptığını gör', otahta: 'Dersinizdeki tahtayı kilitle, aç, kapat', oprogram: 'Günlük ders programınız', obil: D.rol === 'ogretmen' ? 'İdareden gelen bildirimler' : 'Veliye, öğrenciye, öğretmene bildirim', gb: 'Öğrenciye ve veliye tebrik, uyarı', veli: 'Veli giriş kodları ve kartları', dersyoklama: 'Tahtada alınan yoklamalar', gorev: 'Gelmeyen öğretmenin derslerine görevli', dersprog: 'Dersleri dağıt, taslak, yayın', dpistek: 'Boş gün, uygun olmadığın saatler', cikti: 'PDF seç, okul yazıcısına gönder', takvim: 'Hangi sınav, hangi gün', konu: 'Sınav konusu ve senaryo seç', giriskod: 'Öğrenci giriş kodlarını yazdır', duyuru: 'Sınıfa duyuru, kim okudu', yorum: 'Öğrenci yorumlarını onayla, tahtada göster',
       atlasdas: 'Kitap paylaş, ödünç al', notlar: 'e-Okul notlarını öğrenciye aç', disiplin: 'Kurullar, telafi, veli toplantısı', rehberlik: 'Öğrenci formları ve anketler', randevu: 'Öğrenci randevu istekleri', yonlendirme: 'Öğretmenlerin bildirdikleri', sorutakip: 'Öğrencilerin soru ve netleri', calismaplan: 'Öğrenciye çalışma planı', mektup: 'Öğrencilerden gelen mektuplar', anket: 'Öğrenci anketleri ve sonuçlar', gezikayit: 'İlan, başvuru, ödeme, veli izni', gezi: 'Gezi otobüsleri ve biletler', harita: 'Sınıf, ders ve öğretmen haritası', kontrol: 'Tahtaları kilitle ya da aç', ogretmenler: 'Öğretmen ekle, rol ver, zümreler', print: 'Okul yazıcılarından çıktı', nobet: 'Nöbet çizelgesi', acil: 'Bütün tahtalara acil duyuru', soru: 'Sorulardan PDF test hazırla', testler: 'Hazırlanan testleri indir', pdfhavuz: 'Tahtalara PDF gönder, havuzu gör', kus: 'Tahtalara PDF gönder, havuzu gör', yonlendir: 'Öğrenciyi rehberliğe bildir',
       album: 'Girdiğiniz sınıfların fotoğrafları', sinavhaz: 'Yazılı ve test hazırla', arena: 'Canlı bilgi yarışması planla, izle', sinavyok: 'Sınav günü salon yoklaması', telsiz: 'Gezi günü canlı grup yazışması', sinifform: 'Sınıfınızın rehberlik formları', yazili: 'Yazılı kâğıdı hazırla' };   // 15 Aralık 2026: altında yalnız grup adı yazan kartlara işlev açıklaması
     if (!G && D.rol === 'ogretmen') {   // K-716m: öğretmende bütün bölümler doğrudan kutu: Ders Dosyaları tam satır, diğerleri ikişer
@@ -2073,7 +2090,7 @@
     ogrenci: '<circle cx="9" cy="8.500" r="3" fill="currentColor" fill-opacity=".2"/><circle cx="9" cy="8.500" r="3"/><path d="M3.500 19c.6-3 2.800-4.800 5.500-4.800s4.900 1.800 5.500 4.800"/><circle cx="17" cy="9.500" r="2.400"/><path d="M15.500 14.600c2.600-.4 4.500 1 5 3.900"/>',
     sinav: GRUP_SVG['Sınav'], rehberlik: GRUP_SVG.Rehberlik, okul: GRUP_SVG.Okul, diger: GRUP_SVG['Diğer'] };
   const menuGrupRenk = id => { const g = menuGrupMasa().find(x => x[2].includes(id)); return MG_RENK[g ? g[0] : 'diger']; };
-  function menuGrupMasa() { return [['ders', 'Ders ve Sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'odev', 'kus', 'cikti', 'album']],
+  function menuGrupMasa() { return [['ders', 'Ders ve Sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'odev', 'kus', 'cikti', 'artieksi', 'album']],
     ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'konu', 'sinavhaz', 'testler', 'notlar']],
     ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'gezikayit', 'telsiz', 'arena']],
     ['rehberlik', 'Rehberlik', ['rehberlik', 'mektup', 'mesajsikayet']],

@@ -4257,3 +4257,16 @@ select.asl-acik { border-color: #22e8ff !important; }
 #pencereIcerik .td-diger button small { display: block; color: #8fa3bf; font-weight: 400; font-size: 12px; margin-top: 2px; }
 html body .ot-sat.ot-r .ot-r-dug { width: 44px; height: 40px; padding: 0; }
 html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizli-ad { display: none; }
+/* 23 Aralık 2026: Artı – Eksi Listesi (kriterler eşit boy, alt alta) */
+.ae { display: flex; flex-direction: column; gap: 10px; }
+.ae-et { font-size: 13px; color: #8fa3bf; margin-top: 6px; }
+.ae-sinif { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ae-sinif .ae-s { padding: 10px 0; border-radius: 12px; border: 1px solid #2a4468; background: #16233f; color: #dbe6f5; font-weight: 600; }
+.ae-sinif .ae-s.secili { border-color: #22e8ff; color: #8fe9ff; }
+.ae input { width: 100%; box-sizing: border-box; margin: 0; }
+.ae-liste { display: flex; flex-direction: column; gap: 8px; }
+.ae-liste div { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 14px; border: 1px solid #2a4468; border-radius: 12px; background: #16233f; font-weight: 600; }
+.ae-liste span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ae-liste button { width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 0; background: #0f1b2f; color: #a9b8cd; font-size: 20px; }
+.ae-ekle { display: flex; gap: 8px; margin: 0; } .ae-ekle input { flex: 1; min-width: 0; }
+.ae-pdf { margin-top: 8px; }
