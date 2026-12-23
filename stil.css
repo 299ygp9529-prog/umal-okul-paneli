@@ -4301,3 +4301,6 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
   html.adolu body .tahta.acik { background: linear-gradient(180deg, #1c150f, var(--kart)); }
   html.adolu body .kart.og-davet { background: linear-gradient(160deg, #0f283a, var(--kart) 60%); }
 }
+
+/* 24 Aralık 2026: telefon menüsünde sayıya (ör. 1) dokununca sayının geldiği bölüm açılır; görünüş aynı, yalnız dokunma alanı büyür */
+@media (max-width: 760px) { .tm-gk .mk-sayi[data-tek] { z-index: 2; } .tm-gk .mk-sayi[data-tek]::before { content: ''; position: absolute; inset: -12px -12px -14px -18px; } }
