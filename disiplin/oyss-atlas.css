@@ -1,0 +1,344 @@
+/* Sınav Takvimi (OYSS) ekranının Atlas renkleri: oyss.css'ten otomatik çıkarılan YALNIZ renk bildirimleri; düzen ve çalışma aynı. oyss.css'ten SONRA yüklenir. Yalnız ekranda geçerlidir: yazdırma programdaki gibi çıkar. */
+@media screen {
+.umal-oyss:not(.umal-oyss-baski){color:#ffffff}
+.umal-oyss:not(.umal-oyss-baski) .container{max-width:none;padding:0}
+.umal-oyss:not(.umal-oyss-baski) .panel{border:1px solid #2a4468;box-shadow:none;backdrop-filter:blur(2px)}
+.umal-oyss:not(.umal-oyss-baski) .btn{border-radius:11px;font-weight:800;background:#22e8ff;color:#0d1726}
+.umal-oyss:not(.umal-oyss-baski) .btn.secondary{background:rgba(255,255,255,.045);color:#7ff6ff;border:1px solid rgba(34,232,255,.7)}
+.umal-oyss:not(.umal-oyss-baski) .btn.danger{background:rgba(255,135,148,.14);color:#ff8794;border:1px solid rgba(255,135,148,.5)}
+.umal-oyss:not(.umal-oyss-baski) input,.umal-oyss:not(.umal-oyss-baski) select,.umal-oyss:not(.umal-oyss-baski) textarea{border:1px solid rgba(34,232,255,.35);background:rgba(19,35,58,.62);color:#ffffff}
+.umal-oyss:not(.umal-oyss-baski) select option{background:#13233a;color:#ffffff}
+.umal-oyss:not(.umal-oyss-baski) table{background:rgba(19,35,58,.62)}
+.umal-oyss:not(.umal-oyss-baski) th{color:#e8f6ff}
+.umal-oyss:not(.umal-oyss-baski) th,.umal-oyss:not(.umal-oyss-baski) td{border-bottom:1px solid #2a4468}
+.umal-oyss:not(.umal-oyss-baski) .muted{color:#9fb3c8}
+.umal-oyss:not(.umal-oyss-baski) a{color:#7ff6ff}
+.umal-oyss:not(.umal-oyss-baski) .panel {
+    background: rgba(19,35,58,.62);
+    border: 1px solid #2a4468
+}
+.umal-oyss:not(.umal-oyss-baski) .btn {
+    background: #22e8ff;
+    color: #0d1726
+}
+.umal-oyss:not(.umal-oyss-baski) .btn.secondary {
+    background: rgba(19,35,58,.62);
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) input, .umal-oyss:not(.umal-oyss-baski) select, .umal-oyss:not(.umal-oyss-baski) textarea {
+    border: 1px solid #2a4468;
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) table {
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) th, .umal-oyss:not(.umal-oyss-baski) td {
+    border-bottom: 1px solid #2a4468
+}
+.umal-oyss:not(.umal-oyss-baski) th {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .muted {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-hero {
+    border-color: rgba(34,232,255,.35);
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-hero h1 {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-form-panel h2, .umal-oyss:not(.umal-oyss-baski) .oyss-calendar-panel h2, .umal-oyss:not(.umal-oyss-baski) .oyss-note h2 {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-timetable-source {
+    border: 1px solid rgba(47,191,113,.5);
+    border-left: 5px solid rgba(34,232,255,.35);
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-step-number {
+    background: #22e8ff;
+    color: #0d1726
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-timetable-source h3 {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-timetable-source p {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-course-counts span {
+    background: rgba(19,35,58,.62);
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-course-counts strong {
+    color: #5be39a
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-schedule-instructions {
+    background: rgba(19,35,58,.62);
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-meb-import {
+    border: 1px solid rgba(34,232,255,.35);
+    border-left: 5px solid rgba(34,232,255,.35);
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-meb-import h3 {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-course-picker summary {
+    border: 1px solid #2a4468;
+    background: rgba(19,35,58,.62);
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-course-checklist {
+    border: 1px solid #2a4468;
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-course-option {
+    border-bottom: 1px solid #2a4468
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-course-option:hover {
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-course-option > b {
+    color: #5be39a
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-course-checklist strong {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-course-checklist small {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-central {
+    border: 1px solid rgba(255,194,107,.5);
+    background: rgba(255,194,107,.14);
+    color: #ffc26b
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-central-hint {
+    border-left: 4px solid rgba(255,194,107,.5);
+    background: rgba(255,194,107,.14);
+    color: #ffc26b
+}
+.umal-oyss:not(.umal-oyss-baski) .exam-entry-table tr.is-central > td {
+    background: rgba(255,194,107,.14)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-lock {
+    background: rgba(255,194,107,.14);
+    color: #ffc26b
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-selected-courses > strong {
+    color: #5be39a
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-selected-course {
+    border: 1px solid rgba(47,191,113,.5);
+    background: rgba(19,35,58,.62);
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-selected-course button {
+    background: rgba(19,35,58,.62);
+    color: #ff8794
+}
+.umal-oyss:not(.umal-oyss-baski) .timetable-reminder {
+    color: #ffc26b
+}
+.umal-oyss:not(.umal-oyss-baski) .medical-table th, .umal-oyss:not(.umal-oyss-baski) .medical-table td {
+    border: 1px solid #2a4468
+}
+.umal-oyss:not(.umal-oyss-baski) .medical-table th {
+    background: rgba(19,35,58,.62);
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .medical-table input {
+    border: 1px solid #2a4468
+}
+.umal-oyss:not(.umal-oyss-baski) .medical-count {
+    background: rgba(19,35,58,.62);
+    color: #5be39a
+}
+.umal-oyss:not(.umal-oyss-baski) .atlas-local-toolbar .field, .umal-oyss:not(.umal-oyss-baski) .atlas-local-add .field, .umal-oyss:not(.umal-oyss-baski) .atlas-local-file.field {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .atlas-extra-fields .field {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .egzersiz-fields>.field {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .egzersiz-fields>.field input, .umal-oyss:not(.umal-oyss-baski) .egzersiz-fields>.field textarea {
+    border: 1px solid #2a4468;
+    background: rgba(19,35,58,.62);
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .egzersiz-list-tools .field {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .school-profile-grid .field {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .student-entry-form .field {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .incident-form .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .call-grid .field, .umal-oyss:not(.umal-oyss-baski) .decision-number-row .field, .umal-oyss:not(.umal-oyss-baski) .notification-controls .field, .umal-oyss:not(.umal-oyss-baski) .meeting-report-form .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .decision-event-select .field {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .decision-fields-grid .field {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .refund-control-actions .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .statistics-controls .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .regulation-edit-panel .field {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .parent-meeting-toolbar .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .parent-meeting-fields .field, .umal-oyss:not(.umal-oyss-baski) .parent-meeting-roster-tools .field, .umal-oyss:not(.umal-oyss-baski) .parent-followup-row .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .committee-toolbar .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .committee-two-column .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .class-creator-toolbar .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .class-creator-import .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .class-creator-import .field input {
+    border: 1px solid #2a4468;
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .kelebek-toolbar .field, .umal-oyss:not(.umal-oyss-baski) .kelebek-fields .field, .umal-oyss:not(.umal-oyss-baski) .kelebek-import-controls .field, .umal-oyss:not(.umal-oyss-baski) .kelebek-room-card .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .duty-toolbar .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .duty-import-row>.field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .duty-place-card .field {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .geography-form-grid .field {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .map-viewer-tools button.danger {
+    background: #e0475a;
+    border-color: rgba(255,135,148,.5)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-unplaced-alert {
+    border: 3px solid rgba(255,135,148,.5);
+    background: rgba(19,35,58,.62);
+    color: #ff8794
+}
+.umal-oyss:not(.umal-oyss-baski) .merlif-link-button {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .login-card .field input:focus {
+    border-color: rgba(34,232,255,.35)
+}
+.umal-oyss:not(.umal-oyss-baski) .link-button {
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-saved-picker {
+    background: rgba(19,35,58,.62);
+    border: 1px solid #2a4468
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-saved-picker .oyss-delete-saved {
+    background: rgba(255,135,148,.14);
+    border-color: rgba(255,135,148,.5);
+    color: #ffffff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-saved-picker .oyss-delete-saved:hover {
+    background: rgba(255,135,148,.14)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-issues {
+    background: rgba(19,35,58,.62);
+    border: 1px solid rgba(255,135,148,.5);
+    color: #ff8794
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-removed {
+    border: 1px solid rgba(34,232,255,.35);
+    background: rgba(19,35,58,.62);
+    color: #7ff6ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-removed li {
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-removed li small {
+    color: #9fb3c8
+}
+.umal-oyss:not(.umal-oyss-baski) .exam-entry-table tr.has-issue td {
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-tabs {
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-meb-import h3 .oyss-step-number {
+    background: #22e8ff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-tabs button {
+    border: 1px solid #2a4468;
+    background: rgba(19,35,58,.62);
+    color: #ffffff
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-tabs button:hover {
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-tabs button.active {
+    background: rgba(19,35,58,.62);
+    color: #7ff6ff;
+    border-color: #2a4468
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-tab-icon {
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-tabs button.active .oyss-tab-icon {
+    background: rgba(19,35,58,.62)
+}
+.umal-oyss:not(.umal-oyss-baski) .oyss-tab-badge {
+    background: rgba(255,135,148,.14);
+    color: #ffffff
+}
+.umal-oyss:not(.umal-oyss-baski) .responsibility-exam-topbar .btn.secondary {
+    border-color: rgba(34,232,255,.35);
+    color: #ffffff
+}
+.umal-oyss:not(.umal-oyss-baski) .merlif-badge-pill.danger {
+    background: rgba(255,135,148,.14);
+    color: #ff8794
+}
+.umal-oyss:not(.umal-oyss-baski) .merlif-step-card.danger {
+    border-top-color: rgba(255,135,148,.5)
+}
+.umal-oyss:not(.umal-oyss-baski) .merlif-step-card.danger p {
+    color: #ff8794
+}
+.umal-oyss:not(.umal-oyss-baski) .merlif-side-alert.danger {
+    background: rgba(255,135,148,.14);
+    color: #ff8794
+}
+.umal-oyss:not(.umal-oyss-baski) .panel, .umal-oyss:not(.umal-oyss-baski) .admin-panel-card {
+    background: rgba(19,35,58,.62);
+    border-color: #2a4468
+}
+.umal-oyss:not(.umal-oyss-baski) input, .umal-oyss:not(.umal-oyss-baski) select, .umal-oyss:not(.umal-oyss-baski) textarea {
+    background: rgba(19,35,58,.62)
+}
+}
+/* Telefon (Atlas uygulaması): iki sütunlu adım kutuları alt alta gelir */
+@media screen and (max-width: 760px) { .umal-oyss .oyss-meb-import { grid-template-columns: 1fr !important; } .umal-oyss .exam-entry-wrap, .umal-oyss .exam-poster-section { overflow-x: auto; } }

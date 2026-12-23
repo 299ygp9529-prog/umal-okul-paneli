@@ -1,0 +1,358 @@
+/* Sınav Takvimi (OYSS) · okul yönetim programının globals.css kurallarından otomatik çıkarıldı, .umal-oyss altına kapsandı. */
+.umal-oyss {}
+.umal-oyss a { color: inherit; text-decoration: none; }
+.umal-oyss .container { max-width: 1120px; margin: 0 auto; padding: 24px; }
+.umal-oyss .panel { background: white; border: 1px solid #e1e6ef; border-radius: 14px; padding: 20px; box-shadow: 0 4px 18px #1024470a; }
+.umal-oyss .btn { display: inline-block; border: 0; border-radius: 9px; padding: 11px 15px; background: #173b70; color: white; cursor: pointer; font-weight: 600; }
+.umal-oyss .btn.secondary { background: #eaf0f8; color: #173b70; }
+.umal-oyss .field { display: grid; gap: 6px; margin: 12px 0; }
+.umal-oyss input, .umal-oyss select, .umal-oyss textarea { width: 100%; border: 1px solid #ccd5e2; border-radius: 8px; padding: 11px; font: inherit; background: white; }
+.umal-oyss textarea { min-height: 110px; }
+.umal-oyss table { width: 100%; border-collapse: collapse; background: white; }
+.umal-oyss th, .umal-oyss td { text-align: left; border-bottom: 1px solid #e7ebf1; padding: 12px 10px; }
+.umal-oyss th { color: #52627a; font-size: 13px; }
+.umal-oyss .muted { color: #65748b; }
+.umal-oyss .actions { display: flex; gap: 9px; flex-wrap: wrap; margin: 18px 0; }
+.umal-oyss .import-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+.umal-oyss .import-heading h1 { margin-bottom: 6px; }
+.umal-oyss .import-panel .field { margin: 0; }
+.umal-oyss button:disabled { opacity: .55; cursor: not-allowed; }
+@media(max-width:720px) { .umal-oyss .container { padding: 15px; } .umal-oyss table { font-size: 13px; } .umal-oyss th,.umal-oyss td { padding: 9px 6px; } }
+@media(max-width:620px) { .umal-oyss .import-heading { align-items: flex-start; flex-direction: column; } }
+.umal-oyss .document-fields .field:has(textarea) { grid-column: 1 / -1; }
+.umal-oyss .document-fields > .field > label { display: grid; gap: 6px; }
+.umal-oyss .document-fields > .field > .btn { margin-top: 7px; }
+@media(max-width:650px) { .umal-oyss .document-fields .field:has(textarea) { grid-column: auto; } }
+.umal-oyss .oyss-hero { margin: 16px 0; padding: 26px; border-color: #b8dfd9; background: linear-gradient(130deg,#f0fbf9,#fff 65%); }
+.umal-oyss .oyss-hero h1 { margin: 3px 0 8px; color: #154f5b; font-size: clamp(27px,4vw,38px); }
+.umal-oyss .oyss-hero p { line-height: 1.55; }
+.umal-oyss .oyss-hero .actions { margin-bottom: 0; }
+.umal-oyss .oyss-form-panel,.umal-oyss .oyss-calendar-panel,.umal-oyss .oyss-note { margin: 16px 0; padding: 22px; }
+.umal-oyss .oyss-form-panel h2,.umal-oyss .oyss-calendar-panel h2,.umal-oyss .oyss-note h2 { margin: 0 0 12px; color: #163452; }
+.umal-oyss .oyss-form-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2px 16px; }
+.umal-oyss .oyss-form-grid .field { margin: 8px 0; }
+.umal-oyss .oyss-notes-field { grid-column: 1/-1; }
+.umal-oyss .oyss-notes-field textarea { min-height: 70px; }
+.umal-oyss .oyss-calendar-panel .import-heading { margin-bottom: 6px; }
+.umal-oyss .oyss-note li { margin: 9px 0; line-height: 1.5; }
+.umal-oyss .container:has(.exam-poster-section) { max-width: 1660px; }
+.umal-oyss .exam-program-form { margin: 16px 0 22px; }
+.umal-oyss .exam-program-form .import-heading { align-items: flex-start; }
+.umal-oyss .exam-program-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 12px 0 15px; }
+.umal-oyss .oyss-timetable-source { display: grid; grid-template-columns: minmax(240px,1fr) auto auto; align-items: center; gap: 12px 20px; margin: 16px 0 10px; padding: 15px; border: 1px solid #bfdbd5; border-left: 5px solid #168477; border-radius: 11px; background: linear-gradient(120deg,#effaf7,#f8fbff); }
+.umal-oyss .oyss-timetable-source-copy { display: flex; align-items: flex-start; gap: 11px; }
+.umal-oyss .oyss-step-number { display: inline-grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #168477; color: #fff; font-weight: 800; }
+.umal-oyss .oyss-timetable-source h3 { margin: 0 0 4px; color: #164d53; font-size: 16px; }
+.umal-oyss .oyss-timetable-source p { margin: 0; color: #536477; font-size: 13px; line-height: 1.45; }
+.umal-oyss .oyss-course-counts { display: flex; flex-wrap: wrap; gap: 6px; }
+.umal-oyss .oyss-course-counts span { padding: 6px 8px; border-radius: 7px; background: #fff; color: #345366; font-size: 12px; white-space: nowrap; }
+.umal-oyss .oyss-course-counts strong { color: #087c68; }
+.umal-oyss .oyss-schedule-instructions { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: #f2f6fb; color: #3d5067; font-size: 13px; line-height: 1.5; }
+.umal-oyss .oyss-meb-import { display: grid; grid-template-columns: minmax(240px,1fr) minmax(220px,360px); gap: 10px 18px; align-items: end; margin: 14px 0 18px; padding: 14px; border: 1px solid #cbd8e7; border-left: 5px solid #173b70; border-radius: 10px; background: #f4f8fc; }
+.umal-oyss .oyss-meb-import h3 { margin: 0 0 5px; color: #173b70; }
+.umal-oyss .oyss-meb-import p { margin: 4px 0; }
+.umal-oyss .oyss-meb-import > p { grid-column: 1 / -1; }
+.umal-oyss .exam-entry-wrap,.umal-oyss .exam-poster-table-wrap { overflow-x: auto; }
+.umal-oyss .exam-entry-table { min-width: 1360px; }
+.umal-oyss .exam-entry-table th,.umal-oyss .exam-entry-table td { padding: 7px 6px; vertical-align: middle; }
+.umal-oyss .exam-entry-table input,.umal-oyss .exam-entry-table select,.umal-oyss .exam-entry-table textarea { min-width: 110px; padding: 8px; font-size: 13px; }
+.umal-oyss .exam-entry-table textarea { min-height: 66px; resize: vertical; }
+.umal-oyss .exam-entry-table .oyss-course-picker { min-width: 150px; margin-bottom: 7px; }
+.umal-oyss .oyss-course-picker summary { cursor: pointer; padding: 8px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #173b70; font-size: 13px; font-weight: 650; }
+.umal-oyss .oyss-course-checklist { max-height: 210px; overflow-y: auto; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; }
+.umal-oyss .oyss-course-option { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 2px; border: 0; border-bottom: 1px solid #edf0f4; background: transparent; text-align: left; cursor: pointer; }
+.umal-oyss .oyss-course-option:hover { background: #f0f8f6; }
+.umal-oyss .oyss-course-option span,.umal-oyss .oyss-course-option small { display: block; }
+.umal-oyss .oyss-course-option > b { flex: 0 0 auto; color: #087c68; font-size: 11px; }
+.umal-oyss .oyss-course-checklist strong { color: #173b70; font-size: 12px; }
+.umal-oyss .oyss-course-checklist small { color: #64748b; font-size: 11px; }
+.umal-oyss .oyss-central { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin: 12px 0; padding: 12px 14px; border: 1px solid #e3b341; border-radius: 9px; background: #fff8e1; color: #5c4300; }
+.umal-oyss .oyss-central ul { margin: 5px 0 0; padding-left: 18px; }
+.umal-oyss .oyss-central-hint { margin: 10px 0; padding: 9px 12px; border-left: 4px solid #e3b341; background: #fff8e1; color: #5c4300; font-size: 13px; }
+.umal-oyss .exam-entry-table tr.is-central > td { background: #fff8e1; }
+.umal-oyss .oyss-lock { display: inline-block; margin-top: 6px; padding: 3px 7px; border-radius: 6px; background: #e3b341; color: #3d2c00; font-size: 11px; font-weight: 750; white-space: nowrap; }
+.umal-oyss .oyss-selected-courses { display: grid; gap: 4px; margin: 5px 0 7px; }
+.umal-oyss .oyss-selected-courses > strong { color: #166451; font-size: 11px; }
+.umal-oyss .oyss-selected-course { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 4px 6px; border: 1px solid #b8e0d4; border-radius: 6px; background: #effaf6; color: #234b49; font-size: 11px; }
+.umal-oyss .oyss-selected-course span { overflow-wrap: anywhere; }
+.umal-oyss .oyss-selected-course button { flex: 0 0 auto; padding: 3px 5px; border: 0; border-radius: 5px; background: #fff; color: #a23e3e; font-size: 10px; font-weight: 700; cursor: pointer; }
+.umal-oyss .exam-entry-actions { display: flex; flex-direction: column; gap: 6px; }
+.umal-oyss .exam-entry-actions .btn { white-space: nowrap; }
+.umal-oyss .timetable-reminder { margin: 10px 0 0; color: #855e0b; }
+@media(max-width:1050px) { .umal-oyss .oyss-timetable-source { grid-template-columns: 1fr; align-items: start; } .umal-oyss .oyss-course-counts { justify-content: flex-start; } }
+.umal-oyss .exam-poster-section { margin: 22px 0; }
+.umal-oyss .exam-poster { --poster-image-width: min(1600px, calc(100vw - 48px)); min-width: 1100px; overflow: hidden; padding: 14px; border: 1px solid #cbd4df; border-radius: 12px; background: #fff; color: #1c3850; }
+.umal-oyss .exam-poster-header { position: relative; display: grid; grid-template-columns: 108px 1fr 108px; align-items: center; min-height: 120px; padding: 9px 14px; border-radius: 13px; background: #173f60; color: white; text-align: center; }
+.umal-oyss .poster-heading { grid-column: 2; }
+.umal-oyss .poster-heading h1 { margin: 0 0 7px; font-size: clamp(19px,2.3vw,32px); letter-spacing: .04em; }
+.umal-oyss .poster-heading h2 { margin: 0 0 11px; font-size: clamp(13px,1.3vw,20px); }
+.umal-oyss .poster-logo { position: absolute; top: 9px; width: 94px; height: 94px; overflow: hidden; border: 2px solid #d7e1e8; border-radius: 5px; background: white; }
+.umal-oyss .poster-logo img { position: absolute; top: calc(var(--poster-image-width) * -0.015); width: var(--poster-image-width); max-width: none; height: auto; }
+.umal-oyss .poster-logo-ministry { left: 12px; }
+.umal-oyss .poster-logo-ministry img { left: calc(var(--poster-image-width) * -0.015); }
+.umal-oyss .poster-logo-school { right: 12px; border-radius: 50%; }
+.umal-oyss .poster-logo-school img { left: calc(var(--poster-image-width) * -0.842); }
+.umal-oyss .poster-status { display: inline-block; min-width: 150px; padding: 6px 20px; border-radius: 9px; background: #ffda49; color: #182538; font-size: 17px; font-weight: 800; }
+.umal-oyss .exam-poster-table { width: 100%; min-width: 1000px; margin-top: 12px; table-layout: fixed; border-collapse: collapse; color: #263d50; }
+.umal-oyss .exam-poster-table th,.umal-oyss .exam-poster-table td { border: 1px solid #9caebc; padding: 5px 4px; text-align: center; white-space: pre-line; }
+.umal-oyss .exam-poster-table thead th { background: #194261; color: white; font-size: 14px; }
+.umal-oyss .exam-poster-table th:nth-child(1) { width: 5%; }
+.umal-oyss .exam-poster-table th:nth-child(2) { width: 7%; }
+.umal-oyss .exam-poster-table th:nth-child(3) { width: 6%; }
+.umal-oyss .exam-poster-table th:nth-child(4),.umal-oyss .exam-poster-table th:nth-child(5),.umal-oyss .exam-poster-table th:nth-child(6),.umal-oyss .exam-poster-table th:nth-child(7) { width: 16%; }
+.umal-oyss .exam-poster-table th:nth-child(8) { width: 7%; }
+.umal-oyss .exam-poster-table th:nth-child(9) { width: 11%; }
+.umal-oyss .exam-poster-table tbody tr:nth-child(even) { background: #eef2f5; }
+.umal-oyss .exam-poster-table td.poster-courses { white-space: normal; vertical-align: middle; }
+.umal-oyss .poster-course { display: block; line-height: 1.15; }
+.umal-oyss .poster-course + .poster-course { margin-top: 5px; }
+.umal-oyss .poster-course small span { white-space: nowrap; }
+.umal-oyss .poster-course b { display: block; font-size: 13px; font-weight: 800; }
+.umal-oyss .poster-course small { display: block; margin-top: 1px; font-size: 9px; font-weight: 500; color: #3d5368; }
+.umal-oyss .exam-poster-table tbody td { min-height: 39px; font-size: 12px; font-weight: 700; }
+.umal-oyss .exam-poster-table .poster-date,.umal-oyss .exam-poster-table .poster-day,.umal-oyss .exam-poster-table .poster-lesson,.umal-oyss .exam-poster-table .poster-status-cell { font-size: 11px; font-weight: 800; }
+.umal-oyss .exam-poster-table .poster-date,.umal-oyss .exam-poster-table .poster-day { background: #f1f3f5; }
+.umal-oyss .exam-poster-table .poster-empty { height: 70px; color: #748398; font-size: 13px; }
+.umal-oyss .exam-poster-sign { display: grid; justify-items: center; gap: 2px; margin: 22px 0 2px; color: #173a5a; }
+.umal-oyss .exam-poster-sign strong { font-size: 23px; }
+.umal-oyss .exam-poster-sign span { font-size: 18px; }
+.umal-oyss .exam-poster-notes { margin: 12px 0 8px; padding: 8px 10px; border: 1px solid #9caebc; color: #263d50; white-space: pre-wrap; }
+.umal-oyss .exam-poster-notes strong { display:block; margin-bottom:4px; font-size:11px; }
+.umal-oyss .exam-poster-notes p { margin:0; font-size:11px; }
+.umal-oyss .oyss-program-notes { display:grid; gap:6px; margin-top:12px; }
+.umal-oyss .oyss-program-notes textarea { min-height:84px; resize:vertical; }
+.umal-oyss .oyss-medical-panel { margin:22px 0; padding:20px; }
+.umal-oyss .medical-import-tools { display:grid; grid-template-columns:minmax(240px, .8fr) minmax(260px,1.2fr); align-items:end; gap:16px; margin:14px 0; }
+.umal-oyss .medical-import-tools .field { margin:0; }
+.umal-oyss .medical-import-tools .muted { margin:0 0 8px; }
+.umal-oyss .medical-table-scroll { overflow:auto; max-width:100%; }
+.umal-oyss .medical-table { width:100%; border-collapse:collapse; font-size:12px; }
+.umal-oyss .medical-table th,.umal-oyss .medical-table td { padding:7px; border:1px solid #d5dee7; text-align:left; vertical-align:top; }
+.umal-oyss .medical-table th { background:#e7f3f4; color:#23445d; }
+.umal-oyss .medical-table input { min-width:95px; width:100%; padding:6px; border:1px solid #cbd5df; border-radius:5px; }
+.umal-oyss .medical-table td:nth-child(2) input { min-width:145px; }
+.umal-oyss .medical-results-heading { margin-top:22px; }
+.umal-oyss .medical-count { display:inline-grid; place-items:center; min-width:25px; height:25px; margin-left:5px; padding:0 6px; border-radius:14px; background:#e6f4ed; color:#176a4a; font-size:13px; }
+.umal-oyss .medical-report-print { display:none; }
+.umal-oyss .responsibility-day-heading .field { width: min(280px,100%); margin: 4px 0 12px; }
+.umal-oyss .responsibility-grade-grid .field { margin: 5px 0; }
+.umal-oyss .responsibility-grade-grid > .field { min-width: 0; }
+.umal-oyss .responsibility-form > .actions .field { width: min(260px,100%); margin: 0; }
+.umal-oyss .responsibility-form > .actions input[type="date"] { min-width: 0; }
+.umal-oyss .responsibility-poster-table small { font-size: 9px; font-weight: 600; }
+.umal-oyss .responsibility-poster-section { margin: 22px 0; }
+.umal-oyss .responsibility-poster-table { width: 100%; min-width: 1050px; margin-top: 12px; table-layout: fixed; border-collapse: collapse; color: #263d50; }
+.umal-oyss .responsibility-poster-table th,.umal-oyss .responsibility-poster-table td { border: 1px solid #9caebc; padding: 5px 4px; text-align: center; white-space: pre-line; }
+.umal-oyss .responsibility-poster-table thead th { background: #194261; color: white; font-size: 13px; }
+.umal-oyss .responsibility-poster-table th:nth-child(1) { width: 5%; }
+.umal-oyss .responsibility-poster-table th:nth-child(2) { width: 8%; }
+.umal-oyss .responsibility-poster-table th:nth-child(3) { width: 7%; }
+.umal-oyss .responsibility-poster-table th:nth-child(4) { width: 8%; }
+.umal-oyss .responsibility-poster-table th:nth-child(5),.umal-oyss .responsibility-poster-table th:nth-child(6),.umal-oyss .responsibility-poster-table th:nth-child(7),.umal-oyss .responsibility-poster-table th:nth-child(8) { width: 14%; }
+.umal-oyss .responsibility-poster-table th:nth-child(9) { width: 16%; }
+.umal-oyss .responsibility-poster-table tbody td { min-height: 35px; font-size: 11px; font-weight: 700; }
+.umal-oyss .responsibility-poster-table .poster-date,.umal-oyss .responsibility-poster-table .poster-day,.umal-oyss .responsibility-poster-table .poster-lesson,.umal-oyss .responsibility-poster-table .poster-status-cell { font-size: 10px; font-weight: 800; }
+@media(max-width:650px) { .umal-oyss .exam-poster { padding: 8px; } .umal-oyss .exam-poster-header { grid-template-columns: 70px 1fr 70px; min-height: 105px; padding: 8px 4px; } .umal-oyss .poster-logo { width: 60px; height: 60px; } .umal-oyss .poster-heading h1 { font-size: 16px; } .umal-oyss .poster-heading h2 { font-size: 12px; } .umal-oyss .poster-status { min-width: 95px; padding: 5px 8px; font-size: 13px; } }
+@media(max-width:760px) { .umal-oyss .medical-import-tools { grid-template-columns:1fr; align-items:stretch; gap:8px; } .umal-oyss .oyss-medical-panel { padding:12px; } }
+@media(max-width:720px) { .umal-oyss .oyss-form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) { .umal-oyss .oyss-form-grid { grid-template-columns: 1fr; } .umal-oyss .oyss-notes-field { grid-column: auto; } }
+body.printing-oyss-poster .exam-poster { width: calc(282mm / var(--poster-zoom, 1)); min-width: 0; padding: 0; border: 0; border-radius: 0; overflow: visible; font-family: Arial,Helvetica,sans-serif; }
+body.printing-oyss-poster .exam-poster-table-wrap { overflow: visible; }
+body.printing-oyss-poster .exam-poster-header { min-height: 23mm; grid-template-columns: 20mm 1fr 20mm; padding: 2mm; border-radius: 3mm; background: #173f60 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+body.printing-oyss-poster .poster-heading h1 { margin-bottom: 1mm; font-size: 17pt; }
+body.printing-oyss-poster .poster-heading h2 { margin-bottom: 1.5mm; font-size: 11pt; }
+body.printing-oyss-poster .poster-logo { top: 2mm; width: 19mm; height: 19mm; }
+body.printing-oyss-poster .poster-status { min-width: 35mm; padding: 1mm 3mm; background: #ffda49 !important; font-size: 10pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+body.printing-oyss-poster .exam-poster-table { min-width: 0; width: 100%; margin-top: 2mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+body.printing-oyss-poster .exam-poster-table tbody { break-inside: avoid; }
+body.printing-oyss-poster .exam-poster-table th,body.printing-oyss-poster .exam-poster-table td { padding: .8mm .6mm; }
+body.printing-oyss-poster .exam-poster-table thead th { background: #194261 !important; font-size: 8pt; }
+body.printing-oyss-poster .exam-poster-table tbody td { min-height: 0; font-size: 7pt; }
+body.printing-oyss-poster .poster-course b { font-size: 8.5pt; }
+body.printing-oyss-poster .poster-course small { font-size: 6.5pt; }
+body.printing-oyss-poster .poster-course + .poster-course { margin-top: .8mm; }
+body.printing-oyss-poster .exam-poster-table .poster-date,body.printing-oyss-poster .exam-poster-table .poster-day,body.printing-oyss-poster .exam-poster-table .poster-lesson,body.printing-oyss-poster .exam-poster-table .poster-status-cell { font-size: 7.5pt; }
+body.printing-oyss-poster .exam-poster-sign { margin: 3mm 0 0; break-inside: avoid; }
+body.printing-oyss-poster .exam-poster-sign strong { font-size: 13pt; }
+body.printing-oyss-poster .exam-poster-sign span { font-size: 10pt; }
+body.printing-oyss-poster .exam-poster-notes { margin: 2mm 0; padding: 1.5mm 2mm; break-inside: avoid; }
+body.printing-oyss-poster .exam-poster-notes strong,body.printing-oyss-poster .exam-poster-notes p { font-size: 8pt; }
+@media print {
+  @page oyssProgramLandscape { size: A4 landscape; margin: 7mm; }
+  @page oyssMedicalReport { size: A4 landscape; margin: 12mm; }
+  body.printing-oyss-poster *:not(:has(.exam-poster)):not(.exam-poster):not(.exam-poster *) { display: none !important; }
+  body.printing-oyss-poster :has(.exam-poster) { display: block !important; position: static !important; width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: visible !important; }
+  body.printing-oyss-poster { page: oyssProgramLandscape; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body.printing-oyss-poster .exam-poster,body.printing-oyss-poster .exam-poster * { visibility: visible !important; }
+  body.printing-oyss-poster .exam-poster { zoom: var(--poster-zoom, 1); }
+  body.printing-medical-report *:not(:has(.medical-report-print)):not(.medical-report-print):not(.medical-report-print *) { display:none!important; }
+  body.printing-medical-report * { visibility:hidden!important; }
+  body.printing-medical-report .medical-report-print,body.printing-medical-report .medical-report-print * { visibility:visible!important; }
+  body.printing-medical-report .medical-report-print { page:oyssMedicalReport; position:absolute; inset:0; display:block!important; padding:0; color:#172b3c; background:#fff; font:9pt/1.35 Arial,sans-serif; }
+  body.printing-medical-report .medical-report-print header { margin-bottom:12px; text-align:center; }
+  body.printing-medical-report .medical-report-print h1 { margin:0 0 5px; font-size:15pt; }
+  body.printing-medical-report .medical-report-print h2 { margin:0 0 4px; font-size:11pt; }
+  body.printing-medical-report .medical-report-print table { width:100%; border-collapse:collapse; font-size:8pt; }
+  body.printing-medical-report .medical-report-print th,body.printing-medical-report .medical-report-print td { padding:5px; border:1px solid #778797; text-align:left; vertical-align:top; }
+  body.printing-medical-report .medical-report-print th { background:#e7f3f4!important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  body.printing-medical-report .medical-report-total { margin-top:10px; font-weight:700; }
+}
+.umal-oyss .atlas-local-toolbar .field,.umal-oyss .atlas-local-add .field,.umal-oyss .atlas-local-file.field { display: grid; gap: 5px; margin: 0; color: #526a7e; font-size: 12px; font-weight: 700; }
+.umal-oyss .atlas-extra-fields .field { display:grid; gap:5px; margin:0; color:#526a7e; font-size:12px; font-weight:700; }
+.umal-oyss .egzersiz-fields>.field { align-content:start; margin:8px 0; color:#526a7e; font-size:12px; font-weight:700; }
+.umal-oyss .egzersiz-fields>.field input,.umal-oyss .egzersiz-fields>.field textarea { width:100%; min-height:39px; padding:9px 10px; border:1px solid #cfdae4; border-radius:7px; background:#fff; color:#263f54; font:inherit; font-weight:400; }
+.umal-oyss .egzersiz-fields>.field textarea { min-height:90px; resize:vertical; }
+.umal-oyss .egzersiz-form-actions .muted { margin-left:auto; font-size:11px; }
+.umal-oyss .egzersiz-list-tools .field { min-width:240px; margin:0; color:#526a7e; font-size:12px; font-weight:700; }
+.umal-oyss .egzersiz-row-actions .btn { padding:7px 9px; font-size:11px; }
+@media(max-width:900px) { .umal-oyss .egzersiz-list-tools .field { min-width:0; } }
+@media(max-width:560px) { .umal-oyss .egzersiz-form-actions .muted { width:100%; margin:0; } }
+@media(max-width:480px) {.umal-oyss .discipline-hero-actions .btn { justify-content:center; } }
+.umal-oyss .school-profile-grid .field { margin:8px 0; color:#485b70; font-size:12px; font-weight:700; }
+.umal-oyss .student-entry-form .field { margin:6px 0; color:#54677b; font-size:11px; font-weight:700; }
+.umal-oyss .student-entry-buttons .btn { flex:1; justify-content:center; }
+.umal-oyss .student-table-actions .btn { padding:8px 10px; font-size:11px; }
+.umal-oyss .incident-page-heading .btn { white-space:nowrap; }
+.umal-oyss .incident-list-heading .btn { padding:8px 10px; font-size:11px; }
+.umal-oyss .incident-form-actions .btn { padding:8px 10px; font-size:10px; }
+.umal-oyss .incident-form .field { margin:6px 0; color:#5a6d80; font-size:10px; font-weight:700; }
+@media(max-width:760px) {.umal-oyss .school-profile-header-actions .btn { flex:1; justify-content:center; }.umal-oyss .student-page-actions .btn { flex:1; justify-content:center; } }
+@media(max-width:480px) {.umal-oyss .incident-form-actions .btn { flex:1; justify-content:center; } }
+.umal-oyss .call-action-row .btn { padding:8px 10px; font-size:10px; }
+.umal-oyss .call-grid .field,.umal-oyss .decision-number-row .field,.umal-oyss .notification-controls .field,.umal-oyss .meeting-report-form .field { margin:5px 0 10px; color:#617589; font-size:10px; font-weight:700; }
+.umal-oyss .call-section-head .btn { padding:7px 9px; font-size:10px; }
+.umal-oyss .call-print-actions .btn { flex:1 1 180px; padding:8px; font-size:9px; }
+.umal-oyss .decision-event-select .field { flex:1; margin:0; color:#5c7285; font-size:10px; font-weight:700; }
+.umal-oyss .decision-number-row .field { min-width:0; }
+.umal-oyss .decision-number-row .btn { margin-bottom:10px; padding:8px 10px; font-size:9px; }
+.umal-oyss .decision-fields-grid .field { display:grid; align-content:start; gap:5px; margin:7px 0; color:#536b7f; font-size:9px; font-weight:700; }
+.umal-oyss .notification-display .btn { align-self:end; }
+.umal-oyss .notification-print-buttons .btn { min-height:42px; font-size:10px; }
+.umal-oyss .meeting-report-form .field { display:grid; gap:5px; }
+.umal-oyss .meeting-report-actions .btn { justify-content:center; }
+@media(max-width:560px) {.umal-oyss .call-action-row .btn { flex:1; }.umal-oyss .decision-number-row .field:last-child { grid-column:1/-1; } }
+.umal-oyss .refund-control-actions .field { display:grid; flex:1 1 120px; gap:4px; color:#617589; font-size:9px; }
+.umal-oyss .statistics-controls .field { display:grid; gap:4px; min-width:160px; color:#66798a; font-size:10px; }
+.umal-oyss .penalized-actions .btn { padding:8px 22px; font-size:10px; }
+.umal-oyss .regulation-actions .btn { padding:9px 12px; font-size:10px; }
+.umal-oyss .regulation-edit-panel .field { display:grid; gap:5px; margin:12px 0; color:#576b7e; font-size:10px; font-weight:800; }
+.umal-oyss .dizi-move-actions .btn { justify-content:center; padding:9px 7px; font-size:9px; }
+.umal-oyss .parent-meeting-toolbar .field { min-width:260px; flex:1; margin:0; color:#5f7487; font-size:10px; font-weight:700; }
+.umal-oyss .parent-meeting-fields .field,.umal-oyss .parent-meeting-roster-tools .field,.umal-oyss .parent-followup-row .field { display:grid; gap:5px; margin:5px 0 10px; color:#607489; font-size:10px; font-weight:700; }
+.umal-oyss .parent-meeting-roster-tools .field { min-width:170px; margin:0; }
+.umal-oyss .parent-student-photo-control .btn { padding:5px 8px; font-size:9px; }
+.umal-oyss .parent-followup-row .field { min-width:0; margin:0; }
+@media(max-width:950px) {.umal-oyss .parent-followup-row .btn { grid-column:1/-1; } }
+@media(max-width:650px) {.umal-oyss .parent-meeting-toolbar .field { min-width:0; }.umal-oyss .parent-followup-row .btn { grid-column:auto; } }
+.umal-oyss .atlas-module-group-heading .muted { margin:0 0 5px; font-size:11px; letter-spacing:.08em; }
+.umal-oyss .archive-export-actions .btn { min-height:35px; padding:7px 11px; font-size:10px; }
+.umal-oyss .committee-toolbar .field { width:170px; margin:0; color:#63788b; font-size:11px; font-weight:700; }
+.umal-oyss .committee-two-column>.panel { min-width:0; }
+.umal-oyss .committee-two-column .muted,.umal-oyss .committee-list .muted { font-size:11px; }
+.umal-oyss .committee-two-column .field { font-size:11px; color:#60758a; font-weight:700; }
+.umal-oyss .committee-list .import-heading { align-items:end; flex-wrap:wrap; margin:0; }
+.umal-oyss .committee-list .actions { margin:0; }
+.umal-oyss .committee-list .actions .btn { padding:8px 10px; font-size:10px; }
+.umal-oyss .committee-member-row .btn { padding:6px 8px; font-size:9px; }
+@media(max-width:850px) {.umal-oyss .committee-toolbar .field { width:100%; }.umal-oyss .committee-member-row .btn { justify-self:start; } }
+@media(max-width:560px) {.umal-oyss .committee-card-heading>.btn { align-self:flex-end; }.umal-oyss .committee-list .import-heading { align-items:stretch; }.umal-oyss .committee-list .actions { display:grid; grid-template-columns:1fr 1fr; } }
+.umal-oyss .class-creator-toolbar .field { width:145px; margin:0; color:#60768a; font-size:10px; font-weight:700; }
+.umal-oyss .class-creator-import .field { grid-column:1/-1; display:grid; gap:6px; color:#5d7184; font-size:10px; font-weight:700; }
+.umal-oyss .class-creator-import .field input { padding:9px; border:1px solid #dce5ec; border-radius:8px; background:#fbfdfe; }
+.umal-oyss .class-student-list .import-heading { align-items:center; }
+.umal-oyss .class-student-list .import-heading p { margin:4px 0 0; }
+.umal-oyss .class-student-table-wrap .btn { padding:6px 8px; font-size:9px; }
+@media(max-width:700px) {.umal-oyss .class-creator-toolbar .field { width:100%; }.umal-oyss .class-creator-toolbar .btn { flex:1; }.umal-oyss .class-creator-import .field { grid-column:auto; } }
+.umal-oyss .kelebek-toolbar .field,.umal-oyss .kelebek-fields .field,.umal-oyss .kelebek-import-controls .field,.umal-oyss .kelebek-room-card .field { display:grid; gap:5px; margin:0; color:#5e7287; font-size:11px; font-weight:700; }
+@media(max-width:950px) {.umal-oyss .kelebek-room-card .btn { grid-column:1/-1; justify-self:end; } }
+@media(max-width:650px) {.umal-oyss .kelebek-toolbar .field { grid-column:1/-1; }.umal-oyss .kelebek-room-card .field:first-child,.umal-oyss .kelebek-room-card .btn { grid-column:1/-1; } }
+.umal-oyss .duty-toolbar .field { display:grid; gap:5px; min-width:190px; margin:0; color:#5e7287; font-size:11px; font-weight:700; }
+.umal-oyss .duty-import-row>.field { display:grid; gap:6px; margin:0; color:#5e7287; font-size:11px; font-weight:700; }
+.umal-oyss .duty-section-heading .actions { display:flex; flex-wrap:wrap; gap:7px; margin:0; }
+.umal-oyss .duty-place-card .field { display:grid; gap:5px; color:#60758a; font-size:10px; font-weight:700; }
+@media(max-width:650px) {.umal-oyss .duty-toolbar .field { width:100%; }.umal-oyss .duty-section-heading .actions { width:100%; } }
+.umal-oyss .kelebek-room-card .field { min-width:0; }
+@media(max-width:1050px) {.umal-oyss .kelebek-room-card .field:first-child { grid-column:1/-1; } }
+@media(max-width:650px) {.umal-oyss .kelebek-room-card .field:first-child { grid-column:1/-1; } }
+.umal-oyss .merlif-header-actions .btn { padding:9px 12px; font-size:12px; }
+.umal-oyss .merlif-saved-head .btn { padding:7px 9px; font-size:10px; }
+.umal-oyss .merlif-import-row .btn { padding:9px; font-size:11px; }
+.umal-oyss .merlif-add-row .btn { padding:8px 10px; font-size:11px; white-space:nowrap; }
+.umal-oyss .merlif-date-form .btn { margin-bottom:7px; }
+.umal-oyss .merlif-schedule-controls .btn { padding:9px 10px; font-size:10px; }
+@media(max-width:620px) {.umal-oyss .merlif-add-row .btn { grid-column:1/-1; } }
+.umal-oyss .geography-builder .panel { margin:0; }
+.umal-oyss .geography-form-grid .field { display:grid; align-content:start; gap:6px; margin:0; color:#526a7d; font-size:11px; font-weight:750; }
+.umal-oyss .project-records-table .pr-actions .btn { padding:4px 8px; margin-right:4px; }
+@keyframes quizpulse { 50% { transform:scale(1.15); } }
+@keyframes pkpop { 0% { transform:scale(.7); } 70% { transform:scale(1.1); } 100% { transform:scale(1); } }
+.umal-oyss .mg-top .btn.secondary { padding:7px 12px; }
+@keyframes mtshake { 25% { transform:translateX(-6px); } 75% { transform:translateX(6px); } }
+.umal-oyss .map-viewer-tools button.danger { background:#8f2c24; border-color:#8f2c24; }
+.umal-oyss .oyss-unplaced-alert { position: sticky; top: 8px; z-index: 30; margin: 0 0 14px; padding: 14px 18px; border-radius: 12px; border: 3px solid #d32f2f; background: #fff1f0; color: #7f1010; animation: oyss-blink 1s ease-in-out infinite; }
+.umal-oyss .oyss-unplaced-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 1.1rem; }
+.umal-oyss .oyss-unplaced-alert ul { margin: 8px 0 6px; padding-left: 20px; max-height: 170px; overflow: auto; }
+.umal-oyss .oyss-unplaced-alert p { margin: 0; font-size: .9rem; }
+@keyframes oyss-blink { 0%, 100% { background: #fff1f0; border-color: #d32f2f; box-shadow: 0 0 0 0 rgba(211, 47, 47, .5); } 50% { background: #ffd7d2; border-color: #ff9800; box-shadow: 0 0 0 6px rgba(255, 152, 0, .25); } }
+@media (prefers-reduced-motion: reduce) { .umal-oyss .oyss-unplaced-alert { animation: none; } }
+.umal-oyss .oyss-auto-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.umal-oyss .oyss-auto-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 0; }
+.umal-oyss .oyss-auto-slots > span { font-weight: 600; }
+.umal-oyss .oyss-auto-slots label { display: inline-flex; align-items: center; gap: 4px; }
+.umal-oyss .daily-plan-tools .field { min-width: 200px; }
+.umal-oyss .daily-plan-tools .field select { max-width: 520px; }
+.umal-oyss .td-list .btn { white-space: nowrap; text-decoration: none; }
+.umal-oyss .merlif-link-button { border:0; background:transparent; color:#17707f; font-weight:700; cursor:pointer; }
+.umal-oyss .guide-tools-row label.btn { cursor: pointer; }
+.umal-oyss .duty-warn .btn { margin-left: 8px; padding: 4px 10px; font-size: .85em; }
+.umal-oyss .login-card .field input { padding: 12px 14px; border-radius: 10px; }
+.umal-oyss .login-card .field input:focus { outline: none; border-color: #1f5aa6; box-shadow: 0 0 0 3px rgba(31,90,166,.18); }
+@keyframes dk-fade { from { opacity:0; } to { opacity:1; } }
+@keyframes dk-pop { from { transform:scale(.9); } to { transform:none; } }
+@keyframes dk-fall { to { transform:translateY(340px) rotate(540deg); opacity:0; } }
+@keyframes games-scroll { from { transform:translateY(0); } to { transform:translateY(-50%); } }
+@keyframes games-float { 0% { transform:translateY(0) rotate(-8deg); opacity:0; } 10% { opacity:.85; } 90% { opacity:.85; } 100% { transform:translateY(-115vh) rotate(8deg); opacity:0; } }
+@keyframes dk-card-in { from { opacity:0; translate:0 30px; scale:.85; } to { opacity:1; translate:0 0; scale:1; } }
+@keyframes hw-pulse { 50% { border-color:#c86bfa; background:#faf5ff; } }
+.umal-oyss .link-button { display:block; margin-top:4px; padding:0; border:0; background:none; color:#0b5263; font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; text-align:left; }
+.umal-oyss .oyss-saved-picker { display:grid; grid-template-columns:minmax(260px,420px) auto 1fr; gap:14px; align-items:end; margin:4px 0 14px; padding:12px 14px; border-radius:14px; background:#f1f6f9; border:1px solid #e1eaf0; }
+.umal-oyss .oyss-saved-picker p { margin:0 0 6px; font-size:13px; }
+.umal-oyss .oyss-saved-picker .oyss-delete-saved { margin-bottom:4px; background:#b3261e; border-color:#b3261e; color:#fff; }
+.umal-oyss .oyss-saved-picker .oyss-delete-saved:hover { background:#8c1d18; }
+@media (max-width:760px) { .umal-oyss .oyss-saved-picker { grid-template-columns:1fr; } }
+.umal-oyss .oyss-issues { margin:10px 0; padding:12px 14px; border-radius:12px; background:#fff4f2; border:1px solid #f2b8ad; color:#7a2416; }
+.umal-oyss .oyss-issues ul { margin:6px 0 0; padding-left:20px; font-size:13px; }
+.umal-oyss .oyss-issues li { margin:2px 0; }
+.umal-oyss .oyss-removed { margin:10px 0; padding:12px 14px; border:1px solid #c9d7e6; border-radius:12px; background:#f3f7fb; color:#1c3850; }
+.umal-oyss .oyss-removed p { margin:4px 0 8px; font-size:13px; }
+.umal-oyss .oyss-removed ul { display:grid; gap:6px; margin:0; padding:0; max-height:320px; overflow:auto; list-style:none; }
+.umal-oyss .oyss-removed li { display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:8px; background:#fff; }
+.umal-oyss .oyss-removed li span { flex:1; }
+.umal-oyss .oyss-removed li small { display:block; color:#5b6f82; font-size:12px; }
+.umal-oyss .exam-entry-table tr.has-issue td { background:#fff7f5; box-shadow:inset 0 2px 0 #e4644b, inset 0 -2px 0 #e4644b; }
+.umal-oyss .exam-entry-table tr.has-issue td:first-child { box-shadow:inset 3px 0 0 #e4644b, inset 0 2px 0 #e4644b, inset 0 -2px 0 #e4644b; }
+.umal-oyss .oyss-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0 0 14px; padding:8px; border-radius:16px; background:linear-gradient(135deg,#0f3b4f,#17324d); box-shadow:0 8px 22px #0b52631f; }
+.umal-oyss .oyss-letter-actions { display:grid; gap:10px; align-content:end; }
+.umal-oyss .oyss-letter-address { grid-column:1 / -1; }
+.umal-oyss .oyss-meb-import h3 .oyss-step-number { margin-right:6px; background:#173b70; }
+.umal-oyss .oyss-tabs button { position:relative; display:flex; align-items:center; gap:10px; min-height:58px; padding:8px 12px; border:1px solid #ffffff1f; border-radius:12px; background:#ffffff12; color:#dceaf0; text-align:left; cursor:pointer; transition:background .15s, transform .15s; }
+.umal-oyss .oyss-tabs button:hover { background:#ffffff26; }
+.umal-oyss .oyss-tabs button b { display:block; font-size:14px; color:inherit; }
+.umal-oyss .oyss-tabs button small { display:block; font-size:11.5px; opacity:.8; }
+.umal-oyss .oyss-tabs button.active { background:#fff; color:#0b5263; border-color:#fff; box-shadow:0 8px 18px #0004; }
+.umal-oyss .oyss-tab-icon { flex:none; display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:#ffffff1c; font-size:19px; }
+.umal-oyss .oyss-tabs button.active .oyss-tab-icon { background:#e6f1f6; }
+.umal-oyss .oyss-tab-badge { position:absolute; top:6px; right:8px; font-style:normal; font-size:11px; font-weight:800; padding:2px 7px; border-radius:999px; background:#e4644b; color:#fff; }
+@media (max-width:860px) { .umal-oyss .oyss-tabs { grid-template-columns:1fr 1fr; } }
+.umal-oyss .responsibility-exam-topbar .btn.secondary { background:transparent; border-color:#5f8aa5; color:#fff; }
+.umal-oyss .merlif-badge-pill.danger { background:#fde2e2; color:#b42323; }
+.umal-oyss .merlif-step-card.danger { border-top-color:#d64545; }
+.umal-oyss .merlif-step-card.danger p { color:#b42323; font-weight:600; }
+.umal-oyss .merlif-step-card>.btn { align-self:flex-start; margin-top:4px; }
+.umal-oyss .merlif-side-alert.danger { background:#fde2e2; color:#b42323; }
+.umal-oyss .btn-small { padding:5px 10px; font-size:12px; }
+.umal-oyss .student-entry-buttons a.btn { font-size:inherit; display:inline-flex; align-items:center; }
+.umal-oyss .panel, .umal-oyss .admin-panel-card { background:#fafaf6; border-color:#dfe3da; }
+.umal-oyss input, .umal-oyss select, .umal-oyss textarea { background:#fdfdfa; }
+@media print { .umal-oyss .app-shell, .umal-oyss .app-main, .umal-oyss .panel, .umal-oyss .admin-panel-card, .umal-oyss .atlas-module-card, .umal-oyss input, .umal-oyss select, .umal-oyss textarea { background:#fff !important; } }
+@media print { html:has(body.printing-oyss-poster), html:has(body.printing-medical-report) { background: #fff !important; color-scheme: light !important; } }

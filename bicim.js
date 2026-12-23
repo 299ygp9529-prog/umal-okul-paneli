@@ -44,6 +44,7 @@
   }
   function tarihHazirla(el) {
     if (el.dataset.tarih) return;
+    if (el.closest && el.closest('.umal-oyss')) return;   // 23 Aralık 2026: OYSS Sınav Hazırlama ekranı (React) okul programındaki gibi tarayıcının tarih kutusunu kullanır
     const ilk = proto.get.call(el) || el.getAttribute('value') || '';
     el.dataset.tarih = '1'; el.type = 'text'; el.inputMode = 'numeric'; el.maxLength = 10; el.autocomplete = 'off';
     // 19 Aralık 2026: dokunmatik ekranda (telefon, tablet) kutuya yazılmaz; dokununca takvim açılır (klavye, imleç, Yapıştır menüsü çıkmaz)
