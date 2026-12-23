@@ -53,7 +53,7 @@
     var kok = opt.kok || location.href, logo = await veriUrl(new URL('okul-logo.png', kok).href), maskot = await veriUrl(new URL('atlas-mutlu.jpg', kok).href);
     var b = belge(L, Object.assign({}, opt, { logoVeri: logo, maskotVeri: maskot }));
     if (!window.html2pdf) await new Promise(function (ok, red) { var s = document.createElement('script'); s.src = new URL('html2pdf.bundle.min.js?v=0101', kok).href; s.onload = ok; s.onerror = function () { red(new Error('PDF aracı yüklenemedi')); }; document.head.appendChild(s); });
-    var W = 794, H = 1123, K = 3, css = b.css.replace(/@page[^}]*}/, '').replace(/html, body \{[^}]*}/, '').replace(/body \{/, '.ak-kok {').replace(/\* \{/, '.ak-kok * {') +
+    var W = 794, H = 1123, K = 2.5, css = b.css.replace(/@page[^}]*}/, '').replace(/html, body \{[^}]*}/, '').replace(/body \{/, '.ak-kok {').replace(/\* \{/, '.ak-kok * {') +
       '.ak-sayfa{width:' + W + 'px;height:' + H + 'px;padding:40px 38px 0;grid-template-columns:359px 359px;grid-auto-rows:208px}';
     var resim = async function (sayfaHtml) {
       var d = document.createElement('div'); d.className = 'ak-kok'; d.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml'); d.setAttribute('style', 'width:' + W + 'px;height:' + H + 'px;transform:scale(' + K + ');transform-origin:0 0'); d.innerHTML = '<style>' + css + '</style>' + sayfaHtml;
@@ -64,6 +64,17 @@
       await new Promise(function (ok, red) { im.onload = ok; im.onerror = function () { red(new Error('Sayfa çizilemedi')); }; });
       if (im.decode) { try { await im.decode(); } catch (e) {} }
       var c = document.createElement('canvas'); c.width = W * K; c.height = H * K; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      // 23 Aralık 2026: iPhone, sayfa resmi içindeki karekod resimlerini çizmiyordu (kartlar karekodsuz çıkıyordu) — karekodlar resmin üstüne ayrıca çizilir
+      var olc = document.createElement('div'); olc.className = 'ak-kok'; olc.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + W + 'px;height:' + H + 'px'; olc.innerHTML = '<style>' + css + '</style>' + sayfaHtml; document.body.appendChild(olc);
+      try {
+        var k0 = olc.getBoundingClientRect(), Q = Array.prototype.slice.call(olc.querySelectorAll('.ak-qr img'));
+        if (Q.length !== olc.querySelectorAll('.ak-f').length) throw new Error('Karekod hazırlanamadı');
+        for (var j = 0; j < Q.length; j++) {
+          var r = Q[j].getBoundingClientRect(), qi = new Image(); qi.src = Q[j].getAttribute('src');
+          await new Promise(function (ok, red) { if (qi.complete && qi.naturalWidth) return ok(); qi.onload = ok; qi.onerror = function () { red(new Error('Karekod çizilemedi')); }; });
+          g.imageSmoothingEnabled = false; g.drawImage(qi, Math.round((r.left - k0.left) * K), Math.round((r.top - k0.top) * K), Math.round(r.width * K), Math.round(r.height * K));
+        }
+      } finally { olc.remove(); }
       return c;
     };
     // K-935: her sayfa resmi A4'e tam oturur; html2pdf'in sayfa bölmesi (iPhone'da araya boş sayfa) kullanılmaz
@@ -72,7 +83,7 @@
     for (var i = 0; i < b.sayfalar.length; i++) {
       var c = await resim(b.sayfalar[i]);
       if (i) doc.addPage('a4', 'portrait');
-      doc.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, 210, 297);
+      doc.addImage(c.toDataURL('image/jpeg', 0.8), 'JPEG', 0, 0, 210, 297);
       if (opt.ilerle) opt.ilerle(i + 1, b.sayfalar.length);
     }
     return doc.output('blob');
