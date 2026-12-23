@@ -361,5 +361,30 @@ body.okul-site #osAlt { display: block; background: #f6f4ef; color: #1f2937; fon
   bak();
 })();
 </script>
+<script>/* 23 Aralık 2026 (Ahmet "Yayınla"): iPhone kutu şeridi tanısı — görünümü değiştirmez. Android dışı dokunmatik telefonda, cihaz başına bir kez,
+   kutuların ve üstündeki katmanların hesaplanan stilini umal_tani tablosuna yazar (ad/öğrenci bilgisi yok). Sebep bulununca kaldırılacak. */
+(function () {
+  try {
+    if (/Android/i.test(navigator.userAgent) || !(navigator.maxTouchPoints > 0) || !matchMedia('(max-width: 760px)').matches) return;
+    if (localStorage.getItem('atlasTani1')) return;
+  } catch (e) { return; }
+  var t0 = Date.now();
+  function st(el, ps) { var c = getComputedStyle(el, ps || null); return { bc: c.backgroundColor, bi: (c.backgroundImage || '').slice(0, 160), op: c.opacity, tr: c.transform, wc: c.willChange, pos: c.position, ov: c.overflow, bf: c.webkitBackdropFilter || c.backdropFilter || '', mk: (c.webkitMask || c.mask || c.webkitMaskImage || '').slice(0, 80), ct: c.contain, iso: c.isolation, z: c.zIndex, d: c.display, ws: c.webkitOverflowScrolling || '' }; }
+  function ad(el) { return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 3).join('.') : ''); }
+  function dene() {
+    var K = document.querySelectorAll('.tm-ic .tm-oge, .tm-gk');
+    if (!K.length) { if (Date.now() - t0 < 120000) setTimeout(dene, 2000); return; }
+    var kut = [], i;
+    for (i = 0; i < Math.min(K.length, 3); i++) { var r = K[i].getBoundingClientRect(); kut.push({ ad: ad(K[i]), g: getComputedStyle(K[i]).getPropertyValue('--g'), y: Math.round(r.top), h: Math.round(r.height), s: st(K[i]), sonra: st(K[i], '::after'), once: st(K[i], '::before') }); }
+    var ata = [], e = K[0].parentElement, n = 0;
+    while (e && n < 12) { ata.push({ ad: ad(e), s: st(e) }); e = e.parentElement; n++; }
+    var v = { ua: navigator.userAgent, andr: document.documentElement.classList.contains('andr'), html: document.documentElement.className, body: (document.body.className || '').slice(0, 200),
+      tek: !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches), dpr: devicePixelRatio, en: innerWidth, boy: innerHeight,
+      cm: CSS.supports('background', 'color-mix(in srgb, red 10%, transparent)'), sayi: K.length, kut: kut, ata: ata, bodyOnce: st(document.body, '::before'), stil: (document.querySelector('link[href*="stil.css"]') || {}).href || '' };
+    fetch('https://ceqdghykweubeaokwadt.supabase.co/rest/v1/umal_tani', { method: 'POST', headers: { apikey: 'sb_publishable_YCctPAToPYgrvfeieRumPw_4SNsfaEZ', Authorization: 'Bearer sb_publishable_YCctPAToPYgrvfeieRumPw_4SNsfaEZ', 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ veri: v }) })
+      .then(function (r) { if (r.ok) try { localStorage.setItem('atlasTani1', '1'); } catch (e) {} }).catch(function () {});
+  }
+  setTimeout(dene, 4000);
+})();</script>
 </body>
 </html>
