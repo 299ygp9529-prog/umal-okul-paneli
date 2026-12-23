@@ -1043,7 +1043,7 @@
     const hesap = sb.auth.getUser().then(r => (((r.data || {}).user || {}).user_metadata || {}).artieksi, () => null);   // başka cihazdaki güncel kayıt
     await Promise.all([programYukle(), ogrencileriYukle(), kisiAdlariYukle().catch(() => {})]);
     const kayit = (await hesap) || (D.kullanici || {}).artieksi;
-    if (!window.UmalArtiEksi) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'arti-eksi.js?v=202612231522'; sc.onload = ok; sc.onerror = () => red(new Error('modül yüklenemedi')); document.head.appendChild(sc); });
+    if (!window.UmalArtiEksi) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'arti-eksi.js?v=202612231530'; sc.onload = ok; sc.onerror = () => red(new Error('modül yüklenemedi')); document.head.appendChild(sc); });
     if (D.bolum !== 'artieksi') return;
     const nk = x => String(x || '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü]/g, ''), S_ = (D.program || {}).siniflar || {};
     let ben = (await ogtEsle()) || KISI.get(String(D.eposta).toLowerCase()) || ''; const adlar = new Set();

@@ -27,7 +27,8 @@
         '<div class="kucuk turuncu ae-hata"' + (hata ? '' : ' hidden') + '>Hesaba kaydedilemedi; internet bağlantısını kontrol edin.</div>' +
         '<div class="ae-et">Kriterlerim · her biri için kare sayısı (toplam ' + toplam() + ' / ' + EN + ')</div><div class="ae-liste">' + V.kriter.map(function (k, i) { return '<div><span>' + esc(k) + '</span><button type="button" data-az="' + i + '" aria-label="Kare azalt">−</button><b>' + kare(k) + '</b><button type="button" data-cok="' + i + '" aria-label="Kare artır"' + (toplam() >= EN || kare(k) >= 20 ? ' disabled' : '') + '>+</button><button type="button" class="ae-x" data-sil="' + i + '" aria-label="Sil">×</button></div>'; }).join('') + '</div>' +
         '<form class="ae-ekle"><input maxlength="28" placeholder="Yeni kriter yazın…"' + (V.kriter.length >= 8 ? ' disabled' : '') + '><button class="ikincil"' + (V.kriter.length >= 8 ? ' disabled' : '') + '>Ekle</button></form>' +
-        '<button type="button" class="birincil ae-pdf">PDF indir</button></div>');
+        '<button type="button" class="birincil ae-pdf">PDF indir (' + esc(sec.sinif) + ')</button>' +
+        (o.siniflar.length > 1 ? '<button type="button" class="ikincil ae-toplu" style="width:100%;margin-top:10px">Bütün sınıflarımı indir (' + o.siniflar.length + ' sınıf, tek PDF)</button>' : '') + '</div>');
       if (!sec) return;
       kok.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { sec = o.siniflar[+b.dataset.s]; kur(); }; });
       kok.querySelectorAll('[data-b]').forEach(function (i) { i.oninput = function () { if (i.dataset.b === 'orta') V.baslik[sec.sinif] = i.value; else V[i.dataset.b] = i.value; sakla(); }; });
@@ -41,7 +42,24 @@
         try { var L = o.ogrenciler(sec.sinif); if (!L.length) throw new Error('Bu sınıfta öğrenci bulunamadı');
           await indir(sayfalar(L, V.kriter.map(function (k) { return { ad: k, n: kare(k) }; }), [v1(), v2(), v3()]), 'Artı eksi ' + sec.sinif + '.pdf'); }
         catch (e) { alert('PDF hazırlanamadı: ' + (e.message || e)); }
-        d.disabled = false; d.textContent = 'PDF indir';
+        d.disabled = false; d.textContent = 'PDF indir (' + sec.sinif + ')';
+      };
+      var tb = kok.querySelector('.ae-toplu');
+      if (tb) tb.onclick = async function () {   // 23 Aralık 2026 (Ahmet): bütün sınıflar tek PDF, her sınıf yeni sayfada
+        var yazi = tb.textContent, S = o.siniflar.slice(), K = V.kriter.map(function (k) { return { ad: k, n: kare(k) }; }), P = []; tb.disabled = true;
+        try {
+          for (var i = 0; i < S.length; i++) {
+            tb.textContent = (i + 1) + ' / ' + S.length + ' sınıf hazırlanıyor…';
+            await new Promise(function (ok) { setTimeout(ok, 30); });
+            var L = o.ogrenciler(S[i].sinif); if (!L.length) continue;
+            var eski = sec; sec = S[i]; var bas = [v1(), v2(), v3()]; sec = eski;
+            sayfalar(L, K, bas).forEach(function (c) { var u = c.toDataURL('image/jpeg', 0.88); P.push({ width: c.width, height: c.height, toDataURL: function () { return u; } }); c.width = c.height = 1; });   // tuval hemen bırakılır (telefon belleği)
+          }
+          if (!P.length) throw new Error('Sınıflarda öğrenci bulunamadı');
+          tb.textContent = 'PDF hazırlanıyor…';
+          await indir(P, 'Artı eksi bütün sınıflar.pdf');
+        } catch (e) { alert('PDF hazırlanamadı: ' + (e.message || e)); }
+        tb.disabled = false; tb.textContent = yazi;
       };
     };
     kur(); if (ilk) sakla();
