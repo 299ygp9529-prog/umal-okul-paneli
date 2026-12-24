@@ -4330,3 +4330,10 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 .tk-daha { width: 100%; margin-bottom: 14px; }
 /* dar sütunda sayı kutuları kesilmesin */
 @media (max-width: 760px) { .tk-k .dd-k-kutu svg { display: none; } .tk-k .dd-k-kutu { padding-left: 6px; padding-right: 6px; justify-content: center; text-align: center; } .tk-k .dd-k-kutu small { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 10.5px; line-height: 1.25; } .tk-y { width: 54px; } .tk-g { gap: 8px; } }
+
+/* 24 Aralık 2026: yoklamada üç nokta */
+.dya-sar { flex-direction: row; flex-wrap: wrap; gap: 6px 7px; }
+.dya-sar > .dya-o { flex: 1 1 0; width: auto; min-width: 0; }
+.dya-sar > .dya-uc { flex: none; width: 40px; padding: 0; border-radius: 14px; border: 1px solid rgba(120,170,230,.28); background: rgba(19,35,58,.72); color: #eaf2ff; display: grid; place-items: center; cursor: pointer; }
+.dya-uc svg { width: 22px; height: 22px; }
+.dya-sar > .dya-sec2 { flex: 0 0 100%; }
