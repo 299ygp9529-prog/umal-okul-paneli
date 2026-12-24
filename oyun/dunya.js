@@ -1,11 +1,15 @@
-/* Dünya Turu (telefon/panel): Ülke Bul · Ülke Tahmin Et · Çalışma Modu. Tahtadaki oyunun aynısı; veri oyun/dunya.json, bayraklar oyun/bayraklar.
+/* Dünya Turu (telefon/panel): Ülke Bul · Ülke Tahmin Et · Başkentten Bul · Bayraktan Bul · Kıtaya Yerleştir · Çalışma Modu (24 Aralık 2026: üç yeni mod). Tahtadaki oyunun aynısı; veri oyun/dunya.json, bayraklar oyun/bayraklar.
    Puan kaydı yalnız bu cihazda (localStorage). Kullanım: UmalDunya.ac({ kok: element }) ; UmalDunya.kapat() */
 (function () {
   const BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^/]*$/, '') : 'oyun/';
   const BOLGE = ['Tümü', 'Avrupa', 'Asya', 'Afrika', 'Kuzey Amerika', 'Güney Amerika', 'Okyanusya'];
   const GORUS = { 'Tümü': [-170, -57, 190, 82], 'Avrupa': [-25, 34, 60, 72], 'Asya': [24, -11, 150, 78], 'Afrika': [-20, -37, 55, 38], 'Kuzey Amerika': [-170, 6, -50, 75], 'Güney Amerika': [-84, -57, -32, 14], 'Okyanusya': [108, -48, 180, 2] };
   const ZORLUK = ['Kolay', 'Orta', 'Zor'];
-  const MODLAR = { bul: ['Ülke Bul', 'Ülke adı söylenir, haritada dokunup bulursun.', '#22d3d3'], tahmin: ['Ülke Tahmin Et', 'Sarı ülkenin adını 4 seçenekten bul.', '#d96bff'], calis: ['Çalışma Modu', 'Ülkelere dokun: bayrak, başkent ve simge açılır.', '#ffcc33'] };
+  const MODLAR = { bul: ['Ülke Bul', 'Ülke adı söylenir, haritada dokunup bulursun.', '#22d3d3'], tahmin: ['Ülke Tahmin Et', 'Sarı ülkenin adını 4 seçenekten bul.', '#d96bff'], baskent: ['Başkentten Bul', 'Başkent söylenir, ülkesini haritada bulursun.', '#4ade80'], bayrak: ['Bayraktan Bul', 'Bayrak gösterilir, ülkesini haritada bulursun.', '#7ff6ff'], kita: ['Kıtaya Yerleştir', 'Ülke verilir, kıtasına dokunursun.', '#d9785b'], calis: ['Çalışma Modu', 'Ülkelere dokun: bayrak, başkent ve simge açılır.', '#ffcc33'] };
+  const HARITADA = ['bul', 'baskent', 'bayrak'];   /* haritada ülkeye dokunularak cevaplanan modlar */
+  const KITA_IKI = { tr: ['Asya', 'Avrupa'], ru: ['Avrupa', 'Asya'], kz: ['Asya', 'Avrupa'], az: ['Asya', 'Avrupa'], ge: ['Asya', 'Avrupa'], eg: ['Afrika', 'Asya'] };
+  const kitalari = u => KITA_IKI[u.k] || [u.kt];
+  const kitaOrtak = (a, b) => kitalari(a).some(k => kitalari(b).includes(k));
   let V = null, yukleniyor = null, K = {}, S = null, cv = null, cx = null, raf = 0;
   const bayCache = {};
   const kayit = { oku() { try { return JSON.parse(localStorage.getItem('umalDunya') || '{}'); } catch (e) { return {}; } }, yaz(o) { try { localStorage.setItem('umalDunya', JSON.stringify(o)); } catch (e) {} } };
@@ -38,7 +42,10 @@
     return `<svg viewBox="0 0 100 100" class="dt-sim"><g stroke="#ffe9a8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${el.join('')}</g></svg>`;
   }
   const PUSULA = `<svg viewBox="0 0 100 100" class="dt-pus"><circle cx="50" cy="50" r="46" fill="rgba(255,204,51,.12)" stroke="#ffcc33" stroke-width="4"/><circle cx="50" cy="50" r="38" fill="none" stroke="#ffcc33" stroke-width="1.5"/><path d="M50 18 58 50H42Z" fill="#ff5a4d"/><path d="M50 82 58 50H42Z" fill="#e8eefc"/><path d="M82 50 50 57V43Z M18 50 50 57V43Z" fill="rgba(255,204,51,.6)"/><circle cx="50" cy="50" r="4" fill="#0d1726" stroke="#ffcc33" stroke-width="2"/></svg>`;
-  const IKON = { bul: '<svg viewBox="0 0 48 48"><g fill="none" stroke="#0d1726" stroke-width="4.5" stroke-linecap="round"><circle cx="21" cy="21" r="10"/><path d="m29 29 10 10"/></g></svg>', tahmin: '<svg viewBox="0 0 48 48"><text x="24" y="35" text-anchor="middle" font-size="32" font-weight="800" fill="#0d1726">?</text></svg>', calis: '<svg viewBox="0 0 48 48"><g fill="none" stroke="#0d1726" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M10 14h12v22H10zM26 14h12v22H26z"/></g></svg>' };
+  const IKON = { bul: '<svg viewBox="0 0 48 48"><g fill="none" stroke="#0d1726" stroke-width="4.5" stroke-linecap="round"><circle cx="21" cy="21" r="10"/><path d="m29 29 10 10"/></g></svg>', tahmin: '<svg viewBox="0 0 48 48"><text x="24" y="35" text-anchor="middle" font-size="32" font-weight="800" fill="#0d1726">?</text></svg>', calis: '<svg viewBox="0 0 48 48"><g fill="none" stroke="#0d1726" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M10 14h12v22H10zM26 14h12v22H26z"/></g></svg>',
+    baskent: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="none" stroke="#0d1726" stroke-width="4"/><path d="M24 15.5l2.5 5.6 6 .5-4.6 4 1.4 6-5.3-3.2-5.3 3.2 1.4-6-4.6-4 6-.5z" fill="#0d1726"/></svg>',
+    bayrak: '<svg viewBox="0 0 48 48"><g fill="none" stroke="#0d1726" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M13 9v30M13 10c8-4 14 4 22-1v14c-8 5-14-3-22 1"/></g></svg>',
+    kita: '<svg viewBox="0 0 48 48"><g fill="none" stroke="#0d1726" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="10" width="17" height="11" rx="3"/><path d="M21 23l13 13M34 36v-8M34 36h-8"/></g></svg>' };
   const KALP = d => `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21C4 14 2 10 2 7.500A5 5 0 0 1 12 6a5 5 0 0 1 10 1.500C22 10 20 14 12 21Z" fill="${d ? '#ff6b5b' : 'none'}" stroke="#ff6b5b" stroke-width="2"/></svg>`;
   /* ---- ses ---- */
   let ac = null;
@@ -54,6 +61,7 @@
   function havuz() { const L = bolgeUlkeleri().sort((a, b) => b.a - a.a); const n = Math.max(Math.min(L.length, S.adet), Math.floor(L.length * [.4, .72, 1][S.zorluk])); return L.slice(0, n); }
   function karistir(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function basla(mod) {
+    if (mod === 'kita' && S.bolge !== 0) { S.bolgeOnce = S.bolge; S.bolge = 0; }   /* Kıtaya Yerleştir hep bütün dünya; ayar menüye dönünce geri gelir */
     S.mod = mod; S.ek = 'oyun'; S.sonuc = null; S.sec = null; S.zm = 1; S.zc = null; S.mesaj = '';
     if (mod === 'calis') { S.sorular = []; S.mesaj = 'Bir ülkeye dokun: bayrağı, başkenti ve simgesi açılır.'; } else { S.sorular = karistir(havuz()).slice(0, S.adet); S.i = 0; S.puan = 0; S.can = 3; S.dogru = 0; soruKur(); }
     ciz();
@@ -61,9 +69,9 @@
   function soruKur() { S.sonuc = null; S.sec = null; S.mesaj = ''; if (S.mod === 'tahmin') { const h = hedef(); S.secenek = karistir(karistir(bolgeUlkeleri().filter(u => u !== h)).slice(0, 3).concat([h])); } }
   const hedef = () => S.sorular[S.i] || null;
   function cevapla(u) {
-    if (S.sonuc) return; const h = hedef(), ok = u === h;
+    if (S.sonuc) return; const h = hedef(), ok = S.mod === 'kita' ? kitaOrtak(u, h) : u === h;
     if (ok) { S.puan += 10; S.dogru++; } else S.can--; bip(ok);
-    S.sonuc = S.mod === 'bul' ? { ok, goster: u, hedef: ok ? null : h } : { ok, goster: h, secilen: ok ? null : u, hedef: null }; S.sec = u; ciz();
+    S.sonuc = HARITADA.includes(S.mod) ? { ok, goster: u, hedef: ok ? null : h } : { ok, goster: h, secilen: ok ? null : u, hedef: null }; S.sec = u; ciz();
   }
   function sonraki() { S.i++; if (S.i >= S.sorular.length || S.can <= 0) { bitir(); } else { soruKur(); ciz(); } }
   function bitir() {
@@ -87,10 +95,11 @@
     cx.strokeStyle = 'rgba(205,228,250,.55)'; cx.fillStyle = '#4f84b2'; for (const u of V.U) { if (!bolgede(u, b)) continue; cx.fill(u.path); cx.stroke(u.path); } /* bölge seçilince yalnız o bölge çizilir */
     const h = hedef(), r = S.sonuc;
     if (S.mod === 'tahmin' && h) boya(h, '#ffcc33');
-    if (S.mod === 'bul' && r) { if (r.hedef) boya(r.hedef, '#ffcc33'); boya(r.goster, r.ok ? '#2ecc71' : '#ff6b5b'); }
+    if (HARITADA.includes(S.mod) && r) { if (r.hedef) boya(r.hedef, '#ffcc33'); boya(r.goster, r.ok ? '#2ecc71' : '#ff6b5b'); }
+    if (S.mod === 'kita' && r && h) { for (const u of V.U) if (u !== h && kitaOrtak(u, h)) boya(u, 'rgba(46,204,113,.47)'); if (r.secilen) boya(r.secilen, '#ff6b5b'); boya(h, '#ffcc33'); }   /* doğru kıta yeşil, ülke sarı */
     if (S.mod === 'calis' && S.sec) boya(S.sec, '#ffcc33');
     cx.restore();
-    const odak = S.mod === 'tahmin' ? h : (S.mod === 'bul' && r ? (r.hedef || r.goster) : (S.mod === 'calis' ? S.sec : null));
+    const odak = (S.mod === 'tahmin' || (S.mod === 'kita' && r)) ? h : (HARITADA.includes(S.mod) && r ? (r.hedef || r.goster) : (S.mod === 'calis' ? S.sec : null));
     if (odak && odak.a < 3000) { cx.strokeStyle = '#ffcc33'; cx.lineWidth = 3; cx.beginPath(); cx.arc(g.ox + odak.mx * g.s, g.oy - odak.my * g.s, 20, 0, 7); cx.stroke(); }
   }
   const harita = () => { if (!raf) raf = requestAnimationFrame(haritaCiz); };
@@ -118,7 +127,7 @@
   }
   function dokun(x, y) {
     if (S.mod === 'calis') { S.sec = vur(x, y); kart(); harita(); return; }
-    if (S.mod === 'bul' && !S.sonuc) { const u = vur(x, y); if (!u) { const m = K.kok.querySelector('#dtMsj'); if (m) m.textContent = 'Denize dokundun'; return; } cevapla(u); }
+    if ((HARITADA.includes(S.mod) || S.mod === 'kita') && !S.sonuc) { const u = vur(x, y); if (!u) { const m = K.kok.querySelector('#dtMsj'); if (m) m.textContent = 'Denize dokundun'; return; } cevapla(u); }
   }
   /* ---- ekranlar ---- */
   function bayrakImg(k, cls) { return `<img class="${cls || 'dt-bay'}" src="${BASE}bayraklar/${k}.png" alt="" loading="lazy">`; }
@@ -128,13 +137,17 @@
   }
   function sonucKarti() {
     const r = S.sonuc, u = r.goster, son = S.i + 1 >= S.sorular.length || S.can <= 0; let bas;
-    if (r.ok) bas = '<h3 class="ok">Doğru!</h3>'; else if (S.mod === 'bul') bas = `<h3 class="yanlis">Burası ${esc(u.ad)}</h3>`; else bas = `<h3 class="yanlis">Yanlış</h3><div class="dt-alt">Seçtiğin: ${esc(r.secilen.ad)}</div>`;
+    if (r.ok) bas = '<h3 class="ok">Doğru!</h3>'; else if (HARITADA.includes(S.mod)) bas = `<h3 class="yanlis">Burası ${esc(u.ad)}</h3>`; else bas = `<h3 class="yanlis">Yanlış</h3><div class="dt-alt">Seçtiğin: ${esc(r.secilen.ad)}</div>`;
+    if (S.mod === 'kita') bas += `<div class="dt-alt">${esc(u.ad)}: ${esc(kitalari(u).join(' ve '))}</div>`;
     return `${bas}${ulkeKarti(u)}` + (r.ok ? '<div class="dt-puan">+10 puan</div>' : (r.hedef ? `<div class="dt-aranan"><small>Aradığın ülke</small>${bayrakImg(r.hedef.k, 'dt-bay k')}<b>${esc(r.hedef.ad)}</b></div>` : '')) + `<button class="dt-b yesil" data-a="sonraki">${son ? 'Sonucu gör' : 'Sonraki ›'}</button>`;
   }
   function kart() {
     const e = K.kok.querySelector('#dtKart'); if (!e) return;
     if (S.sonuc) { e.innerHTML = sonucKarti(); const sb_ = e.querySelector('.dt-b.yesil'); (sb_ || e).scrollIntoView && (sb_ || e).scrollIntoView({ block: sb_ ? 'end' : 'nearest', behavior: 'smooth' }); return; } /* 8 Aralık 2026: Sonraki düğmesi alt menünün üstünde görünsün (scroll-margin) */
     if (S.mod === 'bul') { const h = hedef(); e.innerHTML = `<div class="dt-soru">${esc(h.ad)}</div><div class="dt-alt" id="dtMsj">Haritada bu ülkeyi bul ve dokun</div>` + (S.zorluk === 0 ? `<div class="dt-ipucu">${bayrakImg(h.k, 'dt-bay k')}</div>` : ''); }
+    else if (S.mod === 'baskent') { const h = hedef(); e.innerHTML = `<div class="dt-alt">Başkenti</div><div class="dt-soru" style="color:#4ade80">${esc(h.bk)}</div><div class="dt-alt" id="dtMsj">Bu şehir hangi ülkenin başkenti? Haritada ülkeyi bul ve dokun</div>` + (S.zorluk === 0 ? `<div class="dt-ipucu dt-alt">İpucu: ${esc(h.kt)}</div>` : ''); }
+    else if (S.mod === 'bayrak') { const h = hedef(); e.innerHTML = `<div class="dt-soru" style="color:#7ff6ff;font-size:22px">Bu bayrak hangi ülkenin?</div>${bayrakImg(h.k, 'dt-bay b')}<div class="dt-alt" id="dtMsj">Haritada ülkeyi bul ve dokun</div>`; }
+    else if (S.mod === 'kita') { const h = hedef(); e.innerHTML = `${bayrakImg(h.k, 'dt-bay b k2')}<div class="dt-soru" style="color:#d9785b">${esc(h.ad)}</div><div class="dt-alt" id="dtMsj">Bu ülke hangi kıtada? Haritada o kıtaya dokun</div>`; }
     else if (S.mod === 'tahmin') e.innerHTML = `<div class="dt-soru">Sarı ülke hangisi?</div>` + S.secenek.map((c, i) => `<button class="dt-b" data-a="sec" data-i="${i}">${esc(c.ad)}</button>`).join('');
     else e.innerHTML = S.sec ? ulkeKarti(S.sec) : `<div class="dt-alt">${esc(S.mesaj)}</div>`;
   }
@@ -157,7 +170,7 @@
     }
   }
   const CSS = `.dt{max-width:640px;margin:0 auto;color:#fff;font-family:inherit}.dt-bas{text-align:center;padding:6px 0 14px}.dt-pus{width:76px;height:76px}.dt h2{color:#ffcc33;font-size:30px;margin:6px 0 2px}.dt-bas p{color:#9fb3cc;margin:0;font-size:14px}
-.dt-mod{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#13233a;border:2px solid var(--r);border-radius:18px;padding:14px;margin:0 0 10px;color:#fff;cursor:pointer}.dt-mod i{width:46px;height:46px;border-radius:50%;background:var(--r);flex:none;display:flex;align-items:center;justify-content:center}.dt-mod i svg{width:28px;height:28px}.dt-mod span{flex:1;display:flex;flex-direction:column;gap:3px}.dt-mod b{font-size:19px;color:var(--r)}.dt-mod small{color:#c9d6ea;font-size:13px}.dt-mod u{text-decoration:none;font-size:26px;color:var(--r)}
+.dt-mod{display:flex;align-items:center;gap:14px;width:100%;min-height:94px;text-align:left;background:#13233a;border:2px solid var(--r);border-radius:18px;padding:14px;margin:0 0 10px;color:#fff;cursor:pointer}.dt-mod i{width:46px;height:46px;border-radius:50%;background:var(--r);flex:none;display:flex;align-items:center;justify-content:center}.dt-mod i svg{width:28px;height:28px}.dt-mod span{flex:1;display:flex;flex-direction:column;gap:3px}.dt-mod b{font-size:19px;color:var(--r)}.dt-mod small{color:#c9d6ea;font-size:13px}.dt-mod u{text-decoration:none;font-size:26px;color:var(--r)}
 .dt-ayar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.dt-ayar button{background:#13233a;border:1px solid #2a4468;border-radius:14px;padding:10px 12px;color:#fff;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.dt-ayar small{color:#9fb3cc}.dt-ayar b{font-size:15px}
 .dt-en{background:#13233a;border:1px solid #2a4468;border-radius:14px;padding:12px 14px}.dt-en h4{margin:0 0 8px;color:#ffcc33}.dt-en div{display:flex;justify-content:space-between;padding:4px 0}.dt-en span,.dt-en small{color:#9fb3cc;font-size:13px}.dt-en b{color:#2ecc71}.dt-en>small{display:block;margin-top:6px}
 .dt-ust{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px;color:#9fb3cc}.dt-ust .dt-pt{margin-left:auto;color:#ffcc33;font-weight:700}.dt-can{display:flex;gap:2px}
@@ -166,6 +179,7 @@
 .dt-b{display:block;width:100%;background:#1d3150;border:1px solid #2a4468;border-radius:14px;padding:14px;margin-top:8px;color:#fff;font-size:17px;font-weight:700;cursor:pointer}.dt-b.yesil{background:#1f8f55;border-color:#2ecc71;font-size:19px}.dt-b.kucuk{width:auto;margin:0;padding:8px 12px;font-size:14px}
 .dt-ulke{display:flex;gap:12px;align-items:center}.dt-bay{width:96px;border:1px solid #fff;border-radius:3px;flex:none}.dt-bay.k{width:64px}.dt-ulke b{display:block;font-size:22px;color:#ffcc33}.dt-ulke span{display:block;color:#c9d6ea;font-size:14px}
 .dt-simk{margin:12px auto 0;text-align:center}.dt-sim{width:120px;height:120px;background:#0d1726;border:1px solid #2a4468;border-radius:14px;padding:8px}.dt-foto{width:100%;max-width:260px;aspect-ratio:1;object-fit:cover;border:1px solid #2a4468;border-radius:14px;display:block;margin:0 auto}.dt-simk em{display:block;font-style:normal;font-weight:700;margin-top:6px}.dt-b.yesil{scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.dt-puan{text-align:center;color:#2ecc71;font-size:20px;font-weight:800;margin-top:10px}
+.dt-bay.b{width:min(220px,70%);display:block;margin:8px auto}.dt-bay.b.k2{width:min(150px,50%)}
 .dt-aranan{display:flex;align-items:center;gap:10px;border:2px solid #ffcc33;border-radius:12px;padding:8px 10px;margin-top:12px;background:#0d1726;flex-wrap:wrap}.dt-aranan small{width:100%;color:#9fb3cc}.dt-aranan b{color:#ffcc33;font-size:20px}.dt-ipucu{text-align:center;margin-top:8px}
 .dt-son{text-align:center;padding-top:20px}.dt-buyuk{font-size:40px;font-weight:800}.dt-rekor{color:#ffcc33;font-weight:800;margin:6px 0}.dt-son p{color:#c9d6ea}
 @media(min-width:1101px){.dt.dt-oyun{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 16px;align-items:stretch}.dt-oyun .dt-ust{grid-column:1/-1}.dt-oyun .dt-hrt{grid-column:1}.dt-oyun .dt-kart{grid-column:2;margin-top:0;display:flex;flex-direction:column}.dt-oyun .dt-kart .dt-b.yesil{margin-top:auto}.dt-oyun .dt-kart .dt-aranan{margin-bottom:12px}}`;
@@ -173,7 +187,7 @@
   function stil() { if (document.getElementById('dtStil')) return; const s = document.createElement('style'); s.id = 'dtStil'; s.textContent = CSS; document.head.appendChild(s); }
   function tik(e) {
     const b = e.target.closest('[data-a]'); if (!b || !K.kok.contains(b)) return; const a = b.dataset.a;
-    if (a === 'geri') { const g = K.geri; window.UmalDunya.kapat(); g && g(); return; } if (a === 'basla') basla(b.dataset.m); else if (a === 'menu') { S.ek = 'menu'; ciz(); }
+    if (a === 'geri') { const g = K.geri; window.UmalDunya.kapat(); g && g(); return; } if (a === 'basla') basla(b.dataset.m); else if (a === 'menu') { if (S.bolgeOnce != null) { S.bolge = S.bolgeOnce; S.bolgeOnce = null; } S.ek = 'menu'; ciz(); }
     else if (a === 'ayar') { const t = b.dataset.t; if (t === 'bolge') S.bolge = (S.bolge + 1) % BOLGE.length; else if (t === 'adet') S.adet = { 5: 10, 10: 15, 15: 20, 20: 5 }[S.adet]; else if (t === 'zorluk') S.zorluk = (S.zorluk + 1) % 3; else S.ses = !S.ses; ayarKaydet(); ciz(); }
     else if (a === 'sec') cevapla(S.secenek[+b.dataset.i]); else if (a === 'sonraki') sonraki();
     else if (a === 'z') { const k = +b.dataset.k; if (!k) { S.zm = 1; S.zc = null; harita(); } else { const g = gorus(); yakin(k, g.w / 2, g.h / 2); } }
