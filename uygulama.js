@@ -2018,6 +2018,7 @@
     if (!G && TFG.L.length) { d.insertAdjacentHTML('afterbegin', tfgKartHtml()); d.querySelectorAll('.tfg-kartlar [data-tfgy]').forEach(b => b.onclick = ev => { ev.stopPropagation(); tfgAc(b.dataset.tfgy); }); }   // K-716cr
     if (!G && (SY.L.some(syAktif) || GZ.L.length)) { d.insertAdjacentHTML('afterbegin', syKartHtml()); d.querySelectorAll('.sy-kartlar').forEach(syKartBagla); }   // K-1134
     if (!G) { try { telAraKur(d); } catch (e) {} } else D._araQ = '';   // K-990
+    if (!G && window.UmalTanit) { try { const h = UmalTanit.kart(''), g0 = d.querySelector(':scope > .tm-grup'); if (h) g0 ? g0.insertAdjacentHTML('beforebegin', h) : d.insertAdjacentHTML('beforeend', h); } catch (e) {} }   // 24 Aralık 2026: Atlas'ı tanı (izleyince kalkar)
     if (!G) { const ms = d.querySelector(':scope > .mod-sat'); if (ms && d.firstElementChild !== ms) d.prepend(ms); }   // 19 Aralık 2026: Kurucu / Öğretmen geçişi her zaman en üstte (aramanın da üstünde)
     D._tmGrup = G ? G[0] : ''; icGeriGuncelle();
     const rozetGit = id => { if (id === 'bildirim') BDP.git = true; if (id === 'yorum') YRP.suz = 'bekliyor'; };   // sayının sebebi olan yeni kayıt açılır
@@ -2304,6 +2305,8 @@
     if (telefon() && (!h0 || h0 === 'bolumler' || !izinli.find(b => b.id === h0))) { tumuAc(false); if (location.hash !== '#bolumler') history.replaceState(null, '', '#bolumler'); return; }   // K-693: telefonda açılış bölümler ekranı
     if (telefon()) $('#telGeri').classList.remove('gizli');
     ac(ilk.id);
+    if (!telefon() && window.UmalTanit && !UmalTanit.izledi()) { let n = 0; const t = setInterval(() => { const I = $('#icerik'); if (++n > 40 || D.bolum !== ilk.id) return clearInterval(t);   // 24 Aralık 2026: bilgisayarda Atlas'ı tanı ilk sayfanın üstünde (izleyince kalkar)
+      if (!I || /Yükleniyor/.test((I.firstElementChild || {}).textContent || '')) return; clearInterval(t); if (!I.querySelector('.atn-kart')) { const h = UmalTanit.kart(''); if (h) I.insertAdjacentHTML('afterbegin', h); } }, 400); }
   }
   let yenileZamanlayici = null;
   window.umalTelafiOtoAta = () => { D._tfOtoAc = true; ac('takvim'); };   // K-958b: Telafi Sınavı ekranından otomatik atama

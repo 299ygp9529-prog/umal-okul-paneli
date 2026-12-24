@@ -16,6 +16,7 @@
 <script src="../pdf-goster.js?v=202612231040" defer></script>
 <script src="../supabase.min.js?v=2.45.4"></script>
 <script src="../bildirim.js?v=202612211045"></script>
+<script src="../atlas-tanit.js?v=202612242130"></script>
 <style>
 :root { --zemin:#0d1726; --kart:#13233a; --cizgi:#2a4468; --neon:#22e8ff; --neonacik:#7ff6ff; --soluk:#9fb3cc; --kirmizi:#ff6b6b; --yesil:#3ef08a; --turuncu:#ffb867; color-scheme: dark; }
 * { box-sizing: border-box; } html, body { margin: 0; min-height: 100%; background: var(--zemin); color: #fff; font: 16px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; }
@@ -260,7 +261,7 @@ html.aa-gizle [data-aa-hedef]{visibility:hidden}
     const bugun = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), bYok = yok.filter(x => x.tarih === bugun);
     const grup = {}; D.forEach(x => (grup[x.tarih] = grup[x.tarih] || []).push(x));
     A.innerHTML = `<div class="kart cocuk"><span class="av">${esc(bas(V.ad).split(' ').map(w => w[0]).join('').slice(0, 2))}</span><div><b>${esc(bas(V.ad))}</b><span class="soluk">${esc(V.sinif)} · No ${esc(O.no)}</span></div></div>
-      <div id="bldKart"></div>${(() => { const m = (V.mesajlar || [])[0]; let g_ = 0; try { g_ = +localStorage.getItem('umalVeliMes') || 0; } catch (e) {} return m && m.id > g_ ? `<div class="kart yenimes ${m.onemli ? 'onemli' : ''}"><b>${esc(m.baslik)}</b><div class="duy">${esc(m.metin)}</div><button class="ikincil" id="mesTamam">Okudum</button></div>` : ''; })()}${bYok.length ? `<div class="kart" style="border-color:#ff6b6b88"><b style="color:#ff6b6b">Bugün ${bYok.length} derse girmedi</b><div class="soluk kucuk">${bYok.map(x => esc(String(x.saat || '').replace('.', '') + '. ders ' + (x.ders || ''))).join(' · ')}</div></div>` : ''}
+      ${(() => { try { const h = window.UmalTanit ? UmalTanit.kart('kart') : ''; return h ? `<div class="atn-yer">${h}</div>` : ''; } catch (e) { return ''; } })()}<div id="bldKart"></div>${(() => { const m = (V.mesajlar || [])[0]; let g_ = 0; try { g_ = +localStorage.getItem('umalVeliMes') || 0; } catch (e) {} return m && m.id > g_ ? `<div class="kart yenimes ${m.onemli ? 'onemli' : ''}"><b>${esc(m.baslik)}</b><div class="duy">${esc(m.metin)}</div><button class="ikincil" id="mesTamam">Okudum</button></div>` : ''; })()}${bYok.length ? `<div class="kart" style="border-color:#ff6b6b88"><b style="color:#ff6b6b">Bugün ${bYok.length} derse girmedi</b><div class="soluk kucuk">${bYok.map(x => esc(String(x.saat || '').replace('.', '') + '. ders ' + (x.ders || ''))).join(' · ')}</div></div>` : ''}
       ${ekHtml()}
       <div class="ozet"><div><b style="color:#ff6b6b">${yok.length}</b><span>devamsız ders · 60 gün</span></div><div><b style="color:#3ef08a">${tb}</b><span>tebrik</span></div><div><b style="color:#ffb867">${G.length - tb}</b><span>uyarı</span></div></div>
       <div class="sek">${[['devam', 'Devamsızlık'], ['gb', 'Tebrik · uyarı'], ['mes', 'Mesajlar' + ((V.mesajlar || []).length ? ' · ' + V.mesajlar.length : '')], ['odev', 'Ödevler'], ['duy', 'Duyurular']].map(([k, a]) => `<button class="${sek === k ? 'secili' : ''}" data-s="${k}">${a}</button>`).join('')}</div>
