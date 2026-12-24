@@ -604,7 +604,7 @@
       return window.UmalTurkiye.ac({ kok: k, dis: true, geri: () => { window.UmalTurkiye.kapat(); egCiz(); } });
     }
     if (id === 'dunya') {
-      if (!window.UmalDunya) { try { await egYukle('../oyun/dunya.js?v=202612201200'); } catch (e) { return uyar('Dünya Turu yüklenemedi; bağlantını kontrol et.'); } }
+      if (!window.UmalDunya) { try { await egYukle('../oyun/dunya.js?v=202612241240'); } catch (e) { return uyar('Dünya Turu yüklenemedi; bağlantını kontrol et.'); } }
       if (h1) h1.textContent = 'Dünya Turu'; window.scrollTo(0, 0);
       return window.UmalDunya.ac({ kok: k, dis: true, geri: () => { window.UmalDunya.kapat(); egCiz(); } });
     }
@@ -627,7 +627,7 @@
   // K-1098: Atlas Arena — canlı bilgi yarışması (kod ve müzik yalnız ilk açılışta yüklenir)
   async function arenaAc() {
     const yukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
-    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612201200')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612241240')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-arena'); window.scrollTo(0, 0);
     // 19 Aralık 2026: Bilgi Yarışması tam ekran — başlık ve tek Geri bu üst satırda; Geri önce yarışmanın kendi geri adımını yapar, Arena ana ekranında ana sayfaya döner
     const h1 = $('#s-arena .ust2 h1'), kk = $('#arenaKok');
