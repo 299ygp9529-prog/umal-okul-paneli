@@ -2355,35 +2355,61 @@
   const KR_SAKA = ['Matematik kitabı neden üzgündü? Çünkü çok problemi vardı.', 'Sıfır, sekize ne demiş? “Kemerin çok yakışmış.”', 'Geometri öğretmeni neden güneşlenmez? Zaten yeterince açısı var.', 'Öğretmen: “Saat kaç?” Öğrenci: “Teneffüse 12 dakika kala.”'];
   const KR_AILE = ['Bu okul seninle daha güzel.', 'Atlas ailesinin bir parçasısın, iyi ki varsın.', 'Bugün bir soru sormaktan çekinme; buradayız.', 'Küçük adımlar da ilerlemedir. İyi ki bizimlesin.'];
   const krSec = L => L[Math.floor(Math.random() * L.length)];
+  // 24 Aralık 2026: ayrıntılı karşılama — her yeni açılışta ve 3 saatten uzun aradan sonra; 12 sn, yalnız "Atlas'a geç" ile erken kapanır
+  const KR_SURE = 12000, KR_ARA = 3 * 36e5;
+  const krSon = () => { try { const v = JSON.parse(sessionStorage.getItem('umalKarsilaT') || 'null'); return v && v.no === S.no ? v.t : 0; } catch (e) { return 0; } };
+  const krIz = () => { try { if (S.no) sessionStorage.setItem('umalKarsilaT', JSON.stringify({ no: S.no, t: Date.now() })); } catch (e) {} };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (krSon()) krIz(); return; }
+    if (S.kod && krSon() && Date.now() - krSon() > KR_ARA && aktifEkran() === 'liste') karsilaBaslat();
+  });
+  const krEngel = () => $('#duyEkran') || $('#acilEkran') || $('#sifreEkran');
   async function karsilaBaslat() {
-    if (!S.kod || ozel() || location.hash.slice(1) || $('#karsila')) return;
-    const anahtar = () => iso(simdi()) + '|' + S.no;
-    try { if (localStorage.getItem('umalKarsila') === anahtar()) return; } catch (e) { return; }
-    const sure = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
-    await sure(Promise.all([odYukle(), (async () => { for (let i = 0; i < 18 && !S.takvim; i++) await new Promise(r => setTimeout(r, 100)); })()]), 1900);   // sınav takvimi ayrı yükleniyor
-    for (let i = 0; i < 70 && document.documentElement.classList.contains('aa-oyna'); i++) await new Promise(r => setTimeout(r, 100));   // altın ATLAS açılışı bitsin
-    if (!S.kod || $('#karsila') || $('#duyEkran') || $('#acilEkran') || $('#sifreEkran')) return;
-    const s = simdi(), h = s.getHours(), b = OD.bugun || iso(s), yarin = tkGun(b, 1), M = [];
+    if (!S.kod || ozel() || location.hash.slice(1) || $('#karsila') || krEngel()) return;
+    const son = krSon(); if (son && Date.now() - son < KR_ARA) return;
+    krIz();
+    const s = simdi(), h = s.getHours();
     const sel = h >= 5 && h < 11 ? 'Günaydın' : h >= 11 && h < 17 ? 'İyi günler' : h >= 17 && h < 22 ? 'İyi akşamlar' : 'İyi geceler';
-    const ders = L => [...new Set(L.map(o => o.ders ? baslik(o.ders) : 'Ödev'))].slice(0, 3).join(', ');
-    const G = odGorevler().filter(x => !x.ok); if (G.length) M.push(['#22e8ff', 'odev', `Bugün ${G.length} ödev görevin var · ${ders(G.map(x => x.o))}`]);
-    const Y = (OD.L || []).filter(o => o.teslim === yarin && (o.gunler || []).length !== (o.yapilan || []).length); if (Y.length) M.push(['#22e8ff', 'saat', `Yarın teslim: ${ders(Y)} ödevi`]);
-    for (const x of sinavlarim().filter(x => !bitti(x) && (x.tarih === b || x.tarih === yarin)).slice(0, 3)) M.push(['#ffb867', 'sinav', `${x.tarih === b ? 'Bugün' : 'Yarın'} ${x.ad} sınavın var · ${x.bas.replace(':', '.')}`]);
-    const pl = plBugun(); if (pl && pl.n > pl.ok) M.push(['#3ef08a', 'ders', `Çalışma planında bugün ${pl.n - pl.ok} görev`]);
-    let ek = krSec(KR_AILE), alt = '';
-    if (!M.length) {
-      const tur = krSec(['hava', 'bilgi', 'saka', 'aile']);
-      const hv = tur === 'hava' ? await sure(hava(), 1200) : null;
-      if (hv) { const t = havaTur(hv.k, hv.gun), L = SOZ[hv.d <= 3 && t !== 'kar' ? 'ayaz' : hv.d >= 30 ? 'sicak' : t]; alt = `Ümraniye · ${hv.d}°C · ${HAD[t]}<br>${esc(krSec(L).replace(/\{ad\}/g, baslik(S.ad).split(' ')[0]).replace(/\{derece\}/g, hv.d))}`; }
-      else alt = tur === 'saka' ? esc(krSec(KR_SAKA)) : tur === 'bilgi' ? '<small>Biliyor muydun?</small>' + esc(krSec(KR_BILGI)) : '';
-      if (!S.kod || $('#karsila') || $('#duyEkran')) return;
-    }
-    const el = document.createElement('div'); el.id = 'karsila'; el.setAttribute('role', 'dialog');
-    el.innerHTML = `<div class="kr-ic"><h1>${sel}, ${esc(baslik(S.ad).split(' ')[0])}</h1><p>${esc(ek)}</p>${M.map(([c, ik, m]) => `<div class="kr-s" style="--c:${c}"><i>${svg(ik)}</i><span>${esc(m)}</span></div>`).join('')}${alt ? `<div class="kr-alt">${alt}</div>` : ''}<small>Geçmek için dokun</small></div>`;
+    const bilgiSozu = Math.random() < .7;
+    let alt = bilgiSozu ? krSec(KR_BILGI) : krSec(KR_SAKA), hv = null;
+    const el = document.createElement('div'); el.id = 'karsila'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `<div class="ksl-ic"><div class="ksl-ust"><h1>${sel}, ${esc(baslik(S.ad).split(' ')[0])}</h1><p>${esc(s.toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }))}<br>${esc(krSec(KR_AILE))}</p></div>
+      <div class="ksl-govde"><div class="ksl-liste"><div class="ksl-bos">Günün hazırlanıyor…</div></div><b class="ksl-b">${bilgiSozu ? 'BİLİYOR MUYDUN?' : 'GÜLÜMSE'}</b><div class="ksl-alt">${esc(alt)}<span class="ksl-hava"></span></div></div>
+      <button type="button" class="ksl-git">Atlas'a geç</button><div class="ksl-sure"><i></i></div></div>`;
     document.body.appendChild(el);
-    try { localStorage.setItem('umalKarsila', anahtar()); } catch (e) {}
-    const kapat = () => { el.classList.add('kapan'); setTimeout(() => el.remove(), 350); };
-    el.onclick = kapat; setTimeout(kapat, 4000);
+    let bitti_ = false, bekci = 0;
+    const kapat = () => { if (bitti_) return; bitti_ = true; clearInterval(bekci); krIz(); el.classList.add('kapan'); setTimeout(() => el.remove(), 350); };
+    el.querySelector('.ksl-git').onclick = kapat;
+    bekci = setInterval(() => { if (!S.kod || krEngel()) kapat(); }, 400);   // acil duyuru / şifre ekranı karşılamanın altında kalmasın
+    const satir = ([c, ik, m, a]) => `<div class="ksl-s" style="--c:${c}"><i>${svg(ik)}</i><span>${esc(m)}${a ? `<em>${esc(a)}</em>` : ''}</span></div>`;
+    const ciz = hazir => {
+      if (bitti_) return;
+      const b = OD.bugun || iso(s), yarin = tkGun(b, 1), B = [], Y = [];
+      const ders = L => [...new Set(L.map(o => o.ders ? baslik(o.ders) : 'Ödev'))].slice(0, 3).join(', ');
+      const D = OTATIL && OTATIL.tatil ? [] : bugunDersleri();
+      if (D.length) B.push(['#22e8ff', 'ders', `Bugün ${D.length} dersin var`, `İlk ders ${baslik(D[0].ders)} · ${D[0].a.replace(':', '.')}`]);
+      const G = odGorevler().filter(x => !x.ok); if (G.length) B.push(['#22e8ff', 'odev', `${G.length} ödev görevin var`, ders(G.map(x => x.o))]);
+      const gec = []; for (const o of OD.L || []) if (o.teslim < b) for (const g of o.gunler || []) if (g && g.t && !(o.yapilan || []).includes(g.t)) gec.push(o);
+      if (gec.length) B.push(['#ff6b8a', 'saat', `${gec.length} geciken görev`, ders(gec)]);
+      const pl = plBugun(); if (pl && pl.n > pl.ok) B.push(['#3ef08a', 'ders', `Çalışma planında ${pl.n - pl.ok} görev`]);
+      const T = (OD.L || []).filter(o => o.teslim === yarin && (o.gunler || []).length !== (o.yapilan || []).length); if (T.length) Y.push(['#22e8ff', 'saat', 'Yarın teslim', `${ders(T)} ödevi`]);
+      const son7 = tkGun(b, 7);
+      for (const x of sinavlarim().filter(x => !bitti(x) && x.tarih >= b && x.tarih <= son7).sort((p, q) => (p.tarih + p.bas).localeCompare(q.tarih + q.bas)).slice(0, 3)) {
+        const gn = x.tarih === b ? 'Bugün' : x.tarih === yarin ? 'Yarın' : new Date(x.tarih + 'T12:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' });
+        Y.push(['#ffb867', 'sinav', `${x.ad} sınavı`, `${gn} · ${x.bas.replace(':', '.')}`]);
+      }
+      if (BL.yuklendi && BL.n) Y.push(['#3ef08a', 'duy', `${BL.n} okunmamış bildirim`]);
+      el.querySelector('.ksl-liste').innerHTML = (B.length ? '<b class="ksl-b">BUGÜN</b>' + B.map(satir).join('') : '') + (Y.length ? '<b class="ksl-b">YAKLAŞAN</b>' + Y.map(satir).join('') : '')
+        || `<div class="ksl-bos">${hazir ? 'Bekleyen bir işin görünmüyor. İyi dersler.' : 'Günün hazırlanıyor…'}</div>`;
+    };
+    const sure = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+    sure(hava(), 3000).then(v => { hv = v; if (hv && !bitti_) el.querySelector('.ksl-hava').textContent = `Ümraniye · ${hv.d}°C · ${HAD[havaTur(hv.k, hv.gun)]}`; }).catch(() => {});
+    sure(Promise.all([odYukle(), (async () => { for (let i = 0; i < 30 && !S.takvim; i++) await new Promise(r => setTimeout(r, 100)); })()]), 3200).then(() => ciz(!!OD.L), () => ciz(false));
+    for (const ms of [1200, 4500, 7500]) setTimeout(() => ciz(ms > 4000 && !!OD.L), ms);
+    for (let i = 0; i < 70 && document.documentElement.classList.contains('aa-oyna'); i++) await new Promise(r => setTimeout(r, 100));   // altın ATLAS açılışı bitsin, süre sonra başlasın
+    while (!bitti_ && $('.ub-ort')) await new Promise(r => setTimeout(r, 400));   // bildirim izni sorusu üstteyken süre başlamasın
+    if (bitti_) return;
+    el.classList.add('ksl-akiyor'); setTimeout(kapat, KR_SURE);
   }
 
   // ---- Bildirimler kutusu: gelen her bildirim burada; dokununca ilgili bölüm açılır; tiklenip silinebilir. Uygulama simgesindeki sayı = okunmamış bildirim
@@ -2575,7 +2601,7 @@
       if (!g) { try { const l = JSON.parse(localStorage.getItem('umalOturum') || 'null'); if (l && Date.now() - (l.t || 0) < 30 * 864e5) { g = l; S.hatirla = true; } } catch (e) {} }
       if (g && g.no && g.kod) { otoGiris = true; try { if (sessionStorage.getItem('umalSelam')) S.selamlandi = true; } catch (e) {} $('#no').value = g.no; if (anahtarMi(g.kod)) girisAnahtar = g.kod; else $('#kod').value = g.kod.length > 4 ? g.kod.slice(0, 4) + '-' + g.kod.slice(4) : g.kod; $('#hatirla').classList.toggle('secili', !!S.hatirla); setTimeout(() => $('#girisBtn').click(), 0);
         const onb = anahtarMi(g.kod) && !location.hash.slice(1) ? onbOku(g.no) : null;   // 28 Kasım 2026 (hız)
-        if (onb) setTimeout(() => { if (S.kod) return; Object.assign(S, { no: g.no, kod: g.kod, ad: onb.ad, sinif: onb.sinif, formlar: onb.formlar || [], onbCiz: true }); document.documentElement.classList.remove('oturumlu'); try { anaCiz(); const h = onbAnaOku(g.no), k = $('#kutular'); if (h && k) { k.innerHTML = h; ANA.son = ''; } } catch (e) { S.onbCiz = false; } }, 0); } } catch (e) {}
+        if (onb) setTimeout(() => { if (S.kod) return; Object.assign(S, { no: g.no, kod: g.kod, ad: onb.ad, sinif: onb.sinif, formlar: onb.formlar || [], onbCiz: true }); document.documentElement.classList.remove('oturumlu'); karsilaBaslat(); try { anaCiz(); const h = onbAnaOku(g.no), k = $('#kutular'); if (h && k) { k.innerHTML = h; ANA.son = ''; } } catch (e) { S.onbCiz = false; } }, 0); } } catch (e) {}
     if (!otoGiris) document.documentElement.classList.remove('oturumlu');
   })();
   goster('giris');

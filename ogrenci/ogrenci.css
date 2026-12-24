@@ -1146,12 +1146,19 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
 /* 24 Aralık 2026: günlük karşılama */
 #karsila { position: fixed; inset: 0; z-index: 9000; background: radial-gradient(circle at 50% 26%, #12406a, #0d1726 70%); display: grid; place-items: center; padding: 22px; cursor: pointer; transition: opacity .35s; }
 #karsila.kapan { opacity: 0; pointer-events: none; }
-#karsila .kr-ic { width: min(440px, 100%); max-height: calc(100dvh - 44px); overflow: hidden; text-align: center; }
-#karsila h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.25; } #karsila p { margin: 0 0 18px; color: #cfdcec; font-size: 15px; }
-#karsila .kr-s { display: flex; gap: 11px; align-items: center; text-align: left; background: rgba(19,35,58,.72); border: 1px solid var(--cizgi); border-left: 3px solid var(--c); border-radius: 14px; padding: 12px; margin-bottom: 9px; font-size: 15px; line-height: 1.4; }
-#karsila .kr-s i { flex: none; width: 24px; height: 24px; color: var(--c); } #karsila .kr-s svg { width: 100%; height: 100%; }
-#karsila .kr-alt { background: rgba(19,35,58,.72); border: 1px solid var(--cizgi); border-radius: 16px; padding: 16px; font-size: 16px; line-height: 1.5; } #karsila .kr-alt small { display: block; color: var(--neon); font-weight: 800; margin: 0 0 4px; }
-#karsila .kr-ic > small { display: block; margin-top: 16px; color: var(--soluk); font-size: 12px; }
+#karsila { cursor: default; }
+#karsila .ksl-ic { width: min(440px, 100%); height: min(100%, 820px); max-height: calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; text-align: center; }
+#karsila h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.25; } #karsila p { margin: 0 0 4px; color: #cfdcec; font-size: 15px; line-height: 1.5; }
+#karsila .ksl-govde { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+#karsila .ksl-b { display: block; text-align: left; color: var(--neon); font-size: 12px; font-weight: 800; letter-spacing: .06em; margin: 14px 2px 8px; }
+#karsila .ksl-s { display: flex; gap: 11px; align-items: center; text-align: left; background: rgba(19,35,58,.72); border: 1px solid var(--cizgi); border-left: 3px solid var(--c); border-radius: 14px; padding: 10px 12px; margin-bottom: 7px; }
+#karsila .ksl-s i { flex: none; width: 24px; height: 24px; color: var(--c); } #karsila .ksl-s svg { width: 100%; height: 100%; }
+#karsila .ksl-s span { display: block; } #karsila .ksl-s em { display: block; font-style: normal; color: var(--soluk); font-size: 12.5px; margin-top: 2px; }
+#karsila .ksl-bos { margin-top: 16px; color: var(--soluk); font-size: 14px; }
+#karsila .ksl-alt { background: rgba(19,35,58,.72); border: 1px solid var(--cizgi); border-radius: 16px; padding: 12px; font-size: 14.5px; line-height: 1.5; } #karsila .ksl-hava { display: block; color: var(--soluk); } #karsila .ksl-hava:empty { display: none; }
+#karsila .ksl-git { flex: none; width: 100%; margin-top: 14px; border: 0; border-radius: 14px; padding: 13px; background: var(--neon); color: #06121f; font-weight: 800; font-size: 16px; cursor: pointer; }
+#karsila .ksl-sure { flex: none; height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); margin-top: 10px; overflow: hidden; } #karsila .ksl-sure i { display: block; height: 100%; width: 0; background: var(--neon); }
+#karsila.ksl-akiyor .ksl-sure i { animation: krSure 12s linear forwards; } @keyframes krSure { to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { #karsila { transition: none; } }
 .tk .od-gi small { display: block; } .tk .od-gi small i { margin-right: 6px; }
 
@@ -1163,3 +1170,5 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
 .od-ders { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13.5px; margin: 6px 0 8px; } .od-ders i { width: 9px; height: 9px; border-radius: 50%; }
 .od-hat { display: block; font-style: normal; font-size: 12px; font-weight: 800; color: #ffb867; }
 #odIc .od-o > div { min-width: 0; } #odIc .od-o span { display: block; }
+
+@media (max-height: 700px) { #karsila .ksl-govde > .ksl-b, #karsila .ksl-alt { display: none; } }   /* kısa ekranda bilgi kutusu yarım görünmesin */
