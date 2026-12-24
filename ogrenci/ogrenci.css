@@ -1122,3 +1122,35 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
   html.adolu body .bld { background: color-mix(in srgb, #22e8ff 6%, var(--kart)); }
   html.adolu body .gb-kart { background: color-mix(in srgb, #ffaa5a 8%, #0d1726); }
 }
+
+/* 24 Aralık 2026: Atlas Sınıf takvim yaprakları */
+.tk-g { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; }
+.tk-y { width: 62px; flex: none; border-radius: 12px; overflow: hidden; text-align: center; background: #eef3fb; color: #0d1726; position: sticky; top: 8px; }
+.tk-y em { display: block; font-style: normal; font-size: 11px; font-weight: 800; padding: 3px 0; background: #d8543f; color: #fff; }
+.tk-y b { display: block; font-size: 27px; line-height: 1.25; }
+.tk-y span { display: block; font-size: 10.5px; padding-bottom: 5px; }
+.tk-g.tk-bug .tk-y { box-shadow: 0 0 0 2px var(--neon); } .tk-g.tk-bug .tk-y em { background: #1673c9; }
+.tk-k { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.tk-k > * { margin: 0 !important; width: 100%; }
+.tk-s { display: flex; gap: 10px; align-items: center; text-align: left; background: var(--kart); border: 1px solid var(--cizgi); border-left: 3px solid var(--c); border-radius: 14px; padding: 10px 11px; color: inherit; font: inherit; }
+.tk-s > i { flex: none; width: 24px; height: 24px; color: var(--c); } .tk-s > i svg { width: 100%; height: 100%; }
+.tk-s > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.tk-s small { font-size: 11.5px; color: var(--c); font-weight: 700; } .tk-s b { font-size: 14px; line-height: 1.35; } .tk-s span span { font-size: 12px; color: var(--soluk); }
+.tk-yeni { display: inline-block; align-self: flex-start; font-style: normal; font-size: 11px; font-weight: 800; background: var(--neon); color: #06222b; border-radius: 8px; padding: 1px 7px; }
+.tk-k > .tk-yeni { width: auto; margin-bottom: -4px !important; }
+.tk-bos { font-size: 13px; color: var(--soluk); background: var(--kart); border: 1px dashed var(--cizgi); border-radius: 14px; padding: 14px 12px; }
+.tk-gec { border: 1px solid rgba(255,107,138,.6); border-radius: 16px; padding: 10px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; } .tk-gec > b { color: #ff8a95; font-size: 13.5px; }
+.tk-ayr { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; color: var(--soluk); font-size: 12px; font-weight: 700; }
+.tk-ayr::before, .tk-ayr::after { content: ""; flex: 1; border-top: 1px dashed var(--cizgi); }
+.tk-daha { width: 100%; margin-bottom: 14px; }
+/* 24 Aralık 2026: günlük karşılama */
+#karsila { position: fixed; inset: 0; z-index: 9000; background: radial-gradient(circle at 50% 26%, #12406a, #0d1726 70%); display: grid; place-items: center; padding: 22px; cursor: pointer; transition: opacity .35s; }
+#karsila.kapan { opacity: 0; pointer-events: none; }
+#karsila .kr-ic { width: min(440px, 100%); max-height: calc(100dvh - 44px); overflow: hidden; text-align: center; }
+#karsila h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.25; } #karsila p { margin: 0 0 18px; color: #cfdcec; font-size: 15px; }
+#karsila .kr-s { display: flex; gap: 11px; align-items: center; text-align: left; background: rgba(19,35,58,.72); border: 1px solid var(--cizgi); border-left: 3px solid var(--c); border-radius: 14px; padding: 12px; margin-bottom: 9px; font-size: 15px; line-height: 1.4; }
+#karsila .kr-s i { flex: none; width: 24px; height: 24px; color: var(--c); } #karsila .kr-s svg { width: 100%; height: 100%; }
+#karsila .kr-alt { background: rgba(19,35,58,.72); border: 1px solid var(--cizgi); border-radius: 16px; padding: 16px; font-size: 16px; line-height: 1.5; } #karsila .kr-alt small { display: block; color: var(--neon); font-weight: 800; margin: 0 0 4px; }
+#karsila .kr-ic > small { display: block; margin-top: 16px; color: var(--soluk); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { #karsila { transition: none; } }
+.tk .od-gi small { display: block; } .tk .od-gi small i { margin-right: 6px; }
