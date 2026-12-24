@@ -1154,3 +1154,12 @@ button.od-ileri { width: 100%; font: inherit; color: #fff; text-align: left; cur
 #karsila .kr-ic > small { display: block; margin-top: 16px; color: var(--soluk); font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { #karsila { transition: none; } }
 .tk .od-gi small { display: block; } .tk .od-gi small i { margin-right: 6px; }
+
+/* 24 Aralık 2026: yorum ve ödev kutuları aynı satırda; ödevler derslere göre */
+.yr-sira { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.yr-sira .yr-k { margin: 0; padding: 12px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; text-align: left; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+.yr-k b { font-size: 15px; line-height: 1.3; } .yr-k small { font-size: 12px; color: var(--soluk); line-height: 1.35; }
+.yr-od .ik { width: 26px; height: 26px; color: var(--c); } .yr-od .ik svg { width: 100%; height: 100%; }
+.od-ders { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13.5px; margin: 6px 0 8px; } .od-ders i { width: 9px; height: 9px; border-radius: 50%; }
+.od-hat { display: block; font-style: normal; font-size: 12px; font-weight: 800; color: #ffb867; }
+#odIc .od-o > div { min-width: 0; } #odIc .od-o span { display: block; }

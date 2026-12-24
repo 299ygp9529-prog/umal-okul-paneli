@@ -168,7 +168,7 @@
       bitti: ad => { try { localStorage.setItem('atlasDdOdev:' + d.id, odAd(ad)); } catch (e) {} S.OD = null; if (S.ekran === 'liste') listeCiz(); } });
   }
   function odYukle() {
-    if (S.OD !== null || !C.odevListem || !S.L.some(d => d.yukleyen === C.eposta)) return;
+    if (S.OD !== null || !C.odevListem) return;   // takvim için verdiğim ödevler her zaman okunur
     S.OD = 'yukleniyor'; C.odevListem().then(L => { S.OD = L; if (S.ekran === 'liste' && kok && kok.isConnected) listeCiz(); }, () => { S.OD = []; });
   }
   function satir(d, zumre) {
@@ -191,6 +191,49 @@
   const ddEskiCiz = (L, f) => { const Y = L.filter(d => !ddEski(d)), E = L.filter(ddEski);
     return Y.map(f).join('') + (E.length ? `<div class="dd-eski-ayr"><span>1 haftadan eski</span></div>` + E.map(d => f(d).replace('class="dd-satir ', 'class="dd-satir dd-eskik ')).join('') : ''); };
   function turAdi(d) { return d.tur === 'duyuru' ? 'duyuru' : (d.dosyalar || []).some(f => /^video\//.test(f.mime || '')) || (d.tur === 'link' && ytId(d.link)) ? 'video' : d.tur === 'link' ? 'link' : d.tur === 'test' ? 'test' : 'dosya'; }   // 15 Aralık 2026: liste süzgeci için
+  // ---- 24 Aralık 2026: öğretmen takvim yaprakları (paylaşımlar, verdiğim ödevler, sınıfın sınav günleri)
+  const TG = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const tkIso = z => { const d = new Date(z); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const tkTarih = t => new Date(t + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' });
+  function tkSinavYukle() {
+    if (S.TKV !== undefined || !C.takvimAl) return; S.TKV = null;
+    C.takvimAl().then(t => { S.TKV = t; if (S.ekran === 'liste' && kok && kok.isConnected) listeCiz(); }, () => {});
+  }
+  function tkSinavlar(siniflar, b) {   // { tarih: [{ders, siniflar}] }
+    const G = {}; if (!S.TKV) return G;
+    for (const x of S.TKV.sinavlar || []) { if (!x.tarih || x.tarih < b || x.tarih > tkIso(Date.now() + 60 * 864e5)) continue;
+      const sb_ = (S.TKV.subeler || []).find(y => y.tarih === x.tarih && y.ders === x.ders);
+      for (const sf of siniflar) { const ad = (sb_ && sb_.subeler && sb_.subeler[sf]) || (x.siniflar || {})[sf] || (x.siniflar || {})[sf.split('-')[0]]; if (!ad) continue;
+        const L = G[x.tarih] || (G[x.tarih] = []), k = L.find(y => y.ders === ad); if (k) k.siniflar.push(sf); else L.push({ ders: ad, siniflar: [sf] }); } }
+    return G;
+  }
+  function tkOdev(o, b) {
+    const n = (o.gunler || []).length, T = o.ogrenciler || [], eksik = T.filter(x => x.yapilan < n), acik = S.acikOd === o.id, bugun = o.teslim === b;
+    return `<div class="tk-od${bugun ? ' bugun-teslim' : ''}"><button type="button" class="tk-od-bas" data-tkod="${o.id}" aria-expanded="${acik}"><small>${esc(o.sinif)} · Ödev · ${bugun ? 'bugün teslim' : 'teslim ' + esc(tkTarih(o.teslim))}</small><b>${esc(o.metin)}</b><span>${T.length - eksik.length} / ${T.length} öğrenci bitirdi${eksik.length ? ' · dokun, bitirmeyenleri gör' : ''}</span><i style="width:${T.length ? Math.round((T.length - eksik.length) * 100 / T.length) : 0}%"></i></button>
+      ${acik ? `<div class="tk-eksik">${eksik.length ? `<button type="button" class="ikincil" data-tkhat="${o.id}">Bitirmeyen ${eksik.length} kişiye hatırlat</button>${eksik.map(x => `<div class="dd-ogr"><span>${esc(x.no)}</span><b>${esc(C.baslik(x.ad))}</b><em class="${x.yapilan ? 'soluk' : 'turuncu'}">${x.yapilan} / ${n}</em></div>`).join('')}` : '<div class="soluk kucuk">Herkes bitirdi.</div>'}</div>` : ''}</div>`;
+  }
+  function tkCiz(LG, zumKume, SN) {
+    const b = tkIso(Date.now()), ileri = {}, gecmis = {}, ek = (H, t, h) => { (H[t] || (H[t] = [])).push(h); };
+    for (const d of LG) { const t = tkIso(d.gorunme || d.olusturma); ek(t >= b ? ileri : gecmis, t, satir(d, zumKume.has(d.id))); }
+    const OD_ = !S.tf && Array.isArray(S.OD) ? S.OD.filter(o => o.benim && (!S.sf || o.sinif === S.sf)) : [];
+    for (const o of OD_) { if (o.teslim >= b) ek(ileri, o.teslim, tkOdev(o, b)); else ek(gecmis, String(o.verilis || o.teslim).slice(0, 10), tkOdev(o, b)); }
+    const SV = S.tf ? {} : tkSinavlar(S.sf ? [S.sf] : SN, b);
+    for (const [t, L] of Object.entries(SV)) for (const x of L) ek(ileri, t, `<div class="tk-sv"><small>Ortak sınav · ${esc(x.siniflar.join(', '))}</small><b>${esc(x.ders)}</b></div>`);
+    const gunler = new Set([b, ...Object.keys(ileri)]);
+    if (!S.tf && C.odevVer) for (let i = 1, n = 0; n < 5; i++) { const t = tkIso(Date.now() + i * 864e5), g = new Date(t + 'T12:00').getDay(); if (g && g < 6) { gunler.add(t); n++; } }
+    const yaprak = (t, H, ekle) => { const d = new Date(t + 'T12:00'), bug = t === b;
+      return `<div class="tk-g${bug ? ' tk-bug' : ''}"><div class="tk-y"><em>${bug ? 'Bugün' : esc(d.toLocaleDateString(tr, { month: 'long' }))}</em><b>${d.getDate()}</b><span>${TG[d.getDay()]}</span></div><div class="tk-k">${(H[t] || []).join('') || (ekle ? '' : '<div class="tk-bos">Bugün için kayıt yok.</div>')}${ekle && !bug && C.odevVer && !S.tf ? `<button type="button" class="tk-ekle" data-tkver="${t}">+ Bu güne teslimli ödev ver${SV[t] ? ' (sınav günü)' : ''}</button>` : ''}</div></div>`; };
+    const P = Object.keys(gecmis).sort().reverse(), sinir = S.tkSinir || 12;
+    return [...gunler].sort().map(t => yaprak(t, ileri, t !== b)).join('')
+      + (P.length ? `<div class="tk-ayr"><span>Daha önce verilenler</span></div>${P.slice(0, sinir).map(t => yaprak(t, gecmis, false)).join('')}${P.length > sinir ? '<button type="button" class="ikincil tk-daha" data-tkdaha>Daha eski günleri göster</button>' : ''}` : '');
+  }
+  async function tkHatirlat(b) {
+    const o = (S.OD || []).find(x => x.id === +b.dataset.tkhat); if (!o) return; const n = (o.gunler || []).length, L = (o.ogrenciler || []).filter(x => x.yapilan < n);
+    b.disabled = true; let r = null, error = null; try { ({ data: r, error } = await C.sb.rpc('umal_odev_hatirlat', { p_id: o.id, p_nolar: L.map(x => String(x.no)) })); } catch (e) { error = e; }
+    if (error || !r || !r.ok) { b.disabled = false; return C.uyar((r && r.hata) || 'Hatırlatma gönderilemedi: ' + C.hataYaz(error)); }
+    b.textContent = 'Hatırlatıldı ✓';
+  }
+
   function listeCiz() {
     const ben = S.L.filter(d => d.yukleyen === C.eposta), zumAnah = new Set(S.dersler.map(C.dersAnahtar));
     const zum = S.L.filter(d => d.zumre && d.yukleyen !== C.eposta && !d.kaynak && (!zumAnah.size || zumAnah.has(C.dersAnahtar(d.ders))));
@@ -217,9 +260,13 @@
       ${S.url ? '' : `<div class="kart dd-kurulum"><b>Drive bağlantısı henüz kurulmadı.</b><div class="soluk kucuk">${C.rol === 'bas' ? 'Depolama · Ayarlar\'dan Atlas Drive köprüsünün adresini girin.' : 'Kurulum <span class="kurucu-yazi">KURUCU</span> tarafından yapılacak.'}</div></div>`}
       ${L.length > 1 && SZ.length > 2 ? `<div class="dd-suzgec">${SZ.map(([k, ad, n]) => `<button class="dd-sz ${(S.tf || '') === k ? 'secili' : ''}" data-tf="${k}">${ad} <small>${n}</small></button>`).join('')}</div>` : ''}
       ${SN.length && L.length ? `<div class="dd-sinif-bas">Sınıflarım</div><div class="dd-suzgec dd-sinifs">${[['', 'Tüm sınıflar', LT.length], ...SN.map(x => [x, x, LT.filter(d => ddSiniflar(d).includes(x)).length])].map(([k, ad, n]) => `<button class="dd-sz ${(S.sf || '') === k ? 'secili' : ''}" data-sf="${esc(k)}">${esc(ad)} <small>${n}</small></button>`).join('')}</div>${sinifOzet()}` : ''}
-      <div class="dd-liste">${L.length ? (LG.length ? '' : `<div class="kart soluk" style="text-align:center">${esc(S.sf)} sınıfına bu türde paylaşım yok.</div>`) + ddEskiCiz(LG, d => satir(d, zumKume.has(d.id))) : `<div class="kart soluk" style="text-align:center">Henüz paylaşım yok. Kendi gönderdikleriniz ve zümrenizin paylaştıkları burada görünür.</div>`}</div>`;
-    odYukle();
+      <div class="dd-liste">${L.length ? (LG.length ? '' : `<div class="kart soluk" style="text-align:center">${esc(S.sf)} sınıfına bu türde paylaşım yok.</div>`) + '' : `<div class="kart soluk" style="text-align:center">Henüz paylaşım yok. Kendi gönderdikleriniz ve zümrenizin paylaştıkları burada görünür.</div>`}<div class="tk">${tkCiz(LG, zumKume, SN)}</div></div>`;
+    odYukle(); tkSinavYukle();
     kok.onclick = ev => {
+      const to = ev.target.closest('[data-tkod]'); if (to) { S.acikOd = S.acikOd === +to.dataset.tkod ? null : +to.dataset.tkod; listeCiz(); return; }
+      const th = ev.target.closest('[data-tkhat]'); if (th) { tkHatirlat(th); return; }
+      const tv = ev.target.closest('[data-tkver]'); if (tv) { C.odevVer(S.sf || '', '', tv.dataset.tkver, () => { S.OD = null; if (S.ekran === 'liste' && kok.isConnected) listeCiz(); }); return; }
+      if (ev.target.closest('[data-tkdaha]')) { S.tkSinir = (S.tkSinir || 12) + 12; listeCiz(); return; }
       const tf = ev.target.closest('[data-tf]'); if (tf) { S.tf = tf.dataset.tf; listeCiz(); return; }
       const sf = ev.target.closest('[data-sf]'); if (sf) { S.sf = sf.dataset.sf; try { localStorage.setItem('atlasDdSinif:' + C.eposta, S.sf); } catch (e) {} listeCiz(); return; }
       const sk = ev.target.closest('[data-sekme]'); if (sk) { S.sekme = sk.dataset.sekme; listeCiz(); return; }

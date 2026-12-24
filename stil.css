@@ -4304,3 +4304,29 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 
 /* 24 Aralık 2026: telefon menüsünde sayıya (ör. 1) dokununca sayının geldiği bölüm açılır; görünüş aynı, yalnız dokunma alanı büyür */
 @media (max-width: 760px) { .tm-gk .mk-sayi[data-tek] { z-index: 2; } .tm-gk .mk-sayi[data-tek]::before { content: ''; position: absolute; inset: -12px -12px -14px -18px; } }
+
+/* 24 Aralık 2026: öğretmen Atlas Sınıf takvim yaprakları */
+.tk-g { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; }
+.tk-y { width: 62px; flex: none; border-radius: 12px; overflow: hidden; text-align: center; background: #eef3fb; color: #0d1726; position: sticky; top: 8px; }
+.tk-y em { display: block; font-style: normal; font-size: 11px; font-weight: 800; padding: 3px 0; background: #d8543f; color: #fff; }
+.tk-y b { display: block; font-size: 27px; line-height: 1.25; }
+.tk-y span { display: block; font-size: 10.5px; padding-bottom: 5px; }
+.tk-g.tk-bug .tk-y { box-shadow: 0 0 0 2px #22e8ff; } .tk-g.tk-bug .tk-y em { background: #1673c9; }
+.tk-k { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.tk-k > * { margin: 0 !important; width: 100%; box-sizing: border-box; }
+.tk-od, .tk-sv { background: rgba(19,35,58,.62); border: 1px solid #2a4468; border-left: 3px solid #ffd43b; border-radius: 14px; overflow: hidden; }
+.tk-sv { border-left-color: #ffb867; padding: 10px 11px; }
+.tk-sv small, .tk-od small { display: block; font-size: 11.5px; font-weight: 700; color: #ffd43b; } .tk-sv small { color: #ffb867; }
+.tk-sv b, .tk-od b { display: block; font-size: 14px; line-height: 1.35; margin-top: 2px; overflow-wrap: anywhere; }
+.tk-od.bugun-teslim { border-color: #ff9a3a; } .tk-od.bugun-teslim small { color: #ff9a3a; }
+.tk-od-bas { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 10px 11px; cursor: pointer; }
+.tk-od-bas span { display: block; font-size: 12px; color: #cfdcec; margin-top: 3px; }
+.tk-od-bas i { display: block; height: 4px; border-radius: 2px; background: #22e8ff; margin-top: 7px; }
+.tk-eksik { padding: 0 11px 11px; display: flex; flex-direction: column; gap: 6px; }
+.tk-ekle { background: none; border: 1px dashed #3a5a86; border-radius: 14px; color: #7ff6ff; font: inherit; font-size: 13px; padding: 12px; cursor: pointer; }
+.tk-bos { font-size: 13px; color: #9fb3cc; border: 1px dashed #2a4468; border-radius: 14px; padding: 14px 12px; }
+.tk-ayr { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; color: #9fb3cc; font-size: 12px; font-weight: 700; }
+.tk-ayr::before, .tk-ayr::after { content: ""; flex: 1; border-top: 1px dashed #2a4468; }
+.tk-daha { width: 100%; margin-bottom: 14px; }
+/* dar sütunda sayı kutuları kesilmesin */
+@media (max-width: 760px) { .tk-k .dd-k-kutu svg { display: none; } .tk-k .dd-k-kutu { padding-left: 6px; padding-right: 6px; justify-content: center; text-align: center; } .tk-k .dd-k-kutu small { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 10.5px; line-height: 1.25; } .tk-y { width: 54px; } .tk-g { gap: 8px; } }

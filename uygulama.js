@@ -7514,8 +7514,8 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       return error ? hataYaz(error) : '';
     } catch (e) { return hataYaz(e); }
   }
-  async function odevPencere(sinif, ders) {
-    const F = { sinif: sinif || '', ders: ders || '', kaynak: 'umal', kaynak_ad: '', metin: '', miktar: '', birim: 'soru', teslim: odEkle(bugunISO(), 7), plan: null, sinav: [] };
+  async function odevPencere(sinif, ders, teslim, bitti) {
+    const F = { sinif: sinif || '', ders: ders || '', kaynak: 'umal', kaynak_ad: '', metin: '', miktar: '', birim: 'soru', teslim: teslim || odEkle(bugunISO(), 7), plan: null, sinav: [] };
     let siniflar = [], V = null;
     if (!F.sinif || !F.ders) { try { V = await dyDerslerim(); } catch (e) {} }
     if (!F.sinif) { siniflar = (V && V.siniflarim || []).slice().sort((a, b) => a.localeCompare(b, tr, { numeric: true })); if (siniflar.length === 1) F.sinif = siniflar[0]; }
@@ -7528,7 +7528,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const ciz = () => {
       const pl = F.plan;
       pencereAc(`<div class="od-p od-p2"><div class="od-bas2"><h2>Ödev ver</h2>${F.sinif ? `<small>${esc(F.sinif.replace('-', '/'))}${F.ders ? ' · ' + esc(baslik(F.ders)) : ''}</small>` : ''}</div>
-        ${pl ? `<div class="od-oz"><b>${esc(F.miktar ? F.miktar + ' ' + F.birim : 'Ödev')} · ${pl.length} güne bölündü</b><span>Teslim ${esc(odGunAd(F.teslim))}; plan bir gün önce biter${F.sinav.length ? ', sınav günü hafif tutulur' : ''}.</span></div>
+        ${pl ? `<div class="od-oz"><b>${esc(F.miktar ? F.miktar + ' ' + F.birim : 'Ödev')} · ${pl.length} güne bölündü</b><span>Teslim ${esc(odGunAd(F.teslim))}; plan bir gün önce biter${F.sinav.length ? ', sınav günü hafif tutulur' : ''}.${F.sinav.includes(F.teslim) ? ' <b class="turuncu">Dikkat: teslim günü bu sınıfın sınavı var.</b>' : ''}</span></div>
           <div class="od-gunler">${pl.map((g, i) => `<div class="od-gun ${F.sinav.includes(g.t) ? 'sinav' : ''}"><b>${esc(odGunAd(g.t))}</b><input data-odm="${i}" value="${esc(g.m)}" maxlength="200"><button type="button" class="od-gsil" data-odgs="${i}" aria-label="Günü kaldır" title="Günü kaldır"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
           <div class="od-dug"><button class="ikincil" type="button" id="odGeri">Düzenle</button><button class="birincil" type="button" id="odGonder">${esc(F.sinif.replace('-', '/'))} öğrencilerine gönder</button></div>`
         : `${siniflar.length > 1 || !F.sinif ? `<div class="od-blok"><label class="od-et">Sınıf</label><div class="od-izg">${(siniflar.length ? siniflar : []).map(s => `<button type="button" class="od-h ${F.sinif === s ? 'secili' : ''}" data-ods="${esc(s)}">${esc(s.replace('-', '/'))}</button>`).join('') || '<span class="soluk kucuk">Ders programında sınıfınız bulunamadı.</span>'}</div></div>` : ''}
@@ -7584,6 +7584,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         const { data, error } = await sb.rpc('umal_odev_ver', { p_sinif: F.sinif, p_ders: F.ders, p_kaynak: F.kaynak, p_kaynak_ad: F.kaynak_ad, p_metin: F.metin, p_miktar: F.miktar || null, p_birim: F.miktar ? F.birim : (F.kaynak === 'etkinlik' ? 'etkinlik' : ''), p_teslim: F.teslim, p_gunler: gunler });
         if (error || !data || !data.ok) { gn.disabled = false; gn.textContent = 'Yeniden dene'; uyar((data && data.hata) || 'Ödev gönderilemedi: ' + hataYaz(error)); return; }
         const paylasHata = F.kaynak === 'pdf' && F.dosya ? await odPdfPaylas(F) : '';
+        if (bitti) bitti();
         $('#pencere').classList.add('gizli'); atlasOnay('Ödev gönderildi', `${F.sinif.replace('-', '/')} · teslim ${odGunAd(F.teslim)}`); if (D.bolum === 'odev') odevBolumu();
         if (paylasHata) uyar('Ödev gönderildi; PDF Atlas Sınıf’ta paylaşılamadı: ' + paylasHata); else if (F.dosya && F.kaynak === 'pdf' && D.bolum === 'dosyalar') ac('dosyalar'); };
       if (gn && F.hemen) { F.hemen = false; gn.click(); }
@@ -8259,7 +8260,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   }
   async function dersDosyalariBolumu() {   // K-716
     // K-1078: dd.js ve kişi adları arka planda yüklenirken iPhone'dan gelen dosyanın sorusu hemen çıkar (beklemeden)
-    const ddY = window.UmalDD ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dd/dd.js?v=202612231040'; sc.onload = ok; sc.onerror = () => red(new Error('Ders Dosyaları yüklenemedi')); document.head.appendChild(sc); });
+    const ddY = window.UmalDD ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dd/dd.js?v=202612241100'; sc.onload = ok; sc.onerror = () => red(new Error('Ders Dosyaları yüklenemedi')); document.head.appendChild(sc); });
     const kaY = kisiAdlariYukle(); ddY.catch(() => {}); kaY.catch(() => {});
     let gelen = null; try { gelen = JSON.parse(sessionStorage.getItem('atlasGelen') || 'null'); sessionStorage.removeItem('atlasGelen'); } catch (e) {}
     // K-716br: "Atlas'a gönder" kısayoluyla PDF geldiyse önce sor: okulda yazdır mı, Atlas Sınıf'ta paylaş mı
@@ -8285,7 +8286,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       }
     }
     await ddY; await kaY;
-    window.UmalDD.ac($('#icerik'), { gelen, sb, eposta: D.eposta, rol: D.rol, URL_, ogrencileriYukle, ogrenciler: () => D.ogrenciler, programYukle, takvimAl, baslik, hataYaz, onayla, uyar, girdiAl, dersAnahtar, kisiAd, odevPdf: odevPdfPencere, odevListem });
+    window.UmalDD.ac($('#icerik'), { gelen, sb, eposta: D.eposta, rol: D.rol, URL_, ogrencileriYukle, ogrenciler: () => D.ogrenciler, programYukle, takvimAl, baslik, hataYaz, onayla, uyar, girdiAl, dersAnahtar, kisiAd, odevPdf: odevPdfPencere, odevListem, odevVer: odevPencere });
   }
   async function disiplinBolumu() {
     const yukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => red(new Error('Disiplin paneli yüklenemedi')); document.head.appendChild(sc); });

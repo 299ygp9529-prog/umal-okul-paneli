@@ -508,7 +508,7 @@
       + kutu('ilgi', 'ilgi', '#3ef08a', 'İlgi alanlarım', 'Aynı ilgiyi paylaşan arkadaşlarınla grup', true, false, 'YENİ')   // 17 Aralık 2026: ilgi alanı grupları (ilgi.js)
       + kutu('meslek', 'meslek', '#ffb454', 'Meslek Yolum', 'Sana uyan meslekleri ve bölümleri keşfet', true, false, 'YENİ')   // 17 Aralık 2026: meslek ve bölüm rehberi (meslek.js)
       + kutu('s-anket', 'anket', '#ffd166', 'Anketler', acikForm ? acikForm + ' doldurulacak form' : (S.formlar.length ? 'Hepsini doldurdun' : 'Açık form yok'), true, false, acikForm ? (acikForm > 1 ? acikForm + ' yeni anket' : 'Yeni anket') : '')
-      + (odA ? '' : kutu('odev', 'odev', '#22e8ff', 'Ödevlerim', odOzet()))   // 19 Aralık 2026: ödev sistemi
+      + (odA || yrAcik() ? '' : kutu('odev', 'odev', '#22e8ff', 'Ödevlerim', odOzet()))   // 19 Aralık 2026: ödev sistemi
       + kutu('plan', 'plan', '#ff6b8a', 'Çalışma planım', rpYeni() ? 'Rehberlikten yeni plan' : (b => b && b.n ? `Bugün ${b.ok}/${b.n} görev` : 'Haftanı planla')(plBugun()), true, rpYeni());
     { const tk = $('#tzAnaKart'), th = tzKutu(); if (tk && tk.dataset.h !== th) { tk.dataset.h = th; tk.innerHTML = th; } }   // K-808: gezi günü en üstte
     const kUst = blKutu() + msKutu(), kAnah = kHtml + kUst, ayni = sessiz === true && ANA.son === kAnah && $('#kutular').children.length; ANA.son = kAnah;   // K-803: veri değişmediyse kutular yeniden çizilmez (pırpır olmasın)
@@ -1281,10 +1281,10 @@
   function yrAnaCiz() { try { yrAnaCiz_(); } catch (e) {} }   // anaCiz bu bölüm yüklenmeden çağrılırsa ana sayfa bozulmasın
   function yrAnaCiz_() {
     const k = $('#yorumAnaKart'); if (!k) return;
-    const h = yrAcik() ? `<div class="kart yr-ana"><span class="yr-yeni">YENİ</span><h2>Atlas'a yorum yaz</h2><div class="yr-ana-y">Yazdığın yorum öğretmen onayından sonra okuldaki tahtalarda görünür.</div><button class="birincil" type="button" data-yr>Yorum yaz</button></div>` : '';
+    const h = yrAcik() ? `<div class="yr-sira"><button type="button" class="kart yr-ana yr-k" data-yr><span class="yr-yeni">YENİ</span><b>Atlas'a yorum yaz</b><small>Tahtalarda görünür</small></button><button type="button" class="kart yr-k yr-od" data-yrodev><i class="ik" style="--c:#22e8ff">${svg('odev')}</i><b>Ödevlerim</b><small>${esc(odOzet())}</small></button></div>` : '';
     if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; }
   }
-  $('#yorumAnaKart').onclick = ev => { if (ev.target.closest('[data-yr]')) yrAc(); };
+  $('#yorumAnaKart').onclick = ev => { if (ev.target.closest('[data-yr]')) yrAc(); else if (ev.target.closest('[data-yrodev]')) odAc(); };
   const yrCiz = () => {
     $('#yrAd').innerHTML = yrAdlar().map(([b, ad, alt]) => `<button type="button" class="yr-sec${YR.bicim === b ? ' secili' : ''}" data-b="${b}"><i></i><b>${esc(ad)}</b><span>${esc(alt)}</span></button>`).join('');
     $('#yrKitap').classList.toggle('secili', YR.kitap);
@@ -1726,7 +1726,13 @@
   const odGunGorev = t => { const G = []; (OD.L || []).forEach(o => (o.gunler || []).forEach(g => { if (g.t === t) G.push({ o, g, ok: (o.yapilan || []).includes(g.t), gec: false, ileri: true }); })); return G.sort((a, c) => c.o.id - a.o.id); };
   const odOzet = () => { if (!OD.L) return 'Öğretmenlerinin verdiği ödevler'; const G = odGorevler(); return G.length ? `Bugün ${G.filter(x => x.ok).length}/${G.length} görev` : (OD.L.length ? 'Bugün görevin yok' : 'Şu an ödevin yok'); };
   const odSat = x => `<button type="button" class="od-g ${x.ok ? 'ok' : ''}${x.ileri ? ' ileri' : ''}" data-odi="${x.o.id}" data-odt="${esc(x.g.t)}"><span class="od-tik" aria-hidden="true">${x.ok ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span>
-      <span class="od-gi"><small><i style="background:${odRenk(x.o.ders)}"></i>${esc(x.o.ders ? baslik(x.o.ders) : 'Ödev')}${x.gec ? ` · <em>${esc(odGun(x.g.t))} günün görevi</em>` : ''}</small><b>${esc(odKayAd(x.o))}${odKayAd(x.o) ? ' · ' : ''}${esc(x.g.m)}</b><span>${esc(x.o.metin)}${odVid(x.o) ? (x.ok ? ' · İzledim' : ' · İzleyince dokun, İzledim olsun') : ''}</span></span><span class="od-tes">Teslim ${esc(odGun(x.o.teslim))}</span></button>${odVid(x.o) ? `<a class="od-vid" href="${esc(x.o.kaynak_ad)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 6l10 6-10 6z" fill="currentColor"/></svg>Videoyu aç</a>` : ''}${odPdfBag(x.o)}`;   // 20 Aralık 2026: Link ödevinde video ayrı sekmede açılır; satıra dokunmak İzledim işaretidir   // 19 Aralık 2026: Ödevlerim ve ana sayfadaki Bugün yapman gerekenler kartı aynı satırı kullanır
+      <span class="od-gi"><small><i style="background:${odRenk(x.o.ders)}"></i>${esc(x.o.ders ? baslik(x.o.ders) : 'Ödev')}${x.gec ? ` · <em>${esc(odGun(x.g.t))} günün görevi</em>` : ''}</small><b>${esc(odKayAd(x.o))}${odKayAd(x.o) ? ' · ' : ''}${esc(x.g.m)}</b><span>${esc(x.o.metin)}${odVid(x.o) ? (x.ok ? ' · İzledim' : ' · İzleyince dokun, İzledim olsun') : ''}</span>${!x.ok && x.o.hatirlat && Date.now() - new Date(x.o.hatirlat) < 3 * 864e5 ? '<em class="od-hat">Öğretmenin hatırlattı</em>' : ''}</span><span class="od-tes">Teslim ${esc(odGun(x.o.teslim))}</span></button>${odVid(x.o) ? `<a class="od-vid" href="${esc(x.o.kaynak_ad)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 6l10 6-10 6z" fill="currentColor"/></svg>Videoyu aç</a>` : ''}${odPdfBag(x.o)}`;   // 20 Aralık 2026: Link ödevinde video ayrı sekmede açılır; satıra dokunmak İzledim işaretidir   // 19 Aralık 2026: Ödevlerim ve ana sayfadaki Bugün yapman gerekenler kartı aynı satırı kullanır
+  // 24 Aralık 2026: ödevler derslere göre; veriliş ve teslim tarihiyle
+  const odUzun = t => { const d = new Date(String(t).slice(0, 10) + 'T12:00'); return d.getDate() + ' ' + AY[d.getMonth()]; };
+  function odDersHtml() {
+    const G = {}; [...OD.L].sort((a, c) => c.id - a.id).forEach(o => { const k = o.ders ? baslik(o.ders) : 'Ödev'; (G[k] || (G[k] = [])).push(o); });
+    return Object.keys(G).sort((a, b) => a.localeCompare(b, tr)).map(k => `<div class="od-ders"><i style="background:${odRenk(G[k][0].ders)}"></i>${esc(k)}</div>${G[k].map(o => { const n = (o.gunler || []).length, y = (o.yapilan || []).length; return `<div class="kart od-o"><div><b>${esc(o.metin)}</b><span>${[odKayAd(o), o.ogretmen].filter(Boolean).map(esc).join(' · ')}</span><span>${o.verilis ? 'Verildi ' + esc(odUzun(o.verilis)) + ' · ' : ''}Teslim ${esc(odUzun(o.teslim))}</span></div><em class="${y >= n ? 'tam' : ''}">${Math.min(y, n)}/${n}</em></div>${odPdfBag(o)}`; }).join('')}`).join('');
+  }
   function odCiz() {
     const E = $('#odIc'); if (!E) return;
     if (!OD.L) { E.innerHTML = '<div class="kart soluk">Yükleniyor…</div>'; return; }
@@ -1736,7 +1742,7 @@
     E.innerHTML = `<div class="kart od-ust"><b>Bugün · ${esc(odGun(b))}</b><div class="od-bar"><i style="width:${G.length ? Math.round(ok / G.length * 100) : 0}%"></i></div><small>${G.length ? `${ok} / ${G.length} görev` : 'Bugün için görev yok'}</small></div>
       ${G.map(sat).join('')}
       ${ileri.length ? `<div class="od-bas">Sonraki günler</div>${ileri.map(([t, n]) => { const ac = OD.acik.has(t); return `<button type="button" class="kart od-ileri${ac ? ' acik' : ''}" data-odgun="${esc(t)}" aria-expanded="${ac}"><b>${esc(odGun(t))}</b><span>${n} görev<ok-r class="t"></ok-r></span></button>${ac ? odGunGorev(t).map(sat).join('') : ''}`; }).join('')}` : ''}
-      ${(OD.L || []).length ? `<div class="od-bas">Ödevlerim</div>${[...OD.L].sort((a, c) => c.id - a.id).map(o => { const n = (o.gunler || []).length, y = (o.yapilan || []).length; return `<div class="kart od-o"><div><small><i style="background:${odRenk(o.ders)}"></i>${esc(o.ders ? baslik(o.ders) : 'Ödev')}${o.ogretmen ? ' · ' + esc(o.ogretmen) : ''}</small><b>${esc(o.metin)}</b><span>${esc(odKayAd(o))} · teslim ${esc(odGun(o.teslim))}</span></div><em class="${y >= n ? 'tam' : ''}">${Math.min(y, n)}/${n}</em></div>${odPdfBag(o)}`; }).join('')}` : '<div class="kart soluk">Şu an ödevin yok.</div>'}`;
+      ${(OD.L || []).length ? `<div class="od-bas">Derslere göre ödevlerim</div>${odDersHtml()}` : '<div class="kart soluk">Şu an ödevin yok.</div>'}`;
   }
   // 19 Aralık 2026: ana sayfada en üstte "Bugün yapman gerekenler" (bugünkü ve önceki günlerden kalan görevler; dokununca işaretlenir)
   function odAnaHtml() { if (!OD.L || !OD.L.length) return ''; const G = odGorevler(); if (!G.length) return '';
@@ -2355,6 +2361,7 @@
     try { if (localStorage.getItem('umalKarsila') === anahtar()) return; } catch (e) { return; }
     const sure = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
     await sure(Promise.all([odYukle(), (async () => { for (let i = 0; i < 18 && !S.takvim; i++) await new Promise(r => setTimeout(r, 100)); })()]), 1900);   // sınav takvimi ayrı yükleniyor
+    for (let i = 0; i < 70 && document.documentElement.classList.contains('aa-oyna'); i++) await new Promise(r => setTimeout(r, 100));   // altın ATLAS açılışı bitsin
     if (!S.kod || $('#karsila') || $('#duyEkran') || $('#acilEkran') || $('#sifreEkran')) return;
     const s = simdi(), h = s.getHours(), b = OD.bugun || iso(s), yarin = tkGun(b, 1), M = [];
     const sel = h >= 5 && h < 11 ? 'Günaydın' : h >= 11 && h < 17 ? 'İyi günler' : h >= 17 && h < 22 ? 'İyi akşamlar' : 'İyi geceler';
