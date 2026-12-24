@@ -491,7 +491,7 @@
     $('#bugunDersler').innerHTML = BD.map(x => `<div class="${x.d === 'bit' ? 'bit' : x.d ? 'sr' : ''}">${x.n}. Ders${x.d === 'simdi' ? ' · şimdi' : x.d === 'sira' ? ' · sıradaki' : ''}<b>${esc(x.ders)}</b></div>`).join('');
     $('#dersKart').classList.add('gizli');   // K-716ay: ana ekranda bugünkü ders şeridi gösterilmiyor
     const acikForm = S.formlar.filter(f => !f.doldu).length;
-    const kutu = (id, ik, renk, ad, alt, ok = true, zarf = false, etiket = '') => `<button data-git="${id}" ${ok ? '' : 'disabled'}>${zarf ? ZARF : ''}${etiket && !(etiket === 'YENİ' && yeniGordu(id)) ? `<span class="zarf etiket" data-yenietk>${esc(etiket)}</span>` : ''}<i class="ik" style="--c:${renk}">${svg(ik)}</i><b>${ad}</b><small>${alt}</small></button>`;
+    const kutu = (id, ik, renk, ad, alt, ok = true, zarf = false, etiket = '') => `<button data-git="${id}" ${ok ? '' : 'disabled'}>${zarf ? ZARF : ''}${etiket && !(etiket === 'YENİ' && !yeniGoster(id)) ? `<span class="zarf etiket" data-yenietk>${esc(etiket)}</span>` : ''}<i class="ik" style="--c:${renk}">${svg(ik)}</i><b>${ad}</b><small>${alt}</small></button>`;
     const soK = soAktif() ? (() => { const [a, b] = soAralik('hafta', simdi()), st = SO.L ? soIstat(a, b) : null; return `<button data-git="soru"><i class="ik" style="--c:#22e8ff">${svg('soru')}</i><b>Soru takibi</b><small>${st ? (st.n ? `Bu hafta ${st.n.toLocaleString(tr)} soru · net ${sayi1(st.net)}` : 'Bugün çözdüğün soruları gir') : 'YKS soru ve net takibi'}</small></button>`; })() : '';
     if (ozel()) { if (sessiz === true) { if (!$('#s-plan').classList.contains('gizli') && PL.veri) plCiz(); return; } plAc(); return; }   // K-598: özel ders öğrencisi doğrudan çalışma planına
     const noK = NO.L.length ? (() => { const y = noYeni(), n = y[0] || NO.L[0];
@@ -518,6 +518,7 @@
     if (TEL()) { const k = $('#kutular'); [...k.querySelectorAll(':scope > .gz-ana, :scope > .il-ana, :scope > .gb-uyari')].reverse().forEach(e => k.prepend(e)); }   // K-750: telefonda gezi en üstte tam satır, diğerleri ikişer kutu
     { const oa = $('#odAna'); if (oa) $('#kutular').prepend(oa); }   // 19 Aralık 2026: ödev kartı her zaman en üstte
     kutuSirala();   // K-716da: son açılan kutu en üste
+    yeniIzle($('#kutular'));   // 24 Aralık 2026: ekranda görülen YENİ etiketi sonraki açılışta çıkmaz
     sozCiz();
     { const OK = '<svg class="k-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';   // K-800: renk, ok, tamamlandı işareti, açılış
       $('#kutular').querySelectorAll(':scope > button').forEach((b, i) => { const ik = b.querySelector('.ik'), c = ik && ik.style.getPropertyValue('--c'); if (c) b.style.setProperty('--c', c); b.style.setProperty('--i', i); if (!b.classList.contains('genis') && !b.querySelector('.k-ok')) b.insertAdjacentHTML('beforeend', OK); });
@@ -535,12 +536,18 @@
   const kAnahtar = e => e.dataset.git || e.getAttribute('href') || '';
   function yeniGordu(id) { try { return localStorage.getItem('umalYeniGor:' + id) === '1'; } catch (e) { return false; } }
   function yeniGorduYaz(id) { try { localStorage.setItem('umalYeniGor:' + id, '1'); } catch (e) {} }
+  // 24 Aralık 2026: "YENİ" etiketi kutu ekranda bir kez görülünce kalkar (açılmasa da). Görüldüğü açılış boyunca durur, sonraki açılışta çıkmaz. Yalnız bu cihazın hafızası; sunucuya istek yok.
+  function yeniBu() { return yeniBu.S || (yeniBu.S = new Set()); }   // bu açılışta görülen etiketler (açılış boyunca durur)
+  function yeniGoster(id) { return !yeniGordu(id) || yeniBu().has(id); }
+  function yeniGorulDu(e) { const b = e.closest('[data-git],[data-ozgit]'); if (!b) return; const id = b.dataset.git || b.dataset.ozgit; yeniBu().add(id); yeniGorduYaz(id); }
+  function yeniIzle(kok) { if (!kok) return; if (yeniIzle.io === undefined) yeniIzle.io = 'IntersectionObserver' in window ? new IntersectionObserver(L => L.forEach(g => { if (g.isIntersecting) { yeniIzle.io.unobserve(g.target); yeniGorulDu(g.target); } }), { threshold: 0.6 }) : null;
+    kok.querySelectorAll('[data-yenietk]').forEach(e => { if (e.textContent !== 'YENİ') return; if (yeniIzle.io) yeniIzle.io.observe(e); else yeniGorulDu(e); }); }
   function kutuSirala() { const k = $('#kutular'); if (!k) return; const t = kSon(), sl = [...k.children].filter(e => !e.classList.contains('genis') && kAnahtar(e));
     const sr = sl.map((e, i) => [e, i]).sort((a, b) => (t[kAnahtar(b[0])] || 0) - (t[kAnahtar(a[0])] || 0) || a[1] - b[1]).map(x => x[0]);
     const ph = sl.map(e => { const c = document.createComment(''); e.before(c); return c; }); ph.forEach((c, i) => c.replaceWith(sr[i])); }
   $('#kutular').addEventListener('click', ev => { const e = ev.target.closest('#kutular > *'); if (!e || e.disabled || e.classList.contains('genis')) return; const a = kAnahtar(e); if (!a) return; try { const t = kSon(); t[a] = Date.now(); localStorage.setItem(kSonAn(), JSON.stringify(t)); } catch (x) {} }, true);
   $('#kutular').onclick = ev => { const b = ev.target.closest('[data-git]'); if (!b || b.disabled) return; const id = b.dataset.git;
-    yeniGorduYaz(id); const ye = b.querySelector('[data-yenietk]'); if (ye && ye.textContent === 'YENİ') ye.remove();   // 5 Aralık 2026: "YENİ" etiketi öğrenci kutuyu bir kez açınca kalkar (bu cihazda)
+    yeniGorduYaz(id); yeniBu().delete(id); const ye = b.querySelector('[data-yenietk]'); if (ye && ye.textContent === 'YENİ') ye.remove();   // 5 Aralık 2026: "YENİ" etiketi öğrenci kutuyu bir kez açınca kalkar (bu cihazda)
     if (id === 'bild') return blAc(); if (id === 'telsiz') return tzoAc(); if (id === 'oyun') return oyunAc(); if (id === 'eglence') return egAc(); if (id === 'arena') return arenaAc(); if (id === 'atlasdas') return kdAc(); if (id === 'ilgi') return ilgiAc(); if (id === 'meslek') return meslekAc(); blUrlOku(id);
     if (id === 's-anket') return listeCiz(); if (id === 's-sinav') { sinavCiz(); haritaCiz(true); sinavlarYukle().then(() => { if (!$('#s-sinav').classList.contains('gizli')) sinavCiz(); }); konuYukle().then(d => { if (d && !$('#s-sinav').classList.contains('gizli')) sinavCiz(); }); } if (id === 's-program') programCiz(); if (id === 's-reh') return rehAc(); if (id === 'mektup') { RV.dis = true; return mkAc(); } if (id === 'randevu') { RV.dis = true; return rvAc(); } if (id === 'duy') return dyAc(); if (id === 'plan') return plAc(); if (id === 'odev') return odAc(); if (id === 'bld') return bdAc(); if (id === 'msj') return msAc(); if (id === 'soru') return soAc(); if (id === 'notlar') return noAc(); if (id === 'gezi') return gzAc(+b.dataset.gz || 0); if (id === 'ilan') return ilAc(+b.dataset.il || 0); if (id === 'bsk') return bskAc(+b.dataset.bsk || 0); if (id === 'gbil') return gbAc(+b.dataset.gb || 0); if (id === 'dd') return ddAc(); goster(id); window.scrollTo(0, 0); };
   const GERI_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
@@ -1702,10 +1709,10 @@
   }
   function ozOyunCiz() {   // 14 Aralık 2026: özel ders öğrencisi ana ekranı görmez; Atlas Arena ve Oyunlar kutuları plan ekranının üstünde
     const k = $('#ozOyun'); if (!k) return; if (!ozel()) { k.innerHTML = ''; k.classList.add('gizli'); return; }
-    const kt = (id, ik, renk, ad, alt) => `<button data-ozgit="${id}">${!yeniGordu(id) ? '<span class="zarf etiket" data-yenietk>YENİ</span>' : ''}<i class="ik" style="--c:${renk}">${svg(ik)}</i><b>${ad}</b><small>${alt}</small></button>`;
+    const kt = (id, ik, renk, ad, alt) => `<button data-ozgit="${id}">${yeniGoster(id) ? '<span class="zarf etiket" data-yenietk>YENİ</span>' : ''}<i class="ik" style="--c:${renk}">${svg(ik)}</i><b>${ad}</b><small>${alt}</small></button>`;
     const h = kt('arena', 'arena', '#22e8ff', 'Atlas Arena', 'Canlı bilgi yarışması') + kt('oyun', 'oyun', '#ffd43b', 'Oyunlar', 'Satranç · Mangala');
-    if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } k.classList.remove('gizli');
-    k.onclick = ev => { const b = ev.target.closest('[data-ozgit]'); if (!b) return; const id = b.dataset.ozgit; yeniGorduYaz(id); k.dataset.h = ''; if (id === 'arena') return arenaAc(); if (id === 'oyun') return oyunAc(); };
+    if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; yeniIzle(k); } k.classList.remove('gizli');
+    k.onclick = ev => { const b = ev.target.closest('[data-ozgit]'); if (!b) return; const id = b.dataset.ozgit; yeniGorduYaz(id); yeniBu().delete(id); k.dataset.h = ''; if (id === 'arena') return arenaAc(); if (id === 'oyun') return oyunAc(); };
   }
   function ozMesajCiz() {   // K-598 / K-753: özel ders öğrencisine öğretmen mesajları plan ekranının üstünde; öğrenci yanıt yazar
     const k = $('#ozMesaj'); if (!k) return; if (!ozel() || (!RH.mesajlar.length && !(RH.plan && RH.plan.yayin))) { k.innerHTML = ''; return; }
