@@ -385,8 +385,60 @@
     if (SY.L.length) { await programYukle().catch(() => {}); await kisiAdlariYukle().catch(() => {}); }
     syBekleyenGonder();
     const imza = SY.L.map(p => p.ders).join('|'); if (imza !== SY.imza) { SY.imza = imza; try { menuYaz(); } catch (e) {} }
-    syKartlar();
+    syKartlar(); syOtomatik();
     if (D.bolum === 'sinavyok' && $('#pencere').classList.contains('gizli')) sinavYoklamaBolumu(true);
+  }
+  // 24 Aralık 2026: sınav saatinde gözcünün telefonunda ders yoklaması görünümüyle salonun Kelebek listesi kendiliğinden açılır
+  const sySinavim = () => { if (SY.bugun !== bugunISO()) return null; const t = syDk();
+    for (const p of SY.L) { const st = sySaat(p); if (st.a == null || t < st.a - 5 || t >= st.b) continue; const x = syBenim(p)[0]; if (x) return { ders: p.ders, salon: x, st }; } return null; };
+  function syOtomatik() {
+    clearTimeout(SY.otoZ);
+    const t = syDk(), ilk = SY.L.map(p => (syBenim(p).length ? sySaat(p).a : null)).filter(a => a != null && a - 5 > t).sort((a, b) => a - b)[0];
+    if (ilk != null) SY.otoZ = setTimeout(syOtomatik, (ilk - 5 - t) * 60e3 - new Date().getSeconds() * 1000 + 1000);   // sınav saati gelince
+    const v = sySinavim(); if (!v || document.hidden) return;
+    const k = SY.bugun + '|' + v.ders + '|' + v.salon; if (SY.oto === k) return;
+    if (!canliGuvenli()) { clearTimeout(SY.otoZ); SY.otoZ = setTimeout(syOtomatik, 20e3); return; }   // yazarken ya da pencere açıkken araya girmez
+    SY.oto = k; try { tumuKapat(); } catch (e) {} ac('dersyoklama');
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && SY.L.length) syOtomatik(); });
+  async function dyAlSinav(ders, salon) {
+    clearInterval(yenileZamanlayici); clearTimeout(SY.bitZ);
+    const I = $('#icerik'), k = SY.bugun + '|' + ders + '|' + salon, P = SY.L.find(p => p.ders === ders) || {};
+    const { data: r, error } = await israrla(() => sb.rpc('umal_sinav_yoklama_salon', { p_ders: ders, p_salon: salon }));
+    if (D.bolum !== 'dersyoklama') return;
+    if (error || !r || !r.ok) { I.innerHTML = `<div class="ust"><h1>Yoklama al</h1></div><div class="kart kirmizi">${esc(salon)} salonunun listesi okunamadı: ${esc(error ? hataYaz(error) : (r && r.hata) || '')}</div><button class="birincil" id="dyaSyTekrar">Tekrar dene</button>`; $('#dyaSyTekrar').onclick = () => dyAlSinav(ders, salon); return; }
+    const L = (r.liste || []).map(siraKaydi).sort((a, b) => a.sira - b.sira), tsk = syTaslakAl(k), st = sySaat({ ders });
+    const set = new Set(tsk ? tsk.gelmedi : (r.gelmedi || []).map(String));
+    let ok = !!r.zaman && !tsk, zaman = ok ? new Date(r.zaman * 1000).toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' }) : '', bekle = null, yaziyor = false, tekrar = false;
+    const yazi = () => yaziyor ? 'Kaydediliyor…' : ok ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Kaydedildi ${zaman}` : 'Yoklamayı kaydet';
+    const goster = () => { const e = document.getElementById('dyaKd'); if (e && I.contains(e)) { e.innerHTML = yazi(); e.classList.toggle('ok', ok && !yaziyor); } };
+    const kaydet = async () => { clearTimeout(bekle); bekle = null; if (yaziyor) { tekrar = true; return; } yaziyor = true; goster();
+      const gel = L.filter(o => set.has(o.no)).map(o => ({ no: o.no, ders_adi: kisaDers(baslik(o.ders || '')) || '' }));
+      let son = null; try { son = await sb.rpc('umal_sinav_yoklama_yaz', { p_ders: ders, p_salon: salon, p_gelmedi: gel }); } catch (e) { son = { error: e }; }
+      yaziyor = false; const { data, error: h } = son || {};
+      if (h && agHatasi(h)) { syBekleYaz(syBekleAl().filter(b => !(b.tarih === SY.bugun && b.ders === ders && b.salon === salon)).concat([{ tarih: SY.bugun, ders, salon, gelmedi: gel }])); goster(); uyar('İnternet bağlantısı yok. Yoklama bu telefonda saklandı; bağlantı gelince kendiliğinden gönderilecek.'); return; }
+      if (h || !data || !data.ok) { ok = false; goster(); uyar('Yoklama kaydedilemedi: ' + (h ? hataYaz(h) : (data && data.hata) || '')); return; }
+      ok = true; zaman = new Date().toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' });
+      syBekleYaz(syBekleAl().filter(b => !(b.tarih === SY.bugun && b.ders === ders && b.salon === salon)));
+      if (!tekrar) syTaslakYaz(k, null); goster(); atlasOnay('Kaydedildi', `${salon} salonu · ${set.size ? set.size + ' gelmedi' : 'herkes var'}`);
+      if (tekrar) { tekrar = false; kaydet(); } else syYukle().catch(() => {}); };
+    const degisti = () => { ok = false; syTaslakYaz(k, { gelmedi: [...set] }); goster(); clearTimeout(bekle); bekle = setTimeout(kaydet, 3000); };
+    const altYaz = () => `<b>${L.length - set.size}</b> var · <b style="color:#ff8a8a">${set.size}</b> gelmedi`;
+    I.innerHTML = `<div class="ust"><div><h1>Yoklama al</h1><div class="soluk kucuk">${esc(salon)} salonu · ${esc(ders)}. ders${P.sinav ? ' · ' + esc(P.sinav) : ''}</div></div><div class="dya-ust-d"><button class="ikincil kucuk" id="dyaSyBaska" style="text-transform:none">Başka salon</button></div></div><button type="button" class="dya-kd dya-kd-ust ${ok ? 'ok' : ''}" id="dyaKd">${yazi()}</button>
+      <div class="dya-no"><input id="dyaNo" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Numara yaz"><button class="ikincil" id="dyaHepsi" style="text-transform:none">Herkes var</button></div>
+      <div class="dya-liste">${L.map(o => `<div class="dya-sar dya-sy"><button class="dya-o ${set.has(o.no) ? 'yok' : 'var'}" data-dyao="${esc(o.no)}"><span class="msj-av" data-foto="${esc(o.no)}">${D.fotolar && D.fotolar[o.no] ? `<img alt="" src="${D.fotolar[o.no]}">` : esc(baslik(o.ad).split(' ').map(z => z[0]).slice(0, 2).join(''))}</span><span class="n">${esc(o.no)}</span><span class="a">${esc(baslik(o.ad) || o.no)}<small>${esc(o.sinif)}</small></span><em>${set.has(o.no) ? 'Gelmedi' : 'Var'}</em></button></div>`).join('')}</div>
+      <div class="dya-alt"><div>${altYaz()}</div></div>`;
+    fotolariYukle(L.map(o => o.no)).catch(() => {});
+    const boya = b => { const y = set.has(b.dataset.dyao); b.className = 'dya-o ' + (y ? 'yok' : 'var'); b.querySelector('em').textContent = y ? 'Gelmedi' : 'Var'; I.querySelector('.dya-alt > div').innerHTML = altYaz(); };
+    I.querySelectorAll('[data-dyao]').forEach(b => b.onclick = () => { const n = b.dataset.dyao; set.has(n) ? set.delete(n) : set.add(n); boya(b); degisti(); });
+    $('#dyaKd').onclick = kaydet;
+    $('#dyaHepsi').onclick = () => { set.clear(); I.querySelectorAll('[data-dyao]').forEach(boya); degisti(); };
+    const no = $('#dyaNo'), isaretle = v => { const b = I.querySelector(`[data-dyao="${CSS.escape(v)}"]`); if (b) { b.click(); b.scrollIntoView({ block: 'center' }); no.value = ''; } return b; };
+    no.onkeydown = ev => { if (ev.key === 'Enter' && !isaretle(no.value.trim())) uyar(no.value.trim() + ' numara bu salonda yok.'); };
+    no.oninput = () => { const v = no.value.trim(); if (v.length >= 3 && L.some(o => o.no === v) && !L.some(o => o.no !== v && o.no.startsWith(v))) isaretle(v); };
+    $('#dyaSyBaska').onclick = () => { pencereAc(`<h2 style="margin-top:0">Salon seç</h2><div class="dya-sec">${Object.keys(P.salonlar || {}).sort(sinifSira).map(x => `<button class="cip ${x === salon ? 'secili' : ''}" data-dyasl="${esc(x)}">${esc(x)}</button>`).join('')}</div>`);
+      document.querySelectorAll('[data-dyasl]').forEach(b => b.onclick = () => { $('#pencere').classList.add('gizli'); dyAlSinav(ders, b.dataset.dyasl); }); };
+    SY.bitZ = setTimeout(() => { if (D.bolum === 'dersyoklama' && I.querySelector('.dya-sy')) dyAl(); }, Math.max(1000, (st.b - syDk()) * 60e3));   // sınav bitince ders yoklamasına döner
   }
   function syKartHtml() {
     const A = SY.L.filter(syAktif); if (!A.length) return '';
@@ -877,6 +929,7 @@
   const DY = { gun: '' };
   async function dersYoklamaBolumu(sessiz) {
     if (!DY.gun) DY.gun = bugunISO();
+    if (sessiz !== true && sessiz !== 'ozet' && D.bolum === 'dersyoklama') { const sv_ = sySinavim(); if (sv_) return dyAlSinav(sv_.ders, sv_.salon); }
     if (sessiz !== true && sessiz !== 'ozet' && DY.gun === bugunISO()) {   // K-690c: şu an dersi varsa doğrudan o sınıfın listesi açılır
       const { simdi } = await dyDerslerim().catch(() => ({}));
       if (simdi && D.bolum === 'dersyoklama') return dyAl({ sinif: simdi.sinif, n: simdi.n });
@@ -1266,6 +1319,7 @@
   }
   async function dyAl(sec) {
     clearInterval(yenileZamanlayici);
+    const sv_ = sySinavim(); if (sv_) return dyAlSinav(sv_.ders, sv_.salon);
     const { p, gun, dk, t, zil, D_ } = await dyDerslerim();
     if (!sec) { const su = D_.find(x => dk(x.bas) <= t && t < dk(x.bit)) || D_.filter(x => dk(x.bas) <= t).pop() || D_[0]; sec = su ? { sinif: su.sinif, n: su.n } : null; }
     const I = $('#icerik');
