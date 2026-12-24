@@ -555,7 +555,7 @@
   const EG = { ici: false };
   const EG_KAT = [
     ['Strateji Laboratuvarı', '#a78bfa', '#1b1838', [['Satranç', 'satranc', 1], ['Mangala', 'mangala', 1], ['Dama', 'dama', 1], ['Tavla', 'tavla', 1], ['XOX', 'xox', 1]]],
-    ['Dünya Laboratuvarı', '#4ade80', '#0f2619', [['Dünya Turu', 'dunya', 0], ['Türkiye Turu', 'turkiye', 0]]],
+    ['Dünya Laboratuvarı', '#4ade80', '#0f2619', [['Dünya Turu', 'dunya', 0], ['Türkiye Turu', 'turkiye', 0], ['Konum Avı', 'konum', 0]]],
     ['Macera', '#c084fc', '#20163a', [["Atlas'la Ben", 'labirent', 0], ['İkili Macera', 'ikili', 1]]],
     ['Liderlik Laboratuvarı', '#fbbf24', '#2a1f0c', [['Karar Anı', 'karar', 0], ['Mentor', 'mentor', 0]]],
     ['Yaratıcılık Laboratuvarı', '#f472b6', '#2a1222', [['Hikâye Zinciri', 'hikaye', 1]]],
@@ -574,7 +574,7 @@
     const g = $('#s-eglence [data-ana]'), k = $('#egKok');
     if (g && !g.dataset.eg) { g.dataset.eg = '1';
       g.addEventListener('click', ev => { if (k.querySelector('.eg-kat')) return; const ic = k.querySelector('[data-geri][data-dis]'); ev.preventDefault(); ev.stopImmediatePropagation();
-        if (ic) { ic.click(); window.scrollTo(0, 0); return; } if (window.UmalDunya) window.UmalDunya.kapat(); if (window.UmalTurkiye) window.UmalTurkiye.kapat(); if (window.UmalLabirent) window.UmalLabirent.kapat(); if (window.UmalLiderlik) window.UmalLiderlik.kapat(); egCiz(); window.scrollTo(0, 0); }, true);
+        if (ic) { ic.click(); window.scrollTo(0, 0); return; } if (window.UmalDunya) window.UmalDunya.kapat(); if (window.UmalTurkiye) window.UmalTurkiye.kapat(); if (window.UmalKonum) window.UmalKonum.kapat(); if (window.UmalLabirent) window.UmalLabirent.kapat(); if (window.UmalLiderlik) window.UmalLiderlik.kapat(); egCiz(); window.scrollTo(0, 0); }, true);
       k.addEventListener('click', ev => { const b = ev.target.closest('[data-egoy]'); if (!b) return; egOyna(b.dataset.egoy, b.dataset.egad); }); }
   }
   const egYukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
@@ -602,6 +602,11 @@
       if (!window.UmalTurkiye) { try { await egYukle('../oyun/turkiye.js?v=202612201200'); } catch (e) { return uyar('Türkiye Turu yüklenemedi; bağlantını kontrol et.'); } }
       if (h1) h1.textContent = 'Türkiye Turu'; window.scrollTo(0, 0);
       return window.UmalTurkiye.ac({ kok: k, dis: true, geri: () => { window.UmalTurkiye.kapat(); egCiz(); } });
+    }
+    if (id === 'konum') {   // 24 Aralık 2026: Konum Avı (oyun/konum.js; harita turkiye.json, yerler konum.json ilk açılışta bir kez iner)
+      if (!window.UmalKonum) { try { await egYukle('../oyun/konum.js?v=202612241330'); } catch (e) { return uyar('Konum Avı yüklenemedi; bağlantını kontrol et.'); } }
+      if (h1) h1.textContent = 'Konum Avı'; window.scrollTo(0, 0);
+      return window.UmalKonum.ac({ kok: k, dis: true, geri: () => { window.UmalKonum.kapat(); egCiz(); } });
     }
     if (id === 'dunya') {
       if (!window.UmalDunya) { try { await egYukle('../oyun/dunya.js?v=202612241240'); } catch (e) { return uyar('Dünya Turu yüklenemedi; bağlantını kontrol et.'); } }
