@@ -173,7 +173,7 @@
     document.body.appendChild(el);
     const y = el.querySelector('#sfY'), t = el.querySelector('#sfT'), b = el.querySelector('#sfBilgi'), temiz = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
     const hata = m => { b.textContent = m; b.classList.add('hata'); };
-    el.querySelector('#sfGor').onclick = ev => { const d = ev.currentTarget.classList.toggle('secili'); y.type = t.type = d ? 'text' : 'password'; };
+    el.querySelector('#sfGor').onclick = ev => { const d = ev.currentTarget.classList.toggle('secili'); y.classList.toggle('pin-gizli', !d); t.classList.toggle('pin-gizli', !d); };   // 24 Aralık 2026: alanlar noktayı pin-gizli ile gizliyor; tür değiştirmek göstermiyordu
     el.querySelector('#sfCik').onclick = () => { el.remove(); if (!zorla) cikis(); };
     const kaydet = async () => {
       const yeni = temiz(y.value); b.classList.remove('hata');
