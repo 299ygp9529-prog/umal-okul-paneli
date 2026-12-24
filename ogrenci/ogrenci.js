@@ -469,6 +469,28 @@
     }
     return L;
   }
+  function bkTelHtml(nx, G, s, bugun_, fark) {   // 24 Aralık 2026: telefon ana sayfası sınav kutusu / küçük bilet
+    const sa = t => String(t || '').replace(':', '.'), pz = new Date(nx.d); pz.setHours(0, 0, 0, 0); pz.setDate(pz.getDate() - gunIdx(pz));
+    const esik = new Date(pz); esik.setDate(esik.getDate() - 2);   // sınavın haftasından önceki cumartesi 00.00
+    const gk = Math.round((new Date(nx.tarih + 'T12:00') - new Date(iso(s) + 'T12:00')) / 864e5), kac = gk <= 0 ? 'bugün' : gk === 1 ? 'yarın' : gk + ' gün sonra';
+    const ok = '<button type="button" class="bk-ok" data-svgit aria-label="Sınavlarım"><ok-r></ok-r></button>';
+    const konu = konuBul(nx) ? '<div class="bk-konu">Bu sınavın konuları yazıldı · Sınavlarım\'da gör</div>' : '';
+    const ac = S.bkAcik === nx.tarih + '|' + nx.ders, bil = `<button type="button" class="bk-goster" data-bkgoster>${ac ? 'Biletimi gizle' : 'Biletimi göster'}</button><div class="bk-buyuk"${ac ? '' : ' hidden'}>${sinavBileti(nx)}</div>`;   // Ahmet: "Biletimi göstere basarsa büyük biletini göster"
+
+    if (s < esik) return `<div class="bk-satir" data-svgit><div class="bk-t"><b>${nx.d.getDate()}</b><small>${AY[nx.d.getMonth()]}</small></div>
+        <div class="bk-m"><small>Sıradaki sınavın · ${kac}</small><b>${esc(nx.ad)}</b><span>${GUN[gunIdx(nx.d)]} · ${esc(nx.ders)} · ${sa(nx.bas)}${G.length > 1 ? ` · o gün ${G.length} sınav` : ''}</span></div>${ok}</div>${bil}${konu}`;
+    const yer = nx.yer ? `<div class="bk-ik"><div><small>Salon</small><b>${esc(nx.yer.salon)}</b></div><div><small>Sıra</small><b>${esc(nx.yer.sira)}</b></div></div>`
+      : nx.sinifta ? `<small>Sınav yeri</small><span>Kendi sınıfın</span>` : `<small>Salon ve sıra</small><span>Kelebek planı yayınlanınca</span>`;
+    const D = G.filter(x => x !== nx && !bitti(x)), dg = D.length ? `<div class="bk-dg"><div class="bk-dgy" data-svgit>${bugun_ ? 'Bugün' : 'O gün'} ${D.length} sınav daha · ${D.map(x => esc(x.ders)).join(', ')}</div>${ok}</div>` : '';
+    return `<div class="bk-bil" data-bkgoster><img class="bk-fil" src="../okul-logo.png" alt=""><div class="bk-sol"><small>Atlas · Sınav kartı${fark > 0 ? '' : ' · şimdi sürüyor'}</small><b>${esc(nx.ad)}</b>
+        <span>${bugun_ ? 'Bugün' : GUN[gunIdx(nx.d)] + ' ' + nx.d.getDate() + ' ' + AY[nx.d.getMonth()]}</span><span>${esc(nx.ders)} · ${sa(nx.bas)} – ${sa(nx.bit)}</span></div>
+        <div class="bk-kocan">${yer}</div></div>${dg}${bil}${konu}`;
+  }
+  document.addEventListener('click', ev => { const b = ev.target.closest('#bugunKart [data-bkgoster]'); if (!b) return; const k = $('#bugunKart'), bb = k.querySelector('.bk-buyuk'), t = k.querySelector('.bk-goster'); if (!bb) return;   // büyük bileti aç/kapat
+    bb.hidden = !bb.hidden; if (t) t.textContent = bb.hidden ? 'Biletimi göster' : 'Biletimi gizle';
+    const nx = sinavlarim().filter(x => !bitti(x))[0]; S.bkAcik = !bb.hidden && nx ? nx.tarih + '|' + nx.ders : ''; });
+  document.addEventListener('click', ev => { const b = ev.target.closest('#bugunKart [data-svgit]'); if (!b) return;   // 24 Aralık 2026: telefon sınav kutusu → Sınavlarım
+    const g = document.createElement('button'); g.dataset.git = 's-sinav'; $('#kutular').appendChild(g); try { g.click(); } finally { g.remove(); } });
   function anaCiz(sessiz) {
     ustBilgi();
     const s = simdi(), SV = sinavlarim(), kalan = SV.filter(x => !bitti(x)), nx = kalan[0];
@@ -478,6 +500,9 @@
       // K-1147: sıradaki sınav gününün bütün sınavları   // K-1153: bugünün tarihi, geri sayım ve biletteki öğrenci adı/no/sınıf kaldırıldı
       const G = SV.filter(x => x.tarih === nx.tarih), bugun_ = nx.tarih === iso(s);
       const yerS = x => x.yer ? `<span class="sg-yer">Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}</span>` : x.sinifta ? '<span class="sg-yer">Kendi sınıfın</span>' : '<span class="soluk">Yerin plan yayınlanınca görünür</span>';
+      // 24 Aralık 2026 (Ahmet: telefonda büyük boş bilet yer kaplamasın): telefonda sınavın haftasından önceki cumartesiye kadar tek satırlık takvim kutusu, o cumartesiden itibaren küçük bilet; tam bilet Sınavlarım'da. Bilgisayar görünümü aynen.
+      if (TEL()) { bk.innerHTML = bkTelHtml(nx, G, s, bugun_, fark); bk.classList.add('bk-sade'); bk.classList.remove('gizli'); }
+      else { bk.classList.remove('bk-sade');
       bk.innerHTML = `<h2 style="margin:0">${bugun_ ? 'Bugünkü sınavların' : `Sıradaki sınav günün: ${GUN[gunIdx(nx.d)]} ${nx.d.getDate()} ${AY[nx.d.getMonth()]}`}</h2>
         <div class="soluk kucuk">${G.length} sınav · sıradaki ${esc(nx.ad)} · ${esc(nx.ders)} · ${nx.bas.replace(':', '.')}</div>
         ${fark > 0 ? '' : '<div class="say"><div><b>Şimdi</b><span>sınav sürüyor</span></div></div>'}
@@ -485,7 +510,7 @@
           return `<div class="ob-tek">${G.map((x, i) => `<div data-bk="${i}" data-bkey="${esc(k(x))}"${i === si ? '' : ' hidden'}>${sinavBileti(x)}</div>`).join('')}</div>`
             + (G.length > 1 ? `<div class="ob-baslik">O GÜNÜN DİĞER SINAVLARI</div><div class="ob-miniler">${G.map((x, i) => `<button type="button" class="ob-mini${bitti(x) ? ' bitti' : ''}" data-bsec="${i}"${i === si ? ' hidden' : ''}><b>${esc(x.ders)} · ${x.bas.replace(':', '.')}–${x.bit.replace(':', '.')}</b><span>${esc(x.ad)} → ${bitti(x) ? 'Bitti' : x.yer ? `Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}` : x.sinifta ? 'Kendi sınıfın' : 'plan yayınlanınca'}</span></button>`).join('')}</div>` : ''); })()}
         ${konuBul(nx) ? '<div class="soluk kucuk" style="margin-top:8px">Bu sınavın konuları yazıldı · Sınavlarım\'da gör</div>' : ''}`;
-      bk.classList.remove('gizli');
+      bk.classList.remove('gizli'); }
     } else bk.classList.add('gizli');
     const BD = bugunDersleri();
     $('#bugunDersler').innerHTML = BD.map(x => `<div class="${x.d === 'bit' ? 'bit' : x.d ? 'sr' : ''}">${x.n}. Ders${x.d === 'simdi' ? ' · şimdi' : x.d === 'sira' ? ' · sıradaki' : ''}<b>${esc(x.ders)}</b></div>`).join('');
