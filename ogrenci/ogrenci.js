@@ -405,7 +405,8 @@
       const sb_ = (tk.subeler || []).find(y => y.tarih === x.tarih && y.ders === x.ders);
       const ad = (sb_ && sb_.subeler && sb_.subeler[S.sinif]) || (x.siniflar || {})[sv]; if (!ad) continue;
       const d = new Date(x.tarih + 'T12:00:00'), n = parseInt(x.ders, 10), [bas, bit] = zil(gunIdx(d), n);
-      const yer = (S.yerler || []).find(y => y.tarih === x.tarih && y.ders === x.ders);
+      let yer = (S.yerler || []).find(y => y.tarih === x.tarih && y.ders === x.ders);
+      if (yer && (d - new Date(iso(simdi()) + 'T12:00:00')) / 864e5 > 3) yer = { ...yer, gozcu: '' };   // 24 Aralık 2026: gözcü adı sınavdan 3 gün önce görünür
       const sinifta = ((x.yer || {})[sv]) === 'sinif';   // K-624: sınıfta yapılan sınav (kelebek yok)
       L.push({ tarih: x.tarih, d, n, ders: x.ders, ad, bas, bit, yer: sinifta ? null : yer, sinifta, senaryo: (x.senaryo || {})[sv] || '', tkAd: tk.ad || '' });
     }

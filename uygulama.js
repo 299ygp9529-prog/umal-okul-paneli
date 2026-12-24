@@ -383,7 +383,7 @@
     let r = null; try { ({ data: r } = await sb.rpc('umal_sinav_yoklama_benim')); } catch (e) { return; } if (!r || !r.ok) return;
     SY.L = r.planlar || []; SY.bugun = r.bugun || bugunISO();
     if (SY.L.length) { await programYukle().catch(() => {}); await kisiAdlariYukle().catch(() => {}); }
-    syBekleyenGonder();
+    syBekleyenGonder(); gzYukle().catch(() => {});
     const imza = SY.L.map(p => p.ders).join('|'); if (imza !== SY.imza) { SY.imza = imza; try { menuYaz(); } catch (e) {} }
     syKartlar(); syOtomatik();
     if (D.bolum === 'sinavyok' && $('#pencere').classList.contains('gizli')) sinavYoklamaBolumu(true);
@@ -440,13 +440,26 @@
       document.querySelectorAll('[data-dyasl]').forEach(b => b.onclick = () => { $('#pencere').classList.add('gizli'); dyAlSinav(ders, b.dataset.dyasl); }); };
     SY.bitZ = setTimeout(() => { if (D.bolum === 'dersyoklama' && I.querySelector('.dya-sy')) dyAl(); }, Math.max(1000, (st.b - syDk()) * 60e3));   // sınav bitince ders yoklamasına döner
   }
+  // 24 Aralık 2026: gözcüye görev bilgisi sınavdan 3 takvim günü önce
+  const GZ = { L: [], son: 0 };
+  async function gzYukle() {
+    if (Date.now() - GZ.son < 30 * 60e3) return; GZ.son = Date.now();
+    let r = null; try { ({ data: r } = await sb.rpc('umal_sinav_gozcu_gorevlerim')); } catch (e) { GZ.son = 0; return; } if (!r || !r.ok) return;
+    GZ.L = r.gorevler || []; if (GZ.L.length) { await programYukle().catch(() => {}); syKartlar(); }
+  }
+  function gzKartHtml() {
+    const L = GZ.L.filter(g => { if (g.tarih > bugunISO()) return true; const st = sinavSaati(g); return g.tarih === bugunISO() && (st.b == null || syDk() < st.b); });
+    if (!L.length) return '';
+    return `<div class="sy-kartlar gz-kartlar"><div class="tfg-kart"><div class="tfg-ust">SINAV GÖZCÜLÜĞÜN</div>${L.map(g => { const st = sinavSaati(g);
+      return `<button type="button" class="tfg-sat"><span><b>${esc(new Date(g.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }))} · ${esc(parseInt(g.ders, 10))}. ders</b><small>${[st.aralik, g.sinav].filter(Boolean).map(esc).join(' · ')}</small></span><em>${esc(g.salon)} salonu</em></button>`; }).join('')}</div></div>`;
+  }
   function syKartHtml() {
-    const A = SY.L.filter(syAktif); if (!A.length) return '';
+    const A = SY.L.filter(syAktif); if (!A.length) return gzKartHtml();
     return `<div class="sy-kartlar tfg-kartlar">${A.map(p => { const st = sySaat(p), B = syBenim(p), S = Object.keys(p.salonlar || {}), gelen = S.filter(x => ((p.salonlar[x] || {}).yk || {}).zaman).length;
       return `<div class="tfg-kart simdi"><div class="tfg-ba"><span class="tfg-nok"></span>ŞİMDİ · SINAV YOKLAMASI</div><h3>${esc(p.ders)}. ders sınavı${st.aralik ? ' · ' + st.aralik : ''}</h3>
         <div class="soluk">${p.sinav ? esc(p.sinav) + '<br>' : ''}${S.length} salon · yoklaması alınan ${gelen}</div>
         ${B.map(x => `<button class="tfg-bt" data-syy="${esc(p.ders)}|${esc(x)}">${esc(x)} salonu · ${esc(syDurum(p.salonlar[x]))}</button>`).join('')}
-        <button class="ikincil tfy-ekbt" data-syl="1">${B.length ? 'Başka salon seç' : 'Salonu seçip yoklama al'}</button></div>`; }).join('')}</div>`;
+        <button class="ikincil tfy-ekbt" data-syl="1">${B.length ? 'Başka salon seç' : 'Salonu seçip yoklama al'}</button></div>`; }).join('')}</div>` + gzKartHtml();
   }
   function syKartBagla(k) {
     k.querySelectorAll('[data-syy]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const [d_, x] = b.dataset.syy.split('|'); syAc(d_, x); });
@@ -2003,7 +2016,7 @@
       sm.textContent = L.length ? `${L.length} ödev · ${new Set(L.map(o => o.sinif)).size} sınıf` : 'Henüz ödev yok'; });   // 19 Aralık 2026: Gezi Telsizi'nin yerinde Ödev Ver (dersi yokken de)
     if (!G && TZ.L.length && tzGorunur()) { d.insertAdjacentHTML('afterbegin', tzKartHtml()); const k = d.querySelector('.tz-kart'); if (k) k.onclick = ev => { ev.stopPropagation(); tumuKapat(); D._gridden = true; ac('telsiz'); }; }   // K-808
     if (!G && TFG.L.length) { d.insertAdjacentHTML('afterbegin', tfgKartHtml()); d.querySelectorAll('.tfg-kartlar [data-tfgy]').forEach(b => b.onclick = ev => { ev.stopPropagation(); tfgAc(b.dataset.tfgy); }); }   // K-716cr
-    if (!G && SY.L.some(syAktif)) { d.insertAdjacentHTML('afterbegin', syKartHtml()); d.querySelectorAll('.sy-kartlar').forEach(syKartBagla); }   // K-1134
+    if (!G && (SY.L.some(syAktif) || GZ.L.length)) { d.insertAdjacentHTML('afterbegin', syKartHtml()); d.querySelectorAll('.sy-kartlar').forEach(syKartBagla); }   // K-1134
     if (!G) { try { telAraKur(d); } catch (e) {} } else D._araQ = '';   // K-990
     if (!G) { const ms = d.querySelector(':scope > .mod-sat'); if (ms && d.firstElementChild !== ms) d.prepend(ms); }   // 19 Aralık 2026: Kurucu / Öğretmen geçişi her zaman en üstte (aramanın da üstünde)
     D._tmGrup = G ? G[0] : ''; icGeriGuncelle();
