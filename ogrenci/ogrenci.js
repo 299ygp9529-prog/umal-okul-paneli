@@ -532,7 +532,7 @@
       + kutu('eglence', 'oyun', '#ffd43b', 'Eğlence', 'Oyunlar · Bilgi yarışması · Dünya Turu', true, false, 'YENİ')   // 19 Aralık 2026: Eğlence (tahtadaki 6 kategori); Oyunlar buradan açılır
       + kutu('atlasdas', 'atlasdas', '#f5c542', 'Atlasdaş', 'Kitabını paylaş · arkadaşının kitabını oku', true, false, 'YENİ')   // 27 Kasım 2026: okulun ortak kitaplığı (atlasdas/atlasdas.js)
       + kutu('ilgi', 'ilgi', '#3ef08a', 'İlgi alanlarım', 'Aynı ilgiyi paylaşan arkadaşlarınla grup', true, false, 'YENİ')   // 17 Aralık 2026: ilgi alanı grupları (ilgi.js)
-      + kutu('meslek', 'meslek', '#ffb454', 'Meslek Yolum', 'Sana uyan meslekleri ve bölümleri keşfet', true, false, 'YENİ')   // 17 Aralık 2026: meslek ve bölüm rehberi (meslek.js)
+      + kutu('meslek', 'meslek', '#ffb454', 'Meslek Yolum', 'Sana uyan meslekleri ve bölümleri keşfet', true, false, yeniGordu('meslek2') ? '' : 'Geliştirildi')   // 17 Aralık 2026: meslek ve bölüm rehberi (meslek.js); 25 Aralık 2026: anket geliştirildi, "Geliştirildi" etiketi öğrenci bir kez açana kadar durur (bu cihazda)
       + kutu('s-anket', 'anket', '#ffd166', 'Anketler', acikForm ? acikForm + ' doldurulacak form' : (S.formlar.length ? 'Hepsini doldurdun' : 'Açık form yok'), true, false, acikForm ? (acikForm > 1 ? acikForm + ' yeni anket' : 'Yeni anket') : '')
       + (odA || yrAcik() ? '' : kutu('odev', 'odev', '#22e8ff', 'Ödevlerim', odOzet()))   // 19 Aralık 2026: ödev sistemi
       + kutu('plan', 'plan', '#ff6b8a', 'Çalışma planım', rpYeni() ? 'Rehberlikten yeni plan' : (b => b && b.n ? `Bugün ${b.ok}/${b.n} görev` : 'Haftanı planla')(plBugun()), true, rpYeni());
@@ -689,7 +689,8 @@
   }
   // 17 Aralık 2026: İlgi alanı grupları — tam ekran katman, kod ilk açılışta yüklenir
   async function meslekAc() {   // 17 Aralık 2026: Meslek Yolum (meslek.js)
-    if (!window.UmalMeslek) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'meslek.js?v=202612171950'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Meslek Yolum yüklenemedi; bağlantını kontrol et.'); return; } }
+    yeniGorduYaz('meslek2'); const ge = document.querySelector('[data-git="meslek"] [data-yenietk]'); if (ge && ge.textContent === 'Geliştirildi') ge.remove();   // 25 Aralık 2026
+    if (!window.UmalMeslek) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'meslek.js?v=202612250600'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Meslek Yolum yüklenemedi; bağlantını kontrol et.'); return; } }
     window.UmalMeslek.ac({ sb, no: () => S.no, kod: () => S.kod, uyar, onayla });
   }
   async function ilgiAc() {
