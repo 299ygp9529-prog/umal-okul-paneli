@@ -1,5 +1,5 @@
 /* 25 Aralık 2026 (Ahmet: "Kodla ve hazır işleri de yayınla"): Atlas Ofisi, öğrenci sürümü. Ahmet'in Atlas Ofisi 3B sayfasının hafifletilmiş hâli; iç not yok,
-   her bölümün yayındaki bir yeniliği. ?mod=tahta: tahta (düğmesiz; Kapat'ı tahta uygulaması gösterir). ?sade=1 ya da yavaş cihaz/yazılımla çizim: gölgesiz, hareketsiz, yalnız değişince çizer.
+   her bölümün yayındaki bir yeniliği. ?mod=tahta: tahta (sağ üstte sayfanın kendi Kapat düğmesi; tahta uygulaması da ders/teneffüs sonunda kapatır). ?sade=1 ya da yavaş cihaz/yazılımla çizim: gölgesiz, hareketsiz, yalnız değişince çizer.
    Yük: 24 kare/sn sınırı, sabit parçalar birleştirilmiş (~260 çizim çağrısı). Supabase'e istek yok. three.js r160 bu klasörde (MIT). */
 import * as T from './three.module.min.js?v=160';
 function kur(T,tuval,DIK){
@@ -151,7 +151,11 @@ function etiket(){if(!O)return;const dolu=[],b=L.bx,sira=[...Y.keys()].sort((a,c
 function geriKutu(){if(TAHTA)return null;return L.t?[12,14+L.su,96,42]:[40,34+L.su,110,46]}
 function geriCiz(r){const[x,y,w,h]=r;g.fillStyle='rgba(14,26,44,.82)';rr(x,y,w,h,12);g.fill();g.strokeStyle='#27415f';g.lineWidth=1;g.stroke();g.strokeStyle='#e8eef5';g.lineWidth=2;g.lineCap='round';g.lineJoin='round';
  const cy=y+h/2;g.beginPath();g.moveTo(x+24,cy-9);g.lineTo(x+16,cy);g.lineTo(x+24,cy+9);g.stroke();g.fillStyle='#ffffff';g.font='500 '+(L.t?16:18)+'px system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('Geri',x+36,cy+1)}
-function ust(){const r=geriKutu();if(r)geriCiz(r);g.textAlign='left';g.textBaseline='alphabetic';
+function kapatKutu(){return TAHTA?[1104,34+L.su,140,52]:null}   // 25 Aralık 2026: tahtada sayfanın kendi Kapat düğmesi (sağ üst, kartın hizasında)
+function kapatCiz(r){const[x,y,w,h]=r;g.fillStyle='rgba(14,26,44,.9)';rr(x,y,w,h,14);g.fill();g.strokeStyle='#3a5a80';g.lineWidth=1.5;g.stroke();g.strokeStyle='#e8eef5';g.lineWidth=2.4;g.lineCap='round';
+ const cx=x+30,cy=y+h/2;g.beginPath();g.moveTo(cx-8,cy-8);g.lineTo(cx+8,cy+8);g.moveTo(cx+8,cy-8);g.lineTo(cx-8,cy+8);g.stroke();g.fillStyle='#ffffff';g.font='500 20px system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('Kapat',x+50,cy+1)}
+function kapat(){try{window.close()}catch(e){}}   // tahta uygulaması Chrome'u tek sekmeyle açar; sekme kapanınca Atlas öne gelir
+function ust(){const r=geriKutu();if(r)geriCiz(r);const kr=kapatKutu();if(kr)kapatCiz(kr);g.textAlign='left';g.textBaseline='alphabetic';
  const x0=r?r[0]+r[2]+(L.t?16:24):40,yb=L.t?45+L.su:72+L.su;g.fillStyle='#e8c35a';g.font='700 '+(L.t?28:40)+'px Georgia,serif';g.fillText('Atlas',x0,yb);const w=g.measureText('Atlas').width;g.fillStyle='#ffffff';g.font='400 '+(L.t?20:26)+'px system-ui,sans-serif';g.fillText('Ofisi',x0+w+(L.t?8:12),yb-1)}
 function kutu(){const t=L.t,x=t?12:990,y=L.ky,w=t?366:254,h=t?284:Math.max(420,L.h-y-68),p=t?18:24,ts=t?22:26,tl=t?28:34,ds=t?15:18,dl=t?21:27;
  g.fillStyle='rgba(11,22,39,.8)';rr(x,y,w,h,18);g.fill();g.strokeStyle='#27415f';g.lineWidth=1;g.stroke();g.textAlign='left';g.textBaseline='alphabetic';
@@ -176,7 +180,8 @@ function kare(n){requestAnimationFrame(kare);if(document.hidden||n-son<41)return
 function geri(){try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return}}catch(e){}location.href='ogrenci/'}
 const ray=new T.Raycaster(),duz=new T.Plane(new T.Vector3(0,1,0),-.8),nk=new T.Vector3();
 gl.addEventListener('click',e=>{const lx=e.clientX/cw*L.w,ly=e.clientY/ch*L.h,r=geriKutu();if(r&&lx>=r[0]-6&&lx<=r[0]+r[2]+6&&ly>=r[1]-6&&ly<=r[1]+r[3]+6){geri();return}
+ const kr=kapatKutu();if(kr&&lx>=kr[0]-10&&lx<=kr[0]+kr[2]+10&&ly>=kr[1]-10&&ly<=kr[1]+kr[3]+10){kapat();return}
  if(!O)return;ray.setFromCamera(new T.Vector2(e.clientX/cw*2-1,1-e.clientY/ch*2),K);if(!ray.ray.intersectPlane(duz,nk))return;
  let s=-1;Y.forEach((b,i)=>{const[x,z]=O.yer(i);if(Math.abs(nk.x-x)<O.HW/2&&Math.abs(nk.z-z)<O.HD/2)s=i});git(s===sec?-1:s);dur=performance.now()+8000});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!TAHTA)geri()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(TAHTA)kapat();else geri()}});
 addEventListener('resize',()=>boyut());boyut();if(!O&&R)yap();requestAnimationFrame(kare);
