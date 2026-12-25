@@ -1194,3 +1194,5 @@ html body #bugunKart.bk-sade { background: none !important; border: 0; padding: 
 .bk-goster { display: block; width: 100%; margin-top: 10px; min-height: 40px; border-radius: 14px; border: 1px solid rgba(34,232,255,.38); background: rgba(34,232,255,.10); color: #7ff6ff; font-size: 14px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bk-buyuk .ob { margin-top: 10px; }
 .bk-konu { font-size: 12.5px; color: var(--soluk); margin: 10px 4px 0; }
+/* 25 Aralık 2026: Meslek Yolum "Geliştirildi" etiketi (alt yazının başında, YENİ etiketiyle aynı turuncu) */
+.etiket.gel { background: #ff9a3a; color: #1a0d00; font-size: 11px; padding: 1px 7px; margin-right: 6px; vertical-align: 1px; }
