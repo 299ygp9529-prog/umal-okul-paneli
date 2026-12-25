@@ -304,7 +304,7 @@
         $('#hzDuz').onclick = () => { duzenle = true; ciz(); };
         return;
       }
-      const T_ = BOLUMLER.filter(b => b.roller.includes(D.rol) && !['menu'].includes(b.id)).filter((b, k, a) => a.findIndex(x => x.id === b.id) === k);
+      const T_ = BOLUMLER.filter(b => b.roller.includes(D.rol) && !['menu'].includes(b.id) && !(b.sakla && !b.kosul())).filter((b, k, a) => a.findIndex(x => x.id === b.id) === k);
       const sira = id => SEC.indexOf(id);
       pencereAc(`<div class="hz-menu"><b class="hz-bas">Hızlı geçişi düzenle</b><small class="soluk">Dokunarak seçin (en çok 8). Seçtiğiniz sırayla dizilir; numaraya göre sıralanır.</small>
         <div class="hz-sec">${SEC.map((id, k) => { const b = BOLUMLER.find(x => x.id === id); return b ? `<span class="hz-cip"><b>${k + 1}</b>${esc(b.ad)}<button type="button" data-hzyuk="${k}" aria-label="Öne al" ${k ? '' : 'disabled'}><ok-s></ok-s></button><button type="button" data-hzat="${k}" aria-label="Arkaya al" ${k < SEC.length - 1 ? '' : 'disabled'}><ok-r></ok-r></button></span>` : ''; }).join('')}</div>
@@ -1805,6 +1805,9 @@
   })();
 
   // ------------------------------------------------------------------ Menü
+  // 25 Aralık 2026: program isteği yalnız sene başında (20 Ağustos - 15 Ekim); Sınav Hazırla telefonda menüde yok (bilgisayarda aynen)
+  const dpMevsimi = () => { const t = new Date(), g = (t.getMonth() + 1) * 100 + t.getDate(); return g >= 820 && g <= 1015; };
+  const snBilgisayar = () => !telefon();
   const BOLUMLER = [
     { id: 'harita', ad: 'Kim Nerede?', roller: ['bas', 'yonetici', 'rehberlik'], ciz: harita },   // K-512: Harita + Şimdi ders birleşti
     { id: 'kontrol', ad: 'Tahta Kontrol', roller: ['bas', 'yonetici'], ciz: kontrol },   // K-716z: rehberlikte yok   // K-377
@@ -1817,7 +1820,7 @@
     { id: 'dosyalar', ad: 'Atlas Sınıf', roller: ['bas', 'yonetici', 'ogretmen'], ciz: dersDosyalariBolumu },   // K-716: öğrencilere dosya / link / test (Drive)
     { id: 'dersprog', ad: 'Ders Programı Hazırla', roller: ['bas', 'yonetici'], ciz: () => dpAc('idare') },   // K-700
     { id: 'gorev', ad: 'Boş Ders Görevlendirme', roller: ['bas', 'yonetici'], ciz: () => dpAc('gorev') },   // K-700i
-    { id: 'dpistek', ad: 'Ders Programı İsteğim', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => dpAc('ogretmen') },   // K-700
+    { id: 'dpistek', ad: 'Ders Programı İsteğim', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => dpAc('ogretmen'), kosul: () => dpMevsimi(), sakla: true },   // K-700
     { id: 'gb', ad: 'Tebrik ve Uyarı', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => gbAc('gb') },   // K-720
     { id: 'veli', ad: 'Veli Erişimi', roller: ['bas', 'yonetici', 'rehberlik'], ciz: () => gbAc('veli') },   // K-720
     { id: 'artieksi', ad: 'Artı – Eksi Listesi', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => artiEksiBolumu() },   // 23 Aralık 2026
@@ -1852,9 +1855,9 @@
     { id: 'yonlendir', ad: 'Rehberliğe Yönlendir', roller: ['bas', 'yonetici', 'ogretmen'], ciz: yonlendirBolumu },   // K-571   // K-554: menüde ayrı değil, Rehberlik içinde sekme   // K-549 · K-551: baş yönetici de   // K-543: öğrencilerden rehberliğe mektup (yalnız rehberlik rolü)
     { id: 'giriskod', ad: 'Öğrenci Girişi', roller: ['bas', 'rehberlik', 'ogretmen'], ciz: ogrenciGirisi },   // K-506: giriş kodları ayrı sekmede
     // 7 Kas: "Gönder" (şerit) kaldırıldı; yalnız Acil Mesaj
-    { id: 'sinavhaz', ad: 'Sınav Hazırla', roller: ['bas', 'yonetici', 'ogretmen'], ciz: sinavHazirla },   // K-989: Yazılı Hazırla + Test Hazırla tek bölümde
-    { id: 'soru', ad: 'Test Hazırla', roller: ['bas', 'yonetici', 'ogretmen'], ciz: () => soruHazirla(), ust: 'sinavhaz' },   // K-498: kitaptan soru seç → okul mizanpajında PDF (K-989: Sınav Hazırla'nın içinde)
-    { id: 'yazili', ad: 'Yazılı Hazırla', roller: ['bas', 'yonetici', 'ogretmen'], ciz: () => yaziliHazirla(), ust: 'sinavhaz' },   // K-988: yazılı kâğıdı editörü (K-989: Sınav Hazırla'nın içinde)
+    { id: 'sinavhaz', ad: 'Sınav Hazırla', roller: ['bas', 'yonetici', 'ogretmen'], ciz: sinavHazirla, kosul: () => snBilgisayar(), sakla: true },   // K-989: Yazılı Hazırla + Test Hazırla tek bölümde
+    { id: 'soru', ad: 'Test Hazırla', roller: ['bas', 'yonetici', 'ogretmen'], ciz: () => soruHazirla(), ust: 'sinavhaz', kosul: () => snBilgisayar(), sakla: true },   // K-498: kitaptan soru seç → okul mizanpajında PDF (K-989: Sınav Hazırla'nın içinde)
+    { id: 'yazili', ad: 'Yazılı Hazırla', roller: ['bas', 'yonetici', 'ogretmen'], ciz: () => yaziliHazirla(), ust: 'sinavhaz', kosul: () => snBilgisayar(), sakla: true },   // K-988: yazılı kâğıdı editörü (K-989: Sınav Hazırla'nın içinde)
     { id: 'testler', ad: 'Testler', roller: ['bas', 'yonetici', 'ogretmen'], ciz: testlerBolumu },   // K-510: havuzdaki testler
     { id: 'pdfhavuz', ad: 'PDF Havuzu', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: pdfHavuzBolumu, menudeYok: true },   // 8 Aralık: menüde 'Kuşa Gönder' ile tek satır; eski bağlantılar ve hızlı geçiş çalışır   // K-1109: tahtaların Drive havuzu
     { id: 'odev', ad: 'Ödev Ver', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: odevBolumu },   // 19 Aralık 2026: ödev sistemi
@@ -2051,7 +2054,7 @@
     if (h.startsWith('bolumler-')) return tumuAc(false, h.slice(9));
     if (document.querySelector('.tumu-menu') && h) { tumuKapat(); if (h !== D.bolum) ac(h); } });
   setInterval(() => { if (document.body.classList.contains('tm-acik') && !document.hidden && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.tm-ara'))) { const h = location.hash.slice(1), st = (document.querySelector('.tumu-menu') || {}).scrollTop; tumuAc(false, h.startsWith('bolumler-') ? h.slice(9) : undefined); const d = document.querySelector('.tumu-menu'); if (d && st) d.scrollTop = st; } }, 15000);   // bildirim sayıları güncel kalsın
-  window.matchMedia('(max-width: 760px)').addEventListener('change', e => { if (!e.matches) { tumuKapat(); $('#telGeri').classList.add('gizli'); } else if (!document.querySelector('.tumu-menu')) $('#telGeri').classList.remove('gizli'); });
+  window.matchMedia('(max-width: 760px)').addEventListener('change', e => { if (D.rol) menuYaz(); if (!e.matches) { tumuKapat(); $('#telGeri').classList.add('gizli'); } else if (!document.querySelector('.tumu-menu')) $('#telGeri').classList.remove('gizli'); });
   // K-990: Atlas'ta ara — bölüm adları ve içlerindeki işlerin anahtar kelimeleriyle; yazdıkça süzülür
   const ARA_EK = {
     harita: 'öğrenci nerede konum sınıf yer bulucu', kontrol: 'akıllı tahta kilitle aç kapat tahtalar ekran', sinav: 'sınav kartı oturma salon yoklama gözetmen', takvim: 'yazılı ortak sınav tarih takvim program',
