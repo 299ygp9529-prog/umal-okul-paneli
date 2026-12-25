@@ -558,6 +558,7 @@
     zilCiz(); seriCiz(); bsCiz(); anaDuzen();   // K-1026: Bugün şeridi + uzun ekranda yerleşim
     rvAnaCiz(); dyAnaCiz(); tuAnaCiz(); yrAnaCiz();   // 13 Aralık 2026: Atlas'a yorum yaz kartı
     try { const k = $('#tanitAnaKart'), h = window.UmalTanit && S.sinif !== 'ÖZEL' ? UmalTanit.kart('kart') : ''; if (k && k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } } catch (e) {}   // 24 Aralık 2026: Atlas'ı tanı (atlas-tanit.js)
+    try { const k = $('#ofisAnaKart'), h = window.UmalOfis && S.sinif !== 'ÖZEL' ? UmalOfis.kart('kart') : ''; if (k && k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } } catch (e) {}   // 25 Aralık 2026: Atlas Ofisi (atlas-ofis.js)
     if (sessiz === true) return;
     goster('liste'); window.scrollTo(0, 0);
   }
@@ -2503,6 +2504,7 @@
     kilit: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>', anahtar: '<circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5 19 4M16 7l2.5 2.5M14 9l2 2"/>',
     izgara: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
     oneri: '<path d="M12 3.5a6 6 0 0 0-3.5 10.9V17h7v-2.6A6 6 0 0 0 12 3.5z"/><path d="M9.5 20h5"/>', yenile: '<path d="M20 11.5A8 8 0 1 1 17.3 5.6"/><path d="M20 4v5h-5"/>', cikis: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>',
+    ofis: '<path d="M4 20V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v15M16 9h3a1 1 0 0 1 1 1v10M3 20h18M8 7h4M8 11h4M8 15h4"/>',
     video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3v5.4l4.6-2.7z"/>' };   // 24 Aralık 2026: Atlas'ı tanı
   const ayIk = (k, c) => `<i class="ik" style="--c:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AY_IK[k]}</svg></i>`;
   async function ayCiz() {
@@ -2519,6 +2521,7 @@
       <div class="ay-grup">Uygulama</div><div class="ay-liste">
         ${oz ? '' : `<button class="ay-sat" data-ay="sira">${ayIk('izgara', '#7fb2ff')}<span class="m"><b>Ana sayfa sırasını sıfırla</b><small>Kutular ilk düzenine döner</small></span><span class="ok"><ok-r></ok-r></span></button>`}
         ${window.UmalTanit && !oz ? `<button class="ay-sat" data-atn>${ayIk('video', '#22e8ff')}<span class="m"><b>Atlas'ı tanı</b><small>Atlas ne yapar, ne yapmaz · 2 dk 53 sn</small></span><span class="ok"><ok-r></ok-r></span></button>` : ''}
+        ${window.UmalOfis && !oz ? `<button class="ay-sat" data-ofis>${ayIk('ofis', '#22e8ff')}<span class="m"><b>Atlas Ofisi</b><small>Atlas’ın yapay zekâ ekibini gez</small></span><span class="ok"><ok-r></ok-r></span></button>` : ''}
         <button class="ay-sat" data-ay="oneri">${ayIk('oneri', '#c99bff')}<span class="m"><b>Öneri ya da hata bildir</b><small>${bdYeni() ? (bdYeni() > 1 ? bdYeni() + ' yanıt geldi' : 'Yanıt geldi') : 'Hata, istek, öneri · Atlas ekibine yaz'}</small></span>${bdYeni() ? `<span class="ay-rozet y">${bdYeni()} yeni</span>` : '<span class="ok"><ok-r></ok-r></span>'}</button></div>
       <div class="ay-liste" style="margin-top:16px"><button class="ay-sat kirmizi" data-ay="cikis">${ayIk('cikis', '#ff6b72')}<span class="m"><b>Çıkış yap</b><small>Bu cihazdaki oturumu kapatır</small></span></button></div>
       ${v ? `<div class="ay-surum">Atlas · sürüm ${esc(v)}</div>` : ''}`;

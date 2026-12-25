@@ -45,7 +45,7 @@ html.atn-acik, html.atn-acik body { overflow: hidden !important; }`;
   function tus(ev) { if (ev.key === 'Escape') { ev.preventDefault(); kapat(); } }
   function ac() { stil(); kapat();
     try { localStorage.setItem(AN, '1'); } catch (e) {}
-    document.querySelectorAll('.atn-kart:not(.atn-sat)').forEach(k => { const p = k.parentElement; k.remove(); if (p && p.classList.contains('atn-yer') && !p.children.length) p.innerHTML = ''; });   // izleyince kalksın
+    document.querySelectorAll('.atn-kart[data-atn]:not(.atn-sat)').forEach(k => { const p = k.parentElement; k.remove(); if (p && p.classList.contains('atn-yer') && !p.children.length) p.innerHTML = ''; });   // izleyince kalksın
     const e = document.createElement('div'); e.className = 'atn-ekran'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', BAS);
     e.innerHTML = `<div class="atn-ic"><div class="atn-ust"><button type="button" class="atn-geri" data-atn-geri>${GERI}Geri</button><h1>${BAS}</h1><span></span></div>
       <div class="atn-vid"><iframe src="https://www.youtube-nocookie.com/embed/${VID}?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="${BAS}" allow="autoplay; accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
@@ -56,5 +56,5 @@ html.atn-acik, html.atn-acik body { overflow: hidden !important; }`;
   }
   // Kart ya da satıra dokunuş: sayfanın kendi tıklama dinleyicilerinden önce (yakalama aşaması)
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-atn]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); ac(); }, true);
-  window.UmalTanit = { kart, satir, ac, kapat, izledi };
+  window.UmalTanit = { kart, satir, ac, kapat, izledi, stil };
 })();
