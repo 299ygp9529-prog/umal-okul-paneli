@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070d18">
+<title>Atlas Ofisi</title>
+<!-- 25 Aralık 2026 (Ahmet): Atlas Ofisi, öğrenci sürümü. Öğrenci ana sayfasındaki "Atlas'ı ziyaret et" kutusundan açılır; tahtada 2. ve 4. teneffüste
+     tahta uygulaması bu sayfayı ?mod=tahta ile Chrome tam ekranda açar (Kapat düğmesi tahtanın kendi düğmesi). Kod: ofis/ofis.js -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #070d18; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  #ust { pointer-events: none; }
+  #guv { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); visibility: hidden; }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="ust" role="img" aria-label="Atlas Ofisi"></canvas>
+<div id="guv"></div>
+<script type="module" src="ofis/ofis.js?v=202612250600"></script>
+</body>
+</html>

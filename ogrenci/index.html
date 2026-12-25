@@ -16,6 +16,7 @@
 <script src="../supabase.min.js?v=2.45.4"></script>
 <script src="../bildirim.js?v=202612211045"></script>
 <script src="../atlas-tanit.js?v=202612242130"></script>
+<script src="../atlas-ofis.js?v=202612250600"></script>
 <link rel="stylesheet" href="ogrenci.css?v=202612250600">
 <style>#acilis { display: none; } html.oturumlu #giris { display: none !important; }
 html.ogr-yenile #acilis:not(.tikli) { display: none !important; }   /* K-788: yenilemede tam ekran açılış yok; Atlas kartı "Yenilendi" der */
@@ -178,6 +179,7 @@ body.ozel .ust .ust-ad small.aa-alt { font-family: inherit; text-transform: none
     <div class="kart selam gizli" id="selam"></div>
     <div id="tzAnaKart"></div>
     <div id="tanitAnaKart" class="atn-yer"></div>   <!-- 24 Aralık 2026: Atlas'ı tanı (tanıtım videosu, izleyince kalkar) -->
+    <div id="ofisAnaKart"></div>   <!-- 25 Aralık 2026: Atlas'ı ziyaret et (Atlas Ofisi, atlas-ofis.js) -->
     <div id="yorumAnaKart"></div>   <!-- 13 Aralık 2026: Atlas'a yorum yaz (18 Aralık'a kadar) -->
     <div class="kart bugun gizli" id="bugunKart"></div>
     <div class="kart gizli" id="dersKart"><h2>Bugünkü derslerin</h2><div class="dersler" id="bugunDersler"></div></div>
@@ -292,7 +294,7 @@ body.ozel .ust .ust-ad small.aa-alt { font-family: inherit; text-transform: none
 <script src="../sohbet-klavye.js?v=202612171740"></script>
 <script src="bilgi.js?v=202611292230"></script>
 <script src="../odev-kart.js?v=202612070615"></script>
-<script src="ogrenci.js?v=202612250550"></script>
+<script src="ogrenci.js?v=202612250610"></script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {}));</script>
 </body>
 </html>

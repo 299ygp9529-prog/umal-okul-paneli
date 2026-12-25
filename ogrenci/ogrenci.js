@@ -558,6 +558,7 @@
     zilCiz(); seriCiz(); bsCiz(); anaDuzen();   // K-1026: Bugün şeridi + uzun ekranda yerleşim
     rvAnaCiz(); dyAnaCiz(); tuAnaCiz(); yrAnaCiz();   // 13 Aralık 2026: Atlas'a yorum yaz kartı
     try { const k = $('#tanitAnaKart'), h = window.UmalTanit && S.sinif !== 'ÖZEL' ? UmalTanit.kart('kart') : ''; if (k && k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } } catch (e) {}   // 24 Aralık 2026: Atlas'ı tanı (atlas-tanit.js)
+    try { const k = $('#ofisAnaKart'), h = window.UmalOfis && S.sinif !== 'ÖZEL' ? UmalOfis.kart('kart') : ''; if (k && k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } } catch (e) {}   // 25 Aralık 2026: Atlas'ı ziyaret et (atlas-ofis.js)
     if (sessiz === true) return;
     goster('liste'); window.scrollTo(0, 0);
   }
