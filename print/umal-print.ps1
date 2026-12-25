@@ -1,7 +1,7 @@
 # UMAL Print - okul bilgisayarindaki yazicilari DersMap ve tahtalara acar, gelen ciktilari yazdirir.
 # Kurulum: panel > Print sekmesi. Dosyalar: C:\ProgramData\UMAL-Print (ayar.json, umal-print.ps1, SumatraPDF.exe, gunluk.txt)
 param([switch]$Kullanici, [switch]$Dene)
-$Surum = '1.6'
+$Surum = '1.7'
 $ErrorActionPreference = 'Stop'
 $Klasor = Join-Path $env:ProgramData 'UMAL-Print'
 $KulKlasor = Join-Path $Klasor 'kullanici'
@@ -195,7 +195,13 @@ function YaziciOnar([string]$ad) {
         $j = $_; $zaman = $null
         try { $zaman = [Management.ManagementDateTimeConverter]::ToDateTime([string]$j.TimeSubmitted) } catch {}
         $hatali = ([string]$j.Status) -match 'Error|Hata' -or ([string]$j.JobStatus) -match 'Error|Hata|Deleting|Siliniyor'
-        if ($hatali -and $zaman -and $zaman -lt $esik) { try { [void]$j.Delete(); $yapilan += ('takilan is silindi: ' + [string]$j.Document) } catch {} }
+        if ($hatali -and $zaman -and $zaman -lt $esik) {
+          try {
+            [void]$j.Delete(); $yapilan += ('takilan is silindi: ' + [string]$j.Document)
+            # K-1334: silinen is panelde izleniyorsa "yazdirildi" gorunmesin
+            foreach ($ik in @($script:Izle.Keys)) { if (([string]$j.Document) -like ('*' + $ik + '*')) { IsDurum $ik 'hata' 'Yazici hata verdigi icin is kuyruktan silindi; yazicinin basinda kontrol edip gerekirse yeniden gonderin.'; $script:Izle.Remove($ik) } }
+          } catch {}
+        }
       }
     } catch {}
   } catch {}
@@ -212,17 +218,40 @@ function KuyrukDurumu([string]$ad, [string]$id) {
     if ($s -ne 'hazir' -and $s -ne 'bilinmiyor') { return $s }
     if (([string]$j.Status) -match 'Error|Hata' -or ([string]$j.JobStatus) -match 'Error|Hata|Offline|Paper') { return 'hata' }
     return 'bekliyor'
-  } catch { return 'yok' }
+  } catch { return 'bilinmiyor' }
 }
+# K-1334: yaziciyi kullanilamaz kilan durumlar (bunlardan biri varken is kuyrukta gorunmese de "yazdirildi" denmez)
+$Engel = '^(kagit_yok|toner_yok|kapak_acik|sikisma|cevrimdisi|servis|cikis_dolu)$'
+function YaziciDurumu([string]$ad) {
+  try {
+    $p = Get-WmiObject -Class Win32_Printer | Where-Object { $_.Name -eq $ad } | Select-Object -First 1
+    if (-not $p) { return 'bilinmiyor' }
+    return (YaziciSaglik $p)
+  } catch { return 'bilinmiyor' }
+}
+$Dogrulanamadi = 'Yazicidan ciktigi dogrulanamadi: yazici kapali ya da hatadaydi. Kagitlari yazicinin basinda kontrol edin; gelmediyse yeniden gonderin.'
 $Izle = @{}
-$SaglikAd = @{ kagit_az = 'kagit azaldi'; kagit_yok = 'kagit yok'; toner_az = 'toner azaldi'; toner_yok = 'toner bitti'; kapak_acik = 'kapak acik'; sikisma = 'kagit sikisti'; cevrimdisi = 'yazici kapali ya da agda yok'; servis = 'servis gerekiyor'; cikis_dolu = 'cikis tepsisi dolu'; hata = 'yazici hata veriyor'; bekliyor = 'sirasini bekliyor' }
+$SaglikAd = @{ kagit_az = 'kagit azaldi'; kagit_yok = 'kagit yok'; toner_az = 'toner azaldi'; toner_yok = 'toner bitti'; kapak_acik = 'kapak acik'; sikisma = 'kagit sikisti'; cevrimdisi = 'yazici kapali ya da agda yok'; servis = 'servis gerekiyor'; cikis_dolu = 'cikis tepsisi dolu'; hata = 'yazici hata veriyor'; bekliyor = 'sirasini bekliyor'; bilinmiyor = 'yazici kuyrugu okunamadi' }
 function IzleKontrol {
   foreach ($k in @($script:Izle.Keys)) {
     try {
       $x = $script:Izle[$k]
       $dur = KuyrukDurumu ([string]$x.yazici) $k
-      if ($dur -eq 'yok') { IsDurum $k 'yazdirildi' $null; $script:Izle.Remove($k); Gunluk ('Yazicidan cikti: ' + $k); continue }
-      if (((Get-Date) - [DateTime]$x.zaman).TotalHours -ge 3) { $script:Izle.Remove($k); continue }
+      if ($dur -eq 'yok' -and $x.engel) {
+        # K-1334: yazici kapaliyken gonderilen is; yazici iki kez ust uste hazir gorunmeden karar verilmez
+        $sg = YaziciDurumu ([string]$x.yazici)
+        if ($sg -match $script:Engel) { $x.hazir = 0; if ($x.son -ne $sg) { $x.son = $sg; $n = [string]$script:SaglikAd[$sg]; if (-not $n) { $n = $sg }; IsDurum $k 'yazicida' ('Yazicida bekliyor: ' + $n) }; [void](YaziciOnar ([string]$x.yazici)) }
+        else { $x.hazir = [int]$x.hazir + 1 }
+        if ([int]$x.hazir -ge 2) {
+          if ($x.gordu) { IsDurum $k 'yazdirildi' $null; Gunluk ('Yazicidan cikti: ' + $k) }
+          else { IsDurum $k 'hata' $script:Dogrulanamadi; Gunluk ('Dogrulanamadi (kuyrukta hic gorulmedi, yazici kapaliydi): ' + $k) }
+          $script:Izle.Remove($k); continue
+        }
+      }
+      elseif ($dur -eq 'yok') { IsDurum $k 'yazdirildi' $null; $script:Izle.Remove($k); Gunluk ('Yazicidan cikti: ' + $k); continue }
+      elseif ($dur -ne 'bilinmiyor') { $x.gordu = $true; $x.hazir = 0 }
+      if (((Get-Date) - [DateTime]$x.zaman).TotalHours -ge 3) { IsDurum $k 'hata' $script:Dogrulanamadi; Gunluk ('Izleme 3 saatte bitmedi: ' + $k); $script:Izle.Remove($k); continue }
+      if ($dur -eq 'yok') { continue }
       if ($dur -ne [string]$x.son) { $x.son = $dur; $n = [string]$script:SaglikAd[$dur]; if (-not $n) { $n = $dur }; IsDurum $k 'yazicida' ('Yazicida bekliyor: ' + $n) }
       if ($dur -eq 'cevrimdisi' -or $dur -eq 'hata') { [void](YaziciOnar ([string]$x.yazici)) }
     } catch {}
@@ -283,6 +312,7 @@ function Yazdir($is) {
     # K-969: A4 de acikca istenir; yoksa hizmet (SYSTEM) hesabinin varsayilani Letter (8,5x11) kalir ve yazici kagit bekler
     $kg = [string]$is.kagit; if (@('A3', 'A5') -notcontains $kg) { $kg = 'A4' }; $ay += ('paper=' + $kg)
     $arg = '-print-to "' + $yaz + '" -print-settings "' + ($ay -join ',') + '" -silent -exit-when-done "' + $dosya + '"'
+    $onceSaglik = YaziciDurumu $yaz
     [void](YaziciOnar $yaz)
     # 1) hizmet kendi yazdirir  2) olmazsa oturumu acik kullanicinin hesabinda  3) o da olmazsa yazicinin kendi ayarlariyla
     $kod1 = -9; $kod2 = -9; $kod3 = -9; $yol = ''
@@ -311,13 +341,22 @@ function Yazdir($is) {
     }
     Gunluk ('Yaziciya gonderildi [' + $yol + ']: ' + [string]$is.pdf_ad + ' > ' + $yaz + ' (' + ($ay -join ',') + ')')
     # Kuyruk dogrulamasi: is yazicidan cikana kadar izlenir; takilirsa nedeni panele bildirilir
-    $dur = 'yok'
-    for ($k = 0; $k -lt 6; $k++) { Start-Sleep -Seconds 3; $dur = KuyrukDurumu $yaz $id; if ($dur -eq 'yok') { break } }
-    if ($dur -eq 'yok') { IsDurum $id 'yazdirildi' $null }
+    # K-1334: is kuyrukta gorunmese de yazici kapali/hatadaysa "yazdirildi" denmez; yazici izlenir
+    $dur = 'yok'; $gordu = $false; $engelDur = ''
+    if ($onceSaglik -match $script:Engel) { $engelDur = $onceSaglik }
+    for ($k = 0; $k -lt 6; $k++) {
+      Start-Sleep -Seconds 3; $dur = KuyrukDurumu $yaz $id
+      if ($dur -ne 'yok' -and $dur -ne 'bilinmiyor') { $gordu = $true }
+      $sg = YaziciDurumu $yaz; if ($sg -match $script:Engel) { $engelDur = $sg }
+      if ($dur -eq 'yok') { break }
+    }
+    if ($dur -eq 'yok' -and -not $engelDur) { IsDurum $id 'yazdirildi' $null }
     else {
-      $n = [string]$script:SaglikAd[$dur]; if (-not $n) { $n = $dur }
+      $g = $dur; if ($dur -eq 'yok' -or $dur -eq 'bekliyor') { if ($engelDur) { $g = $engelDur } }
+      $n = [string]$script:SaglikAd[$g]; if (-not $n) { $n = $g }
       IsDurum $id 'yazicida' ('Yazicida bekliyor: ' + $n)
-      $script:Izle[$id] = @{ yazici = $yaz; zaman = (Get-Date); son = $dur }
+      $script:Izle[$id] = @{ yazici = $yaz; zaman = (Get-Date); son = $g; engel = [bool]$engelDur; gordu = $gordu; hazir = 0 }
+      if ($engelDur) { Gunluk ('Yazici kullanilamaz durumda (' + $engelDur + '); is izleniyor: ' + $id) }
     }
   } catch {
     $m = $_.Exception.Message
