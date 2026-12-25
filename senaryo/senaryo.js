@@ -32,7 +32,11 @@
     const tablo = new Map(), secim = new Map();
     for (const [k, v] of Object.entries((js && js.dersler) || {})) tablo.set(k, Object.assign({ kaynak: js.kaynak }, v));
     for (const x of (db && db.data) || []) { const p = x.anahtar.split('|'), k = p[4] + '|' + p[5];
-      if (p[0] === 'T' && x.veri && (x.veri.t || x.veri.ulke)) tablo.set(k, Object.assign({}, x.veri, { yuklenen: true, ekleyen_ad: x.ekleyen_ad, guncel: x.guncel }));
+      if (p[0] === 'T' && x.veri && (x.veri.t || x.veri.ulke || 'ulke' in x.veri)) {   // 25 Aralık 2026: idare "ülke geneli" işaretini panelden açar / kapatır (veri.ulke); yüklenen MEB tablosu dosyadaki işareti artık ezmez
+        const j = tablo.get(k) || {}, u = Object.assign({}, x.veri);
+        if (!('ulke' in u) && j.ulke) Object.assign(u, { ulke: true, tarih: u.tarih || j.tarih, not: u.not || j.not });
+        if (!u.t && j.t) Object.assign(u, { t: j.t, n: j.n });
+        tablo.set(k, Object.assign(u, { yuklenen: true, ekleyen_ad: x.ekleyen_ad, guncel: x.guncel })); }
       if (p[0] === 'S' && x.veri && x.veri.s) secim.set(k, Object.assign({}, x.veri, { ekleyen_ad: x.ekleyen_ad, guncel: x.guncel })); }
     for (const t of tablo.values()) if (t.t) { t.n = sayi(t); t.top = Array.from({ length: t.n }, (_, i) => toplam(t, i)); }
     return { tablo, secim, var: !!js || tablo.size > 0, tabloYok: db && db.error && /umal_senaryo/.test(db.error.message || '') };
@@ -57,7 +61,7 @@
   // secili: zümrenin seçtiği (1..n) · bak: önizlenen sütun · opt.secebilir
   function matris(tab, secili, bak, opt = {}) {
     if (!tab) return '';
-    if (tab.ulke) return `<div class="sn-ulke"><b>Ülke geneli ortak yazılı</b><span>${esc(tab.tarih ? new Date(tab.tarih + 'T12:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }) : '')}</span><p>${esc(tab.not || 'Bu sınavı MEB hazırlar; konu-soru dağılımı kılavuzla yayımlanınca buraya yüklenir.')}</p></div>`;
+    if (tab.ulke) return `<div class="sn-ulke"><b>Ülke geneli ortak yazılı</b><span>${esc(tab.tarih ? new Date(tab.tarih + 'T12:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }) : '')}</span><p>${esc(tab.not || 'Bu sınavı MEB hazırlar; konu-soru dağılımı kılavuzla yayımlanınca buraya yüklenir.')}</p>${tab.meb && tab.meb.metin ? `<p class="sn-meb"><b>MEB bilgilendirmesi</b>${esc(tab.meb.metin)}</p>` : ''}</div>`;
     const n = tab.n, G = temalar(tab), b = bak || secili || 0, top = tab.top;
     const mx = Math.max(...top), mn = Math.min(...top);
     let h = `<div class="sn-mx" style="--n:${n}"><div class="sn-hc sn-ilk"><span>Tema · Konu · Öğrenme çıktısı</span><small>${G.length} tema · ${tab.t.length} çıktı</small></div>`;
@@ -90,7 +94,7 @@
   function harita(tab, s, opt = {}) {
     if (!tab) return '';
     const ad = opt.ad || '', k = opt.anahtar || ad;
-    if (tab.ulke) return `<div class="sn-kart" style="--sv:${opt.renk || '#22e8ff'}"><div class="sn-kb"><div><h3>${esc(ad)}</h3><small>Ülke geneli ortak yazılı${tab.tarih ? ' · ' + esc(new Date(tab.tarih + 'T12:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' })) : ''}</small></div></div><p class="sn-bos">Bu sınavı MEB hazırlar. Konu-soru dağılımı yayımlanınca burada belirecek; şimdiden dönemin başından bu yana işlenen bütün konuları tekrar et.</p></div>`;
+    if (tab.ulke) return `<div class="sn-kart" style="--sv:${opt.renk || '#22e8ff'}"><div class="sn-kb"><div><h3>${esc(ad)}</h3><small>Ülke geneli ortak yazılı${tab.tarih ? ' · ' + esc(new Date(tab.tarih + 'T12:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' })) : ''}</small></div></div><p class="sn-bos">Bu sınavı MEB hazırlar. Konu-soru dağılımı yayımlanınca burada belirecek; şimdiden dönemin başından bu yana işlenen bütün konuları tekrar et.</p>${tab.meb && tab.meb.metin ? `<p class="sn-meb"><b>MEB bilgilendirmesi</b>${esc(tab.meb.metin)}</p>` : ''}</div>`;
     const n = tab.n, G = temalar(tab), i = s ? s - 1 : -1, cal = calAl(k);
     const w = r => i >= 0 ? (+r[4][i] || 0) : (r[4].reduce((a, x) => a + (+x || 0), 0) / n);
     const top = i >= 0 ? tab.top[i] : G.reduce((a, g) => a + g.satir.reduce((b, r) => b + w(r), 0), 0);

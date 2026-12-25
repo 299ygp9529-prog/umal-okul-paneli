@@ -207,14 +207,14 @@ body.okul-site .giris-marka { display: none; }
 
 <div id="pencere" class="pencere gizli"><div class="pencere-ic"><button class="kapat x-kapat" id="pencereKapat" aria-label="Kapat" title="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="pencereIcerik"></div></div></div>
 <div id="yazdir" class="yazdir"></div>
-<link rel="stylesheet" href="senaryo/senaryo.css?v=202611160830">
+<link rel="stylesheet" href="senaryo/senaryo.css?v=202612250550">
 <script>/* K-HIZ (20 Aralık 2026): uygulama betikleri. Oturumu açık olan (ya da adreste #/? taşıyan, yenile düğmesiyle gelen) herkeste
    eskisi gibi hemen ve aynı sırayla yüklenir. Oturumu olmayan giriş ekranında ise ekran belirdikten sonra (2,6 sn) ya da ilk dokunuşta
    iner: telefonda giriş ekranının yazıları, logosu ve yazı tipleri önce gelir (PageSpeed mobil puanı). Sıra her iki yolda aynıdır. */
 (function () {
   var B = ['zip.js?v=202611161840', 'qr.js?v=202611122300', 'meb-formlar.js?v=202611141300', 'bicim.js?v=202612231500',
-    'senaryo/senaryo.js?v=202612131055', 'bildirim.js?v=202612211045', 'sohbet-klavye.js?v=202612171740', 'telsiz.js?v=202611240400',
-    'odev-kart.js?v=202612070615', 'atlas-tanit.js?v=202612242130', 'uygulama.js?v=202612250510', 'atlas-secim.js?v=202612221210'];
+    'senaryo/senaryo.js?v=202612250550', 'bildirim.js?v=202612211045', 'sohbet-klavye.js?v=202612171740', 'telsiz.js?v=202611240400',
+    'odev-kart.js?v=202612070615', 'atlas-tanit.js?v=202612242130', 'uygulama.js?v=202612250550', 'atlas-secim.js?v=202612221210'];
   var hemen = true;
   try { var k = 'sb-ceqdghykweubeaokwadt-auth-token'; hemen = !!(localStorage.getItem(k) || sessionStorage.getItem(k) || location.hash || location.search || window.__atlasYenile || (/iP(hone|ad|od)/.test(navigator.userAgent) && navigator.standalone)); } catch (e) { hemen = true; }
   if (hemen) { document.write(B.map(function (s) { return '<script src="' + s + '"><\/script>'; }).join('')); return; }

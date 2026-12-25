@@ -4733,9 +4733,20 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     const snH = () => ({ yil, donem: KN.donem, no: KN.no });
     const snYukle = async () => { try { SNV = SEN ? await SEN.veri(sb, snH()) : SNV; } catch (e) { SNV = { tablo: new Map(), secim: new Map() }; } };
     const snSec = id => +((SNV.secim.get(id) || {}).s || 0) || null;
+    // 25 Aralık 2026: idare dersi "ülke geneli ortak sınav (senaryo yok)" yapar; MEB bilgilendirmesini yazıp o seviyenin öğrencilerine (veliler de görür) önemli duyuru olarak gönderir
+    const snSinav = r => { if (!tk || !tkD || tkD[0] !== KN.donem || tkD[1] !== KN.no) return null;
+      return (tk.sinavlar || []).find(x => String((x.siniflar || {})[r.sv] || '').split(' / ').some(a => dersAnahtar(a.replace(/^(s\.|seçmeli)\s+/i, '').trim()) === r.k)) || null; };
+    const snUlkeKutu = (r, id, tab) => { if (!yonetirS) return '';
+      if (!tab.ulke) return `<div class="kn-ulke-ac"><button type="button" class="bag" data-snulke="${esc(id)}" data-acik="1">Ülke geneli ortak sınav yap</button></div>`;
+      const x = snSinav(r), meb = tab.meb || {};
+      return `<div class="kn-ulke"><button type="button" class="kn-ulke-sw" data-snulke="${esc(id)}" data-acik="0" aria-pressed="true"><i><i></i></i><span><b>Ülke geneli ortak sınav (senaryo yok)</b><small>Senaryo seçilmez, öğretmenin seçim kartından düşer. Kelebek'e girmez, kendi sınıfında yapılır. Kapatmak için dokunun.</small></span></button>
+        <div class="kn-meb"><b>MEB bilgilendirmesi</b><div class="kn-meb-t">${x ? `Takvimde: ${esc(new Date(x.tarih + 'T12:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }))} · ${esc(parseInt(x.ders, 10))}. ders` : 'Sınav takviminde bu ders henüz yok'}</div>
+        <textarea data-snmeb="${esc(id)}" rows="3" maxlength="1500" placeholder="MEB'in açıklaması: kapsam, süre, soru sayısı, getirilecekler">${esc(meb.metin || '')}</textarea>
+        <div class="dugmeler" style="margin:8px 0 0"><button type="button" class="birincil" data-snmebd="${esc(id)}">${esc(r.sv)}. sınıflara duyur</button><button type="button" class="ikincil" data-snmebk="${esc(id)}">Kaydet</button><span class="kucuk soluk" data-snmebb="${esc(id)}">${meb.duyuru ? `Son duyuru: ${esc(new Date(meb.duyuru).toLocaleString(tr, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}` : ''}</span></div>
+        <div class="kucuk soluk" style="margin-top:6px">Öğrenci Duyuruları'na önemli duyuru olarak düşer; öğrencinin ekranında tam ekran açılır, veliler de görür, kimin okuduğu izlenir.</div></div></div>`; };
     const snKutu = r => { const id = r.sv + '|' + r.k, tab = SNV.tablo.get(id); if (!tab || !SEN) return '';
-      const acik = id in SNA, sc = snSec(id), sel = SNV.secim.get(id);
-      return `<div class="kn-sn"><span class="kn-sn-et">${tab.ulke ? 'Sınav' : 'Senaryo'}</span>${SEN.serit(tab, sc)}${sc ? `<span class="kn-sn-ok">✓ ${sc}. senaryo${sel && sel.ekleyen_ad ? ' · ' + esc(sel.ekleyen_ad) : ''}</span>` : (tab.ulke ? '' : '<span class="kn-sn-yok">seçilmedi</span>')}<button type="button" class="bag kn-sn-ac" data-snac="${esc(id)}">${acik ? 'Atlası kapat ▴' : 'Senaryo atlası ▾'}</button></div>${acik ? `<div class="kn-sn-mx" data-snmx="${esc(id)}">${SEN.matris(tab, sc, SNA[id], { secebilir: true })}</div>` : ''}`; };
+      const acik = id in SNA, sc = tab.ulke ? null : snSec(id), sel = SNV.secim.get(id);
+      return `<div class="kn-sn"><span class="kn-sn-et">${tab.ulke ? 'Sınav' : 'Senaryo'}</span>${SEN.serit(tab, sc)}${sc ? `<span class="kn-sn-ok">✓ ${sc}. senaryo${sel && sel.ekleyen_ad ? ' · ' + esc(sel.ekleyen_ad) : ''}</span>` : (tab.ulke ? '' : '<span class="kn-sn-yok">seçilmedi</span>')}<button type="button" class="bag kn-sn-ac" data-snac="${esc(id)}">${acik ? 'Atlası kapat ▴' : 'Senaryo atlası ▾'}</button></div>${acik ? `<div class="kn-sn-mx" data-snmx="${esc(id)}">${SEN.matris(tab, sc, SNA[id], { secebilir: true })}</div>` : ''}${snUlkeKutu(r, id, tab)}`; };
     await snYukle();
     const ciz = () => {
       const G = L.filter(r => (!KN.sv || r.sv === KN.sv) && (!KN.benim || benimMi(r))), dolu = L.filter(r => kayit(r).konular).length;
@@ -4786,6 +4797,26 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       if (b.dataset.kn) { KN.no = b.dataset.kn; await snYukle(); ciz(); return; }
       if (b.dataset.snyukle) { snYukleAc(); return; }
       if (b.dataset.snac) { const id = b.dataset.snac; if (id in SNA) delete SNA[id]; else SNA[id] = snSec(id); ciz(); return; }
+      if (b.dataset.snulke || b.dataset.snmebk || b.dataset.snmebd) {   // 25 Aralık 2026: ülke geneli ortak sınav + MEB bilgilendirmesi
+        const id = b.dataset.snulke || b.dataset.snmebk || b.dataset.snmebd, r = DR.get(id), tab = SNV.tablo.get(id); if (!r || !tab || !yonetirS) return;
+        const ak = SEN.anahtar('T', snH(), r.sv, r.k), ta = document.querySelector(`[data-snmeb="${CSS.escape(id)}"]`), metin = ta ? ta.value.trim() : ((tab.meb || {}).metin || ''), bl = document.querySelector(`[data-snmebb="${CSS.escape(id)}"]`);
+        const yaz = async ek => { const { data: ham, error: e1 } = await sb.from('umal_senaryo').select('veri').eq('anahtar', ak).maybeSingle(); if (e1) return e1;
+          const v = Object.assign({}, (ham && ham.veri) || {}, ek); const { error } = await israrla(() => sb.from('umal_senaryo').upsert({ anahtar: ak, veri: v, ekleyen: D.eposta, ekleyen_ad: benimAd || null, guncel: new Date().toISOString() })); return error; };
+        if (b.dataset.snulke) { const ac = b.dataset.acik === '1';
+          if (!await onayla(ac ? `${r.sv}. sınıf ${r.ad} ülke geneli ortak sınav olsun mu? Senaryo seçilmez, Kelebek'e girmez, öğrenciler kendi sınıfında girer.` : `${r.sv}. sınıf ${r.ad} yeniden senaryolu sınav olsun mu? Kelebek ve senaryo seçimi eskisi gibi olur.`)) return;
+          b.disabled = true; const x = snSinav(r), e = await yaz(ac ? Object.assign({ ulke: true }, x ? { tarih: x.tarih } : {}) : { ulke: false }); b.disabled = false;
+          if (e) { uyar('Kaydedilemedi: ' + hataYaz(e)); return; } TK_ULKE.clear(); tkUlkeSoz = null; await snYukle(); const y = window.scrollY; ciz(); window.scrollTo(0, y); return; }
+        if (b.dataset.snmebk) { b.disabled = true; const e = await yaz({ meb: Object.assign({}, tab.meb || {}, { metin }) }); b.disabled = false;
+          if (e) { uyar('Kaydedilemedi: ' + hataYaz(e)); return; } tab.meb = Object.assign({}, tab.meb || {}, { metin }); if (bl) bl.textContent = '✓ Kaydedildi'; return; }
+        if (!metin) { uyar('Önce MEB bilgilendirmesini yazın.'); return; }
+        if (!await onayla(`Bu bilgilendirme bütün ${r.sv}. sınıf öğrencilerine önemli duyuru olarak gitsin mi? Veliler de görür.`)) return;
+        const x = snSinav(r), bugun = bugunISO(), bitis = x && x.tarih > bugun ? x.tarih : gunEkle(bugun, 7);
+        const yazanAd = ({ bas: 'Okul müdürlüğü', yonetici: 'Okul idaresi' }[D.rol] || 'Okul idaresi');
+        b.disabled = true;
+        const { error } = await israrla(() => sb.from('umal_duyuru').insert({ yazan: D.eposta, yazan_ad: yazanAd, baslik: `${r.sv}. sınıf ${r.ad} ülke geneli ortak sınavı`, metin: (x ? `Sınav tarihi: ${new Date(x.tarih + 'T12:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' })}, ${parseInt(x.ders, 10)}. ders. Kendi sınıfında yapılır.\n\n` : '') + metin, hedef: { seviyeler: [r.sv] }, onemli: true, baslangic: bugun, bitis }));
+        if (error) { b.disabled = false; uyar('Duyuru gönderilemedi: ' + hataYaz(error)); return; }
+        const zaman = new Date().toISOString(), e = await yaz({ meb: Object.assign({}, tab.meb || {}, { metin, duyuru: zaman }) }); b.disabled = false;
+        tab.meb = Object.assign({}, tab.meb || {}, { metin, duyuru: zaman }); DU.h = null; if (bl) bl.textContent = e ? 'Duyuru gitti (metin kaydedilemedi)' : '✓ Duyuru gitti · Öğrenci Duyuruları\'nda okunmayı izleyin'; return; }
       const kart_ = b.closest('.kn-kart'), id_ = kart_ && kart_.querySelector('[data-ka]') && kart_.querySelector('[data-ka]').dataset.ka;
       if (b.dataset.snBak && id_) { SNA[id_] = +b.dataset.snBak; const y = window.scrollY; ciz(); window.scrollTo(0, y); return; }
       if ((b.dataset.snSec || b.dataset.snKaldir) && id_) { const r = DR.get(id_), tab = SNV.tablo.get(id_), s_ = b.dataset.snSec ? +b.dataset.snSec : 0, oto = s_ ? SEN.konuMetni(tab, s_) : '';
@@ -9092,8 +9123,8 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   }
   // 24 Aralık 2026: ülke geneli ortak yazılı (MEB) kelebeğe girmez, öğrenci kendi sınıfında girer. Liste senaryo dosyasındaki "ulke" derslerinden (ör. 9|matematik, 6 Ocak 2027).
   const TK_ULKE = new Set(); let tkUlkeSoz = null;
-  const tkUlkeYukle = () => tkUlkeSoz || (tkUlkeSoz = (async () => { try { const SEN = window.UmalSenaryo; if (!SEN) { tkUlkeSoz = null; return; } const v = await SEN.veri(sb, SEN.hedef()); for (const [k, t] of v.tablo) if (t && t.ulke && t.tarih) TK_ULKE.add(t.tarih + '|' + k); } catch (e) { tkUlkeSoz = null; } })());
-  const tkUlke = (tarih, sv, ad) => { const SEN = window.UmalSenaryo; return !!(ad && SEN && TK_ULKE.has(tarih + '|' + sv + '|' + SEN.dersAnahtar(String(ad).replace(/^(s\.|seçmeli)\s+/i, '')))); };
+  const tkUlkeYukle = () => tkUlkeSoz || (tkUlkeSoz = (async () => { try { const SEN = window.UmalSenaryo; if (!SEN) { tkUlkeSoz = null; return; } const v = await SEN.veri(sb, SEN.hedef()); for (const [k, t] of v.tablo) if (t && t.ulke) TK_ULKE.add('*|' + k); } catch (e) { tkUlkeSoz = null; } })());
+  const tkUlke = (tarih, sv, ad) => { const SEN = window.UmalSenaryo; return !!(ad && SEN && String(ad).split(' / ').some(a => TK_ULKE.has('*|' + sv + '|' + SEN.dersAnahtar(a.replace(/^(s\.|seçmeli)\s+/i, '').trim())))); };   // 25 Aralık 2026: tarihe bakmaz
   const tkYer = (tk, tarih, ders, sv, ad) => { if (tkUlke(tarih, sv, ad)) return 'sinif'; const x = ((tk && tk.sinavlar) || []).find(s => s.tarih === tarih && s.ders === ders); return (x && x.yer && x.yer[sv]) || 'kelebek'; };
   // K-760: sınav takvimi tablosu → [{tarih, n, sv: {'9': 'Matematik', ...}}]. Başlıkta "Tarih" ve seviye sütunları (9. Sınıf, 10, 11. sınıflar…) aranır; ders saati sütunu ya da saat (10.20) olabilir.
   function takvimSatirCoz(R, SV) {
@@ -10145,7 +10176,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         if (!satir.includes(r)) satir.push(r); (r.kv = r.kv || {})[v] = { ulke: !!(t && t.ulke) }; }
       sirala(); };
     const hucre = (r, v) => { const L = r.h[v], kv = (r.kv || {})[v]; if (!kv && (!L || !oyssDers(r.ad, v))) return null; const x = L ? L[0] : null;
-      return { x, kv, sen: (x && (x.senaryo || {})[v]) || tk.senaryoDers[v + '|' + gAn(r.ad)] || '' }; };
+      return { x, kv, sen: (x && (x.senaryo || {})[v]) || tk.senaryoDers[v + '|' + gAn(r.ad)] || (kv && kv.ulke ? 'Ülke geneli' : '') }; };
     const yil = (/(\d{4})\s*[-–]\s*(\d{4})/.exec(tk.ad || '') || [, '2026', '2027']).slice(1).join(' - ');
     const donemV = /2\.\s*dönem/i.test(tk.ad || '') ? '2. Dönem' : '1. Dönem', sinavV = /2\.\s*(ortak|yazılı|sınav)/i.test(tk.ad || '') ? '2. Sınav' : '1. Sınav';
     let degisti = false;
@@ -10168,7 +10199,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     if (SENm) (async () => { try { const h = knTkDonem(tk) || [SENm.hedef().donem, SENm.hedef().no], yl = +(/(\d{4})\s*[-–]/.exec(tk.ad || '') || [, SENm.yilOf()])[1];
       const V = await SENm.veri(sb, { yil: yl, donem: h[0], no: h[1] }); if (!V || !V.tablo.size || !document.querySelector('.sn-tablo')) return; zsec = V.secim || new Map();
       kilavuz(V.tablo);
-      if (yonetir) satir.forEach(r => SV.forEach(v => { const h = hucre(r, v), sk = v + '|' + gAn(r.ad), z = zsec.get(sk); if (!h || h.sen || !z || !z.s) return;   // K-1123: öğretmenin Atlas'ta seçtiği senaryo boş kutuya gelir
+      if (yonetir) satir.forEach(r => SV.forEach(v => { const h = hucre(r, v), sk = v + '|' + gAn(r.ad), z = zsec.get(sk); if (!h || h.sen || !z || !z.s || (h.kv && h.kv.ulke)) return;   // K-1123: öğretmenin Atlas'ta seçtiği senaryo boş kutuya gelir
         const d = z.s + '. senaryo'; tk.senaryoDers[sk] = d; for (const x of r.h[v] || []) { x.senaryo = x.senaryo || {}; if (!x.senaryo[v]) x.senaryo[v] = d; } zoto.add(sk); degisti = true; }));
       const hk = ['#snKaydet', '#snPdf', '#snPdfO'].map(q => [q, $(q) && $(q).onclick]), bl = $('#snBilgi') ? [$('#snBilgi').className, $('#snBilgi').textContent] : null;
       ciz(); hk.forEach(([q, f]) => { if ($(q) && f) $(q).onclick = f; }); if (bl && $('#snBilgi')) { $('#snBilgi').className = bl[0]; $('#snBilgi').textContent = bl[1]; } if (zoto.size && $('#snBilgi')) { $('#snBilgi').className = 'kucuk turuncu'; $('#snBilgi').textContent = `${zoto.size} senaryo öğretmenlerin seçiminden geldi · Kaydet'e basın`; } } catch (e) {} })();

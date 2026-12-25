@@ -378,9 +378,12 @@
   const gunIdx = d => (d.getDay() + 6) % 7;   // 0 = Pazartesi
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   async function ozetYukle() {
-    const [oz, tk] = await Promise.all([
+    const [oz, tk, ul] = await Promise.all([
       (async () => { for (let i = 0; i < 3; i++) { try { const r = (await sb.rpc('umal_ogrenci_ozet', { p_no: S.no, p_kod: S.kod })).data; if (r && r.ok) return r; } catch (e) {} await new Promise(z => setTimeout(z, 1500 * (i + 1))); } return null; })(),   // K-578: ilk denemede kilit/ağ yüzünden boş dönerse yeniden dene
-      (async () => { try { const { data, error } = await sb.rpc('umal_sinav_takvimi_al'); if (!error && data && Array.isArray(data.sinavlar)) return data; } catch (e) {} try { const r = await fetch('../sinav-takvimi.json?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } })()]);   // K-624: panelde düzenlenen takvim
+      (async () => { try { const { data, error } = await sb.rpc('umal_sinav_takvimi_al'); if (!error && data && Array.isArray(data.sinavlar)) return data; } catch (e) {} try { const r = await fetch('../sinav-takvimi.json?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } })(),   // K-624: panelde düzenlenen takvim
+      (async () => { if (!S.sinif) return null; try { const { data, error } = await sb.from('umal_senaryo').select('anahtar,u:veri->ulke').like('anahtar', 'T|%|' + S.sinif.split('-')[0] + '|%'); if (error) return null;   // 25 Aralık 2026: idarenin "ülke geneli ortak sınav" işaretlediği dersler (yalnız anahtar + işaret, küçük)
+        return new Set((data || []).filter(x => x.u === true).map(x => x.anahtar.split('|').slice(1).join('|'))); } catch (e) { return null; } })()]);
+    if (ul) S.ulke = ul;
     if (oz && oz.ok) { S.program = oz.program || {}; S.yerler = oz.yerler || []; }
     await konuYukle();   // K-574
     S.takvim = tk; if (!$('#liste').classList.contains('gizli')) anaCiz(true);
@@ -407,8 +410,10 @@
       const d = new Date(x.tarih + 'T12:00:00'), n = parseInt(x.ders, 10), [bas, bit] = zil(gunIdx(d), n);
       let yer = (S.yerler || []).find(y => y.tarih === x.tarih && y.ders === x.ders);
       if (yer && (d - new Date(iso(simdi()) + 'T12:00:00')) / 864e5 > 3) yer = { ...yer, gozcu: '' };   // 24 Aralık 2026: gözcü adı sınavdan 3 gün önce görünür
-      const sinifta = ((x.yer || {})[sv]) === 'sinif';   // K-624: sınıfta yapılan sınav (kelebek yok)
-      L.push({ tarih: x.tarih, d, n, ders: x.ders, ad, bas, bit, yer: sinifta ? null : yer, sinifta, senaryo: (x.senaryo || {})[sv] || '', tkAd: tk.ad || '' });
+      const SEN = window.UmalSenaryo, h_ = SEN && S.ulke && S.ulke.size ? SEN.hedef(d) : null;
+      const ulke = !!(h_ && String(ad).split(' / ').some(a => S.ulke.has([h_.yil, h_.donem, h_.no, sv, SEN.dersAnahtar(a.replace(/^(s\.|seçmeli)\s+/i, '').trim())].join('|'))));   // 25 Aralık 2026: ülke geneli ortak sınav kendi sınıfında
+      const sinifta = ((x.yer || {})[sv]) === 'sinif' || ulke;   // K-624: sınıfta yapılan sınav (kelebek yok)
+      L.push({ tarih: x.tarih, d, n, ders: x.ders, ad, bas, bit, yer: sinifta ? null : yer, sinifta, ulke, senaryo: (x.senaryo || {})[sv] || '', tkAd: tk.ad || '' });
     }
     return L.sort((a, b) => (a.tarih + a.bas).localeCompare(b.tarih + b.bas));
   }
@@ -448,9 +453,9 @@
   function sinavBileti(x) {
     const e = t => `<div class="ob-e">${t}</div>`, sa = t => String(t || '').replace(':', '.');
     const salon = x.yer ? x.yer.salon : x.sinifta ? S.sinif : '—', sira = x.yer ? x.yer.sira : '';
-    const not = x.yer ? '' : x.sinifta ? 'Bu sınav kendi sınıfında yapılır.' : 'Salon ve sıran kelebek planı yayınlanınca burada görünür.';
+    const not = x.yer ? '' : x.sinifta ? (x.ulke ? 'Ülke geneli ortak sınavdır, MEB hazırlar. Senaryo yoktur. Kendi sınıfında yapılır.' : 'Bu sınav kendi sınıfında yapılır.') : 'Salon ve sıran kelebek planı yayınlanınca burada görünür.';
     return `<div class="ob${bitti(x) ? ' bitti' : ''}"><div class="ob-ana"><img class="ob-fil" src="../okul-logo.png" alt="">
-        <div class="ob-ust"><span class="ob-marka">ATLAS · SINAV KARTI</span><span class="ob-tur">${esc(x.tkAd || 'Ortak yazılı')}</span></div>
+        <div class="ob-ust"><span class="ob-marka">ATLAS · SINAV KARTI</span><span class="ob-tur">${esc(x.ulke ? 'Ülke geneli ortak sınav' : (x.tkAd || 'Ortak yazılı'))}</span></div>
         <div class="ob-kisi"><div class="ob-sinav">${e('Sınav')}<b class="ob-sari">${esc(x.ad)}</b></div></div>
         <div class="ob-rota"><div><small>KENDİ SINIFI</small><b>${esc(S.sinif)}</b></div><div class="ob-cizgi"><span>✈</span></div><div class="sag"><small>SINAV SALONU</small><b>${esc(salon)}</b></div></div>
         <div class="ob-alt"><div>${e('Tarih')}<b>${x.d.getDate()} ${AYK[x.d.getMonth()].charAt(0) + AYK[x.d.getMonth()].slice(1).toLocaleLowerCase('tr')} ${GK[gunIdx(x.d)]}</b></div><div>${e('Ders')}<b>${esc(x.ders)}</b></div><div>${e('Saat')}<b>${sa(x.bas)}–${sa(x.bit)}</b></div></div></div>

@@ -83,3 +83,15 @@
 .sn-soru { flex: none; font-size: 11.5px; font-weight: 900; color: var(--t); background: color-mix(in srgb, var(--t) 14%, transparent); border-radius: 8px; padding: 3px 7px; white-space: nowrap; }
 .sn-bos { color: #c9d6ea; font-size: 13px; line-height: 1.5; margin: 4px 0 0; }
 @media (max-width: 760px) { .sn-izgara { grid-template-columns: 1fr; } .sn-mx { grid-template-columns: minmax(200px, 1fr) repeat(var(--n), 44px); min-width: calc(210px + var(--n) * 47px); } }
+/* 25 Aralık 2026: ülke geneli ortak sınav anahtarı ve MEB bilgilendirmesi (Senaryolar, idare) */
+.kn-ulke-ac { margin-top: 8px; }
+.kn-ulke { margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px dashed rgba(255,210,63,.55); background: rgba(255,210,63,.06); }
+.kn-ulke-sw { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: rgba(15,28,46,.6); border: 1px solid var(--cizgi); border-radius: 11px; padding: 10px 12px; color: inherit; }
+.kn-ulke-sw > i { flex: none; width: 40px; height: 24px; border-radius: 12px; background: #ffd23f; position: relative; }
+.kn-ulke-sw > i > i { position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--zemin); }
+.kn-ulke-sw b { display: block; font-size: 14px; } .kn-ulke-sw small { display: block; color: var(--soluk); font-size: 12px; margin-top: 2px; }
+.kn-meb { margin-top: 10px; } .kn-meb > b { color: #ffd23f; display: block; font-size: 14px; }
+.kn-meb-t { color: var(--soluk); font-size: 12px; margin: 4px 0 8px; }
+.kn-meb textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 64px; }
+.sn-meb { margin: 10px 0 0; padding: 10px 12px; border-radius: 11px; background: rgba(15,28,46,.55); border: 1px solid rgba(255,210,63,.35); color: #c9d6ea; font-size: 13px; white-space: pre-line; }
+.sn-meb b { display: block; color: #ffd23f; font-size: 13px; margin-bottom: 4px; }
