@@ -1830,6 +1830,7 @@
     { id: 'dersyoklama', ad: 'Ders Yoklaması', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => dersYoklamaBolumu() },   // K-690
     { id: 'sinavyok', ad: 'Sınav Yoklaması', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => sinavYoklamaBolumu(), kosul: () => SY.L.length > 0 },   // K-1134: sınav günü salon yoklaması telefondan
     { id: 'album', ad: 'Sınıf Albümü', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => sinifAlbumu() },   // 30 Kasım 2026: girdiği sınıfların öğrenci fotoğrafları
+    { id: 'oturma', ad: '11-I Oturma Planı', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], sakla: true, ciz: () => oturmaBolumu(), kosul: () => ['bas', 'yonetici'].includes(D.rol) || (D.sinifOgrt || []).includes('11-I') },   // 25 Aralık 2026: yalnız 11-I; sınıf öğretmeni ve idare
     { id: 'notlar', ad: 'Not Yükle', roller: ['bas', 'yonetici', 'ogretmen'], ciz: notlarBolumu },   // K-619: sınav notları (öğrenci yalnız kendi notunu görür)
     { id: 'duyuru', ad: 'Öğrenci Duyuruları', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: duyurularBolumu },   // K-569
     { id: 'yorum', ad: 'Öğrenci Yorumları', roller: ['bas', 'yonetici', 'rehberlik'], ciz: yorumlarBolumu },   // 13 Aralık 2026: öğrencilerin Atlas'a yazdığı yorumlar (onay, tahta, kitap)
@@ -1893,6 +1894,7 @@
     disiplin: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18M10.5 12.5v2h3v-2"/>',   // K-629: İdari İşlemler (çanta)
     mektup: '<rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4 7l8 6.200L20 7"/>',
     ozelders: '<path d="M2.500 9.500L12 5l9.500 4.500L12 14 2.500 9.500Z"/><path d="M6.500 11.500v4.200c1.500 1.400 3.300 2.100 5.500 2.100s4-.7 5.500-2.100v-4.200M21.500 9.500v5"/>',
+    oturma: '<rect x="3.500" y="5" width="7" height="5" rx="1.500"/><rect x="13.500" y="5" width="7" height="5" rx="1.500"/><rect x="3.500" y="14" width="7" height="5" rx="1.500"/><rect x="13.500" y="14" width="7" height="5" rx="1.500"/>',
     sinifform: '<path d="M8 4h8l3 3v13H5V4h3"/><path d="M9 3h6v3H9z"/><path d="M8.500 11h7M8.500 14.500h7M8.500 18h4"/>',
     yonlendir: '<circle cx="9" cy="8" r="3.300"/><path d="M3 19.500c.5-3.300 2.800-5.200 6-5.200 1.200 0 2.300.3 3.200.8M14.500 17h6.500M18 14l3 3-3 3"/>',
     giriskod: '<circle cx="8" cy="14.500" r="3.800"/><path d="M10.800 11.800L19.500 3.500M15.500 7.500l2.800 2.800M18 5l2.300 2.300"/>',
@@ -1938,7 +1940,7 @@
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'konu']],
-    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'odev', 'kus', 'yonlendir', 'sinifform', 'dpistek', 'atlasdas', 'arena', 'artieksi']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
+    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'odev', 'kus', 'yonlendir', 'sinifform', 'oturma', 'dpistek', 'atlasdas', 'arena', 'artieksi']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
   const menuSay = () => { try { return JSON.parse(localStorage.getItem(menuSayAnahtar()) || '{}') || {}; } catch (e) { return {}; } };
@@ -1989,7 +1991,7 @@
     const grupAck = L => { const t = L.map(id => KISA[id] || '').filter(Boolean).join(', '); return t ? t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) : ''; };   // K-716ai
     const OG_ACK = { artieksi: 'Kriterlerinizi belirleyin, sınıf listesini PDF alın', odev: 'Sınıfına ödev ver, kimin yaptığını gör', otahta: 'Dersinizdeki tahtayı kilitle, aç, kapat', oprogram: 'Günlük ders programınız', obil: D.rol === 'ogretmen' ? 'İdareden gelen bildirimler' : 'Veliye, öğrenciye, öğretmene bildirim', gb: 'Öğrenciye ve veliye tebrik, uyarı', veli: 'Veli giriş kodları ve kartları', dersyoklama: 'Tahtada alınan yoklamalar', gorev: 'Gelmeyen öğretmenin derslerine görevli', dersprog: 'Dersleri dağıt, taslak, yayın', dpistek: 'Boş gün, uygun olmadığın saatler', cikti: 'PDF seç, okul yazıcısına gönder', takvim: 'Hangi sınav, hangi gün', konu: 'Sınav konusu ve senaryo seç', giriskod: 'Öğrenci giriş kodlarını yazdır', duyuru: 'Sınıfa duyuru, kim okudu', yorum: 'Öğrenci yorumlarını onayla, tahtada göster',
       atlasdas: 'Kitap paylaş, ödünç al', notlar: 'e-Okul notlarını öğrenciye aç', disiplin: 'Kurullar, telafi, veli toplantısı', rehberlik: 'Öğrenci formları ve anketler', randevu: 'Öğrenci randevu istekleri', yonlendirme: 'Öğretmenlerin bildirdikleri', sorutakip: 'Öğrencilerin soru ve netleri', calismaplan: 'Öğrenciye çalışma planı', mektup: 'Öğrencilerden gelen mektuplar', anket: 'Öğrenci anketleri ve sonuçlar', gezikayit: 'İlan, başvuru, ödeme, veli izni', gezi: 'Gezi otobüsleri ve biletler', harita: 'Sınıf, ders ve öğretmen haritası', kontrol: 'Tahtaları kilitle ya da aç', ogretmenler: 'Öğretmen ekle, rol ver, zümreler', print: 'Okul yazıcılarından çıktı', nobet: 'Nöbet çizelgesi', acil: 'Bütün tahtalara acil duyuru', soru: 'Sorulardan PDF test hazırla', testler: 'Hazırlanan testleri indir', pdfhavuz: 'Tahtalara PDF gönder, havuzu gör', kus: 'Tahtalara PDF gönder, havuzu gör', yonlendir: 'Öğrenciyi rehberliğe bildir',
-      album: 'Girdiğiniz sınıfların fotoğrafları', sinavhaz: 'Yazılı ve test hazırla', arena: 'Canlı bilgi yarışması planla, izle', sinavyok: 'Sınav günü salon yoklaması', telsiz: 'Gezi günü canlı grup yazışması', sinifform: 'Sınıfınızın rehberlik formları', yazili: 'Yazılı kâğıdı hazırla' };   // 15 Aralık 2026: altında yalnız grup adı yazan kartlara işlev açıklaması
+      album: 'Girdiğiniz sınıfların fotoğrafları', sinavhaz: 'Yazılı ve test hazırla', arena: 'Canlı bilgi yarışması planla, izle', sinavyok: 'Sınav günü salon yoklaması', telsiz: 'Gezi günü canlı grup yazışması', sinifform: 'Sınıfınızın rehberlik formları', oturma: 'Sınıfın sıra düzenini kur', yazili: 'Yazılı kâğıdı hazırla' };   // 15 Aralık 2026: altında yalnız grup adı yazan kartlara işlev açıklaması
     if (!G && D.rol === 'ogretmen') {   // K-716m: öğretmende bütün bölümler doğrudan kutu: Ders Dosyaları tam satır, diğerleri ikişer
       const VS = MENU_GRUP.flatMap(g => g[2]).concat(['rehberlik', 'randevu', 'yonlendirme', 'sorutakip', 'calismaplan']), vs = id => { const i = VS.indexOf(id); return i < 0 ? 999 : i; };   // varsayılan sıra
       const L = (t => gruplar.flatMap(([g, rk, I]) => I.map(id => [id, rk, g])).concat(izin.has('dosyalar') ? [['dosyalar', '#7fb2ff', '']] : []).concat(izin.has('cikti') ? [['cikti', '#22e8ff', '']] : []).sort((a, b) => (t[b[0]] || 0) - (t[a[0]] || 0) || vs(a[0]) - vs(b[0])))(menuSon());   // K-716da
@@ -2172,7 +2174,7 @@
   const menuGrupRenk = id => { const g = menuGrupMasa().find(x => x[2].includes(id)); return MG_RENK[g ? g[0] : 'diger']; };
   function menuGrupMasa() { return [['ders', 'Ders ve Sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'odev', 'kus', 'cikti', 'artieksi', 'album']],
     ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'konu', 'sinavhaz', 'testler', 'notlar']],
-    ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'gezikayit', 'telsiz', 'arena']],
+    ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'oturma', 'gezikayit', 'telsiz', 'arena']],
     ['rehberlik', 'Rehberlik', ['rehberlik', 'mektup', 'mesajsikayet']],
     ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve İdare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'telkur', 'print', 'ozelders', 'acil']]]; }
   function menuGrupAnahtar() { return 'atlasMenuGrup:' + (D.eposta || '') + ':' + (D.rol || ''); }
@@ -5577,6 +5579,14 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       if (eski !== JSON.stringify(D.cevaplar) + JSON.stringify(D.durumlar) + D.anketler.length) { formlar.splice(0, formlar.length, ...D.anketler.filter(rehForm)); liste(); } }, 30);
   }
   // ------------------------------------------------------------------ K-951: Sınıf öğretmeni — kendi sınıfının Öğrenci Bilgi, Aile Bilgi ve Yaşam Pencerem formları (yalnız okur)
+  // 25 Aralık 2026: 11-I oturma planı (oturma.js yalnız bölüm açılınca yüklenir)
+  async function oturmaBolumu() {
+    try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612251500'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }
+    catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
+    window.UmalOturma.ac({ sb, esc, foto, baslik, uyar, kutu: $('#icerik'), duzen: salonDuzeni, bolum: () => D.bolum,
+      ogrenciler: async s => (await ogrencileriYukle()).filter(o => o.sinif === s).sort((a, b) => (+a.no || 1e9) - (+b.no || 1e9)),
+      fotoDoldur: n => { fotolariYukle(n).catch(() => {}); sinifFotoYukle('11-I').catch(() => {}); } });
+  }
   async function sinifFormlari() {
     $('#icerik').innerHTML = `<h1>Sınıfımın Formları</h1><div class="soluk kucuk">Rehberlik dersine girdiğiniz sınıfın formları. Yalnız görüntülersiniz; formları rehberlik servisi yayınlar.</div><div id="sfIc" style="margin-top:12px"><div class="soluk">Yükleniyor…</div></div>`;
     let r = null, error = null; try { ({ data: r, error } = await sb.rpc('umal_sinif_ogretmeni_formlar')); } catch (e) { error = e; }

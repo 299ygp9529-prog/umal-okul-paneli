@@ -4344,3 +4344,21 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 
 /* 24 Aralık 2026: gözcülük kartı */
 .gz-kartlar { margin: 0 0 14px; }
+
+/* 25 Aralık 2026: 11-I oturma planı */
+.op-kart { margin: 10px 0; padding: 10px; background: rgba(19,35,58,.72); }
+.op-on { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.op-on span { padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.08); font-size: 11.5px; font-weight: 700; }
+.op-sinif { display: grid; gap: 8px 7px; }
+.op-masa { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: 9px; border: 1.5px solid rgba(222,196,150,.28); background: rgba(222,196,150,.055); min-width: 0; }
+.op-ogr, .op-bos { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 2px 0; border-radius: 7px; border: 1.5px solid transparent; background: rgba(255,255,255,.07); color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.op-bos { background: transparent; border: 1.5px dashed #2a4468; color: #6f819c; font-size: 11px; }
+.op-ogr .foto { width: 92%; max-width: 54px; aspect-ratio: .77; height: auto; border-radius: 5px; font-size: 12px; pointer-events: none; }
+.op-ogr .foto img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.op-ogr b { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 9.5px; font-weight: 600; pointer-events: none; }
+.op-ogr.sec { border-color: #22e8ff; background: rgba(34,232,255,.18); }
+.op-tepsi > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.op-tepsi .op-ogr { width: 56px; }
+.op-hayalet { position: fixed; z-index: 9999; width: 56px; transform: translate(-50%, -70%); pointer-events: none; background: #13233a; border-color: #22e8ff; }
+.op-kaydet { width: 100%; min-height: 46px; border: 0; border-radius: 12px; background: #22e8ff; color: #06202a; font-weight: 800; font-size: 16px; }
+.op-kaydet:disabled { background: rgba(255,255,255,.08); color: #9fb3cc; }
