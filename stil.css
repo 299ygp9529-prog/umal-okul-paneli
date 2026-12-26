@@ -4386,3 +4386,11 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 .op-not { margin: 8px 2px 4px; }
 .op-bil { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px; border-radius: 11px; background: rgba(245,158,11,.10); border: 1px solid rgba(245,158,11,.45); }
 .op-bil .foto { width: 36px; flex: none; font-size: 12px; border-radius: 8px; }
+/* 26 Aralık 2026: sürekli devamsız (oturma planı ekranı) */
+.op-dv-l { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.op-dv-c { display: inline-flex; align-items: center; color: inherit; width: auto; flex-direction: row; gap: 8px; min-height: 40px; padding: 4px 6px 4px 4px; border-radius: 20px; border: 1px solid rgba(255,107,114,.5); background: rgba(255,107,114,.10); font-size: 13px; cursor: default; }
+.op-dv-c .foto { width: 30px; min-width: 30px; height: 39px; font-size: 11px; border-radius: 8px; display: grid; place-items: center; overflow: hidden; }
+.op-dv-c .foto img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.op-dv-x { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 10px; border: 1px solid #2a4468; background: rgba(19,35,58,.62); color: #e8f0ff; }
+.op-dv-ekle { display: flex; gap: 8px; margin-top: 10px; }
+.op-dv-ekle select { flex: 1; min-width: 0; }

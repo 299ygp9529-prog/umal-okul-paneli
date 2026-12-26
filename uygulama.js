@@ -1350,8 +1350,10 @@
     const DUR = { var: 'Var', yok: 'Gelmedi', gec: 'Geç geldi', nobet: 'Nöbetçi', izin: 'İzinli' };
     let st = Object.fromEntries(ros.map(o => [o.no, 'var'])), kaynak = '';
     const zDur = z => z.d === 'gec' || z.d === 'nobet' || z.d === 'izin' ? z.d : z.v ? 'var' : 'yok';
+    const dvP = sb.rpc('umal_devamsiz_oku', { p_sinif: sec.sinif }).then(r => new Set(((r.data && r.data.ok && r.data.liste) || []).map(String)), () => new Set());   // 26 Aralık 2026: sürekli devamsızlar her derste yok başlar
     try { const { data } = await sb.rpc('umal_ders_yoklama_liste', { p_bas: gunIso, p_bit: gunIso });
       const L = ((data && data.liste) || []).filter(x => x.sinif === sec.sinif), bu = L.find(x => x.anahtar === anahtar);
+      if (!(bu && (bu.liste || []).length)) (await dvP).forEach(no => { if (st[no] === 'var') st[no] = 'yok'; });
       if (bu && (bu.liste || []).length) { bu.liste.forEach(z => { if (st[String(z.no)]) st[String(z.no)] = zDur(z); }); kaynak = bu.onay ? 'Bu dersin kayıtlı yoklaması açıldı; düzeltip yeniden kaydedebilirsiniz.' : 'Tahtada başkanın işaretleri geldi; kontrol edip onaylayın.'; }
       else { const onceki = L.filter(x => x.onay && parseInt(String(x.anahtar).replace(/\D/g, ''), 10) < sec.n).sort((a, b) => String(b.anahtar).localeCompare(String(a.anahtar), tr, { numeric: true }))[0];
         if (onceki) { let k = 0; (onceki.liste || []).forEach(z => { const d = zDur(z); if (st[String(z.no)] && (d === 'yok' || d === 'izin' || d === 'nobet')) { st[String(z.no)] = d; k++; } });   // geç gelen bu derste var sayılır
@@ -5581,7 +5583,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   // ------------------------------------------------------------------ K-951: Sınıf öğretmeni — kendi sınıfının Öğrenci Bilgi, Aile Bilgi ve Yaşam Pencerem formları (yalnız okur)
   // 25 Aralık 2026: 11-I oturma planı; 26 Aralık 2026: her sınıf (oturma.js yalnız bölüm açılınca yüklenir)
   async function oturmaBolumu() {
-    try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612260800'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }
+    try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612260900'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }
     catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
     const sira = s => { const m = String(s).match(/^(\d+)\s*[-\/]?\s*(.*)$/); return m ? [+m[1], m[2]] : [99, String(s)]; };
     const sirala = L => [...new Set(L.filter(Boolean))].sort((a, b) => { const x = sira(a), y = sira(b); return x[0] - y[0] || x[1].localeCompare(y[1], 'tr'); });
