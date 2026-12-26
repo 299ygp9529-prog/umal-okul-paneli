@@ -28,6 +28,7 @@ main { max-width: 640px; margin: 0 auto; padding: 22px 16px 60px; }
 .oa1 { display: block; font-family: 'UMAL Marcellus', Georgia, serif; font-size: 11.5px; letter-spacing: .2em; color: var(--neonacik); } .oa2 { display: block; font-family: 'UMAL Cormorant', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.05; }
 .ust #yen { order: 1; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; margin-left: auto; margin-right: 10px; flex: none; } .ust #cik { order: 2; margin-left: 0; } #cik.gizli ~ #yen { display: none; } #yen.doner svg { animation: yenDon .8s linear infinite; } @keyframes yenDon { to { transform: rotate(360deg); } }
 .ust small { color: var(--soluk); font-size: 13px; } .ust .cik { margin-left: auto; }
+.od-ogr { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 2px 0 3px; color: #3ef08a; } .od-ogr svg { flex: none; } .od-ogr .od-ogr-ad { display: block; min-width: 0; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 26 Aralık 2026: ödev kartında öğretmen adı tek satır */
 .vod-bar { height: 8px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; margin: 8px 0 4px; } .vod-bar i { display: block; height: 100%; background: linear-gradient(90deg, #22e8ff, #3ef08a); border-radius: 5px; }
 /* 19 Aralık 2026: aynı işi yapan ikon her yerde aynı (Ahmet'in kalıcı kuralı, onaylı önizleme). Yenile: koyu kutuda mavi iki ok. Çıkış, bildirim, ses: koyu kutuda ince açık çizgi; çıkış sağa bakan kapı oku. Kutu 42 px, köşe 13 px, zemin ve kenar her yerde aynı. */
 .ust #yen, .ust #cik { width: 42px; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 13px; background: radial-gradient(circle at 50% 38%, #1c2f52, #0d1830); border: 1px solid rgba(92, 200, 255, .45); color: #e8f6ff; box-shadow: 0 0 10px rgba(34, 232, 255, .10); flex: none; }
@@ -207,6 +208,11 @@ html.aa-gizle [data-aa-hedef]{visibility:hidden}
     try { const { data } = await sb.rpc('umal_veli_odevler', { p_no: O.no, p_kod: O.kod }); if (data && data.ok) { VOD.L = data.odevler || []; VOD.bugun = data.bugun; } else VOD.hata = (data && data.hata) || 'Ödevler yüklenemedi.'; } catch (e) { VOD.hata = 'Ödevler yüklenemedi. İnternet bağlantınızı kontrol edin.'; }
     VOD.yuk = false; if (sek === 'odev') ciz(); }
   const odPdfBag = o => { const y = ((o.gunler || []).find(g => g && /^odev\/[\w-]+\.pdf$/.test(g.dosya || '')) || {}).dosya; return y ? `<a class="od-pdfac" data-ad="${esc(o.kaynak_ad || 'PDF')}" style="display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:0 16px;border-radius:12px;border:1px solid #22e8ff;color:#22e8ff;font-weight:700;text-decoration:none" href="${esc(sb.storage.from('umal-testler').getPublicUrl(y).data.publicUrl)}" target="_blank" rel="noopener noreferrer">PDF'i aç</a>` : ''; };
+  // 26 Aralık 2026: ödev kartında kaynak adı ödevin adıyla aynıysa ikinci kez yazılmaz; öğretmen adı okul simgeli, yeşil, tek satır (öğrenci kartıyla aynı)
+  const vodKayAd = o => o.kaynak === 'link' ? 'Video' : (o.kaynak_ad || VOD_KAY[o.kaynak] || '');
+  const vodSade = t => String(t || '').toLocaleLowerCase('tr').replace(/\.pdf$/i, '').replace(/[\s_]+/g, ' ').trim();
+  const vodKayFarkli = o => { const k = vodKayAd(o); return !!k && vodSade(k) !== vodSade(o.metin); };
+  const vodOgrSatir = ad => ad ? `<div class="od-ogr" title="${esc(ad)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 21h19"/><path d="M5 21V10.5l7-4.3 7 4.3V21" fill="currentColor" fill-opacity=".2"/><path d="M12 6.2V2.5l3.6 1.3L12 5.1"/><path d="M10 21v-4.5a2 2 0 0 1 4 0V21"/><circle cx="12" cy="11.3" r="1.6"/><path d="M7.3 14h1.6M15.1 14h1.6M7.3 17.2h1.6M15.1 17.2h1.6"/></svg><span class="od-ogr-ad">${esc(ad)}</span></div>` : '';
   function odVeliHtml() {
     if (VOD.hata) return `<div class="soluk">${esc(VOD.hata)}</div>`;
     if (!VOD.L) return '<div class="soluk">Yükleniyor…</div>';
@@ -214,7 +220,7 @@ html.aa-gizle [data-aa-hedef]{visibility:hidden}
     const b = VOD.bugun;
     return [...VOD.L].sort((a, c) => c.id - a.id).map(o => { const n = (o.gunler || []).length, y = (o.yapilan || []).filter(t => (o.gunler || []).some(g => g.t === t)).length, gecen = (o.gunler || []).filter(g => g.t < b && !(o.yapilan || []).includes(g.t)).length, bg = (o.gunler || []).find(g => g.t === b);
       return `<div class="gb vod"><span class="etk ${y >= n ? 'tebrik' : gecen ? 'uyari' : ''}">${y >= n ? 'TAMAMLANDI' : gecen ? gecen + ' GÜN GERİDE' : 'DEVAM EDİYOR'}</span><b>${esc(o.ders || 'Ödev')} · ${esc(o.metin)}</b>
-        <div class="soluk">${esc(o.kaynak === 'link' ? 'Video' : (o.kaynak_ad || VOD_KAY[o.kaynak] || ''))} · teslim ${esc(vodGun(o.teslim))}${o.ogretmen ? ' · ' + esc(o.ogretmen) : ''}</div>
+        ${vodOgrSatir(o.ogretmen)}<div class="soluk">${vodKayFarkli(o) ? esc(vodKayAd(o)) + ' · ' : ''}teslim ${esc(vodGun(o.teslim))}</div>
         <div class="vod-bar"><i style="width:${n ? Math.round(Math.min(y, n) / n * 100) : 0}%"></i></div><div class="soluk kucuk">${Math.min(y, n)} / ${n} günlük görev yapıldı${bg ? ` · bugün: ${esc(bg.m)} ${(o.yapilan || []).includes(b) ? '(yapıldı)' : '(bekliyor)'}` : ''}</div>${odPdfBag(o)}</div>`; }).join('')
       + '<div class="not">Görevleri öğrenci Atlas\'ta Ödevlerim bölümünde işaretler.</div>';
   }

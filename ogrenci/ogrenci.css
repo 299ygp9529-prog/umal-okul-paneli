@@ -1196,3 +1196,8 @@ html body #bugunKart.bk-sade { background: none !important; border: 0; padding: 
 .bk-konu { font-size: 12.5px; color: var(--soluk); margin: 10px 4px 0; }
 /* 25 Aralık 2026: Meslek Yolum "Geliştirildi" etiketi (alt yazının başında, YENİ etiketiyle aynı turuncu) */
 .etiket.gel { background: #ff9a3a; color: #1a0d00; font-size: 11px; padding: 1px 7px; margin-right: 6px; vertical-align: 1px; }
+
+/* 26 Aralık 2026: ödev kartında öğretmen adı — okul simgeli, Atlas yeşili, tek satır; uzunsa üç noktayla kısalır */
+.od-o .od-ogr { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 3px 0 2px; color: #3ef08a; }
+.od-o .od-ogr svg { flex: none; }
+.od-o .od-ogr .od-ogr-ad { display: block; min-width: 0; margin: 0; font-size: 13.5px; font-weight: 700; color: #3ef08a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
