@@ -4362,3 +4362,27 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 .op-hayalet { position: fixed; z-index: 9999; width: 56px; transform: translate(-50%, -70%); pointer-events: none; background: #13233a; border-color: #22e8ff; }
 .op-kaydet { width: 100%; min-height: 46px; border: 0; border-radius: 12px; background: #22e8ff; color: #06202a; font-weight: 800; font-size: 16px; }
 .op-kaydet:disabled { background: rgba(255,255,255,.08); color: #9fb3cc; }
+
+/* 26 Aralık 2026: oturma planı her sınıf — sınıf seçimi, sıra düzeni ayarı, Cam/Duvar, iki satır yerine fotoğraf + sıra numarası */
+.op-sinif-sec { margin: 6px 0 4px; }
+.op-ozet { margin: 4px 0 2px; }
+.op-ayar { display: grid; gap: 10px; }
+.op-ayar-s { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.op-adim { display: flex; align-items: center; gap: 10px; }
+.op-adim b { min-width: 20px; text-align: center; font-size: 16px; }
+.op-ab { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 11px; background: rgba(19,35,58,.62); border: 1px solid #2a4468; color: #e8f0ff; }
+.op-on .op-on-m { background: #3a2f1f; color: #ead6b0; } .op-on .op-on-t { background: #1f3a2c; color: #b9e3c9; } .op-on .op-on-k { background: #2a2f45; color: #c9d0ff; }
+.op-on span { flex: 1; text-align: center; font-weight: 600; }
+.op-govde { display: grid; grid-template-columns: 14px minmax(0, 1fr) 14px; gap: 6px; align-items: stretch; }
+.op-yan { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: 11px; color: #5d7fa8; }
+.op-yan.op-yan-s { transform: none; }
+.op-ogr.op-yer { position: relative; min-height: 0; padding: 3px; }
+.op-ogr.op-yer .foto { width: 100%; max-width: none; }
+.op-no { position: absolute; right: 4px; bottom: 3px; font-style: normal; font-size: 11px; color: #cfe0ff; background: rgba(11,20,36,.72); border-radius: 5px; padding: 0 4px; pointer-events: none; }
+.op-tepsi .op-ogr.op-cip { width: auto; flex-direction: row; gap: 8px; min-height: 40px; padding: 4px 12px 4px 4px; border-radius: 20px; border: 1px solid #2a4468; background: rgba(19,35,58,.62); font-size: 13px; }
+.op-tepsi .op-ogr.op-cip .foto { width: 30px; max-width: 30px; font-size: 11px; border-radius: 8px; }
+.op-tepsi .op-ogr.op-cip.sec { border-color: #22e8ff; background: rgba(34,232,255,.18); }
+.op-bilgi { margin-top: 10px; text-align: center; font-size: 12.5px; color: #7ff6ff; }
+.op-not { margin: 8px 2px 4px; }
+.op-bil { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px; border-radius: 11px; background: rgba(245,158,11,.10); border: 1px solid rgba(245,158,11,.45); }
+.op-bil .foto { width: 36px; flex: none; font-size: 12px; border-radius: 8px; }

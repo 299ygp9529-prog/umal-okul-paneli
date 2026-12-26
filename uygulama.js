@@ -1830,7 +1830,7 @@
     { id: 'dersyoklama', ad: 'Ders Yoklaması', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => dersYoklamaBolumu() },   // K-690
     { id: 'sinavyok', ad: 'Sınav Yoklaması', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => sinavYoklamaBolumu(), kosul: () => SY.L.length > 0 },   // K-1134: sınav günü salon yoklaması telefondan
     { id: 'album', ad: 'Sınıf Albümü', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: () => sinifAlbumu() },   // 30 Kasım 2026: girdiği sınıfların öğrenci fotoğrafları
-    { id: 'oturma', ad: '11-I Oturma Planı', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], sakla: true, ciz: () => oturmaBolumu(), kosul: () => ['bas', 'yonetici'].includes(D.rol) || (D.sinifOgrt || []).includes('11-I') },   // 25 Aralık 2026: yalnız 11-I; sınıf öğretmeni ve idare
+    { id: 'oturma', ad: 'Oturma Planı', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], sakla: true, ciz: () => oturmaBolumu(), kosul: () => ['bas', 'yonetici'].includes(D.rol) || (D.sinifOgrt || []).length > 0 },   // 25 Aralık 2026: 11-I; 26 Aralık 2026: her sınıf — sınıf öğretmeni ve idare
     { id: 'notlar', ad: 'Not Yükle', roller: ['bas', 'yonetici', 'ogretmen'], ciz: notlarBolumu },   // K-619: sınav notları (öğrenci yalnız kendi notunu görür)
     { id: 'duyuru', ad: 'Öğrenci Duyuruları', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: duyurularBolumu },   // K-569
     { id: 'yorum', ad: 'Öğrenci Yorumları', roller: ['bas', 'yonetici', 'rehberlik'], ciz: yorumlarBolumu },   // 13 Aralık 2026: öğrencilerin Atlas'a yazdığı yorumlar (onay, tahta, kitap)
@@ -5579,13 +5579,18 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       if (eski !== JSON.stringify(D.cevaplar) + JSON.stringify(D.durumlar) + D.anketler.length) { formlar.splice(0, formlar.length, ...D.anketler.filter(rehForm)); liste(); } }, 30);
   }
   // ------------------------------------------------------------------ K-951: Sınıf öğretmeni — kendi sınıfının Öğrenci Bilgi, Aile Bilgi ve Yaşam Pencerem formları (yalnız okur)
-  // 25 Aralık 2026: 11-I oturma planı (oturma.js yalnız bölüm açılınca yüklenir)
+  // 25 Aralık 2026: 11-I oturma planı; 26 Aralık 2026: her sınıf (oturma.js yalnız bölüm açılınca yüklenir)
   async function oturmaBolumu() {
-    try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612251500'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }
+    try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612260800'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }
     catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
-    window.UmalOturma.ac({ sb, esc, foto, baslik, uyar, kutu: $('#icerik'), duzen: salonDuzeni, bolum: () => D.bolum,
+    const sira = s => { const m = String(s).match(/^(\d+)\s*[-\/]?\s*(.*)$/); return m ? [+m[1], m[2]] : [99, String(s)]; };
+    const sirala = L => [...new Set(L.filter(Boolean))].sort((a, b) => { const x = sira(a), y = sira(b); return x[0] - y[0] || x[1].localeCompare(y[1], 'tr'); });
+    window.UmalOturma.ac({ sb, esc, foto, baslik, uyar, kutu: $('#icerik'), bolum: () => D.bolum,
+      siniflar: async () => ['bas', 'yonetici'].includes(D.rol) ? sirala((await ogrencileriYukle()).map(o => o.sinif)) : sirala(D.sinifOgrt || []),
+      secili: () => { try { return localStorage.getItem('atlasOturmaSinif:' + (D.eposta || '')) || ''; } catch (e) { return ''; } },
+      sakla: s => { try { localStorage.setItem('atlasOturmaSinif:' + (D.eposta || ''), s); } catch (e) {} },
       ogrenciler: async s => (await ogrencileriYukle()).filter(o => o.sinif === s).sort((a, b) => (+a.no || 1e9) - (+b.no || 1e9)),
-      fotoDoldur: n => { fotolariYukle(n).catch(() => {}); sinifFotoYukle('11-I').catch(() => {}); } });
+      fotoDoldur: (n, s) => { fotolariYukle(n).catch(() => {}); sinifFotoYukle(s).catch(() => {}); } });
   }
   async function sinifFormlari() {
     $('#icerik').innerHTML = `<h1>Sınıfımın Formları</h1><div class="soluk kucuk">Rehberlik dersine girdiğiniz sınıfın formları. Yalnız görüntülersiniz; formları rehberlik servisi yayınlar.</div><div id="sfIc" style="margin-top:12px"><div class="soluk">Yükleniyor…</div></div>`;
