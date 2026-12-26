@@ -5583,7 +5583,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   // ------------------------------------------------------------------ K-951: Sınıf öğretmeni — kendi sınıfının Öğrenci Bilgi, Aile Bilgi ve Yaşam Pencerem formları (yalnız okur)
   // 25 Aralık 2026: 11-I oturma planı; 26 Aralık 2026: her sınıf (oturma.js yalnız bölüm açılınca yüklenir)
   async function oturmaBolumu() {
-    try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612260900'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }
+    try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612261000'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }
     catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
     const sira = s => { const m = String(s).match(/^(\d+)\s*[-\/]?\s*(.*)$/); return m ? [+m[1], m[2]] : [99, String(s)]; };
     const sirala = L => [...new Set(L.filter(Boolean))].sort((a, b) => { const x = sira(a), y = sira(b); return x[0] - y[0] || x[1].localeCompare(y[1], 'tr'); });

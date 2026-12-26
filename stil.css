@@ -4394,3 +4394,9 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 .op-dv-x { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 10px; border: 1px solid #2a4468; background: rgba(19,35,58,.62); color: #e8f0ff; }
 .op-dv-ekle { display: flex; gap: 8px; margin-top: 10px; }
 .op-dv-ekle select { flex: 1; min-width: 0; }
+/* 26 Aralık 2026: oturma planında sıra düzeni Kelebek salon düzeni (değiştirilmez) */
+.op-kilit { display: flex; align-items: center; gap: 10px; }
+.op-kilit-i { width: 34px; height: 34px; min-width: 34px; border-radius: 10px; display: grid; place-items: center; border: 1px solid #2a4468; background: rgba(19,35,58,.62); color: #e8f0ff; }
+.op-sinif { column-gap: 0; }
+.op-masa.op-tek { grid-template-columns: 1fr; }
+.op-arka { margin-top: 8px; text-align: center; font-size: 11px; color: #5d7fa8; }
