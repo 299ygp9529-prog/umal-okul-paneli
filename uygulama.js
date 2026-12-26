@@ -1816,6 +1816,7 @@
     { id: 'sinav', ad: 'Sınav merkezi', roller: ['bas', 'yonetici'], ciz: sinav },
     { id: 'takvim', ad: 'Sınav takvimi', roller: ['bas', 'yonetici', 'ogretmen'], ciz: takvim },   // K-615: öğretmen yalnız görür   // K-379
     { id: 'kelebek', ad: 'Kelebek Sistemi', roller: ['bas', 'yonetici'], ciz: kelebek },   // K-380
+    { id: 'sinifduzen', ad: 'Sınıf Düzenleri', roller: ['bas', 'yonetici'], ciz: () => sinifDuzenBolumu() },   // 26 Aralık 2026: sınıf aç/kapat, sıra düzeni; Kelebek ve oturma planı buradan okur
     { id: 'nobet', ad: 'Nöbet', roller: ['bas', 'yonetici'], ciz: nobet },   // K-381
     { id: 'anket', ad: 'Anketler', roller: ['bas', 'yonetici', 'rehberlik'], ciz: anketler },
     { id: 'konu', ad: 'Senaryolar', roller: ['bas', 'yonetici', 'ogretmen'], ciz: sinavKonulari },   // K-574
@@ -1884,6 +1885,7 @@
     kontrol: '<rect x="3" y="4.500" width="18" height="12" rx="2"/><path d="M8.500 20h7M12 16.500V20"/>',
     sinav: '<rect x="5" y="4.500" width="14" height="16" rx="2.500"/><path d="M9 4.500V3.500h6v1M8.800 13l2.200 2.200 4.200-4.400"/>',
     takvim: '<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>',
+    sinifduzen: '<rect x="3.500" y="4" width="17" height="16" rx="2.500" fill="currentColor" fill-opacity=".18"/><path d="M6.500 8h4M13.500 8h4M6.500 12h4M13.500 12h4M6.500 16h4M13.500 16h4"/>',
     kelebek: '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>',
     nobet: '<path d="M12 3.500l7 2.600v5.400c0 4.300-2.900 7.400-7 9-4.100-1.600-7-4.700-7-9V6.100l7-2.600Z"/><path d="M9.200 12l2 2 3.600-3.800"/>',
     anket: '<path d="M4 20h16"/><path d="M7 16.500v-5M12 16.500V7M17 16.500v-8"/>',
@@ -1942,7 +1944,7 @@
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'konu']],
-    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'odev', 'kus', 'yonlendir', 'sinifform', 'oturma', 'dpistek', 'atlasdas', 'arena', 'artieksi']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'acil']]];
+    ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'odev', 'kus', 'yonlendir', 'sinifform', 'oturma', 'dpistek', 'atlasdas', 'arena', 'artieksi']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'sinifduzen', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
   const menuSay = () => { try { return JSON.parse(localStorage.getItem(menuSayAnahtar()) || '{}') || {}; } catch (e) { return {}; } };
@@ -2421,7 +2423,7 @@
   async function ogrencileriYukle() {
     if (D.ogrenciler.length) return D.ogrenciler;
     if (ogrencileriYukle.p) return ogrencileriYukle.p;   // 15 Aralık 2026: aynı anda iki ekran isterse tek istek
-    ogrencileriYukle.p = ogrencileriYukle2().finally(() => { ogrencileriYukle.p = null; });
+    ogrencileriYukle.p = Promise.all([ogrencileriYukle2(), sinifDuzenYukle()]).then(([L]) => L).finally(() => { ogrencileriYukle.p = null; });   // 26 Aralık 2026: sınıf düzenleri de (tek küçük istek, oturum başına bir kez)
     return ogrencileriYukle.p;
   }
   async function ogrencileriYukle2() {
@@ -2884,13 +2886,23 @@
 
   // Salon oturma düzeni (Atlas seat_layout ile aynı)
   const SALON_DUZEN = { '11-H': '11h', '12-D': 'ozel' };   // K-1143: 12-D ile 12-I yer değiştirdi, özel düzenli salon artık 12-D
+  // 26 Aralık 2026: Sınıf Düzenleri (idare/kurucu) — umal_sinif_duzen. Tablo okunamazsa yukarıdaki sabit düzenler kullanılır (tohum değerleri birebir aynı).
+  let SD = null;
+  async function sinifDuzenYukle(taze) {
+    if (SD && !taze) return SD;
+    try { const { data, error } = await sb.from('umal_sinif_duzen').select('sinif,acik,tur,sutun,sira,kapasite');
+      if (!error && Array.isArray(data) && data.length) { SD = Object.fromEntries(data.map(r => [r.sinif, r])); window.ATLAS_SINIF_DUZEN = SD; } } catch (e) {}
+    return SD;
+  }
+  const sdTur = s => { const d = SD && SD[s]; return d ? (d.tur === 'sutun' ? +d.sutun || 4 : d.tur) : (SALON_DUZEN[s] || 4); };   // 'ozel' | '11h' | sütun sayısı
+  const sdSira = s => { const d = SD && SD[s]; return d && d.tur === 'sutun' ? +d.sira || 5 : 5; };   // standart düzende en az sıra
   function yilan(cols, rows) {
     const d = [];
     for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) { const rr = c % 2 === 0 ? r : rows - 1 - r, n0 = c * rows * 2 + rr * 2 + 1; d.push([c * 2.4, r, 2, [n0, n0 + 1]]); }
     return d;
   }
   function salonDuzeni(salon, L) {
-    const t = SALON_DUZEN[salon] || 4; let Lay;
+    const t = sdTur(salon); let Lay;
     if (t === 'ozel') {
       let d = []; for (let r = 0; r < 5; r++) d.push([0, r, 2, [r * 2 + 1, r * 2 + 2]]);
       for (let r = 0; r < 5; r++) d.push([2.4, r, 2, [11 + (4 - r) * 2, 12 + (4 - r) * 2]]);
@@ -2902,7 +2914,7 @@
       const d = []; for (let r = 0; r < 5; r++) d.push([4.4, r, 2, [r * 2 + 1, r * 2 + 2]]); for (let r = 0; r < 5; r++) d.push([0, r, 2, [11 + (4 - r) * 2, 12 + (4 - r) * 2]]);
       Lay = { desks: d, sol: 'DUVAR', sag: 'DUVAR', arka: 'CAM', on: [['KAPI', 'sol'], ['TAHTA', 'orta'], ['Öğretmen masası', 'sag']] };
     } else {
-      const n = Math.max(1, ...L.map(r => r.sira)), rows = Math.max(5, Math.ceil(n / (t * 2)));
+      const n = Math.max(1, ...L.map(r => r.sira)), rows = Math.max(sdSira(salon), Math.ceil(n / (t * 2)));
       Lay = { desks: yilan(t, rows), sol: 'CAM', sag: 'DUVAR', on: [['Öğretmen masası', 'sol'], ['TAHTA', 'orta'], ['KAPI', 'sag']] };
     }
     Lay.W = Math.max(...Lay.desks.map(x => x[0] + x[2])); Lay.H = Math.max(...Lay.desks.map(x => x[1])) + 1;
@@ -2982,7 +2994,8 @@
     const L = ogr.slice().sort((a, b) => (+a.no || 1e9) - (+b.no || 1e9));
     const lay = salonDuzeni(sinif, L.map((_, i) => ({ sira: i + 1 })));
     let sira = lay.desks.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]).flatMap(d => d[3]);
-    if (OZEL_SIRA[sinif]) sira = OZEL_SIRA[sinif].filter(n => lay.seats.has(n)).concat(sira.filter(n => !OZEL_SIRA[sinif].includes(n)));
+    const oz = OZEL_SIRA[{ ozel: '12-D', '11h': '11-H' }[sdTur(sinif)]];   // 26 Aralık 2026: özel sıra düzenin türüne bağlı (tohumda 12-D ve 11-H aynen)
+    if (oz) sira = oz.filter(n => lay.seats.has(n)).concat(sira.filter(n => !oz.includes(n)));
     const kayit = L.slice(0, sira.length).map((o, i) => ({ sira: sira[i], no: o.no, ad: o.ad, sinif: o.sinif, etiket: '', tamam: !!(tamamlar && tamamlar.has(String(o.no))) }));
     return oturmaPlani(sinif, kayit, new Set()) + (L.length > sira.length ? `<div class="turuncu kucuk" style="margin-top:8px">Sırada yeri olmayan: ${L.slice(sira.length).map(o => esc(baslik(o.ad))).join(', ')}</div>` : '');
   }
@@ -5582,8 +5595,17 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   }
   // ------------------------------------------------------------------ K-951: Sınıf öğretmeni — kendi sınıfının Öğrenci Bilgi, Aile Bilgi ve Yaşam Pencerem formları (yalnız okur)
   // 25 Aralık 2026: 11-I oturma planı; 26 Aralık 2026: her sınıf (oturma.js yalnız bölüm açılınca yüklenir)
+  async function sinifDuzenBolumu() {   // 26 Aralık 2026: Sınıf Düzenleri (yalnız idare/kurucu). Bölüm açılınca yüklenir.
+    try { if (!window.UmalSinifDuzen) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'sinif-duzen.js?v=202612261100'; sc.onload = ok; sc.onerror = () => red(new Error('sinif-duzen')); document.head.appendChild(sc); }); }
+    catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
+    await Promise.all([programYukle(), ogrencileriYukle()]);
+    window.UmalSinifDuzen.ac({ sb, esc, uyar, onayla, kutu: $('#icerik'), bolum: () => D.bolum, salonDuzeni, sinifSira,
+      yukle: async () => { await sinifDuzenYukle(true); return SD; },
+      programSiniflar: () => Object.keys((D.program || {}).siniflar || {}).filter(s => /^\d+-[A-ZÇĞİÖŞÜ]$/.test(s)),
+      ogrSay: async () => { const say = {}; (await ogrencileriYukle()).forEach(o => { say[o.sinif] = (say[o.sinif] || 0) + 1; }); return say; } });
+  }
   async function oturmaBolumu() {
-    try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612261000'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }
+    try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612261100'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }
     catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
     const sira = s => { const m = String(s).match(/^(\d+)\s*[-\/]?\s*(.*)$/); return m ? [+m[1], m[2]] : [99, String(s)]; };
     const sirala = L => [...new Set(L.filter(Boolean))].sort((a, b) => { const x = sira(a), y = sira(b); return x[0] - y[0] || x[1].localeCompare(y[1], 'tr'); });
@@ -8919,7 +8941,9 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   // K-1129: kesin kural aynı SEVİYE yan yana oturmaz (9 ile 9, 10 ile 10 …); farklı seviyede aynı ders (ör. 11 ve 12 S. Temel Matematik, ortak sınav) yan yana da en aza indirilir.
   // opt.kap: { salon: kişi } (ekrandan girilen kapasite) · opt.sabit: { no: salon } (BEP'li öğrenci kendi sınıfında kalır, kelebeğe karışmaz)
   function kbMaliyet(o, p) { if (o.sv === p.sv) return o.grup === p.grup ? 1000 : 400; return o.dk === p.dk ? 150 : 0; }
-  function kbKap(s, kapS) { const lay = SALON_DUZEN[s] ? salonDuzeni(s, []).seats.size : 40; return Math.max(1, Math.min(lay, +((kapS || {})[s]) || KELEBEK_KAP[s] || 40)); }
+  const kbYer = s => typeof sdTur(s) === 'string' ? salonDuzeni(s, []).seats.size : SD && SD[s] ? sdTur(s) * 2 * sdSira(s) : 40;   // salondaki yer (tohumda standart 4×2×5 = 40)
+  const kbVars = s => SD && SD[s] ? +SD[s].kapasite || 40 : KELEBEK_KAP[s] || 40;   // Sınıf Düzenleri kapasitesi
+  function kbKap(s, kapS) { return Math.max(1, Math.min(kbYer(s), +((kapS || {})[s]) || kbVars(s))); }
   function kbKomsu(s, kap) {   // salonun ilk "kap" sırası; her sıranın yanındaki ve önü-arkasındaki sıralar
     const lay = salonDuzeni(s, Array.from({ length: kap }, (_, i) => ({ sira: i + 1 })));
     const koltuk = [...lay.seats].sort((a, b) => a - b).slice(0, kap), ks = new Set(koltuk);
@@ -9499,7 +9523,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     ciz();
   }
   async function kelebek() {
-    await Promise.all([programYukle(), ogrencileriYukle(), tkUlkeYukle()]);
+    await Promise.all([programYukle(), ogrencileriYukle(), tkUlkeYukle(), sinifDuzenYukle(true)]);
     const { data: ay } = await sb.from('umal_ayarlar').select('anahtar,deger').or('anahtar.eq.sinav_takvimi,anahtar.eq.bep,anahtar.eq.nobet,anahtar.eq.kb_kapasite,anahtar.like.kelebek_*');
     const ayar = k => { const r = (ay || []).find(x => x.anahtar === k); try { return r && r.deger ? JSON.parse(r.deger) : null; } catch (e) { return null; } };
     let tk = ayar('sinav_takvimi') || await takvimAl();
@@ -9507,7 +9531,8 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     let kapS = ayar('kb_kapasite') || {}, kapAcik = false;   // K-1129: salon kapasiteleri (ekrandan)
     const kbVar = s => Object.keys(s.subeler || {}).some(x => tkYer(tk, s.tarih, s.ders, seviye(x), s.subeler[x]) === 'kelebek');   // K-624: yalnız kelebek seviyesi olan sınavlar
     const sinavlar = (tk.subeler || []).filter(s => s.tarih >= bugunISO() && kbVar(s)).sort((a, b) => (a.tarih + a.ders).localeCompare(b.tarih + b.ders, tr, { numeric: true }));
-    const tumSalon = Object.keys((D.program || {}).siniflar || {}).filter(s => /^\d+-[A-ZÇĞİÖŞÜ]$/.test(s)).sort(sinifSira);
+    const tumSalon = [...new Set(Object.keys((D.program || {}).siniflar || {}).concat(SD ? Object.keys(SD) : []))]   // 26 Aralık 2026: Sınıf Düzenleri'nde açılan sınıf eklenir, kapatılan çıkar
+      .filter(s => /^\d+-[A-ZÇĞİÖŞÜ]$/.test(s) && !(SD && SD[s] && !SD[s].acik)).sort(sinifSira);
     let sec = sinavlar[0] || null, plan = null, acikSalon = null, kapali = new Set(), tohum = 1, cikar = new Set(), ekleL = {};
     const anahtar = s => `kelebek_${s.tarih}_${parseInt(s.ders, 10)}`;
     // K-1129: o saatte kendi sınıfında sınava giren seviyenin sınıfları dolu — salon olarak seçili gelmez
@@ -9643,7 +9668,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           ${dersde.length ? `<div class="kucuk soluk" style="margin-top:4px">Bu saatte kelebek sınavı olmayan ${dersde.length} sınıf derse devam eder, salon olarak seçilmedi. Salonlar yalnız sınava giren sınıfların odaları; öğrenciler bu odalara yayılır, aynı sınavdan olanlar birbirinden uzak oturur.</div>` : ''}
           ${bepK ? `<div class="kucuk soluk" style="margin-top:4px">◆ BEP ${bepK} öğrenci kendi sınıfında oturur, kelebeğe katılmaz (yalnız bu ekranda görünür).</div>` : ''}
           <div class="kb-kapbas"><button class="bag" id="kbKapAc">${kapAcik ? 'Salon kapasitelerini kapat' : 'Salon kapasiteleri'}</button></div>
-          ${kapAcik ? `<div class="kb-kaplar">${tumSalon.map(s => `<label><span>${esc(s)}</span><input type="number" min="1" max="${SALON_DUZEN[s] ? salonDuzeni(s, []).seats.size : 40}" value="${kap(s)}" data-kap="${esc(s)}"></label>`).join('')}</div>
+          ${kapAcik ? `<div class="kb-kaplar">${tumSalon.map(s => `<label><span>${esc(s)}</span><input type="number" min="1" max="${kbYer(s)}" value="${kap(s)}" data-kap="${esc(s)}"></label>`).join('')}</div>
             <div class="dugmeler" style="justify-content:flex-start;margin-top:8px"><button class="ikincil" id="kbKapKaydet">Kapasiteleri kaydet</button><span class="kucuk soluk" style="align-self:center">Sıra sayısı az olan sınıflara (ör. 11-H, 12-D) daha az öğrenci yerleşir.</span></div>` : ''}
           <div class="kb-dg">${plan ? '<span class="kb-dg-b">Plan</span>' : ''}<button class="${plan ? 'ikincil' : 'birincil tam'}" id="kbYerlestir">${plan ? 'Yeniden yerleştir' : 'Yerleştir'}</button>${plan ? '<button class="ikincil" id="kbKaydet">Kaydet</button><span class="kb-dg-b">Çıktılar</span><button class="ikincil" id="kbYazdir" data-tur="kroki">Salon krokileri</button><button class="ikincil" id="kbYazdir3" data-tur="sinif">Sınıf listeleri</button><button class="ikincil tam" id="kbYazdir4" data-tur="teslim">Gözcü teslim çizelgesi</button><button class="birincil tam" id="kbYayinla" title="Öğrenci paneli (Sınavlarım: salon ve sıra) ve Sınav merkezi bu planı kullanır">' + (plan.yayin ? 'Yeniden yayınla' : 'Öğrencilere yayınla') + '</button>' : ''}</div>
           ${plan ? `<div class="kb-kod"><span>Plan kodu <b>${esc(kbKod(plan))}</b></span><small>Bütün kâğıtlarda yazar; yoklama ve oturma kâğıtlarının aynı plandan olduğunu bununla kontrol edin.</small>${plan.yayin ? `<span class="kb-yay">● Yayında · ${esc(new Date(plan.yayin * 1000).toLocaleString(tr, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${plan.yayinKod && plan.yayinKod !== kbKod(plan) ? ' · <b class="kirmizi">yayındaki plan eski (' + esc(plan.yayinKod) + '), yeniden yayınlayın</b>' : ''}</span>` : '<span class="kb-yay soluk">Henüz yayınlanmadı — öğrenciler yerini göremez</span>'}</div>` : ''}
@@ -9706,7 +9731,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const es = t.closest('[data-eksil]'); if (es) { const no = es.dataset.eksil; delete ekleL[no]; if (plan) { const k = katilanlar().find(x => x.no === no); if (!k) plandan(no); else Object.values(plan.salonlar).flat().filter(x => String(x.no) === no).forEach(x => { x.ders = k.ders; }); plan.ekle = { ...ekleL }; say(); } ciz(); return; }
       if (t.id === 'kbKapAc') { kapAcik = !kapAcik; ciz(); return; }
       if (t.id === 'kbKapKaydet') {
-        const yeni = { ...kapS }; document.querySelectorAll('[data-kap]').forEach(i => { const s = i.dataset.kap, n = Math.round(+i.value); const def = KELEBEK_KAP[s] || 40; if (n > 0 && n !== def) yeni[s] = n; else delete yeni[s]; });
+        const yeni = { ...kapS }; document.querySelectorAll('[data-kap]').forEach(i => { const s = i.dataset.kap, n = Math.round(+i.value); const def = kbVars(s); if (n > 0 && n !== def) yeni[s] = n; else delete yeni[s]; });
         const { error } = await sb.from('umal_ayarlar').upsert({ anahtar: 'kb_kapasite', deger: JSON.stringify(yeni) }, { onConflict: 'anahtar' });
         if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return; }
         kapS = yeni; kapAcik = false; ciz(); return;

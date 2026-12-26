@@ -385,6 +385,7 @@
         return new Set((data || []).filter(x => x.u === true).map(x => x.anahtar.split('|').slice(1).join('|'))); } catch (e) { return null; } })()]);
     if (ul) S.ulke = ul;
     if (oz && oz.ok) { S.program = oz.program || {}; S.yerler = oz.yerler || []; }
+    if ((S.yerler || []).length) await krYukle();   // 26 Aralık 2026: bilet krokisi Sınıf Düzenleri'nden (yalnız sınav yeri varken, 3 saat cihazda)
     await konuYukle();   // K-574
     S.takvim = tk; if (!$('#liste').classList.contains('gizli')) anaCiz(true);
   }
@@ -422,8 +423,16 @@
   const GK = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
   // K-1151: bilette mini salon krokisi (paneldeki salonDuzeni ile aynı düzen) ve gözcü öğretmen
   const KR_DUZEN = { '11-H': '11h', '12-D': 'ozel' };
+  // 26 Aralık 2026: düzen idarenin Sınıf Düzenleri bölümünden (umal_sinif_duzen); okunamazsa yukarıdaki sabit düzen (aynı değerler)
+  let KR_SD = null;
+  async function krYukle() {
+    try { const c = JSON.parse(localStorage.getItem('atlasSinifDuzen') || 'null'); if (c && c.v && Date.now() - c.t < 3 * 36e5) { KR_SD = c.v; return; } } catch (e) {}
+    try { const { data, error } = await sb.from('umal_sinif_duzen').select('sinif,acik,tur,sutun,sira');
+      if (!error && Array.isArray(data) && data.length) { KR_SD = Object.fromEntries(data.map(r => [r.sinif, r])); try { localStorage.setItem('atlasSinifDuzen', JSON.stringify({ t: Date.now(), v: KR_SD })); } catch (e) {} } } catch (e) {}
+  }
   function krDuzen(salon, n) {
-    const t = KR_DUZEN[salon] || 4; let d, L;
+    const sd = KR_SD && KR_SD[salon];
+    const t = sd ? (sd.tur === 'sutun' ? +sd.sutun || 4 : sd.tur) : (KR_DUZEN[salon] || 4); let d, L;
     if (t === 'ozel') {
       d = []; for (let r = 0; r < 5; r++) d.push([0, r, 2, [r * 2 + 1, r * 2 + 2]]);
       for (let r = 0; r < 5; r++) d.push([2.4, r, 2, [11 + (4 - r) * 2, 12 + (4 - r) * 2]]);
@@ -436,7 +445,7 @@
       L = { sol: 'DUVAR', sag: 'DUVAR', arka: 'CAM', on: ['KAPI', 'TAHTA', 'ÖĞRETMEN'] };
     } else {
       if (!(n > 0)) return null;
-      const rows = Math.max(5, Math.ceil(n / (t * 2))); d = [];
+      const rows = Math.max(sd && sd.tur === 'sutun' ? +sd.sira || 5 : 5, Math.ceil(n / (t * 2))); d = [];
       for (let c = 0; c < t; c++) for (let r = 0; r < rows; r++) { const rr = c % 2 === 0 ? r : rows - 1 - r, n0 = c * rows * 2 + rr * 2 + 1; d.push([c * 2.4, r, 2, [n0, n0 + 1]]); }
       L = { sol: 'CAM', sag: 'DUVAR', on: ['ÖĞRETMEN', 'TAHTA', 'KAPI'] };
     }

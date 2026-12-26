@@ -4400,3 +4400,25 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 .op-sinif { column-gap: 0; }
 .op-masa.op-tek { grid-template-columns: 1fr; }
 .op-arka { margin-top: 8px; text-align: center; font-size: 11px; color: #5d7fa8; }
+/* 26 Aralık 2026: Sınıf Düzenleri (idare/kurucu) */
+.szd-kart { margin-top: 12px; }
+.szd-satir { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.szd-baslik { font-size: 17px; }
+.szd-adim { display: flex; align-items: center; gap: 10px; }
+.szd-adim b { min-width: 26px; text-align: center; font-size: 17px; }
+.szd-ad { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; border: 1px solid var(--cizgi); background: rgba(19,35,58,.62); color: #e8f0ff; }
+.szd-ad:disabled { opacity: .4; }
+.szd-kapali { opacity: .55; border-style: dashed; }
+.szd-ozel { border-color: rgba(201,155,255,.7); color: #d9c2ff; }
+.szd-kroki { margin-top: 10px; }
+.szd-on { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--soluk); margin-bottom: 6px; }
+.szd-govde { display: flex; align-items: stretch; gap: 6px; }
+.szd-yan { writing-mode: vertical-rl; font-size: 10px; letter-spacing: 2px; color: #5d7fa8; text-align: center; min-width: 12px; }
+.szd-sinif { flex: 1; display: grid; row-gap: 6px; column-gap: 0; }
+.szd-masa { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; margin: 0 2px; height: 24px; }
+.szd-masa span { border-radius: 5px; background: rgba(34,232,255,.16); border: 1px solid rgba(34,232,255,.42); font-size: 10px; color: var(--soluk); display: grid; place-items: center; }
+.szd-arka { margin-top: 6px; text-align: center; font-size: 10px; letter-spacing: 2px; color: #5d7fa8; }
+.szd-orta { text-align: center; margin: 8px 0; }
+.szd-genis { width: 100%; margin-top: 4px; }
+.szd-iki { display: flex; gap: 8px; margin-top: 8px; } .szd-iki > button { flex: 1; }
+.szd-satir select, .szd-satir input { max-width: 58%; }
