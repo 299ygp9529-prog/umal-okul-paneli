@@ -2111,15 +2111,36 @@
   }
   const noRenk = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? '#9fb3cf' : n >= 85 ? '#3ef08a' : n >= 70 ? '#22e8ff' : n >= 50 ? '#ffd166' : '#ff9a3a'; };
   const noYaz = v => ({ G: 'Girmedi', GM: 'Girmedi', M: 'Muaf', MZ: 'Mazeretli', K: 'Kopya' }[String(v).toUpperCase()] || v);
+  // Ders performansım: öğretmenin DersMap kayıtları (quiz, artı-eksi, ceza, puan, konu); yalnız bu ekran açılınca okunur
+  const PF = { no: null, v: null };
+  async function pfYukle() {
+    if (!S.kod || ozel()) return; let data = null; try { ({ data } = await sb.rpc('umal_ogrenci_performans', { p_no: S.no, p_kod: S.kod })); } catch (e) {}
+    if (data && data.ok) { PF.no = S.no; PF.v = data; }
+  }
+  function pfHtml() {
+    const v = PF.no === S.no && PF.v; if (!v) return '';
+    const gun = t => t ? new Date(t).toLocaleDateString(tr, { day: 'numeric', month: 'long' }) : '';
+    const sat = (ad, alt, puan, renk) => `<div class="no-sat"><div><b>${esc(ad)}</b><small>${esc(alt)}</small></div><span class="no-not ${/^[%+−\-\d\s]+$/.test(puan) ? '' : 'yazi'}" style="--c:${renk}">${esc(puan)}</span></div>`;
+    const kart = (ad, L) => L.length ? `<div class="kart no-ders"><h2>${ad}</h2>${L.join('')}</div>` : '';
+    const h = kart('Quiz sonuçlarım', (v.quiz || []).map(q => q.girmedi ? sat(q.ad, gun(q.tarih), 'Girmedi', '#9fb3cf')
+        : sat(q.ad, `${gun(q.tarih)} · ${q.d} doğru, ${q.y} yanlış${q.b ? `, ${q.b} boş` : ''}`, String(q.puan ?? ''), noRenk(q.puan))))
+      + kart('Artı ve eksilerim', (v.arti || []).map(a => sat(a.ad, `${a.arti} artı, ${a.eksi} eksi`, a.arti >= a.eksi ? '+' + (a.arti - a.eksi) : '−' + (a.eksi - a.arti), a.arti >= a.eksi ? '#3ef08a' : '#ff9a3a')))
+      + kart('Ceza kayıtlarım', (v.ceza || []).map(c => sat(c.ad, `${gun(c.tarih)}${c.puan != null ? ` · ${String(c.puan).replace('-', '−')} puan` : ''}`, String(c.adet), '#ff9a3a')))
+      + kart('Diğer puanlarım', (v.puanlar || []).map(p => sat(p.ad, gun(p.tarih), String(p.puan), noRenk(p.puan))))
+      + kart('Çalışmam gereken konular', (v.konular || []).map(k => sat(k.ad, `${k.soru} sorunun ${k.dogru} tanesi doğru`, '%' + Math.round(k.dogru * 100 / k.soru), '#ff9a3a')));
+    return h ? '<h2 style="margin:18px 4px 10px">Ders performansım</h2>' + h : '';
+  }
   function noCiz(yeniler) {
     const D_ = new Map(); NO.L.forEach(n => { (D_.get(n.ders) || D_.set(n.ders, []).get(n.ders)).push(n); });
     $('#notListe').innerHTML = NO.L.length ? [...D_.entries()].sort((a, b) => a[0].localeCompare(b[0], tr)).map(([ders, L]) => `<div class="kart no-ders"><h2>${esc(ders)}</h2>${L.slice().sort((a, b) => a.sinav.localeCompare(b.sinav, tr, { numeric: true })).map(n => { const sayi = !isNaN(parseFloat(String(n.not).replace(',', '.')));
       return `<div class="no-sat ${yeniler.has(noAnahtar(n)) ? 'yeni' : ''}"><div><b>${esc(n.sinav)}</b><small>${esc(new Date(n.tarih).toLocaleDateString(tr, { day: 'numeric', month: 'long' }))}${yeniler.has(noAnahtar(n)) ? '<span class="yeni_">YENİ</span>' : ''}</small></div><span class="no-not ${sayi ? '' : 'yazi'}" style="--c:${noRenk(n.not)}">${esc(noYaz(n.not))}</span></div>`; }).join('')}</div>`).join('')
       : '<div class="kart soluk" style="text-align:center">Henüz yayınlanmış notun yok. Öğretmenin notları yükleyince burada görünür.</div>';
+    $('#notListe').insertAdjacentHTML('beforeend', pfHtml());
   }
   async function noAc() {
     await noYukle(); const y = new Set(noYeni().map(noAnahtar));
     noCiz(y); goster('s-notlar'); window.scrollTo(0, 0);
+    pfYukle().then(() => noCiz(y));
     try { localStorage.setItem(noGorKey(), JSON.stringify([...noGorulen(), ...y].slice(-300))); } catch (e) {}
   }
   async function soAc() {
