@@ -6,7 +6,8 @@ window.UmalOturma = (() => {
   const SALON = { '11-H': '11h', '12-D': 'ozel' };
   const yilan = (c, r) => { const d = []; for (let x = 0; x < c; x++) for (let y = 0; y < r; y++) { const rr = x % 2 ? r - 1 - y : y, n = x * r * 2 + rr * 2 + 1; d.push([x * 2.4, y, 2, [n, n + 1]]); } return d; };
   function salon(sinif, n) {
-    const lay = SALON[sinif] || 4; let L;
+    const sd = (window.ATLAS_SINIF_DUZEN || {})[sinif];   // 26 Aralık 2026: idarenin Sınıf Düzenleri bölümü; yoksa SALON (aynı değerler)
+    const lay = sd ? (sd.tur === 'sutun' ? +sd.sutun || 4 : sd.tur) : (SALON[sinif] || 4); let L;
     if (lay === 'ozel') {
       let d = []; for (let r = 0; r < 5; r++) d.push([0, r, 2, [r * 2 + 1, r * 2 + 2]]);
       for (let r = 0; r < 5; r++) d.push([2.4, r, 2, [11 + (4 - r) * 2, 12 + (4 - r) * 2]]);
@@ -18,7 +19,7 @@ window.UmalOturma = (() => {
       const d = []; for (let r = 0; r < 5; r++) d.push([4.4, r, 2, [r * 2 + 1, r * 2 + 2]]); for (let r = 0; r < 5; r++) d.push([0, r, 2, [11 + (4 - r) * 2, 12 + (4 - r) * 2]]);
       L = { desks: d, sol: 'DUVAR', sag: 'DUVAR', arka: 'CAM', on: [['KAPI', 'sol'], ['TAHTA', 'orta'], ['Öğretmen masası', 'sag']], ozel: true };
     } else {
-      const r = Math.max(5, Math.ceil(Math.max(1, n) / (lay * 2)));
+      const r = Math.max(sd && sd.tur === 'sutun' ? +sd.sira || 5 : 5, Math.ceil(Math.max(1, n) / (lay * 2)));
       L = { desks: yilan(lay, r), sol: 'CAM', sag: 'DUVAR', on: [['Öğretmen masası', 'sol'], ['TAHTA', 'orta'], ['KAPI', 'sag']], sutun: lay, sira: r };
     }
     L.W = Math.max(...L.desks.map(([x, , w]) => x + w)); L.H = Math.max(...L.desks.map(([, y]) => y)) + 1;
