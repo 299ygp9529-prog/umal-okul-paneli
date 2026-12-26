@@ -9543,7 +9543,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const sinavlar = (tk.subeler || []).filter(s => s.tarih >= bugunISO() && kbVar(s)).sort((a, b) => (a.tarih + a.ders).localeCompare(b.tarih + b.ders, tr, { numeric: true }));
     const tumSalon = [...new Set(Object.keys((D.program || {}).siniflar || {}).concat(SD ? Object.keys(SD) : []))]   // 26 Aralık 2026: Sınıf Düzenleri'nde açılan sınıf eklenir, kapatılan çıkar
       .filter(s => /^\d+-[A-ZÇĞİÖŞÜ]$/.test(s) && !(SD && SD[s] && !SD[s].acik)).sort(sinifSira);
-    let sec = sinavlar[0] || null, plan = null, acikSalon = null, kapali = new Set(), tohum = 1, cikar = new Set(), ekleL = {};
+    let sec = sinavlar[0] || null, plan = null, acikSalon = null, kapali = new Set(), tohum = 1, cikar = new Set(), ekleL = {}, taban = 0;   // 26 Aralık 2026: taban = açılan planın kayıt zamanı (eşzamanlı düzenleme uyarısı)
     const anahtar = s => `kelebek_${s.tarih}_${parseInt(s.ders, 10)}`;
     // K-1129: o saatte kendi sınıfında sınava giren seviyenin sınıfları dolu — salon olarak seçili gelmez
     const otoSinavda = () => sec ? tumSalon.filter(s => (sec.subeler || {})[s] && tkYer(tk, sec.tarih, sec.ders, seviye(s), sec.subeler[s]) !== 'kelebek') : [];
@@ -9552,10 +9552,13 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     // K-1154: Ahmet (13 Ara): bu öğrencinin sınavını öğretmenleri ayrıca yapıyor; o söyleyene kadar hiçbir salona eklenmez
     const KB_HARIC = ['944'];
     const yukleTaslak = () => { plan = sec ? ayar(anahtar(sec)) : null; kapali = new Set(plan && plan.kapali && plan.kural === 2 ? plan.kapali : otoKapali());
-      cikar = new Set([...(plan && plan.cikar ? plan.cikar : []), ...KB_HARIC]); ekleL = Object.assign({}, (plan && plan.ekle) || {}); KB_HARIC.forEach(n => { delete ekleL[n]; }); };
-    const ogrBul = no => D.ogrenciler.find(x => String(x.no) === String(no));
+      cikar = new Set([...(plan && plan.cikar ? plan.cikar : []), ...KB_HARIC]); ekleL = Object.assign({}, (plan && plan.ekle) || {}); KB_HARIC.forEach(n => { delete ekleL[n]; }); taban = plan ? (plan.kayit || 0) : 0; };
+    // 26 Aralık 2026: listede olmayan nakil öğrenci (umal_ayarlar 'kelebek_nakil'); yalnız Kelebek kullanır, öğrenci listesine yazılmaz
+    let nakil = ayar('kelebek_nakil') || [];
+    const OGR = () => nakil.length ? D.ogrenciler.concat(nakil.filter(n => !D.ogrenciler.some(o => String(o.no) === String(n.no)))) : D.ogrenciler;
+    const ogrBul = no => OGR().find(x => String(x.no) === String(no));
     const katilanlar = () => { const L = [], var_ = new Set();
-      for (const [s, ders] of Object.entries(sec.subeler || {})) if (tkYer(tk, sec.tarih, sec.ders, seviye(s), ders) === 'kelebek') for (const o of D.ogrenciler.filter(x => x.sinif === s))
+      for (const [s, ders] of Object.entries(sec.subeler || {})) if (tkYer(tk, sec.tarih, sec.ders, seviye(s), ders) === 'kelebek') for (const o of OGR().filter(x => x.sinif === s))
         if (!(bep[o.no] && bep[o.no].evde) && !cikar.has(String(o.no))) { const d = ekleL[String(o.no)] || ders; L.push({ no: String(o.no), ad: o.ad, sinif: o.sinif, ders: d, grup: seviye(o.sinif) + '|' + d }); var_.add(String(o.no)); }
       for (const [no, ders] of Object.entries(ekleL)) { const o = ogrBul(no); if (o && !var_.has(String(no)) && !cikar.has(String(no))) L.push({ no: String(o.no), ad: o.ad, sinif: o.sinif, ders, grup: seviye(o.sinif) + '|' + ders }); }
       return L; };
@@ -9595,6 +9598,18 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       o.basim = plan.basim; const dg = JSON.stringify(o); try { const { error } = await sb.from('umal_ayarlar').upsert({ anahtar: anahtar(sec), deger: dg }, { onConflict: 'anahtar' }); if (!error) r.deger = dg; } catch (e) { /* kayıt yazılamazsa uyarı yalnız bu ekranda kalır */ } };
     // 22 Aralık 2026: "Zarflandı" — kâğıtlar zarflara girince oturumun yerleşimi kilitlenir (plan.zarf). Kilidi yönetici/idareci açar.
     const zarfli = s => !!((ayar(anahtar(s)) || {}).zarf);
+    // 26 Aralık 2026: plan bu ekranda açıldıktan sonra başka idareci kaydettiyse üzerine yazmadan önce sorulur (zarfTazele güncel kaydı okumuş olur)
+    const cakisma = async () => { const g = ayar(anahtar(sec)); if (!g || !g.kayit || !g.kim || g.kim === D.eposta || g.kayit <= taban) return true;
+      return onayla(`Bu planı siz açtıktan sonra ${g.kim} ${new Date(g.kayit * 1000).toLocaleString(tr, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} tarihinde kaydetti.\n\nŞimdi kaydederseniz onun yaptığı değişiklikler gider. Yine de sizinki kaydedilsin mi?\n\nVazgeç derseniz hiçbir şey yazılmaz; sayfayı yenileyip güncel planı açabilirsiniz.`); };
+    // 26 Aralık 2026: takvim ya da ülke geneli sınav değişince kayıtlı planın seviyeleri tutmayabilir (yeniden yerleştirilmeli)
+    const svDegisen = s => { const p = ayar(anahtar(s)); if (!p || !p.salonlar || p.zarf) return null; const sb_ = s.subeler || {}, ek = p.ekle || {};
+      const kb = new Set(Object.keys(sb_).filter(x => tkYer(tk, s.tarih, s.ders, seviye(x), sb_[x]) === 'kelebek').map(seviye)), rows = Object.values(p.salonlar).flat().filter(r_ => !(String(r_.no) in ek));
+      const cik = [...new Set(rows.map(r_ => seviye(r_.sinif)).filter(v => !kb.has(v)))], cx = new Set((p.cikar || []).map(String).concat(KB_HARIC)), gir = [...kb].filter(v => !rows.some(r_ => seviye(r_.sinif) === v) && OGR().some(o => seviye(o.sinif) === v && sb_[o.sinif] && tkYer(tk, s.tarih, s.ders, v, sb_[o.sinif]) === 'kelebek' && !cx.has(String(o.no)) && !(bep[o.no] && bep[o.no].evde)));
+      return cik.length || gir.length ? { cik, gir } : null; };
+    // 26 Aralık 2026: o saatte artık Kelebek sınavı yok ama planı yayında (öğrenciler eski salonu görür)
+    const yetimler = () => { const var_ = new Set(sinavlar.map(anahtar)), b = bugunISO();
+      return (ay || []).filter(x => /^kelebek_\d{4}-\d\d-\d\d_\d+$/.test(x.anahtar) && !var_.has(x.anahtar)).map(x => { try { return { k: x.anahtar, p: JSON.parse(x.deger) }; } catch (e) { return null; } })
+        .filter(x => x && x.p && x.p.yayin && x.p.tarih >= b); };
     const zarfTazele = async () => {   // başka idarecinin açık ekranı kilidi ezmesin diye yazmadan önce güncel kayıt okunur
       const { data, error } = await israrla(() => sb.from('umal_ayarlar').select('anahtar,deger').in('anahtar', sinavlar.map(anahtar)));
       if (error) { uyar('Kilit durumu okunamadı, işlem yapılmadı: ' + hataYaz(error)); return false; }
@@ -9664,7 +9679,12 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const bepSay = plan ? Object.values(sal).flat().filter(r => bep[r.no]).length : 0;
       const fk = fark(), otoSv = [...new Set([...oto].map(seviye))];
       const kisiAd = no => { const o = ogrBul(no); return o ? `${baslik(o.ad)} · ${o.sinif}` : no; };
+      const yt = yetimler(), sd = sinavlar.map(s_ => [s_, svDegisen(s_)]).filter(x => x[1]);
       $('#kbIc').innerHTML = `
+        ${yt.length || sd.length ? `<div class="kart kb-degisti">${yt.length ? `<div><b>Bu saatlerde artık Kelebek sınavı yok, ama planları yayında.</b> Takvim ya da ülke geneli sınav değişmiş; öğrenciler ve tahtalar eski salon ve sırayı görüyor: ${esc(yt.map(x => sinavAd(x.p)).join(' · '))}.
+            <div class="dugmeler" style="justify-content:flex-start;margin-top:6px"><button class="ikincil" id="kbYetimKaldir">Bunları yayından kaldır (${yt.length})</button></div></div>` : ''}
+          ${sd.length ? `<div${yt.length ? ' style="margin-top:8px"' : ''}><b>Kayıtlı plan takvimle tutmuyor.</b> Takvim ya da ülke geneli sınav değişmiş. Planı açıp "Yerleştir" → "Kaydet" ile yeniden yerleştirin; yayındaysa kaydedince yayındaki de yenilenir.
+            ${sd.map(([s_, d]) => `<div class="kucuk" style="margin-top:4px"><button class="bag" data-sn="${sinavlar.indexOf(s_)}">${esc(sinavAd(s_))}</button> · ${d.cik.length ? esc(d.cik.map(v => v + '. sınıf').join(', ')) + ' artık Kelebek\'te değil (kendi sınıfında)' : ''}${d.cik.length && d.gir.length ? ' · ' : ''}${d.gir.length ? esc(d.gir.map(v => v + '. sınıf').join(', ')) + ' planda yok' : ''}</div>`).join('')}</div>` : ''}</div>` : ''}
         <div class="kart"><div class="kb-adim"><b>1</b> Sınav</div><div class="cipler">${sinavlar.length ? sinavlar.map((s, i) => `<button class="cip ${s === sec ? 'secili' : ''}" data-sn="${i}">${esc(new Date(s.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'short' }))} · ${esc(/ders/i.test(s.ders) ? s.ders : s.ders + '. Ders')}</button>`).join('') : '<span class="soluk">Takvimde yaklaşan sınav yok.</span>'}</div>${!['bas', 'yonetici', 'ogretmen'].includes(D.rol) ? '' : '<div class="kb-bos-dugme">' + (sinavlar.length ? '' : '<button type="button" class="ikincil" data-kbek="ekle">+ Sınav ekle</button>') + ((tk.sinavlar || []).length ? '<button type="button" class="ikincil" data-kbek="git">Sınav Takvimi\'ne git<ok-r class="t"></ok-r></button>' : '') + '</div>'}
           ${sec ? `<div class="kb-dersler">${Object.entries(dersler).sort((a, b) => b[1] - a[1]).map(([d, n]) => `<span class="tk-cip" style="--sv:#5cc8ff"><b>${n}</b>${esc(d)}</span>`).join('')}</div>` : ''}
           ${sinavlar.length ? `<div class="kb-dg">${sinavlar.filter(salonDegisen).length ? `<button class="birincil tam" id="kbSalonDuz">12-D ve 12-I değişti: ${sinavlar.filter(salonDegisen).length} planı yeniden dağıt</button>` : ''}<button class="birincil" id="kbToplu">Tümünü yerleştir</button><button class="ikincil" id="kbTopluYay">Kaydedilenlerin hepsini yayınla</button><button class="tehlike tam" id="kbTopluKaldir">Hepsini yayından kaldır</button></div>
@@ -9689,8 +9709,12 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         ${plan ? zarfKarti() : ''}
         <div class="kart${plan && plan.zarf ? ' gizli' : ''}"><div class="kb-adim"><b>+</b> Öğrenci çıkar / ekle <span class="soluk kucuk">· raporlu, muaf ya da sonradan gelen öğrenci${plan ? ' · plan bozulmaz, yalnız o sıra değişir' : ''}</span></div>
           <div class="kb-kisi"><input id="kbKisi" list="kbOgrL" placeholder="Öğrenci adı ya da numarası" autocomplete="off" data-bicim="yok"><input id="kbKisiDers" placeholder="Ders (gerekirse)" title="Sınıfının o saatte sınavı olmayan öğrenciyi eklerken ya da şubesinden farklı seçmeli alan öğrencinin dersini değiştirirken yazın" maxlength="80" autocomplete="off" data-bicim="yok"><button class="ikincil" id="kbCikar">Çıkar</button><button class="ikincil" id="kbEkle">Ekle</button></div>
-          <datalist id="kbOgrL">${D.ogrenciler.map(o => `<option value="${esc(o.no + ' · ' + baslik(o.ad) + ' · ' + o.sinif)}">`).join('')}</datalist>
+          <datalist id="kbOgrL">${OGR().map(o => `<option value="${esc(o.no + ' · ' + baslik(o.ad) + ' · ' + o.sinif)}">`).join('')}</datalist>
           <div class="kucuk" id="kbKisiBilgi" style="margin-top:6px"></div>
+          <div class="kb-nakil"><div class="kucuk soluk">Listede olmayan nakil öğrenci · kayıtlı planlar aynen kalır, yalnız bu öğrenci her sınavda uygun boş sıraya konur</div>
+            <div class="kb-kisi"><input id="kbNkNo" placeholder="Okul no" inputmode="numeric" maxlength="8" autocomplete="off" data-bicim="yok" style="max-width:110px"><input id="kbNkAd" placeholder="Adı Soyadı" maxlength="80" autocomplete="off" data-bicim="yok"><select id="kbNkSinif"><option value="">Sınıf</option>${tumSalon.map(x => `<option>${esc(x)}</option>`).join('')}</select><button class="ikincil" id="kbNakil">Bütün sınavlara ekle</button></div>
+            ${nakil.length ? `<div class="kucuk" style="margin-top:4px">${nakil.map(n => `<span class="tk-cip" style="--sv:#ffb867">${esc(n.no)} · ${esc(baslik(n.ad))} · ${esc(n.sinif)} <button class="bag" data-nksil="${esc(n.no)}" title="Nakil listesinden çıkar">×</button></span>`).join(' ')}</div>` : ''}
+            <div class="kucuk" id="kbNkBilgi" style="margin-top:4px"></div></div>
           ${cikar.size ? `<div class="kb-kisiler"><span class="soluk kucuk">Çıkarılanlar:</span>${[...cikar].map(no => `<button class="cip" data-geri="${esc(no)}" title="Geri al">${esc(kisiAd(no))} ×</button>`).join('')}</div>` : ''}
           ${Object.keys(ekleL).length ? `<div class="kb-kisiler"><span class="soluk kucuk">Eklenen / dersi değişen:</span>${Object.entries(ekleL).map(([no, d]) => `<button class="cip" data-eksil="${esc(no)}" title="Kaldır">${esc(kisiAd(no))} · ${esc(dersKisa(d))} ×</button>`).join('')}</div>` : ''}</div>` : ''}
         ${plan ? `<div class="kart"><div class="kb-adim"><b>3</b> Salonlar ve gözcüler <span class="soluk kucuk">· salona dokunun: oturma planı</span></div>
@@ -9702,7 +9726,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           ${acikSalon && sal[acikSalon] ? `<div class="kb-plan"><h2 style="margin:12px 0 8px">${esc(acikSalon)} salonu · ${esc((plan.gozcu || {})[acikSalon] || 'gözcü yok')}</h2>${oturmaPlani(acikSalon, sal[acikSalon].map(r => ({ ...r, ek: dersKisa(r.ders) + (bep[r.no] ? ' ◆' : '') })), new Set())}</div>` : ''}</div>` : ''}`;
       if (acikSalon) { planiSigdir(); fotolariYukle((sal[acikSalon] || []).map(r => r.no)); }
     };
-    const kisiSec = () => { const v = ($('#kbKisi').value || '').trim(), no = (v.match(/^\d+/) || [])[0]; const o = no ? ogrBul(no) : D.ogrenciler.find(x => dersAnahtar(x.ad) === dersAnahtar(v)); return o || null; };
+    const kisiSec = () => { const v = ($('#kbKisi').value || '').trim(), no = (v.match(/^\d+/) || [])[0]; const o = no ? ogrBul(no) : OGR().find(x => dersAnahtar(x.ad) === dersAnahtar(v)); return o || null; };
     const kisiYaz = (t, c) => { const b = $('#kbKisiBilgi'); if (b) { b.className = 'kucuk ' + (c || ''); b.textContent = t; } };
     $('#icerik').innerHTML = `<div class="ust"><h1>Kelebek Sistemi</h1><span class="soluk kucuk" style="align-self:center">Aynı sınıf seviyesinden öğrenciler yan yana oturmaz · aynı ders yan yana ve ön-arka da en aza indirilir</span></div><div id="kbIc"></div>`;
     $('#kbIc').onclick = async ev => {
@@ -9714,6 +9738,40 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         if (!once && sec && zarfli(sec)) { yukleTaslak(); ciz(); uyar('Bu oturum zarflanmış; güncel kilitli plan açıldı. İşlem yapılmadı.'); return; }
         if (once && !zarfli(sec)) { yukleTaslak(); ciz(); uyar('Kilit başka bir ekrandan açılmış; güncel plan yüklendi.'); return; }
         if (degistiren && plan && plan.zarf) { uyar('Bu oturum zarflandı; yerleşim kilitli.'); return; }
+      }
+      if (t.id === 'kbYetimKaldir') {   // 26 Aralık 2026: plan silinmez, taslak kalır; yalnız yayından kalkar
+        const yt = yetimler(); if (!yt.length) return;
+        if (!await onayla(`${yt.length} planı yayından kaldırılsın mı?\n\n${yt.map(x => sinavAd(x.p)).join('\n')}\n\nÖğrenciler ve tahtalar bu saatler için salon ve sıra görmez. Planlar silinmez.`)) return;
+        const hata = []; for (const x of yt) { const { error } = await israrla(() => sb.from('umal_sinav_plan').delete().eq('tarih', x.p.tarih).eq('ders', x.p.ders)); if (error) { hata.push(sinavAd(x.p) + ': ' + hataYaz(error)); continue; }
+          delete x.p.yayin; delete x.p.yayinKod; const { error: e2 } = await sb.from('umal_ayarlar').upsert({ anahtar: x.k, deger: JSON.stringify(x.p) }, { onConflict: 'anahtar' }); if (!e2) ayarYaz(x.k, JSON.stringify(x.p)); else hata.push(sinavAd(x.p) + ': ' + hataYaz(e2)); }
+        D._kb = null; ciz(); uyar(hata.length ? 'Kaldırılamayan: ' + hata.join('; ') : `${yt.length} plan yayından kaldırıldı.`); return; }
+      if (t.id === 'kbNakil' || t.dataset.nksil) {   // 26 Aralık 2026: nakil öğrenci; diğer öğrencilerin yeri değişmez
+        const nkYaz = (x, c) => { const b = $('#kbNkBilgi'); if (b) { b.className = 'kucuk ' + (c || ''); b.textContent = x; } };
+        if (t.dataset.nksil) { const no = t.dataset.nksil; if (!await onayla(`${no} numaralı nakil öğrenci listeden çıkarılsın mı? Kayıtlı planlardaki sırası, "Sınavda olmayanları çıkar" ile boşaltılır.`)) return;
+          nakil = nakil.filter(n => String(n.no) !== no); const { error } = await israrla(() => sb.from('umal_ayarlar').upsert({ anahtar: 'kelebek_nakil', deger: JSON.stringify(nakil) }, { onConflict: 'anahtar' }));
+          if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return; } ayarYaz('kelebek_nakil', JSON.stringify(nakil)); ciz(); return; }
+        const no = ($('#kbNkNo').value || '').replace(/\D/g, ''), ad = ($('#kbNkAd').value || '').replace(/\s+/g, ' ').trim(), sinif = $('#kbNkSinif').value;
+        if (!no || !ad || !sinif) { nkYaz('Okul no, ad soyad ve sınıfı yazın.', 'kirmizi'); return; }
+        if (ogrBul(no)) { nkYaz(`${no} numaralı öğrenci zaten listede; yukarıdaki "Ekle" ile ekleyin.`, 'turuncu'); return; }
+        if (plan && !plan.kayit) { nkYaz('Açık plandaki değişiklikler kaydedilmemiş. Önce "Kaydet"e basın, sonra nakil öğrenciyi ekleyin.', 'kirmizi'); return; }
+        if (!await zarfTazele()) return;
+        const yeni = { no, ad: ad.toLocaleUpperCase(tr), sinif, z: Math.floor(Date.now() / 1000), kim: D.eposta };
+        const { error: e0 } = await israrla(() => sb.from('umal_ayarlar').upsert({ anahtar: 'kelebek_nakil', deger: JSON.stringify(nakil.concat([yeni])) }, { onConflict: 'anahtar' }));
+        if (e0) { nkYaz('Kaydedilemedi: ' + hataYaz(e0), 'kirmizi'); return; }
+        nakil = nakil.concat([yeni]); ayarYaz('kelebek_nakil', JSON.stringify(nakil));
+        const once = sec, kon = [], yok = [], kilit = [], dolu = [];
+        for (const s_ of sinavlar) { const d_ = (s_.subeler || {})[sinif]; if (!d_ || tkYer(tk, s_.tarih, s_.ders, seviye(sinif), d_) !== 'kelebek') continue;
+          if (!ayar(anahtar(s_))) { yok.push(s_); continue; } if (zarfli(s_)) { kilit.push(s_); continue; }
+          sec = s_; yukleTaslak(); if (!plan || !plan.salonlar) { yok.push(s_); continue; }
+          const k = katilanlar().find(x => x.no === no); if (!k) continue;
+          const y = bosYer(k); if (!y) { dolu.push(s_); continue; } say(); plan.kayit = Math.floor(Date.now() / 1000); plan.kim = D.eposta;
+          const { error } = await israrla(() => sb.from('umal_ayarlar').upsert({ anahtar: anahtar(s_), deger: JSON.stringify(plan) }, { onConflict: 'anahtar' }));
+          if (error) { dolu.push(s_); continue; } ayarYaz(anahtar(s_), JSON.stringify(plan)); kon.push(`${sinavAd(s_)}: ${y.s} salonu ${y.n}. sıra`); }
+        sec = once; yukleTaslak(); ciz();
+        nkYaz([`${baslik(yeni.ad)} (${sinif}) eklendi.`, kon.length ? `${kon.length} kayıtlı plana konuldu: ${kon.join(' · ')}.` : '', yok.length ? `${yok.length} sınavın planı henüz yok; Yerleştir'de kendiliğinden girer.` : '',
+          kilit.length ? `Zarflanmış ${kilit.length} sınava konulmadı: ${kilit.map(sinavAd).join(', ')}.` : '', dolu.length ? `Boş sıra bulunamayan: ${dolu.map(sinavAd).join(', ')}.` : '',
+          kon.length ? 'Yayındaki planlar için "Kaydedilenlerin hepsini yayınla"ya basın; kâğıtları basılmış salonları yeniden basın.' : ''].filter(Boolean).join(' '), dolu.length || kilit.length ? 'turuncu' : 'yeşil');
+        return;
       }
       if (t.id === 'kbZarf') {
         if (!plan) return; document.querySelectorAll('[data-goz]').forEach(i => { plan.gozcu[i.dataset.goz] = i.value.trim(); });
@@ -9805,6 +9863,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       }
       if (t.id === 'kbBasimTamam') { plan.basim = basimOz(); await basimYaz(); ciz(); return; }   // K-1161
       if (t.id === 'kbKaydet') {
+        if (!await cakisma()) return;
         document.querySelectorAll('[data-goz]').forEach(i => { plan.gozcu[i.dataset.goz] = i.value.trim(); });
         plan.kayit = Math.floor(Date.now() / 1000); plan.kim = D.eposta;
         const { error } = await sb.from('umal_ayarlar').upsert({ anahtar: anahtar(sec), deger: JSON.stringify(plan) }, { onConflict: 'anahtar' });
@@ -9818,6 +9877,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         ciz(); return;
       }
       if (t.id === 'kbYayinla') {   // K-577: kendi planımız → umal_sinav_plan (öğrenci paneli + Sınav merkezi)
+        if (!await cakisma()) return;
         document.querySelectorAll('[data-goz]').forEach(i => { plan.gozcu[i.dataset.goz] = i.value.trim(); });
         const bosG = Object.keys(plan.salonlar).filter(x => !plan.gozcu[x]); if (bosG.length && !await onayla(`${bosG.length} salonun gözcüsü yazılmamış (${bosG.join(', ')}). Yine de yayınlansın mı?`)) return;
         const salonlar = {}; Object.entries(plan.salonlar).forEach(([x, L]) => { salonlar[x] = L.slice().sort((a, b) => a.sira - b.sira).map(r => [r.sira, String(r.no), r.ad, r.sinif, r.ders]); });
