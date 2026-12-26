@@ -1,0 +1,436 @@
+// 26 Aralık 2026: Kelebek sınav çıktıları — yalnız idare (bas / yonetici). Kelebek planındaki her öğrencinin kâğıdına
+// adı, numarası, sınıfı, dersi, salonu ve sırası yazılır; çıktı salon salon, kapak sayfasıyla ve sıra sırasına dizili gelir.
+// GÜVENLİK: soru PDF'leri hiçbir ağ isteğine girmez. Dosya tarayıcıda okunur (FileReader / arrayBuffer), yalnız bu sekmenin
+// belleğinde durur, çıktı burada üretilip indirilir; sekme kapanınca silinir. Sunucuya (umal_ayarlar 'kbcikti_<tarih>_<ders>')
+// yalnız salonların basıldı / zarflandı durumu yazılır. Sorulara ve sayfa düzenine dokunulmaz, sayfa ölçeklenmez.
+// Kâğıttaki "Adı ve Soyadı / Sınıfı-Şubesi / Numarası" yazıları her yüklemede PDF'in metninden bulunur (sabit yer yok);
+// bulunamazsa tahmin edilmez, bilgiler yalnız boş kenardaki ince satıra yazılır ve bu açıkça söylenir. Her kâğıt türünün
+// ilk kâğıdı onaylanmadan o tür basılmaz.
+window.UmalKbCikti = (() => {
+  const MM = 72 / 25.4, SERIT_H = 4.4, SERIT_KENAR = 4.3, SERIT_GEREK = 10;   // mm: satır yüksekliği, kâğıt kenarından uzaklık, gereken boş kenar
+  const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const KISA_GUN = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  const tarihYaz = (t, gun) => { const d = new Date(t + 'T12:00:00'); return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()}${gun ? ' ' + GUNLER[d.getDay()] : ''}`; };
+  const trk = s => String(s || '').toLocaleLowerCase('tr-TR');
+
+  // ------------------------------------------------------------------ Motor (DOM'suz kısımlar; deneme betiği de bunları kullanır)
+  // Metin satırlarını kur: pdf.js öğeleri aynı taban çizgisinde (±2 pt) birleşir; her harfin x yeri öğe genişliğinden paylaştırılır.
+  function satirlar(items) {
+    const L = [];
+    for (const it of items) {
+      const s = it.str || ''; if (!s.trim()) continue;
+      const x = it.transform[4], y = it.transform[5], fs = Math.abs(it.transform[3]) || it.height || 10, w = it.width || 0;
+      let r = L.find(l => Math.abs(l.y - y) < 2); if (!r) { r = { y, fs, p: [] }; L.push(r); }
+      r.p.push({ x, w, s });
+    }
+    for (const r of L) {
+      r.p.sort((a, b) => a.x - b.x); let t = '', xs = [];
+      for (const p of r.p) {
+        if (t && xs.length && p.x - xs[xs.length - 1] > 1) { t += ' '; xs.push(p.x); }
+        for (let i = 0; i < p.s.length; i++) { t += p.s[i]; xs.push(p.x + p.w * (i + 1) / p.s.length); }
+      }
+      r.t = t; r.xs = xs;   // xs[i]: i. harfin bittiği x
+      r.x0 = r.p.length ? r.p[0].x : 0;
+    }
+    return L.sort((a, b) => b.y - a.y);
+  }
+  const ETIKET = {
+    ad: /ad[ıi]\s*(ve\s*)?soyad[ıi]\s*:?|ad\s*[-–]?\s*soyad\s*:?/i,
+    sinif: /s[ıi]n[ıi]f[ıi]?\s*(\/\s*şube(si)?)?\s*:/i,
+    no: /(öğrenci\s*)?(numaras[ıi]|no|numara)\s*:/i,
+  };
+  // Kâğıdın üst %45'inde etiketleri arar. Dönen: { ad: {x, y, maxX, fs}, ... } (PDF noktası; y taban çizgisi)
+  function etiketBul(items, sayfaW, sayfaH) {
+    const L = satirlar(items).filter(l => l.y > sayfaH * 0.55), sonuc = {};
+    for (const [k, re] of Object.entries(ETIKET)) {
+      for (const l of L) {
+        const m = re.exec(trk(l.t)); if (!m) continue;
+        const bas = m.index, son = m.index + m[0].length - 1;
+        const xBas = bas > 0 ? l.xs[bas - 1] : l.x0, xSon = l.xs[son];
+        sonuc[k] = { x: xSon + 3, y: l.y, fs: l.fs, xBas, satir: l }; break;
+      }
+    }
+    // her alanın sağ sınırı: aynı satırda kendisinden sonraki etiketin başı, yoksa sayfa kenarı
+    for (const a of Object.values(sonuc)) {
+      const sonraki = Object.values(sonuc).filter(b => b !== a && Math.abs(b.y - a.y) < 2 && b.xBas > a.x).map(b => b.xBas);
+      a.maxX = (sonraki.length ? Math.min(...sonraki) : sayfaW - 28) - 4; delete a.satir;
+    }
+    return sonuc;
+  }
+  // Başlıkta yazan sınıf ve ders, Kelebek'teki kâğıt türüyle tutuyor mu (yalnız uyarı; karar idarecinin)
+  function baslikKontrol(metin, ders, sv) {
+    const t = trk(metin).replace(/\s+/g, ' '), d = trk(ders).replace(/^s\.\s*/, 'seçmeli ');
+    const svler = [...t.matchAll(/(\d{1,2})\s*\.?\s*s[ıi]n[ıi]f/g)].map(m => m[1]);
+    if (svler.length && !svler.includes(String(sv))) return `Başlıkta ${[...new Set(svler)].join(', ')}. sınıf yazıyor; bu kâğıt ${sv}. sınıf için.`;
+    const anlamli = d.split(/\s+/).filter(w => w.length > 3 && !['seçmeli', 'dersi', 'temel', 'uygulamaları'].includes(w));
+    if (anlamli.length && !anlamli.some(w => t.includes(w.slice(0, Math.max(4, w.length - 2))))) return `Başlıkta "${ders}" adı geçmiyor; doğru kâğıt olduğunu kontrol edin.`;
+    if (/temel/.test(d) !== /temel matematik/.test(t) && /matematik/.test(d)) return /temel/.test(d) ? 'Başlıkta "Temel" yazmıyor; Seçmeli Matematik kâğıdı olabilir.' : 'Başlıkta "Temel Matematik" yazıyor; bu kâğıt Temel Matematik için değil.';
+    return null;
+  }
+  // Salonun imzası: öğrenci, sıra ve ders değişirse değişir (basımdan sonra plan değiştiyse anlaşılsın)
+  function salonImza(L) {
+    let h = 2166136261; const t = L.map(r => `${r.no}:${r.sira}:${r.ders}`).sort().join('|');
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+  // Basılacak kâğıtların listesi: salon salon, sıra sırasına
+  function dizilim(plan, salonlar, seviye) {
+    const out = [];
+    for (const s of salonlar) {
+      const L = (plan.salonlar[s] || []).slice().sort((a, b) => a.sira - b.sira);
+      L.forEach((r, i) => out.push({ salon: s, k: i + 1, n: L.length, sira: r.sira, no: String(r.no), ad: r.ad, sinif: r.sinif, ders: r.ders, sv: seviye(r.sinif), tur: r.ders + '|' + seviye(r.sinif) }));
+    }
+    return out;
+  }
+  // Çıktı PDF'i. K: { [tur]: { bayt, sayfalar:[{w,h,ust,alt}], alanlar, dx, dy } } · liste: dizilim() · F: { fontkit, normal, kalin } (TTF baytları)
+  // A: { tarih, dersNo, kod, okul, gozcu: {salon: ad}, yedek, cift, kapak } · ilerle(i, n). Yazılar vektör (gömülü yazı tipi), resim yok: dosya küçük kalır.
+  async function pdfUret(PDFLib, K, liste, F, A, ilerle) {
+    const { PDFDocument, rgb } = PDFLib, doc = await PDFDocument.create(), kaynak = {}, gomulu = {}, SIYAH = rgb(0, 0, 0), BEYAZ = rgb(1, 1, 1), GRI = rgb(0.9, 0.9, 0.9);
+    doc.registerFontkit(F.fontkit); const fN = await doc.embedFont(F.normal, { subset: true }), fB = await doc.embedFont(F.kalin, { subset: true });
+    const tarihM = `${tarihYaz(A.tarih, true)} · ${A.dersNo}. ders`;
+    async function sayfalarAl(tur) {
+      if (!gomulu[tur]) { if (!kaynak[tur]) kaynak[tur] = await PDFDocument.load(K[tur].bayt, { ignoreEncryption: true });
+        gomulu[tur] = await doc.embedPdf(kaynak[tur], kaynak[tur].getPageIndices()); }   // her soru sayfası dosyaya bir kez girer, her öğrencide yeniden kullanılır
+      return gomulu[tur];
+    }
+    const sigdir = (t, f, pt, w) => { if (f.widthOfTextAtSize(t, pt) <= w) return t; while (t.length > 2 && f.widthOfTextAtSize(t + '…', pt) > w) t = t.slice(0, -1); return t.trimEnd() + '…'; };
+    // ince satır: üst kenar yeterliyse üstte, değilse altta; ikisi de yetmiyorsa yazılmaz (soru alanına asla girmez)
+    function serit(p, b, sol, sag) {
+      const w = Math.min(182 * MM, b.w - 20 * MM), x = (b.w - w) / 2, h = SERIT_H * MM;
+      let y; if (b.ust >= SERIT_GEREK) y = b.h - (SERIT_KENAR + SERIT_H) * MM; else if (b.alt >= SERIT_GEREK) y = SERIT_KENAR * MM; else return;
+      p.drawRectangle({ x, y, width: w, height: h, color: BEYAZ, borderColor: SIYAH, borderWidth: 0.6 });
+      const bw = Math.max(31 * MM, fB.widthOfTextAtSize(sag, 7.5) + 4 * MM);
+      p.drawRectangle({ x: x + w - bw, y, width: bw, height: h, color: SIYAH });
+      p.drawText(sag, { x: x + w - bw / 2 - fB.widthOfTextAtSize(sag, 7.5) / 2, y: y + h / 2 - 2.6, size: 7.5, font: fB, color: BEYAZ });
+      let xx = x + 2 * MM; const sinir = x + w - bw - 2 * MM;
+      for (const [t, kalin] of sol) { const f = kalin ? fB : fN, pt = kalin ? 7.5 : 7; if (xx >= sinir) break; const s = sigdir(t, f, pt, sinir - xx);
+        p.drawText(s, { x: xx, y: y + h / 2 - 2.5, size: pt, font: f, color: SIYAH }); xx += f.widthOfTextAtSize(s, pt); }
+    }
+    function kapak(salon, L) {   // salon kapağı (zarfın üstüne gelecek sayfa)
+      const p = doc.addPage([595.28, 841.89]), H = 841.89, x = 15 * MM, gen = 595.28 - 2 * x, T = (t, xx, yy, pt, f, c) => p.drawText(t, { x: xx, y: yy, size: pt, font: f, color: c || SIYAH });
+      p.drawRectangle({ x, y: H - 62 * MM, width: gen, height: 47 * MM, color: SIYAH });
+      T(`${salon} salonu`, x + 7 * MM, H - 36 * MM, 40, fB, BEYAZ); T(`${L.length} kâğıt  ·  ${tarihM}`, x + 7 * MM, H - 48 * MM, 16, fB, BEYAZ);
+      T(sigdir(`${(A.gozcu || {})[salon] ? 'Gözcü: ' + A.gozcu[salon] + '  ·  ' : ''}Plan kodu ${A.kod}${A.okul ? '  ·  ' + A.okul : ''}`, fN, 11, gen - 14 * MM), x + 7 * MM, H - 57 * MM, 11, fN, BEYAZ);
+      const say = {}; L.forEach(r => { const a = `${r.dersAd} · ${r.sv}. sınıf`; say[a] = (say[a] || 0) + 1; });
+      let y = H - 75 * MM; T('Bu zarftaki kâğıtlar', x, y, 14, fB); y -= 4 * MM;
+      for (const [a, n] of Object.entries(say).sort((p_, q) => q[1] - p_[1])) {
+        y -= 9 * MM; p.drawRectangle({ x, y, width: gen, height: 9 * MM, borderColor: SIYAH, borderWidth: 1 }); T(a, x + 3 * MM, y + 2.7 * MM, 13, fN);
+        const t = `${n} kâğıt`; T(t, x + gen - 3 * MM - fB.widthOfTextAtSize(t, 13), y + 2.7 * MM, 13, fB);
+      }
+      y -= 10 * MM; p.drawRectangle({ x, y, width: gen, height: 10 * MM, color: SIYAH }); T('Toplam', x + 3 * MM, y + 3 * MM, 14, fB, BEYAZ);
+      const tt = `${L.length} kâğıt`; T(tt, x + gen - 3 * MM - fB.widthOfTextAtSize(tt, 14), y + 3 * MM, 14, fB, BEYAZ);
+      y -= 9 * MM; T('Kâğıtlar sıra numarasına göre dizildi; en üstteki kâğıt en küçük sıra numarası.', x, y, 11, fN);
+      y -= 10 * MM; T('Dizilim', x, y, 14, fB); y -= 3 * MM;
+      const yar = Math.ceil(L.length / 2), rh = Math.min(6.6 * MM, (y - 15 * MM) / yar), cw = gen / 2, fs = Math.min(9, rh * 0.62);
+      L.forEach((r, i) => { const cc = Math.floor(i / yar), rr = i % yar, xx = x + cc * cw, yy = y - (rr + 1) * rh;
+        if (rr % 2 === 0) p.drawRectangle({ x: xx, y: yy, width: cw - 2 * MM, height: rh, color: GRI });
+        T(`${r.k}/${r.n}`, xx + 1.5 * MM, yy + rh * 0.3, fs, fB); T(sigdir(`Sıra ${r.sira}  ${r.adY}`, fN, fs, cw - 40 * MM), xx + 13 * MM, yy + rh * 0.3, fs, fN);
+        const t = `${r.kisa} ${r.sv}`; T(t, xx + cw - 4 * MM - fN.widthOfTextAtSize(t, fs * 0.9), yy + rh * 0.3, fs * 0.9, fN); });
+    }
+    const salonSay = {}; liste.forEach(r => { (salonSay[r.salon] = salonSay[r.salon] || []).push(r); });
+    let sonSalon = null, i = 0;
+    for (const r of liste) {
+      if (r.salon !== sonSalon) { sonSalon = r.salon; if (A.kapak !== false) kapak(r.salon, salonSay[r.salon]); }
+      const ki = K[r.tur], E = await sayfalarAl(r.tur), al = ki.alanlar || {}, alanVar = !!(al.ad || al.no);
+      const kutu = `${r.salon} salonu · sıra ${r.sira}`, dersY = `${r.dersAd} · ${r.sv}. sınıf`, kisiY = [[r.adY, 1], [`  ·  No ${r.no}  ·  ${r.sinif}     ${dersY}`, 0]];
+      for (let j = 0; j < E.length; j++) {
+        const e = E[j], p = doc.addPage([e.width, e.height]), b = ki.sayfalar[j] || ki.sayfalar[ki.sayfalar.length - 1];
+        p.drawPage(e, { x: 0, y: 0 });   // ölçek 1: soru sayfası aynen
+        if (j === 0) serit(p, b, alanVar ? [[dersY, 1], [`     ${tarihM}     kâğıt ${r.k}/${r.n}`, 0]] : kisiY.concat([[`     ${tarihM}`, 0]]), kutu);
+        else serit(p, b, kisiY, kutu);
+        if (j === 0) for (const [k, deger] of [['ad', r.adY], ['sinif', r.sinif], ['no', r.no]]) {
+          const a = al[k]; if (!a) continue; let pt = Math.min(11, Math.max(8, a.fs * 1.05));
+          while (pt > 6.5 && fB.widthOfTextAtSize(deger, pt) > a.maxX - a.x) pt -= 0.25;
+          p.drawText(deger, { x: a.x + (ki.dx || 0), y: a.y + 1.2 + (ki.dy || 0), size: pt, font: fB, color: SIYAH });
+        }
+      }
+      if (A.cift && E.length % 2) doc.addPage([E[0].width, E[0].height]);   // arkalı önlü basımda her öğrenci yeni kâğıttan başlasın (isteğe bağlı)
+      const sonr = liste[i + 1];
+      if (A.yedek > 0 && (!sonr || sonr.salon !== r.salon)) {   // salon sonunda adsız yedek kâğıt (yalnız salon yazılı)
+        for (const tur of [...new Set(salonSay[r.salon].map(x => x.tur))]) for (let y = 0; y < A.yedek; y++) {
+          const ky = K[tur], Ey = await sayfalarAl(tur), ilk = salonSay[r.salon].find(x => x.tur === tur);
+          for (let j = 0; j < Ey.length; j++) { const p = doc.addPage([Ey[j].width, Ey[j].height]); p.drawPage(Ey[j], { x: 0, y: 0 });
+            if (j === 0) serit(p, ky.sayfalar[0], [[`${ilk.dersAd} · ${ilk.sv}. sınıf`, 1], [`     ${tarihM}     yedek kâğıt`, 0]], `${r.salon} salonu · yedek`); }
+        }
+      }
+      i++; if (ilerle && i % 10 === 0) await ilerle(i, liste.length);
+    }
+    return doc.save();
+  }
+  // İsimsiz düz basım: her türden istenen kadar kopya, kâğıda hiçbir şey eklenmez
+  async function isimsizUret(PDFLib, K, adetler) {
+    const doc = await PDFLib.PDFDocument.create();
+    for (const [tur, n] of adetler) {
+      if (!n) continue; const src = await PDFLib.PDFDocument.load(K[tur].bayt, { ignoreEncryption: true }), E = await doc.embedPdf(src, src.getPageIndices());
+      for (let c = 0; c < n; c++) for (const e of E) doc.addPage([e.width, e.height]).drawPage(e, { x: 0, y: 0 });
+    }
+    return doc.save();
+  }
+
+  // ------------------------------------------------------------------ Tarayıcı: kütüphaneler, yazı tipi, tuval görselleri
+  let pdfjs = null, FONT = null;
+  async function kutuphane(taban) {
+    const betik = (ad, src) => window[ad] ? null : new Promise((ok, red) => { const s = document.createElement('script'); s.src = taban + src; s.onload = ok; s.onerror = () => red(new Error(src)); document.head.appendChild(s); });
+    await Promise.all([betik('PDFLib', 'soru/pdf-lib.min.js'), betik('fontkit', 'soru/fontkit.umd.min.js')]);
+    if (!pdfjs) { pdfjs = await import(taban + 'soru/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = taban + 'soru/pdf.worker.min.mjs'; }
+    if (!FONT) { const al = async f => new Uint8Array(await (await fetch(taban + f)).arrayBuffer());   // yalnız sitenin kendi yazı tipi dosyası indirilir
+      const [normal, kalin] = await Promise.all([al('fonts/DejaVuSans-tr.ttf'), al('fonts/DejaVuSans-Bold-tr.ttf')]); FONT = { fontkit: window.fontkit, normal, kalin }; }
+  }
+  // Bir sayfanın üst ve alt boş kenarı (mm): sayfa küçük çizilir, beyaz olmayan ilk ve son satır bulunur
+  async function kenarOlc(page) {
+    const v = page.getViewport({ scale: 0.6 }), cv = document.createElement('canvas'); cv.width = Math.ceil(v.width); cv.height = Math.ceil(v.height);
+    const c = cv.getContext('2d', { willReadFrequently: true }); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: c, viewport: v }).promise;
+    const d = c.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, dolu = y => { for (let x = 0; x < W; x += 2) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] < 600) return true; } return false; };
+    let u = 0; while (u < cv.height && !dolu(u)) u++; let a = cv.height - 1; while (a > 0 && !dolu(a)) a--;
+    const mmPx = v.width / (page.view[2] - page.view[0]) * MM; cv.width = 0;
+    return { ust: u / mmPx, alt: (cv.height - 1 - a) / mmPx };
+  }
+  async function incele(bayt) {
+    const doc = await pdfjs.getDocument({ data: bayt.slice() }).promise, sayfalar = [];
+    let metin = '', alanlar = {}, don = false;
+    for (let i = 1; i <= doc.numPages; i++) {
+      const p = await doc.getPage(i), w = p.view[2] - p.view[0], h = p.view[3] - p.view[1]; if (p.rotate) don = true;
+      const k = i <= 4 ? await kenarOlc(p) : sayfalar[sayfalar.length - 1];
+      sayfalar.push({ w, h, ust: k.ust, alt: k.alt });
+      if (i === 1) { const tc = await p.getTextContent(); metin = tc.items.map(t => t.str).join(' '); alanlar = etiketBul(tc.items, w, h); }
+    }
+    doc.destroy(); return { sayfa: sayfalar.length, sayfalar, alanlar, metin, don };
+  }
+  function indir(bayt, ad) {
+    const u = URL.createObjectURL(new Blob([bayt], { type: 'application/pdf' })), a = document.createElement('a');
+    a.href = u; a.download = ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 120000);
+  }
+
+  // ------------------------------------------------------------------ Ekran
+  const STIL = `.kbc-gunler{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px}.kbc-gun{min-width:96px;text-align:left;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:8px 12px;color:var(--yazi)}
+.kbc-gun small{display:block;color:var(--soluk);font-size:12px}.kbc-gun b{font-size:16px}.kbc-gun.secili{border-color:var(--neon);background:rgba(34,232,255,.16)}.kbc-gun.secili small{color:var(--neon)}
+.kbc-uyari{border:1px solid var(--turuncu);background:rgba(245,158,11,.1);color:var(--turuncu);border-radius:12px;padding:10px 14px;font-weight:700;margin:0 0 12px}
+.kbc-oturum{margin:0 0 14px}.kbc-ust{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}.kbc-ust b{font-size:17px}
+.kbc-sekme{display:flex;gap:8px;margin:10px 0}.kbc-satir{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--cizgi)}
+.kbc-satir .kbc-ad{flex:1;min-width:0}.kbc-satir .kbc-ad b{display:block}.kbc-satir .kbc-ad small{color:var(--soluk)}.kbc-satir .kbc-ad small.tur{color:var(--turuncu)}
+.kbc-im{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--soluk)}.kbc-im.tamam{border-color:var(--yesil);background:radial-gradient(circle,var(--yesil) 0 35%,transparent 40%)}.kbc-im.uyari{border-color:var(--turuncu)}
+.kbc-dug{display:flex;flex-wrap:wrap;gap:8px;flex:none}.kbc-eks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:46vh;overflow:auto;margin:8px 0}.kbc-eks label{display:flex;gap:8px;align-items:center;background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:6px 8px}.kbc-salonlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.kbc-salon{display:flex;flex-direction:column;gap:6px}.kbc-salon b{font-size:20px}.kbc-salon.basildi{border-color:var(--neon)}.kbc-salon.zarf{border-color:var(--yesil)}.kbc-salon.degisti{border-color:var(--kirmizi)}
+.kbc-salon .durum{font-weight:700;font-size:13px}.kbc-cubuk{height:10px;border-radius:6px;background:var(--koyu);border:1px solid var(--cizgi);overflow:hidden;margin:8px 0}.kbc-cubuk i{display:block;height:100%;background:var(--neon)}
+.kbc-ayar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}.kbc-ayar input[type=number]{width:70px}
+.kbc-kontrol{display:flex;flex-wrap:wrap;gap:14px}.kbc-kontrol canvas{max-width:100%;border-radius:10px;background:#fff}.kbc-yan{flex:1;min-width:220px}
+.kbc-ok{width:42px;height:38px;display:inline-flex;align-items:center;justify-content:center;background:var(--kart);border:1px solid var(--cizgi);border-radius:11px;color:#eef5ff;padding:0}
+.kbc-tablo{width:100%;border-collapse:collapse}.kbc-tablo td,.kbc-tablo th{padding:8px 6px;border-top:1px solid var(--cizgi);text-align:left}.kbc-tablo th{color:var(--soluk);font-size:12px}.kbc-tablo input{width:64px}`;
+  const OK = yon => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${{ sol: 'M14.5 6l-6 6 6 6', sag: 'M9.5 6l6 6-6 6', yukari: 'M6 14.5l6-6 6 6', asagi: 'M6 9.5l6 6 6-6' }[yon]}"/></svg>`;
+  const BELLEK = {};   // oturum anahtarı → { [tur]: kâğıt }  (yalnız bu sekmenin belleği)
+
+  async function ac(X) {
+    const { sb, esc, uyar, onayla, kutu, baslik, seviye, sinifSira } = X, taban = new URL('.', location.href).href;
+    if (!document.getElementById('kbcStil')) { const st = document.createElement('style'); st.id = 'kbcStil'; st.textContent = STIL; document.head.appendChild(st); }
+    kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>';
+    let anahtarlar = [];
+    try { const { data, error } = await sb.from('umal_ayarlar').select('anahtar').like('anahtar', 'kelebek_%'); if (error) throw error; anahtarlar = (data || []).map(r => r.anahtar); } catch (e) {}
+    if (X.bolum() !== 'kbcikti') return;
+    const oturumlar = anahtarlar.map(a => { const m = /^kelebek_(\d{4}-\d{2}-\d{2})_(\d+)$/.exec(a); return m ? { anahtar: a, tarih: m[1], ders: +m[2] } : null; }).filter(Boolean)
+      .sort((a, b) => (a.tarih + String(a.ders).padStart(2, '0')).localeCompare(b.tarih + String(b.ders).padStart(2, '0')));
+    const gunler = [...new Set(oturumlar.map(o => o.tarih))];
+    if (!gunler.length) { kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Henüz kayıtlı Kelebek planı yok. Planlar Kelebek Sistemi ekranında hazırlanınca günler burada görünür.</div>'; return; }
+    const bugun = X.bugunISO();
+    let gun = gunler.find(g => g >= bugun) || gunler[gunler.length - 1], tekNo = '', kip = 'adli', yedek = 0, cift = false, PLAN = {}, DURUM = {}, mesgul = false;
+    const dersAd = r => baslik(r.ders), kisaAd = d => X.kisaDers ? X.kisaDers(baslik(d)) : baslik(d);
+    async function gunYukle() {
+      const L = oturumlar.filter(o => o.tarih === gun), keys = L.map(o => o.anahtar).concat(L.map(o => `kbcikti_${o.tarih}_${o.ders}`));
+      PLAN = {}; DURUM = {};
+      const { data, error } = await sb.from('umal_ayarlar').select('anahtar,deger').in('anahtar', keys);
+      if (error) throw error;
+      for (const r of data || []) { let v = null; try { v = JSON.parse(r.deger); } catch (e) {} if (!v) continue; if (r.anahtar.startsWith('kelebek_')) PLAN[r.anahtar] = v; else DURUM[r.anahtar.replace('kbcikti_', 'kelebek_')] = v; }
+    }
+    const turlar = p => { const say = {}; for (const L of Object.values(p.salonlar || {})) for (const r of L) { const t = r.ders + '|' + seviye(r.sinif); (say[t] = say[t] || { tur: t, ders: r.ders, sv: seviye(r.sinif), n: 0 }).n++; } return Object.values(say).sort((a, b) => a.sv.localeCompare(b.sv, 'tr', { numeric: true }) || a.ders.localeCompare(b.ders, 'tr')); };
+    const bellek = a => BELLEK[a] || (BELLEK[a] = {});
+    const hazir = (a, p) => turlar(p).every(t => bellek(a)[t.tur] && bellek(a)[t.tur].onay);
+    const durumYaz = async (a, salon, alan, kok) => {   // sunucuya yalnız durum: kim, ne zaman, hangi plan imzasıyla (soru yok)
+      const anah = a.replace('kelebek_', 'kbcikti_'), { data } = await sb.from('umal_ayarlar').select('deger').eq('anahtar', anah).maybeSingle();
+      let v = {}; try { v = data && data.deger ? JSON.parse(data.deger) : {}; } catch (e) {}
+      v.salonlar = v.salonlar || {};
+      if (salon) { const s = v.salonlar[salon] = Object.assign(v.salonlar[salon] || {}, alan(v.salonlar[salon] || {})); if (s.zarf === null) delete s.zarf; }
+      if (kok) kok(v);
+      const { error } = await sb.from('umal_ayarlar').upsert({ anahtar: anah, deger: JSON.stringify(v) }, { onConflict: 'anahtar' });
+      if (error) throw error; DURUM[a] = v;
+    };
+    const zilYaz = o => { const z = X.zil ? X.zil(o.tarih, o.ders) : ''; return `${o.ders}. ders${z ? ' · ' + z : ''}`; };
+
+    function ciz() {
+      if (X.bolum() !== 'kbcikti') return;
+      const gunH = gunler.map(g => { const d = new Date(g + 'T12:00:00'); return `<button class="kbc-gun ${g === gun ? 'secili' : ''}" data-gun="${g}"><small>${KISA_GUN[d.getDay()]}</small><b>${d.getDate()} ${AYLAR[d.getMonth()].slice(0, 3)}</b></button>`; }).join('');
+      const L = oturumlar.filter(o => o.tarih === gun);
+      const otH = L.map(o => {
+        const p = PLAN[o.anahtar]; if (!p || !p.salonlar) return `<div class="kart kbc-oturum soluk">${esc(tarihYaz(o.tarih, true))} · ${o.ders}. ders: plan okunamadı.</div>`;
+        const T = turlar(p), B = bellek(o.anahtar), yuklu = T.filter(t => B[t.tur]).length, ogr = T.reduce((s, t) => s + t.n, 0), salonlar = Object.keys(p.salonlar).sort(sinifSira);
+        const satir = t => { const k = B[t.tur], ad = `${baslik(t.ders)} · ${t.sv}. sınıf`;
+          let im = 'kbc-im', alt = `${t.n} kâğıt`, dug = `<label class="ikincil" style="cursor:pointer">PDF yükle<input type="file" accept="application/pdf,.pdf" data-yukle="${esc(o.anahtar)}|${esc(t.tur)}" hidden></label>`;
+          if (k) {
+            const notlar = [`${k.sayfa} sayfa`];
+            if (k.uyari) notlar.push(k.uyari);
+            if (!k.alanlar.ad && !k.alanlar.no) notlar.push('isim yazıları bulunamadı, bilgiler yalnız ince satıra yazılacak');
+            if (k.yerYok) notlar.push('ince satır için kenarda boş yer yok');
+            im += k.onay ? ' tamam' : (k.uyari || k.yerYok || (!k.alanlar.ad && !k.alanlar.no)) ? ' uyari' : '';
+            alt = `${t.n} kâğıt · ${notlar.join(' · ')}`;
+            dug = `${kip === 'adli' ? `<button class="${k.onay ? 'ikincil' : 'birincil'}" data-kontrol="${esc(o.anahtar)}|${esc(t.tur)}">${k.onay ? 'Onaylandı' : 'İlk kâğıdı kontrol et'}</button>` : ''}<button class="ikincil" data-kaldir="${esc(o.anahtar)}|${esc(t.tur)}">Kaldır</button>`;
+          }
+          return `<div class="kbc-satir"><span class="${im}"></span><div class="kbc-ad"><b>${esc(ad)}</b><small class="${k && (k.uyari || k.yerYok) ? 'tur' : ''}">${esc(alt)}</small></div><div class="kbc-dug">${dug}</div></div>`; };
+        let alt = '';
+        if (kip === 'adli') {
+          const D = (DURUM[o.anahtar] || {}).salonlar || {}, basilan = salonlar.filter(s => D[s] && D[s].basim).length, zarf = salonlar.filter(s => D[s] && D[s].zarf).length, h = hazir(o.anahtar, p);
+          alt = `<div class="kbc-ayar"><span>${basilan} / ${salonlar.length} salon basıldı · ${zarf} zarflandı</span>
+            <label>Salon başına yedek <input type="number" min="0" max="5" value="${yedek}" data-yedek></label>
+            <label><input type="checkbox" data-cift ${cift ? 'checked' : ''}> Arkalı önlü: her öğrenci yeni kâğıttan başlasın</label>
+            <button class="birincil" data-tum="${esc(o.anahtar)}" ${h ? '' : 'disabled'}>Tümünü tek dosyada bas</button></div>
+            <div class="kbc-cubuk"><i style="width:${Math.round(100 * basilan / salonlar.length)}%"></i></div>
+            ${h ? '' : `<div class="soluk kucuk">Bütün kâğıtlar yüklenip ilk kâğıtları onaylanınca salonlar basılabilir (${yuklu}/${T.length} kâğıt yüklendi).</div>`}
+            <div class="kbc-salonlar">${salonlar.map(s => { const d = D[s] || {}, n = p.salonlar[s].length, deg = d.basim && d.imza !== salonImza(p.salonlar[s]);
+              const cls = deg ? 'degisti' : d.zarf ? 'zarf' : d.basim ? 'basildi' : '';
+              const drm = deg ? '<span class="durum" style="color:var(--kirmizi)">Basımdan sonra plan değişti, yeniden basın</span>' : d.zarf ? '<span class="durum" style="color:var(--yesil)">Zarflandı</span>' : d.basim ? '<span class="durum" style="color:var(--neon)">Basıldı</span>' : '<span class="durum soluk">Basılmadı</span>';
+              const dg = d.zarf && !deg ? `<button class="ikincil" data-zarfac="${esc(o.anahtar)}|${esc(s)}">Zarf işaretini kaldır</button>`
+                : `<button class="${d.basim && !deg ? 'ikincil' : 'birincil'}" data-bas="${esc(o.anahtar)}|${esc(s)}" ${h ? '' : 'disabled'}>${d.basim ? 'Yeniden bas' : 'Bu salonu bas'}</button>${d.basim && !deg ? `<button class="ikincil" data-eksik="${esc(o.anahtar)}|${esc(s)}">Eksik var</button><button class="ikincil" data-zarf="${esc(o.anahtar)}|${esc(s)}">Zarflandı</button>` : ''}`;
+              return `<div class="kart kbc-salon ${cls}"><b>${esc(s)}</b><span class="soluk kucuk">${n} kâğıt · kapak dahil</span>${drm}<div class="kbc-dug">${dg}</div></div>`; }).join('')}</div>
+            ${zarf === salonlar.length ? `<div class="kart" style="margin-top:10px">Bütün salonlar zarflandı. Oturumun yerleşimini Kelebek Sistemi ekranındaki "Zarflandı" kilidiyle kilitleyin. <button class="ikincil" data-kelebek>Kelebek Sistemi'ni aç</button></div>` : ''}`;
+        } else {
+          alt = `<table class="kbc-tablo"><tr><th>Kâğıt</th><th>Öğrenci</th><th>Yedek</th><th>Toplam kopya</th><th></th></tr>${T.map(t => { const k = B[t.tur], y = (B._yedek || {})[t.tur] ?? Math.max(3, Math.round(t.n * 0.03));
+            return `<tr><td><b>${esc(baslik(t.ders))} · ${t.sv}. sınıf</b></td><td>${t.n}</td><td><input type="number" min="0" max="99" value="${y}" data-iyedek="${esc(o.anahtar)}|${esc(t.tur)}"></td><td><b class="neon">${t.n + y}</b></td><td>${k ? `<button class="ikincil" data-ibas="${esc(o.anahtar)}|${esc(t.tur)}">Bas</button>` : '<span class="soluk kucuk">PDF yüklenmedi</span>'}</td></tr>`; }).join('')}</table>
+            <div class="kbc-ayar" style="justify-content:space-between"><span class="soluk kucuk">Atlas kâğıda hiçbir şey eklemez. Salonlara dağıtım için Kelebek Sistemi'ndeki kâğıt dağıtım çizelgesini kullanın.</span><button class="ikincil" data-itum="${esc(o.anahtar)}" ${yuklu ? '' : 'disabled'}>Hepsini isimsiz bas</button></div>`;
+        }
+        return `<div class="kart kbc-oturum"><div class="kbc-ust"><b>${esc(tarihYaz(o.tarih, true))} · ${esc(zilYaz(o))}</b><span class="soluk kucuk">${ogr} öğrenci · ${salonlar.length} salon · plan kodu ${esc(X.kbKod(p))}${p.yayin ? '' : ' · tahtalara yayınlanmadı'}</span></div>
+          <div class="soluk kucuk">${T.length} soru kâğıdı gerekli · ${yuklu} tanesi yüklendi</div>${T.map(satir).join('')}${alt}</div>`;
+      }).join('');
+      kutu.innerHTML = `<h1>Kelebek sınav çıktıları</h1><div class="soluk">Günü seçin; Atlas o günün Kelebek planına göre hangi soru kâğıtlarının gerektiğini listeler.</div>
+        <div class="kbc-gunler">${gunH}</div>
+        <div class="kbc-uyari">Sorular bu bilgisayardan çıkmaz: yüklenen PDF sunucuya gönderilmez, internete çıkmaz, sayfa kapanınca silinir.</div>
+        <div class="kbc-sekme"><button class="cip ${kip === 'adli' ? 'secili' : ''}" data-kip="adli">Atlas ile adlı basım</button><button class="cip ${kip === 'isimsiz' ? 'secili' : ''}" data-kip="isimsiz">İsimsiz düz basım</button></div>
+        ${kip === 'adli' ? `<div class="kart kbc-oturum"><b>Tek öğrenci kâğıdı</b><div class="soluk kucuk">Kâğıdı olmayan ya da kaybolan öğrencinin numarasını yazın; Atlas o günkü dersini, salonunu ve sırasını bulup yalnız onun kâğıdını basar.</div>
+          <div class="kbc-ayar"><input id="kbcTekNo" inputmode="numeric" placeholder="Okul numarası" style="width:160px" value="${esc(tekNo)}"><button class="ikincil" data-tekbul>Bul</button></div><div id="kbcTekSonuc"></div></div>` : ''}
+        <div id="kbcIlerle"></div>${otH}`;
+    }
+    async function yukle(a, tur, dosya) {
+      if (!dosya) return; const ilk = kutu.querySelector('#kbcIlerle'); if (ilk) ilk.innerHTML = '<div class="kart soluk">Kâğıt okunuyor…</div>';
+      try {
+        const bayt = new Uint8Array(await dosya.arrayBuffer());   // dosya yalnız bellekte; hiçbir yere gönderilmez
+        if (String.fromCharCode(...bayt.slice(0, 5)) !== '%PDF-') { uyar('Bu dosya PDF değil.'); ciz(); return; }
+        const r = await incele(bayt), [ders, sv] = tur.split('|');
+        const yerYok = !r.sayfalar.some(s => s.ust >= SERIT_GEREK || s.alt >= SERIT_GEREK);
+        bellek(a)[tur] = { bayt, ad: dosya.name, sayfa: r.sayfa, sayfalar: r.sayfalar, alanlar: r.alanlar, uyari: r.don ? 'sayfa döndürülmüş; önizlemede kontrol edin' : baslikKontrol(r.metin, ders, sv), yerYok, onay: false, dx: 0, dy: 0 };
+      } catch (e) { console.warn('kbcikti oku:', e); uyar('PDF okunamadı. Dosyanın bozuk ya da şifreli olmadığını kontrol edin.'); }
+      ciz();
+    }
+    const ornekOgr = (p, tur) => { for (const s of Object.keys(p.salonlar).sort(sinifSira)) { const r = p.salonlar[s].slice().sort((x, y) => x.sira - y.sira).find(x => x.ders + '|' + seviye(x.sinif) === tur); if (r) return { s, r, n: p.salonlar[s].length, k: p.salonlar[s].slice().sort((x, y) => x.sira - y.sira).indexOf(r) + 1 }; } return null; };
+    const zenginle = (o, liste) => liste.map(r => Object.assign(r, { dersAd: baslik(r.ders), adY: baslik(r.ad), kisa: kisaAd(r.ders) }));
+    // Eksik kâğıt: tarayıcı yazıcının sıkıştığını ya da kâğıdın bittiğini bilemez; eksik sıraları basan kişi işaretler
+    function eksik(a, salon) {
+      const p = PLAN[a], L = (p.salonlar[salon] || []).slice().sort((x, y) => x.sira - y.sira);
+      X.pencereAc(`<h2>${esc(salon)} salonu · eksik kâğıtlar</h2><div class="soluk">Kâğıt sıkıştıysa ya da bittiyse çıkmayan kâğıtların sıralarını işaretleyin ya da yazın (ör. 8, 10, 11). Yalnız onlar basılır; kapak basılmaz.</div>
+        <div class="kbc-ayar"><input id="kbcEksYaz" placeholder="Sıralar: 8, 10, 11 ya da 8-11" style="width:260px"></div>
+        <div class="kbc-eks">${L.map(r => `<label><input type="checkbox" value="${r.sira}"> <b>Sıra ${r.sira}</b> <span class="soluk kucuk">${esc(baslik(r.ad))}</span></label>`).join('')}</div>
+        <div class="kbc-ayar" style="justify-content:flex-end"><button class="ikincil" id="kbcEksVaz">Vazgeç</button><button class="birincil" id="kbcEksBas">Yalnız bunları bas</button></div>`);
+      document.getElementById('kbcEksVaz').onclick = () => X.pencereKapat();
+      document.getElementById('kbcEksBas').onclick = async () => {
+        const set = new Set([...document.querySelectorAll('.kbc-eks input:checked')].map(i => +i.value));
+        for (const par of String(document.getElementById('kbcEksYaz').value).split(/[,;\s]+/)) { const m = /^(\d+)(?:-(\d+))?$/.exec(par); if (m) for (let i = +m[1]; i <= +(m[2] || m[1]); i++) set.add(i); }
+        const gecerli = new Set(L.map(r => r.sira)), sec = new Set([...set].filter(x => gecerli.has(x)));
+        if (!sec.size) { uyar('Bu salonda o sıralar yok. Sıra numaralarını kontrol edin.'); return; }
+        X.pencereKapat(); const o = oturumlar.find(x => x.anahtar === a);
+        await bas(a, [salon], `Kelebek-${o.tarih}-${o.ders}ders-${salon}-eksik-${[...sec].sort((x, y) => x - y).join('-')}.pdf`, { siralar: sec });
+      };
+    }
+    // Tek öğrenci kâğıdı: numaradan o günkü oturum, ders, salon ve sıra bulunur (zarflanmış salonda da çalışır)
+    function tekBul() {
+      const inp = kutu.querySelector('#kbcTekNo'); if (inp) tekNo = String(inp.value || '').trim(); const no = tekNo, yer = kutu.querySelector('#kbcTekSonuc'); if (!yer) return;
+      if (!/^\d+$/.test(no)) { yer.innerHTML = '<div class="soluk kucuk">Okul numarasını yazın.</div>'; return; }
+      const bulunan = [];
+      for (const o of oturumlar.filter(x => x.tarih === gun)) { const p = PLAN[o.anahtar]; if (!p || !p.salonlar) continue;
+        for (const [s, L] of Object.entries(p.salonlar)) { const r = L.find(x => String(x.no) === no); if (r) bulunan.push({ o, s, r }); } }
+      if (!bulunan.length) { yer.innerHTML = `<div class="kbc-uyari">${esc(no)} numaralı öğrencinin ${esc(tarihYaz(gun, true))} günü Kelebek'te sınavı yok.</div>`; return; }
+      yer.innerHTML = bulunan.map(({ o, s, r }) => { const tur = r.ders + '|' + seviye(r.sinif), k = bellek(o.anahtar)[tur], once = ((DURUM[o.anahtar] || {}).tek || {})[no] || [];
+        return `<div class="kbc-satir"><span class="kbc-im ${k && k.onay ? 'tamam' : 'uyari'}"></span><div class="kbc-ad"><b>${esc(baslik(r.ad))} · ${esc(r.sinif)}</b><small>${o.ders}. ders · ${esc(baslik(r.ders))} · ${esc(s)} salonu, sıra ${r.sira}${once.length ? ` · bu öğrenciye bugün ${once.length} kez tek kâğıt basıldı` : ''}</small></div>
+          <div class="kbc-dug">${k && k.onay ? `<button class="birincil" data-tekbas="${esc(o.anahtar)}|${esc(no)}">Kâğıdını bas</button>` : `<span class="soluk kucuk">Önce ${esc(baslik(r.ders))} ${seviye(r.sinif)}. sınıf kâğıdını yükleyip ilk kâğıdı onaylayın</span>`}</div></div>`; }).join('');
+    }
+    async function tekBas(a, no) {
+      const once = ((DURUM[a] || {}).tek || {})[no] || [];
+      if (once.length && !await onayla(`Bu öğrenciye bu oturumda daha önce ${once.length} kez tek kâğıt basıldı (son: ${new Date(once[once.length - 1].z * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}). Yine de basılsın mı?`)) return;
+      const p = PLAN[a], o = oturumlar.find(x => x.anahtar === a), salon = Object.keys(p.salonlar).find(s => p.salonlar[s].some(r => String(r.no) === no));
+      await bas(a, [salon], `Kelebek-${o.tarih}-${o.ders}ders-${no}.pdf`, { tekNo: no }); tekBul();
+    }
+    async function kontrol(a, tur) {   // İlk kâğıt kontrolü: o türün ilk öğrencisinin 1. sayfası, basılacağı gibi
+      const p = PLAN[a], k = bellek(a)[tur], o = oturumlar.find(x => x.anahtar === a), ilk = ornekOgr(p, tur); if (!k || !ilk) return;
+      const r = zenginle(o, [{ salon: ilk.s, k: ilk.k, n: ilk.n, sira: ilk.r.sira, no: String(ilk.r.no), ad: ilk.r.ad, sinif: ilk.r.sinif, ders: ilk.r.ders, sv: seviye(ilk.r.sinif), tur }])[0];
+      X.pencereAc(`<h2>İlk kâğıt kontrolü · ${esc(baslik(r.ders))} · ${r.sv}. sınıf</h2><div class="kbc-kontrol"><div style="flex:2;min-width:300px"><canvas id="kbcOn"></canvas>
+        <div class="kbc-ayar"><span class="soluk">Ad yerini kaydır</span>${['sol', 'sag', 'yukari', 'asagi'].map(y => `<button class="kbc-ok" data-kay="${y}" aria-label="${y}">${OK(y)}</button>`).join('')}<span class="soluk kucuk" id="kbcKay"></span></div></div>
+        <div class="kbc-yan kart"><b>Kâğıtta bulunanlar</b><div id="kbcBulunan" style="margin-top:8px"></div></div></div>
+        <div class="kbc-ayar" style="justify-content:space-between"><span class="soluk kucuk">Bu ayar ${esc(baslik(r.ders))} ${r.sv}. sınıfın bütün kâğıtlarına uygulanır. Onaylanmadan bu kâğıt basılmaz.</span>
+        <span class="kbc-dug"><button class="ikincil" id="kbcVazgec">Vazgeç</button><button class="birincil" id="kbcDogru">Doğru, basıma geç</button></span></div>`);
+      const bul = document.getElementById('kbcBulunan'), s0 = k.sayfalar[0];
+      bul.innerHTML = [['Adı ve Soyadı', k.alanlar.ad], ['Sınıfı/Şubesi', k.alanlar.sinif], ['Öğrenci Numarası', k.alanlar.no]].map(([ad, v]) => `<div class="kbc-satir" style="border:0;padding:4px 0"><span class="kbc-im ${v ? 'tamam' : 'uyari'}"></span><span>${ad}${v ? '' : ' bulunamadı'}</span></div>`).join('')
+        + `<div class="soluk kucuk" style="margin-top:8px">Üst boş kenar ${s0.ust.toFixed(1)} mm, alt ${s0.alt.toFixed(1)} mm. ${s0.ust >= SERIT_GEREK ? 'İnce satır üstte.' : s0.alt >= SERIT_GEREK ? 'Üstte yer yok; ince satır altta.' : 'Kenarlarda ince satır için yer yok.'}</div>`
+        + (k.uyari ? `<div class="kbc-uyari" style="margin-top:8px">${esc(k.uyari)}</div>` : '')
+        + `<div class="soluk kucuk" style="margin-top:8px">Yerler kâğıdın kendi yazılarından bulundu; sabit yer kullanılmaz. Sorulara ve sayfa düzenine dokunulmaz.</div>`;
+      const cv = document.getElementById('kbcOn');
+      async function goster() {
+        const bayt = await pdfUret(window.PDFLib, { [tur]: k }, [r], FONT, { tarih: o.tarih, dersNo: o.ders, kod: X.kbKod(p), okul: X.okul, kapak: false });
+        const d = await pdfjs.getDocument({ data: bayt }).promise, pg = await d.getPage(1), v = pg.getViewport({ scale: Math.min(1.6, 900 / pg.view[2]) });
+        cv.width = v.width; cv.height = v.height; await pg.render({ canvasContext: cv.getContext('2d'), viewport: v }).promise; d.destroy();
+        document.getElementById('kbcKay').textContent = (k.dx || k.dy) ? `kaydırma: ${k.dx} / ${k.dy} nokta` : '';
+      }
+      await goster();
+      document.querySelectorAll('[data-kay]').forEach(b => b.onclick = async () => { const y = b.dataset.kay; if (y === 'sol') k.dx -= 2; if (y === 'sag') k.dx += 2; if (y === 'yukari') k.dy += 1.5; if (y === 'asagi') k.dy -= 1.5; k.onay = false; await goster(); });
+      document.getElementById('kbcVazgec').onclick = () => { X.pencereKapat(); ciz(); };
+      document.getElementById('kbcDogru').onclick = () => { k.onay = true; X.pencereKapat(); ciz(); };
+    }
+    async function bas(a, salonlar, dosyaAdi, sec) {   // sec: { siralar: Set, kapak: false, tekNo } eksik ya da tek öğrenci basımı
+      if (mesgul) return; mesgul = true; const p = PLAN[a], o = oturumlar.find(x => x.anahtar === a), B = bellek(a), il = kutu.querySelector('#kbcIlerle');
+      try {
+        const liste = zenginle(o, dizilim(p, salonlar, seviye).filter(r => !sec || (sec.siralar ? sec.siralar.has(r.sira) : r.no === sec.tekNo))), t0 = performance.now();
+        if (!liste.length) throw new Error('basılacak kâğıt yok');
+        const ilerle = async (i, n) => { if (il) il.innerHTML = `<div class="kart">Hazırlanıyor… ${i} / ${n} kâğıt<div class="kbc-cubuk"><i style="width:${Math.round(100 * i / n)}%"></i></div></div>`; await new Promise(r => setTimeout(r, 0)); };
+        await ilerle(0, liste.length);
+        const bayt = await pdfUret(window.PDFLib, B, liste, FONT, { tarih: o.tarih, dersNo: o.ders, kod: X.kbKod(p), okul: X.okul, gozcu: p.gozcu, yedek: sec ? 0 : yedek, cift, kapak: !sec }, ilerle);
+        indir(bayt, dosyaAdi);
+        const z = Math.floor(Date.now() / 1000);
+        if (!sec) for (const s of salonlar) await durumYaz(a, s, () => ({ basim: z, kim: X.eposta, imza: salonImza(p.salonlar[s]), zarf: null }));
+        else if (sec.siralar) await durumYaz(a, salonlar[0], d => ({ eksik: (d.eksik || []).concat([{ z, kim: X.eposta, siralar: [...sec.siralar] }]) }));
+        else await durumYaz(a, null, null, v => { v.tek = v.tek || {}; (v.tek[sec.tekNo] = v.tek[sec.tekNo] || []).push({ z, kim: X.eposta }); });
+        if (il) il.innerHTML = `<div class="kart">${esc(dosyaAdi)} hazır: ${liste.length} kâğıt, ${(bayt.length / 1048576).toFixed(1)} MB, ${((performance.now() - t0) / 1000).toFixed(0)} sn. Dosyayı açıp yazdırın.</div>`;
+      } catch (e) { console.warn('kbcikti bas:', e); uyar('Çıktı hazırlanamadı: ' + (e.message || e)); if (il) il.innerHTML = ''; }
+      mesgul = false; const not = il ? il.innerHTML : ''; ciz(); const il2 = kutu.querySelector('#kbcIlerle'); if (il2) il2.innerHTML = not;
+    }
+    kutu.onclick = async e => {
+      const t = e.target.closest('button,[data-yukle]'); if (!t || t.disabled) return; const ds = t.dataset;
+      if (ds.gun) { gun = ds.gun; kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>'; try { await gunYukle(); } catch (er) { uyar('Plan okunamadı. İnterneti kontrol edin.'); } ciz(); return; }
+      if (ds.kip) { kip = ds.kip; ciz(); return; }
+      if (ds.kelebek !== undefined) { X.kelebekAc(); return; }
+      if (ds.tekbul !== undefined) { tekBul(); return; }
+      if (ds.tekbas) { const [a, no] = ds.tekbas.split('|'); await tekBas(a, no); return; }
+      const [a, b] = String(ds.kontrol || ds.kaldir || ds.bas || ds.zarf || ds.zarfac || ds.ibas || ds.tum || ds.itum || ds.eksik || '').split('|');
+      if (ds.eksik) { eksik(a, b); return; }
+      if (ds.kontrol) { await kontrol(a, b); return; }
+      if (ds.kaldir) { delete bellek(a)[b]; ciz(); return; }
+      const o = oturumlar.find(x => x.anahtar === a), on = o ? `Kelebek-${o.tarih}-${o.ders}ders` : 'Kelebek';
+      if (ds.bas) { await bas(a, [b], `${on}-${b}-salonu.pdf`); return; }
+      if (ds.tum) { const p = PLAN[a]; if (!await onayla(`${Object.keys(p.salonlar).length} salonun bütün kâğıtları tek dosyada hazırlansın mı?`)) return; await bas(a, Object.keys(p.salonlar).sort(sinifSira), `${on}-tum-salonlar.pdf`); return; }
+      if (ds.zarf || ds.zarfac) {
+        if (ds.zarfac && !await onayla(`${b} salonunun zarf işareti kaldırılsın mı?`)) return;
+        try { await durumYaz(a, b, () => ({ zarf: ds.zarf ? { z: Math.floor(Date.now() / 1000), kim: X.eposta } : null })); } catch (er) { uyar('Durum kaydedilemedi (yetki ya da internet).'); }
+        ciz(); return; }
+      if (ds.ibas || ds.itum) {
+        const p = PLAN[a], B = bellek(a), T = turlar(p).filter(t => B[t.tur] && (!ds.ibas || t.tur === b));
+        const ad = T.map(t => [t.tur, t.n + ((B._yedek || {})[t.tur] ?? Math.max(3, Math.round(t.n * 0.03)))]);
+        try { const bayt = await isimsizUret(window.PDFLib, B, ad); indir(bayt, `${on}-isimsiz${ds.ibas ? '-' + b.replace('|', '-') : ''}.pdf`.replace(/\s+/g, '-')); } catch (er) { uyar('Çıktı hazırlanamadı: ' + (er.message || er)); }
+        return; }
+    };
+    kutu.onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'kbcTekNo') tekBul(); };
+    kutu.onchange = e => {
+      const t = e.target, ds = t.dataset;
+      if (ds.yukle) { const [a, b] = ds.yukle.split('|'); yukle(a, b, t.files && t.files[0]); return; }
+      if (ds.yedek !== undefined) { yedek = Math.max(0, Math.min(5, +t.value || 0)); return; }
+      if (ds.cift !== undefined) { cift = t.checked; return; }
+      if (ds.iyedek) { const [a, b] = ds.iyedek.split('|'), B = bellek(a); (B._yedek = B._yedek || {})[b] = Math.max(0, +t.value || 0); ciz(); }
+    };
+    try { await kutuphane(taban); await gunYukle(); } catch (e) { console.warn('kbcikti:', e); kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
+    ciz();
+  }
+  return { ac, _motor: { satirlar, etiketBul, baslikKontrol, salonImza, dizilim, pdfUret, isimsizUret } };
+})();
