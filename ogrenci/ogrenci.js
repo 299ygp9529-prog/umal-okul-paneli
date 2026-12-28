@@ -567,7 +567,7 @@
     zilCiz(); seriCiz(); bsCiz(); anaDuzen();   // K-1026: Bugün şeridi + uzun ekranda yerleşim
     rvAnaCiz(); dyAnaCiz(); tuAnaCiz(); yrAnaCiz();   // 13 Aralık 2026: Atlas'a yorum yaz kartı
     try { const k = $('#tanitAnaKart'), h = window.UmalTanit && S.sinif !== 'ÖZEL' ? UmalTanit.kart('kart') : ''; if (k && k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } } catch (e) {}   // 24 Aralık 2026: Atlas'ı tanı (atlas-tanit.js)
-    try { const k = $('#ofisAnaKart'), h = window.UmalOfis && S.sinif !== 'ÖZEL' ? UmalOfis.kart('kart') : ''; if (k && k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } } catch (e) {}   // 25 Aralık 2026: Atlas'ı ziyaret et (atlas-ofis.js)
+    try { const k = $('#ofisAnaKart'), h = window.UmalOfis && S.sinif !== 'ÖZEL' ? `<div class="ofis-sira">${UmalOfis.kart('kart')}<button type="button" class="kart el-k" data-elestir><i class="el-ik" aria-hidden="true">${EL_IK}</i><b>Uygulamayı eleştir</b><small>Ne eklensin, ne çıksın</small></button></div>` : ''; if (k && k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } } catch (e) {}   // 25 Aralık 2026: Atlas'ı ziyaret et (atlas-ofis.js)
     if (sessiz === true) return;
     goster('liste'); window.scrollTo(0, 0);
   }
@@ -1344,6 +1344,9 @@
     const h = yrAcik() ? `<div class="yr-sira"><button type="button" class="kart yr-ana yr-k" data-yr><span class="yr-yeni">YENİ</span><b>Atlas'a yorum yaz</b><small>Tahtalarda görünür</small></button><button type="button" class="kart yr-k yr-od" data-yrodev><i class="ik" style="--c:#22e8ff">${svg('odev')}</i><b>Ödevlerim</b><small>${esc(odOzet())}</small></button></div>` : '';
     if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; }
   }
+  // 28 Aralık 2026 (Ahmet): Uygulamayı eleştir — var olan Öneri bildir ekranı, tür 'Öneri' seçili açılır (yalnız kurucu okur)
+  const EL_IK = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9.5L4 20z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg>';
+  $('#ofisAnaKart').addEventListener('click', ev => { if (ev.target.closest('[data-elestir]')) { BD.tur = 'oneri'; BD.bolum = 'Genel'; bdAc('yeni'); } });
   $('#yorumAnaKart').onclick = ev => { if (ev.target.closest('[data-yr]')) yrAc(); else if (ev.target.closest('[data-yrodev]')) odAc(); };
   const yrCiz = () => {
     $('#yrAd').innerHTML = yrAdlar().map(([b, ad, alt]) => `<button type="button" class="yr-sec${YR.bicim === b ? ' secili' : ''}" data-b="${b}"><i></i><b>${esc(ad)}</b><span>${esc(alt)}</span></button>`).join('');
