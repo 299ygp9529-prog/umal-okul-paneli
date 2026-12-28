@@ -4435,3 +4435,5 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 .kk-satir { display: flex; align-items: center; gap: 12px; padding: 9px 12px; margin-bottom: 6px; border-radius: 14px; border: 1px solid rgba(34, 232, 255, .22); background: rgba(20, 40, 68, .55); }
 .kk-satir i { font-style: normal; font-weight: 800; width: 30px; color: #ffc94d; } .kk-satir div { flex: 1; min-width: 0; } .kk-satir b { display: block; font-size: 15px; } .kk-satir small { font-size: 12px; color: #9fb3cc; } .kk-satir span { font-weight: 800; color: #ffc94d; }
 .kk-not { font-size: 12px; color: #9fb3cc; text-align: center; }
+
+body.rol-baski .atn-kart { display: none !important; }   /* fotokopi sorumlusu: yalnız çıktı ve Kelebek */

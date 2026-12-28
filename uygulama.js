@@ -1604,18 +1604,18 @@
     if (rol === 'bas') { let m = ''; try { m = localStorage.getItem('umalMod') || ''; } catch (e) {} if (m === 'ogretmen') rol = 'ogretmen'; }
     document.body.classList.toggle('cift-rol', D.gercekRol === 'bas');   // K-89x: 'ikili' sayfa düzeni sınıfıyla çakışıp Kurucu'da sağda 320 px boşluk açıyordu
     D.rol = rol; document.body.classList.toggle('kurucu', rol === 'bas');
-    asistanDugme();   // K-716ce: Atlas'a sor
+    if (rol !== 'baski') asistanDugme();   // K-716ce: Atlas'a sor
     $('#giris').classList.add('gizli');
     $('#uygulama').classList.remove('gizli');
     $('#kim').textContent = D.eposta;
     if (D.gercekRol === 'bas') $('#rolEtiket').innerHTML = modSecHtml();
     else if (rol === 'bas') $('#rolEtiket').innerHTML = '<span class="kurucu-yazi">KURUCU</span>';   // K-716bg: baş yönetici her yerde KURUCU (Marcellus, altın)
-    else $('#rolEtiket').textContent = { yonetici: 'Yönetici (idare)', rehberlik: 'Rehberlik', ogretmen: 'Öğretmen' }[rol] || rol;
-    document.body.classList.toggle('rol-ogretmen', rol === 'ogretmen');
+    else $('#rolEtiket').textContent = { yonetici: 'Yönetici (idare)', rehberlik: 'Rehberlik', ogretmen: 'Öğretmen', baski: 'Fotokopi ve Baskı Sorumlusu' }[rol] || rol;
+    document.body.classList.toggle('rol-ogretmen', rol === 'ogretmen'); document.body.classList.toggle('rol-baski', rol === 'baski');
     menuKur();
     anlikBaslat();   // K-ANLIK
     sb.rpc('umal_sinif_ogretmeni_siniflarim').then(({ data }) => { if (Array.isArray(data) && data.length) { D.sinifOgrt = data; menuYaz(); if (location.hash === '#sinifform') ac('sinifform'); } }, () => {});   // K-951
-    panelSelam().catch(e => console.warn('karşılama', e));
+    if (rol !== 'baski') panelSelam().catch(e => console.warn('karşılama', e));
     setTimeout(() => siradakiBaslat().catch(e => console.warn('sıradaki', e)), 1500);
     setTimeout(() => senaryoKampanya().catch(e => console.warn('senaryo kampanyası', e)), 2200);   // 9 Aralık 2026
     if (ALT_SEKME[rol]) ogtAltKur();   // K-741 · K-756: idare ve Kurucu da
@@ -1623,7 +1623,7 @@
     if (!kurulumSonrasi(() => bldSor(() => setTimeout(() => atlasOnay('Kurulum tamam', 'Atlas ana ekranda, bildirimler açık'), 1900)))) bldSor();   // K-850 · K-1155: karekodla kurulduysa sıra: şifre › ana ekran › bildirim › bitti
     cihazBildir();   // K-856: ana ekran / bildirim durumu Kurucuya   // K-730: girişte bildirim izni   // K-720   // K-716ak: girişte Atlas karşılar (öğrenci panelindeki gibi)
     if (rol === 'rehberlik' || rol === 'bas') mektupZarfi();   // K-551: baş yönetici yalnız randevu hareketlerini görür (mektup içerikleri RLS ile yalnız rehberlikte)
-    if (rol !== 'ogretmen') komutOnar();
+    if (rol !== 'ogretmen' && rol !== 'baski') komutOnar();
     if (rol === 'bas') { erisimRozet(); bdRozet(); msjRozet(); }
     if (['bas', 'yonetici', 'rehberlik'].includes(rol)) yrRozet();   // 13 Aralık 2026: onay bekleyen öğrenci yorumu sayısı
     tfgYukle().catch(() => {});   // K-716cr: telafi görevleri
@@ -1826,8 +1826,8 @@
     { id: 'kontrol', ad: 'Tahta Kontrol', roller: ['bas', 'yonetici'], ciz: kontrol },   // K-716z: rehberlikte yok   // K-377
     { id: 'sinav', ad: 'Sınav merkezi', roller: ['bas', 'yonetici'], ciz: sinav },
     { id: 'takvim', ad: 'Sınav takvimi', roller: ['bas', 'yonetici', 'ogretmen'], ciz: takvim },   // K-615: öğretmen yalnız görür   // K-379
-    { id: 'kelebek', ad: 'Kelebek Sistemi', roller: ['bas', 'yonetici'], ciz: kelebek },   // K-380
-    { id: 'kbcikti', ad: 'Kelebek sınav çıktıları', roller: ['bas', 'yonetici'], ciz: () => kbCiktiBolumu() },   // 26 Aralık 2026: kişiye özel sınav kâğıdı (yalnız idare); sorular tarayıcıdan çıkmaz
+    { id: 'kelebek', ad: 'Kelebek Sistemi', roller: ['bas', 'yonetici', 'baski'], ciz: kelebek },   // K-380
+    { id: 'kbcikti', ad: 'Kelebek sınav çıktıları', roller: ['bas', 'yonetici', 'baski'], ciz: () => kbCiktiBolumu() },   // 26 Aralık 2026: kişiye özel sınav kâğıdı (yalnız idare); sorular tarayıcıdan çıkmaz
     { id: 'sinifduzen', ad: 'Sınıf Düzenleri', roller: ['bas', 'yonetici'], ciz: () => sinifDuzenBolumu() },   // 26 Aralık 2026: sınıf aç/kapat, sıra düzeni; Kelebek ve oturma planı buradan okur
     { id: 'nobet', ad: 'Nöbet', roller: ['bas', 'yonetici'], ciz: nobet },   // K-381
     { id: 'anket', ad: 'Anketler', roller: ['bas', 'yonetici', 'rehberlik'], ciz: anketler },
@@ -1881,8 +1881,8 @@
     { id: 'kus', ad: 'Kuşa Gönder', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: pdfHavuzBolumu },   // 8 Aralık: PDF Havuzu sayfasını açar (gönder · havuz · Gönderdiklerim)   // K-1111: PDF tahtadaki kuşa (PDF Havuzu)
     { id: 'ogretmenler', ad: 'Öğretmenler', roller: ['bas', 'yonetici'], ciz: ogretmenlerBolumu },
     { id: 'telkur', ad: 'Telefona Atlas Kur', roller: ['bas'], ciz: telKurBolumu },   // K-855   // K-716y: idareye tam yetki   // K-498: yalnız Soru Hazırla'yı gören öğretmenler
-    { id: 'cikti', ad: 'Çıktı Al', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: ciktiBolumu },   // K-716bn: okul yazıcısına doğrudan çıktı
-    { id: 'print', ad: 'Print', roller: ['bas'], ciz: printSayfa },   // K-469
+    { id: 'cikti', ad: 'Çıktı Al', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen', 'baski'], ciz: ciktiBolumu },   // K-716bn: okul yazıcısına doğrudan çıktı
+    { id: 'print', ad: 'Print', roller: ['bas', 'baski'], ciz: printSayfa },   // K-469
     { id: 'acil', ad: 'Acil Mesaj', roller: ['bas', 'yonetici'], ciz: () => gonder(true), sinif: 'acil-oge' }   // K-341: tahtayı kaplayan mesaj
   ];
   // K-618: menü simgeleri (çizgi SVG) — masaüstünde simge üstte, ad altta
@@ -3520,7 +3520,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   const YZAD = { m: null, z: 0 };
   async function yzAdlari() { if (YZAD.m && Date.now() - YZAD.z < 60000) return YZAD.m; try { const { data } = await sb.rpc('umal_yazici_adlari'); YZAD.m = data && typeof data === 'object' ? data : {}; YZAD.z = Date.now(); } catch (e) { YZAD.m = YZAD.m || {}; } return YZAD.m; }
   const yzAd = (cihaz, yazici, cihazAd, takma) => takma || (YZAD.m && YZAD.m[cihaz + '|' + yazici]) || `${cihazAd || cihaz} · ${yazici}`;
-  const yzAdDuzen = () => D.rol === 'bas' || D.rol === 'yonetici';
+  const yzAdDuzen = () => D.rol === 'bas' || D.rol === 'yonetici' || D.rol === 'baski';
   async function yzAdDegistir(cihaz, yazici, eski, sonra) {   // küçük pencere: yeni ad yaz, kaydet (boş = gerçek ada dön)
     const geri = document.getElementById('pencere') && !document.getElementById('pencere').classList.contains('gizli') ? document.getElementById('pencereIcerik').innerHTML : null;
     const kapat = v => { if (sonra) sonra(v); };
@@ -5894,7 +5894,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     // K-541: rol seçimi — Rehberlik / Yönetici (idare) umal_yoneticiler'e yazılır (DersMap'teki Yöneticiler ile aynı tablo)
     const ROL_AD = { ogretmen: 'Öğretmen', rehberlik: 'Rehberlik', yonetici: 'İdare' };
     let yRol = new Map(), yeniRol = 'ogretmen';
-    const yYukle = async () => { let L_ = null; try { const { data, error } = await sb.rpc('umal_roller_al'); if (!error && Array.isArray(data)) L_ = data; } catch (e) {} if (!L_) { const r = await sb.from('umal_yoneticiler').select('eposta,rol'); L_ = r.data || []; } yRol = new Map(L_.map(x => [x.eposta, x.rol || 'yonetici'])); L_.forEach(x => { if (x.rol === 'bas') KURUCU_EP.add(String(x.eposta).toLowerCase()); }); };   // K-716r
+    const yYukle = async () => { let L_ = null; try { const { data, error } = await sb.rpc('umal_roller_al'); if (!error && Array.isArray(data)) L_ = data; } catch (e) {} if (!L_) { const r = await sb.from('umal_yoneticiler').select('eposta,rol'); L_ = r.data || []; } yRol = new Map(L_.map(x => [x.eposta, x.rol || 'yonetici'])); try { const g = await sb.from('umal_gorevli').select('eposta,gorev'); (g.data || []).forEach(x => yRol.set(x.eposta, x.gorev)); } catch (e) {} L_.forEach(x => { if (x.rol === 'bas') KURUCU_EP.add(String(x.eposta).toLowerCase()); }); };   // K-716r
     const rolu = ep => yRol.get(ep) || 'ogretmen';
     let L = await yukle(); await yYukle();
     // K-929: ders programıyla eşleşmeyen hesaplar (öğretmen «Ders Programım»ı göremez) — idare buradan programdaki adı seçer
@@ -5921,7 +5921,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     } catch (e) {}
     let ZE = {}; const zeYukle = async () => { try { const { data } = await sb.from('umal_ayarlar').select('deger').eq('anahtar', 'zumre_elle').maybeSingle(); ZE = data && data.deger ? JSON.parse(data.deger) || {} : {}; } catch (e) { ZE = {}; } }; await zeYukle();
     const BELIRSIZ = 'Branşı belirsiz';
-    const zumresi = r => { const ro = typeof rolu === 'function' ? rolu(r.eposta) : ''; if (ro === 'rehberlik') return 'Rehberlik'; if (ro === 'yonetici') return 'İdare'; return ZE[r.eposta] || ((pzBul(PZ, r.ad, zAnah) || {}).zumre) || BELIRSIZ; };   // K-716aj: rehberlik ve idare kendi klasöründe
+    const zumresi = r => { const ro = typeof rolu === 'function' ? rolu(r.eposta) : ''; if (ro === 'baski') return 'Görevli personel'; if (ro === 'rehberlik') return 'Rehberlik'; if (ro === 'yonetici') return 'İdare'; return ZE[r.eposta] || ((pzBul(PZ, r.ad, zAnah) || {}).zumre) || BELIRSIZ; };   // K-716aj: rehberlik ve idare kendi klasöründe
     let zSec = null;   // açık zümre (null: zümre kartları)
     let IST = [], OTO = []; const istYukle = async () => { if (!['bas', 'yonetici'].includes(D.rol)) return; try { const r = await sb.from('umal_erisim_talep').select('*').order('zaman'); IST = r.error ? [] : (r.data || []); } catch (e) { IST = []; } try { const o = await sb.rpc('umal_kayit_oto_liste'); OTO = !o.error && Array.isArray(o.data) ? o.data : []; } catch (e) { OTO = []; } }; await istYukle();   // K-684 · K-960: otomatik kaydolanlar
     const yalnizY = () => [...yRol.keys()].filter(ep => !L.some(r => r.eposta === ep)).map(ep => ({ eposta: ep, ad: '', ekleyen: '', eklendi: null }));
@@ -5942,7 +5942,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       const G = zSec === '*' ? T : zSec ? ZM.get(zSec)[0] : [], GP = zSec && zSec !== '*' ? ZM.get(zSec)[1] : [];
       const davet = `<div class="kart og-davet"><div class="og-dv-ust"><span class="og-dv-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="currentColor" fill-opacity=".16"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg></span><div><b>Öğretmenleri hızlıca ekleyin</b><span>Bağlantıyı öğretmen grubuna gönderin. Her öğretmen e-postasını, adını ve soyadını kendisi yazar; istekler aşağıda birikir, <b>Hepsini onayla</b> ile tek dokunuşta eklenir.</span></div></div>
         <div class="og-dv-bag"><code>umalatlas.com.tr/kayit</code><button class="ikincil" id="ogDvKopya">Kopyala</button><a class="birincil" id="ogDvWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Değerli hocalarım, Atlas okul paneline kaydınız için bu bağlantıya girip e-posta adresinizi, adınızı ve soyadınızı yazmanız yeterli (1 dakika): https://umalatlas.com.tr/kayit')}">WhatsApp'ta paylaş</a></div></div>`;   // K-733
-      const ESZ = PADLAR.length ? T.filter(r => !['rehberlik', 'bas'].includes(rolu(r.eposta)) && !ESLE[String(r.eposta).toLowerCase()] && !programAdBul(r.ad, PADLAR)) : [];
+      const ESZ = PADLAR.length ? T.filter(r => !['rehberlik', 'bas', 'baski'].includes(rolu(r.eposta)) && !ESLE[String(r.eposta).toLowerCase()] && !programAdBul(r.ad, PADLAR)) : [];
       const bagliAd = new Set(T.map(r => ESLE[String(r.eposta).toLowerCase()] || programAdBul(r.ad, PADLAR)).filter(Boolean)), BOS = PADLAR.filter(a => !bagliAd.has(a));
       const eslesmez = ESZ.length ? `<div class="kart og-esz"><b class="neon">Ders programında bulunamayan hesaplar · ${ESZ.length}</b><span class="soluk kucuk"> Bu kişiler «Ders Programım»ı göremez. Programdaki adını seçip «Eşle»ye basın (idareciler için gerekmeyebilir).</span>
         ${ESZ.map(r => `<div class="satir og-esz-s"><div class="ana"><b>${esc(r.ad || '(adı yok)')}</b><small class="soluk">${esc(r.eposta)}${rolu(r.eposta) === 'yonetici' ? ' · İdare' : ''}</small></div><select data-eszsec="${esc(r.eposta)}"><option value="">Programdaki adı…</option>${BOS.map(a => `<option>${esc(a)}</option>`).join('')}</select><button class="ikincil" data-esz="${esc(r.eposta)}">Eşle</button></div>`).join('')}</div>` : '';
@@ -10796,7 +10796,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
       const L = (data || []).filter(t => ((t.durum || {}).cihaz_turu || '').toLowerCase() === 'bilgisayar').sort((a, b) => String(a.durum.sinif || '').localeCompare(String(b.durum.sinif || ''), tr));
       const once = g => { const s = Math.max(0, (Date.now() - new Date(g).getTime()) / 1000); return s < 90 ? 'şimdi' : s < 3600 ? Math.round(s / 60) + ' dk önce' : s < 86400 ? Math.round(s / 3600) + ' saat önce' : Math.round(s / 86400) + ' gün önce'; };
       const eskiler = L.filter(t => !/^Print/i.test((t.durum || {}).surum || ''));
-      $('#prEski').style.display = eskiler.length ? '' : 'none';
+      $('#prEski').style.display = eskiler.length && D.rol !== 'baski' ? '' : 'none';
       $('#prEski').onclick = async () => {
         if (!await onayla(`${eskiler.length} eski Ajan kaydı listeden kaldırılacak:\n${eskiler.map(t => '• ' + ((t.durum || {}).sinif || t.cihaz)).join('\n')}\n\nEski Ajan hâlâ çalışan bilgisayar birkaç dakikada yeniden görünür; o bilgisayara önce Print kurun.`)) return;
         const { data: silinen, error: se } = await sb.from('umal_tahtalar').delete().in('cihaz', eskiler.map(t => t.cihaz)).select('cihaz');
