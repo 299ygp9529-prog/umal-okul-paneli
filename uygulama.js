@@ -5659,7 +5659,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       ogrSay: async () => { const say = {}; (await ogrencileriYukle()).forEach(o => { say[o.sinif] = (say[o.sinif] || 0) + 1; }); return say; } });
   }
   async function kbCiktiBolumu() {   // 26 Aralık 2026: Kelebek sınav çıktıları. Bölüm açılınca yüklenir; soru PDF'leri yalnız bu tarayıcıda işlenir.
-    try { if (!window.UmalKbCikti) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'kelebek-cikti.js?v=202612281615'; sc.onload = ok; sc.onerror = () => red(new Error('kelebek-cikti')); document.head.appendChild(sc); }); }
+    try { if (!window.UmalKbCikti) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'kelebek-cikti.js?v=202612281700'; sc.onload = ok; sc.onerror = () => red(new Error('kelebek-cikti')); document.head.appendChild(sc); }); }
     catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
     await programYukle();
     const zil = (tarih, n) => { const g = (new Date(tarih + 'T12:00:00').getDay() + 6) % 7, z = (((D.program || {}).zil || {})[g === 4 ? 'cuma' : 'normal'] || []).find(x => parseInt(x.ders, 10) === +n); return z ? `${z.bas.replace(':', '.')}–${z.bit.replace(':', '.')}` : ''; };
