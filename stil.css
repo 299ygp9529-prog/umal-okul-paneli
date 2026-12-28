@@ -4437,3 +4437,10 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 .kk-not { font-size: 12px; color: #9fb3cc; text-align: center; }
 
 body.rol-baski .atn-kart { display: none !important; }   /* fotokopi sorumlusu: yalnız çıktı ve Kelebek */
+
+/* 28 Aralık 2026 (Ahmet: "Karmaşayı düzenle", önizleme onayı "1'i kur"): Öğrenci Yorumları kartının düğmeleri üç eşit sütun, iki düzgün sıra; hepsi aynı en ve boyda.
+   Onay bekleyen yorumda Yayınla üstte tam genişlikte. İşlevler aynı; uzun yazı (Cevabı düzenle) dar telefonda iki satıra iner, sıralar yine eşit kalır. */
+.yr-dg { flex: 0 0 100%; min-width: 0; margin: 5px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
+.yr-dg > * { box-sizing: border-box; min-width: 0; min-height: 34px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
+.yr-dg button { padding: 6px; } .yr-dg .yr-dg-tam { grid-column: 1 / -1; }
+.yr-dg .yr-e { border-radius: 11px; font-size: inherit; padding: 6px; }
