@@ -395,7 +395,7 @@
   function konuBul(x) { const K = S.konular || new Map(), sv = S.sinif.split('-')[0], e = K.get([x.tarih, x.ders, sv, x.ad].join('|')); if (e) return e;
     const a = String(x.tkAd || (S.takvim && S.takvim.ad) || '').toLocaleLowerCase('tr'), dm = a.match(/(\d)\.\s*dönem/), nm = a.match(/dönem\s*(\d)\./), t = new Date(x.tarih + 'T12:00'), ay = t.getMonth();
     const d = dm ? dm[1] : (ay >= 7 || ay === 0 ? '1' : '2'), n = nm ? nm[1] : '1', yil = ay >= 7 ? t.getFullYear() : t.getFullYear() - 1;
-    for (const p of String(x.ad || '').split(/\s*\/\s*/)) { const v = K.get(['D', yil, d, n, sv, knDA(p)].join('|')); if (v) return v; } return null; }
+    for (const p of String(x.ad || '').split(/\s*\/\s*/)) { const t_ = knDA(p).replace(/^(seçmeli |s\. )/, ''); const v = K.get(['D', yil, d, n, sv, t_ === 'din kültürü ve ahlak bilgisi' ? 'din kültürü' : t_].join('|')) || K.get(['D', yil, d, n, sv, knDA(p)].join('|')); if (v) return v; } return null; }   // 28 Aralık 2026: "Seçmeli X" tabloda "x"
   async function konuYukle() {
     if (!S.sinif) return false;
     try { const { data, error } = await obAl('konu', () => sb.from('umal_sinav_konu').select('anahtar,konular').eq('seviye', S.sinif.split('-')[0])); if (error || !data) { S.konular = S.konular || new Map(); return false; }
