@@ -35,20 +35,26 @@
       });
       var yokGun = function (x) { return x.ex.some(function (e) { return (e.tur === 'rapor' || e.tur === 'izin') && !e.saat; }); };
       var okutulan = H.reduce(function (a, x) { return a + (x.tur === 'yok' || x.tur === 'ara' || yokGun(x) ? 0 : o.program[x.i].ders); }, 0);
-      var planSaat = Math.min(3, Math.floor(okutulan / 10));
+      // saatlik rapor/izin haftalık toplamdan düşer: maaş karşılığı ve planlama kalan derse göre yeniden hesaplanır (Aralık 2026 puantajı)
+      var saatlik = function (e) { return (e.tur === 'rapor' || e.tur === 'izin') && +e.saat > 0; };
+      var eksik = H.reduce(function (a, x) { return a + (x.tur === 'yok' || x.tur === 'ara' ? 0 : x.ex.filter(saatlik).reduce(function (b, e) { return b + +e.saat; }, 0)); }, 0);
+      var payH = pay;
+      if (eksik) { payH = [0, 0, 0, 0, 0]; for (var kal = Math.max(0, toplamDers - eksik - 15), t2 = 0; kal > 0 && t2 < 40; t2++) for (var j = 0; j < 5 && kal > 0; j++) if (payH[j] < o.program[j].ders) { payH[j]++; kal--; } }
+      var planSaat = Math.min(3, Math.floor(Math.max(0, okutulan - eksik) / 10));
       var planGun = H.filter(function (x) { return x.tur === 'okul' && o.program[x.i].ders && !yokGun(x); }).pop();
       var hafta = 0, nobetHafta = 0, ilkAy = null, sonAy = null;
       H.forEach(function (x) {
         var v = { ders: 0, nobet: 0, plan: 0, sosyal: 0, mesleki: 0 };
         if (x.tur === 'ara') v.mesleki = 3;
         else if (x.tur !== 'yok') {
-          v.ders = pay[x.i]; if (x.i === rehGun) v.sosyal = 2;
+          v.ders = payH[x.i]; if (x.i === rehGun) v.sosyal = 2;
           if (x.tur === 'okul' && o.nobetci(x.t) && nobetHafta < 3) { v.nobet = 3 - nobetHafta; nobetHafta = 3; }
           if (planGun === x) v.plan = planSaat;
         }
         x.ex.forEach(function (e) {
           var s = +e.saat || 0;
           if (e.tur === 'fazla') { v.ders += s; return; }
+          if (saatlik(e)) return;   // haftalık hesapta düşüldü
           if (!s && e.tur !== 'gorevli') { v.ders = v.nobet = v.plan = v.sosyal = v.mesleki = 0; return; }
           ['ders', 'sosyal', 'nobet', 'plan', 'mesleki'].forEach(function (k) { var a = Math.min(s, v[k]); v[k] -= a; s -= a; });
         });
