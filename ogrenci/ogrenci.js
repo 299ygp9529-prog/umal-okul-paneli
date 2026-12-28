@@ -535,7 +535,9 @@
     if (ozel()) { if (sessiz === true) { if (!$('#s-plan').classList.contains('gizli') && PL.veri) plCiz(); return; } plAc(); return; }   // K-598: özel ders öğrencisi doğrudan çalışma planına
     const noK = NO.L.length ? (() => { const y = noYeni(), n = y[0] || NO.L[0];
       if (TEL()) return kutu('notlar', 'not', '#3ef08a', 'Notlarım', y.length ? (y.length > 1 ? y.length + ' yeni not' : 'Yeni not: ' + esc(n.ders)) : esc(n.ders) + ' · ' + esc(noYaz(n.not)), true, !!y.length);   // K-750: telefonda küçük kutu
-      return `<button data-git="notlar" class="genis no-ana ${y.length ? 'yeni' : ''}">${y.length ? ZARF : ''}<i class="ik" style="--c:#3ef08a">${svg('not')}</i><span><b>Notlarım</b><small>${y.length ? (y.length > 1 ? y.length + ' yeni not' : 'Yeni not: ' + esc(n.ders)) : esc(n.ders) + ' · ' + esc(n.sinav)}</small></span><span class="so-mini"><b style="color:${noRenk(n.not)}">${esc(noYaz(n.not))}</b><small>${esc(n.ders)}</small></span></button>`; })() : '';
+      return `<button data-git="notlar" class="genis no-ana ${y.length ? 'yeni' : ''}">${y.length ? ZARF : ''}<i class="ik" style="--c:#3ef08a">${svg('not')}</i><span><b>Notlarım</b><small>${y.length ? (y.length > 1 ? y.length + ' yeni not' : 'Yeni not: ' + esc(n.ders)) : esc(n.ders) + ' · ' + esc(n.sinav)}</small></span><span class="so-mini"><b style="color:${noRenk(n.not)}">${esc(noYaz(n.not))}</b><small>${esc(n.ders)}</small></span></button>`; })()
+      : TEL() ? kutu('notlar', 'not', '#3ef08a', 'Notlarım', 'Notlar ve ders performansım')   // notu olmayan da DersMap kayıtlarına ulaşsın
+        : `<button data-git="notlar" class="genis no-ana"><i class="ik" style="--c:#3ef08a">${svg('not')}</i><span><b>Notlarım</b><small>Notlar ve ders performansım</small></span></button>`;
     const odA = odAnaHtml(), kHtml = odA + gzKutu() + noK + ddKutu() + soK + kutu('s-sinav', 'sinav', '#22e8ff', 'Sınavlarım', SV.length ? (kalan.length ? kalan.length + ' sınav kaldı' : 'Sınavlar bitti') : 'Takvim yok')
       + kutu('duy', 'duy', '#ff9a3a', 'Duyurular', DY.L.length ? (DY.L[0].baslik.length > 26 ? DY.L[0].baslik.slice(0, 25) + '…' : DY.L[0].baslik) : 'Duyuru yok', true, dyYeni())
       + kutu('s-program', 'ders', '#3ef08a', 'Ders programım', S.program && Object.keys(S.program).length ? 'Haftalık' : 'Henüz yok', !!(S.program && Object.keys(S.program).length))
@@ -2150,7 +2152,7 @@
     const D_ = new Map(); NO.L.forEach(n => { (D_.get(n.ders) || D_.set(n.ders, []).get(n.ders)).push(n); });
     $('#notListe').innerHTML = NO.L.length ? [...D_.entries()].sort((a, b) => a[0].localeCompare(b[0], tr)).map(([ders, L]) => `<div class="kart no-ders"><h2>${esc(ders)}</h2>${L.slice().sort((a, b) => a.sinav.localeCompare(b.sinav, tr, { numeric: true })).map(n => { const sayi = !isNaN(parseFloat(String(n.not).replace(',', '.')));
       return `<div class="no-sat ${yeniler.has(noAnahtar(n)) ? 'yeni' : ''}"><div><b>${esc(n.sinav)}</b><small>${esc(new Date(n.tarih).toLocaleDateString(tr, { day: 'numeric', month: 'long' }))}${yeniler.has(noAnahtar(n)) ? '<span class="yeni_">YENİ</span>' : ''}</small></div><span class="no-not ${sayi ? '' : 'yazi'}" style="--c:${noRenk(n.not)}">${esc(noYaz(n.not))}</span></div>`; }).join('')}</div>`).join('')
-      : '<div class="kart soluk" style="text-align:center">Henüz yayınlanmış notun yok. Öğretmenin notları yükleyince burada görünür.</div>';
+      : pfHtml() ? '' : '<div class="kart soluk" style="text-align:center">Henüz yayınlanmış notun yok. Öğretmenin notları yükleyince burada görünür.</div>';
     $('#notListe').insertAdjacentHTML('beforeend', pfHtml());
   }
   async function noAc() {
