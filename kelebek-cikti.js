@@ -132,8 +132,9 @@ window.UmalKbCikti = (() => {
       const yar = Math.ceil(L.length / 2), rh = Math.min(6.6 * MM, (y - 15 * MM) / yar), cw = gen / 2, fs = Math.min(9, rh * 0.62);
       L.forEach((r, i) => { const cc = Math.floor(i / yar), rr = i % yar, xx = x + cc * cw, yy = y - (rr + 1) * rh;
         if (rr % 2 === 0) p.drawRectangle({ x: xx, y: yy, width: cw - 2 * MM, height: rh, color: GRI });
-        T(`${r.k}/${r.n}`, xx + 1.5 * MM, yy + rh * 0.3, fs, fB); T(sigdir(`Sıra ${r.sira}  ${r.adY}`, fN, fs, cw - 40 * MM), xx + 13 * MM, yy + rh * 0.3, fs, fN);
-        const t = `${r.kisa} ${r.sv}`; T(t, xx + cw - 4 * MM - fN.widthOfTextAtSize(t, fs * 0.9), yy + rh * 0.3, fs * 0.9, fN); });
+        const t = `${String(r.kisa).replace(/^Seçmeli Temel Matematik$/, 'S. Temel Mat.').replace(/^Seçmeli /, 'S. ').replace(/^Sağlık Bilgisi.*/, 'Sağlık')} ${r.sv}`, tw = fN.widthOfTextAtSize(t, fs * 0.9);   // ad, sağdaki ders adına binmesin
+        T(`${r.k}/${r.n}`, xx + 1.5 * MM, yy + rh * 0.3, fs, fB); T(sigdir(`Sıra ${r.sira}  ${r.adY}`, fN, fs, cw - 13 * MM - 4 * MM - tw - 3 * MM), xx + 13 * MM, yy + rh * 0.3, fs, fN);
+        T(t, xx + cw - 4 * MM - tw, yy + rh * 0.3, fs * 0.9, fN); });
     }
     const salonSay = {}; liste.forEach(r => { (salonSay[r.salon] = salonSay[r.salon] || []).push(r); });
     let sonSalon = null, i = 0;
