@@ -25,6 +25,7 @@
     var toplamDers = o.program.reduce(function (a, x) { return a + x.ders; }, 0), fazla = Math.max(0, toplamDers - 15), pay = [0, 0, 0, 0, 0];
     for (var tur = 0; fazla > 0 && tur < 40; tur++) for (var i = 0; i < 5 && fazla > 0; i++) if (pay[i] < o.program[i].ders) { pay[i]++; fazla--; }
     var rehGun = o.program.findIndex(function (x) { return x.reh; });
+    var kulup = rehGun < 0 && toplamDers > 0; if (kulup) rehGun = 4;   // sınıfı olmayanın kulübü vardır: kulüp danışmanlığı haftada 2 saat (cuma)
     var p = new Date(ilk); p.setDate(p.getDate() - ((p.getDay() + 6) % 7));
     for (; p <= son; p.setDate(p.getDate() + 7)) {
       var H = [0, 1, 2, 3, 4].map(function (i) {
@@ -58,7 +59,7 @@
       if (ilkAy) haftalar.push({ bas: ilkAy, bit: sonAy, saat: hafta });
     }
     var toplam = T.ders + T.nobet + T.plan + T.sosyal + T.mesleki;
-    return { kalem: T, haftalar: haftalar, toplam: toplam };
+    return { kalem: T, haftalar: haftalar, toplam: toplam, kulup: kulup };
   }
   function ucret(h, dilim, ogrenim) {
     var brut = h.toplam * BIRIM + h.kalem.ders * BIRIM * (ogrenim === 'yl' ? 0.07 : ogrenim === 'dr' ? 0.20 : 0);
@@ -96,7 +97,7 @@
     var K = h.kalem, html = '<style>' + STIL + '</style>' + baslik;
     if (k.idare) html += '<div class="ekd"><span class="ekd-k">Öğretmen</span><select id="ekdHoca">' + k.hocalar.map(function (a) { return '<option' + (a === ad ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></div>';
     html += '<div class="ekd"><div class="ekd-b">' + h.toplam + ' saat</div><div class="ekd-k">Brüt ' + tl(u.brut) + ' · tahmini net ' + tl(u.net) + '</div></div>';
-    html += '<div class="ekd">' + sat('Ders', K.ders + ' saat') + sat('Nöbet', K.nobet + ' saat') + sat('Hazırlık ve planlama', K.plan + ' saat') + sat('Sosyal ve kişilik (rehberlik)', K.sosyal + ' saat') + (K.mesleki ? sat('Mesleki çalışma', K.mesleki + ' saat') : '') + '</div>';
+    html += '<div class="ekd">' + sat('Ders', K.ders + ' saat') + sat('Nöbet', K.nobet + ' saat') + sat('Hazırlık ve planlama', K.plan + ' saat') + sat('Sosyal ve kişilik (' + (h.kulup ? 'kulüp' : 'rehberlik') + ')', K.sosyal + ' saat') + (K.mesleki ? sat('Mesleki çalışma', K.mesleki + ' saat') : '') + '</div>';
     html += '<div class="ekd">' + (h.haftalar.map(function (w) { return sat(+w.bas.slice(8) + '–' + gun(w.bit), w.saat); }).join('') || '<span class="ekd-k">Bu ay ders yok.</span>') + '</div>';
     if (ex.length) html += '<div class="ekd">' + ex.filter(function (x) { return x.tarih.slice(0, 7) === DURUM.ay; }).map(function (x) {
       return sat(gun(x.tarih) + ' · ' + (TUR[x.tur] || '') + (x.saat ? ' · ' + x.saat + ' saat' : ''), k.idare ? '<button type="button" class="ikincil" data-sil="' + +x.id + '">Sil</button>' : ''); }).join('') + '</div>';
