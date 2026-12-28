@@ -68,7 +68,7 @@
 
   var STIL = '.ekd{background:rgba(28,52,86,.6);border:1px solid rgba(34,232,255,.25);border-radius:16px;padding:12px 14px;margin-top:10px}' +
     '.ekd-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ekd-r:last-child{border:0}' +
-    '.ekd-b{font-size:28px;font-weight:600;color:#ffc94d}.ekd-k{font-size:12.5px;color:#cfdcec}.ekd-ust{display:flex;align-items:center;gap:10px;justify-content:space-between}' +
+    '.ekd-b{font-size:28px;font-weight:600;color:#ffc94d}.ekd-k{font-size:12.5px;color:#cfdcec}.ekd-ay{font-size:17px;text-align:center;flex:1}.ekd-ust{display:flex;align-items:center;gap:10px;justify-content:space-between}' +
     '.ekd select,.ekd input{width:100%;box-sizing:border-box;margin-top:8px}.ekd-c{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}' +
     '.ekd-c button{padding:10px;border-radius:12px;border:1px solid #3a5072;background:transparent;color:inherit;font:inherit;cursor:pointer}.ekd-c button.on{border-color:#22e8ff;background:rgba(34,232,255,.14)}';
   var TUR = { rapor: 'Raporlu', izin: 'İzinli', gorevli: 'Görevli', fazla: 'Fazladan ders' };
@@ -79,8 +79,8 @@
     var el = k.el, esc = k.esc;
     DURUM.ay = DURUM.ay || k.bugun.slice(0, 7);
     var ad = k.idare ? (k.hocalar.indexOf(DURUM.ad) >= 0 ? DURUM.ad : k.ben || k.hocalar[0] || '') : k.ben;
-    var baslik = '<div class="ekd-ust"><button type="button" class="op-ok" data-ay="-1" aria-label="Önceki ay"><ok-s></ok-s></button><h1 style="margin:0;font-size:20px">' +
-      (k.idare ? 'Ek ders' : 'Ek dersim') + ' · ' + AYLAR[+DURUM.ay.slice(5) - 1] + ' ' + DURUM.ay.slice(0, 4) + '</h1><button type="button" class="op-ok" data-ay="1" aria-label="Sonraki ay"><ok-r></ok-r></button></div>';
+    var baslik = '<h1>' + (k.idare ? 'Ek ders' : 'Ek dersim') + '</h1><div class="ekd-ust"><button type="button" class="op-ok" data-ay="-1" aria-label="Önceki ay"><ok-s></ok-s></button><b class="ekd-ay">' +
+      AYLAR[+DURUM.ay.slice(5) - 1] + ' ' + DURUM.ay.slice(0, 4) + '</b><button type="button" class="op-ok" data-ay="1" aria-label="Sonraki ay"><ok-r></ok-r></button></div>';
     if (!ad) { el.innerHTML = '<style>' + STIL + '</style>' + baslik + '<div class="ekd">Adınız ders programında bulunamadı.</div>'; bagla(); return; }
     var ex = [], kurulu = true;
     try {
