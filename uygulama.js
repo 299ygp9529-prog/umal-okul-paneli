@@ -5500,6 +5500,14 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     $('#icerik').onclick = ev => { const t = ev.target.closest('[data-rpo]'); if (t) ac_(t.dataset.rpo); };
     yenile(async () => { if (!document.getElementById('rpAra') || !canliGuvenli() || q) return; const { data: d2 } = await sb.rpc('umal_rehberlik_planlar'); if (d2 && JSON.stringify(d2) !== JSON.stringify(L)) calismaPlanlariBolumu(); }, 30);   // K-589
   }
+  function rehNotBelge() {   // 28 Aralık 2026: A4'te 6 adet 8×8 cm öğrenci çağırma notu; kaşe ve imza yeri boş
+    const logo = new URL('okul-logo.png', location.href).href;
+    const not = `<div class="k"><div class="u"><img src="${logo}"><div><small>Ümraniye Merkez Anadolu Lisesi</small><b>Rehberlik Servisi</b></div></div><div class="s"><span>Sınıf:</span><i></i><span>Saat:</span><i></i></div><div class="s"><span>Öğrenci(ler):</span><i></i></div><i class="c"></i><i class="c"></i><div class="imza"><div></div><b>Gizem Özdemir Göker</b><span>Uzm. Psikolojik Danışman</span></div></div>`;
+    const css = `@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#fff}body{font-family:Arial,Helvetica,sans-serif;color:#111}.sayfa{width:210mm;height:297mm;background:#fff;display:grid;font-family:Arial,Helvetica,sans-serif;color:#111;grid-template-columns:80mm 80mm;grid-template-rows:80mm 80mm 80mm;justify-content:center;align-content:center}.k{width:80mm;height:80mm;padding:5mm 6mm 4mm;display:flex;flex-direction:column;outline:.25mm dashed #999;overflow:hidden}.u{display:flex;gap:2.5mm;align-items:center;justify-content:center;margin-bottom:3mm}.u img{width:12mm;height:12mm;object-fit:contain}.u small{display:block;font-size:7pt}.u b{font-size:11pt}.s{display:flex;gap:2mm;align-items:flex-end;margin-bottom:1mm;font-size:9.5pt}i{display:block;border-bottom:.25mm solid #444;flex:1;height:6mm}.c{flex:none;height:7.5mm}.imza{margin-top:auto;align-self:flex-end;text-align:center;width:46mm}.imza div{height:15mm}.imza b{display:block;font-size:8.5pt}.imza span{font-size:7.5pt}`;
+    raporBelge(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Rehberlik notu</title><style>${css}</style></head><body data-sayfa-pdf><div class="sayfa">${not.repeat(6)}</div></body></html>`, 'Öğrenci çağırma notu');
+    const f = $('#raporCerceve'), gov = f && f.contentDocument && f.contentDocument.body;   // yalnız önizleme: dar ekranda sayfanın tamamı görünsün
+    if (gov && f.clientWidth && f.clientWidth < 800) { const st = f.contentDocument.createElement('style'); st.textContent = `@media screen{body{zoom:${(f.clientWidth - 16) / 794}}}`; f.contentDocument.head.appendChild(st); }
+  }
   async function rehberlik() {
     await anketVerisi();
     const rehForm = a => (a.bolum === 'rehberlik' || (a.tanim.sablon && a.tanim.kimler !== 'ogretmen')) && a.durum !== 'taslak';   // K-559: MEB formları genel yayınlansa da burada
@@ -5599,7 +5607,8 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       };
       if ($('#rExcel')) { $('#rExcel').onclick = () => riskOnizleme(sinif, satirlar()); $('#rPdf').onclick = () => riskOnizleme(sinif, satirlar(), true); }
     };
-    $('#icerik').innerHTML = `${['bas', 'rehberlik'].includes(D.rol) ? rehSekme('rehberlik') : ''}<h1>Rehberlik</h1><div class="satirlar" id="rehIc" style="margin-top:12px"></div>`;
+    $('#icerik').innerHTML = `${['bas', 'rehberlik'].includes(D.rol) ? rehSekme('rehberlik') : ''}<h1>Rehberlik</h1><button class="ikincil" id="rehNot" style="width:100%;margin-top:10px">Öğrenci çağırma notu · yazdır</button><div class="satirlar" id="rehIc" style="margin-top:12px"></div>`;
+    $('#rehNot').onclick = rehNotBelge;
     $('#rehIc').addEventListener('click', async ev => {
       const h = ev.target.closest('[data-hizli]');
       if (h) { ev.stopPropagation(); const f = formlar.find(x => x.id === h.dataset.f); if (!f) return; const ss = anketSiniflari(f);

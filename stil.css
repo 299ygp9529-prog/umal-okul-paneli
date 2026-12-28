@@ -521,6 +521,7 @@ input::placeholder { color: #8fa6c4; opacity: 1; }
 
 /* Rehberlik: sınıf açıkken üst kısım gizli, plan ekranı doldurur */
 #icerik.reh-acik > h1, #icerik.reh-acik #rehIc > .satir { display: none; }
+#icerik.reh-acik > #rehNot { display: none; }
 #icerik.reh-acik #rehIc { margin-top: 0 !important; }
 #icerik.reh-acik .sinav-ust { margin-top: 0; flex-wrap: nowrap; } #icerik.reh-acik .sinav-ust > .soluk { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #icerik.reh-acik .turuncu-neonlar { flex-wrap: nowrap; flex: none; } #icerik.reh-acik .turuncu-neonlar .birincil { white-space: nowrap; padding: 7px 12px; }
