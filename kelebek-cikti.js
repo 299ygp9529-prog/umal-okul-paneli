@@ -44,7 +44,7 @@ window.UmalKbCikti = (() => {
   }
   const ETIKET = {
     sinifno: /s[ıi]n[ıi]f[ıi]?\s*[-–\/]\s*(no|numaras[ıi]|numara)\s*:/i,   // "Sınıf-No:" gibi tek alan: "10-B / 123" yazılır
-    ad: /ad[ıi]\s*(ve\s*)?soyad[ıi]\s*:?|ad\s*[-–]?\s*soyad\s*:?/i,
+    ad: /ad[ıi]\s*(ve\s*)?soyad[ıi]\s*:?|ad\s*[-–]?\s*soyad\s*:?|öğrencinin\s+ad[ıi](\s*(ve\s*)?soyad[ıi])?\s*:|(^|\s)isim(\s*[-–\/]?\s*soyisim)?\s*:/i,
     sinif: /s[ıi]n[ıi]f[ıi]?\s*(\/\s*şube(si)?)?\s*:/i,
     no: /(öğrenci\s*)?(numaras[ıi]|no|numara)\s*:/i,
   };
