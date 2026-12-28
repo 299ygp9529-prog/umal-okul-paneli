@@ -1,7 +1,7 @@
 # UMAL Print - okul bilgisayarindaki yazicilari DersMap ve tahtalara acar, gelen ciktilari yazdirir.
 # Kurulum: panel > Print sekmesi. Dosyalar: C:\ProgramData\UMAL-Print (ayar.json, umal-print.ps1, SumatraPDF.exe, gunluk.txt)
 param([switch]$Kullanici, [switch]$Dene)
-$Surum = '1.7'
+$Surum = '1.8'
 $ErrorActionPreference = 'Stop'
 $Klasor = Join-Path $env:ProgramData 'UMAL-Print'
 $KulKlasor = Join-Path $Klasor 'kullanici'
@@ -444,7 +444,7 @@ Gunluk ("UMAL Print $Surum basladi: $Ad ($Cihaz)")
 Get-ChildItem $Klasor -Filter 'is-*.pdf' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 KullaniciGorevi
 GucPlani
-$sonDurum = [DateTime]::MinValue; $sonGuncelle = [DateTime]::MinValue; $sonListe = ''; $sonTara = [DateTime]::MinValue; $ardHata = 0; $sonIzle = [DateTime]::MinValue
+$sonDurum = [DateTime]::MinValue; $sonGuncelle = [DateTime]::MinValue; $sonListe = ''; $sonTara = [DateTime]::MinValue; $ardHata = 0; $sonIzle = [DateTime]::MinValue; $sonIs = Get-Date
 while ($true) {
   try {
     $simdi = Get-Date
@@ -454,7 +454,7 @@ while ($true) {
       $imdi = (@(TumYazicilar) | ForEach-Object { [string]$_.ad + ':' + [string]$_.saglik }) -join '|'
       if ($imdi -ne $sonListe -or ($simdi - $sonDurum).TotalSeconds -ge 30) { $sonListe = DurumGonder; $sonDurum = $simdi; Biriktirici }
     }
-    # isler 3 sn'de bir
+    # isler: son 10 dk'da is varsa 3 sn'de bir, yoksa 10 sn'de bir; okul saati disinda (18-07, hafta sonu) 30 sn'de bir (sunucu istek kaydi)
     $yanit = Rpc 'umal_yazdirma_al' @{ p_anahtar = $TahtaAnahtar; p_cihaz = $Cihaz }
     $isler = @()
     if ($yanit) { $coz = $yanit | ConvertFrom-Json; foreach ($x in $coz) { if ($x) { $isler += $x } } }
@@ -463,7 +463,13 @@ while ($true) {
     if ($isler.Count -gt 0) { $sonListe = DurumGonder; $sonDurum = Get-Date }
     if (($simdi - $sonGuncelle).TotalMinutes -ge 20) { $sonGuncelle = $simdi; Guncelle }
     $ardHata = 0
-    Start-Sleep -Seconds 3
+    if ($isler.Count -gt 0) { $sonIs = Get-Date }
+    $bekle = 3
+    if (((Get-Date) - $sonIs).TotalMinutes -ge 10) {
+      $bekle = 10
+      if ($simdi.Hour -lt 7 -or $simdi.Hour -ge 18 -or $simdi.DayOfWeek -eq 'Saturday' -or $simdi.DayOfWeek -eq 'Sunday') { $bekle = 30 }
+    }
+    Start-Sleep -Seconds $bekle
   } catch {
     $ardHata++
     if ($ardHata -eq 1 -or ($ardHata % 20) -eq 0) { Gunluk ('Baglanti: ' + $_.Exception.Message) }
