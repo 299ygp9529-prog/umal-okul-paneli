@@ -2023,6 +2023,7 @@
     $('#telGeri').classList.toggle('gizli', !G);
     const h = G ? '#bolumler-' + grup : '#bolumler'; if (gecmis !== false && location.hash !== h) history.pushState(null, '', h);
     if (!G && D.gercekRol === 'bas') d.insertAdjacentHTML('afterbegin', `<div class="mod-sat">${modSecHtml()}</div>`);   // K-776
+    if (!G && D.rol === 'bas') kulturKutu(d);   // 28 Aralık 2026: kurucuya en kültürlü öğrenci ve sınıf
     if (!G && D.rol === 'ogretmen') odAktif().then(L => { const sm = d.querySelector('[data-odsay] small'); if (!sm) return;   // 19 Aralık 2026: Verdiğim ödevler kutusunda ödev ve sınıf sayısı
       sm.textContent = L.length ? `${L.length} ödev · ${new Set(L.map(o => o.sinif)).size} sınıf` : 'Henüz ödev yok'; });   // 19 Aralık 2026: Gezi Telsizi'nin yerinde Ödev Ver (dersi yokken de)
     if (!G && TZ.L.length && tzGorunur()) { d.insertAdjacentHTML('afterbegin', tzKartHtml()); const k = d.querySelector('.tz-kart'); if (k) k.onclick = ev => { ev.stopPropagation(); tumuKapat(); D._gridden = true; ac('telsiz'); }; }   // K-808
@@ -2302,6 +2303,19 @@
     }
   }
   window.UmalAnlik = { goster: o => anEkle(Object.assign({}, o)) };   // deneme ve diğer modüller için
+  // 28 Aralık 2026: kurucu ana ekranında okulun en kültürlü öğrencisi ve sınıfı (tahtalardakiyle aynı genel sıralama). Saatte bir istenir.
+  let kulturOnb = null, kulturT = 0;
+  async function kulturKutu(d) {
+    const ciz = v => { if (!v || !d.isConnected || d.querySelector('.kk-sira')) return;
+      const k = (baslik, x, alt) => `<div class="kk-kutu"><small>${baslik}</small><b>${x ? esc(x.ad) : '—'}</b><span>${x ? esc(alt(x)) : 'Henüz puan yok'}</span></div>`;
+      const h = `<div class="kk-sira">${k('En kültürlü öğrenci', v[0], x => (x.sinif ? x.sinif + ' · ' : '') + x.puan + ' puan')}${k('En kültürlü sınıf', v[1], x => x.puan + ' puan')}</div>`;
+      const m = d.querySelector('.mod-sat'); if (m) m.insertAdjacentHTML('afterend', h); else d.insertAdjacentHTML('afterbegin', h); };
+    if (!kulturOnb || Date.now() - kulturT > 3600000) {
+      try { const R = await Promise.all(['ogrenci', 'sinif'].map(t => sb.rpc('umal_bilgi_siralama', { p_tur: t, p_donem: 'genel' })));
+        if (R.some(r => r.error)) return; kulturOnb = R.map(r => ((r.data && r.data.liste) || [])[0] || null); kulturT = Date.now(); } catch (e) { return; }
+    }
+    ciz(kulturOnb);
+  }
   function menuKur() {
     if (!document.getElementById('icGeri')) { const g = document.createElement('div'); g.id = 'icGeri'; g.className = 'ic-geri-sat gizli'; g.innerHTML = `<button type="button" class="ic-geri" aria-label="Geri">${ICG_SVG}<span>Geri</span></button>`; $('#icerik').before(g);   // K-774: telefonda menüden açılan bütün iç ekranlarda Geri
       g.onclick = ev => { if (!ev.target.closest('.ic-geri')) return; const ic = [...document.querySelectorAll('#icerik [data-ustgeri]')].find(b => !b.closest('.gizli,[hidden]')); if (ic) { ic.click(); return; }   /* 20 Aralık 2026: tek Geri — sayfanın kendi geri adımı varsa ona basar (bir üst ekran), yoksa menüye */
