@@ -163,7 +163,7 @@ window.UmalKbCikti = (() => {
     const salonSay = {}; liste.forEach(r => { (salonSay[r.salon] = salonSay[r.salon] || []).push(r); });
     let sonSalon = null, i = 0;
     for (const r of liste) {
-      if (r.salon !== sonSalon) { sonSalon = r.salon; if (A.kapak !== false) kapak(r.salon, salonSay[r.salon]); }
+      if (r.salon !== sonSalon) { sonSalon = r.salon; if (A.kapak !== false) { kapak(r.salon, salonSay[r.salon]); if (A.cift) doc.addPage([595.28, 841.89]); } }   // arkalı önlüde kapağın arkası boş kalır, ilk öğrenci yeni kâğıda
       const ki = K[r.tur], E = await sayfalarAl(r.tur), al = ki.alanlar || {}, alanVar = !!(al.ad && (al.sinifno || (al.sinif && al.no)));   // bir bilgi kâğıtta yeri yoksa hepsi ince satıra da yazılır
       const kutu = `${r.salon} salonu · sıra ${r.sira}`, dersY = `${r.dersAd} · ${r.sv}. sınıf`, kisiY = [[r.adY, 1], [`  ·  No ${r.no}  ·  ${r.sinif}     ${dersY}`, 0]];
       for (let j = 0; j < E.length; j++) {
@@ -183,6 +183,7 @@ window.UmalKbCikti = (() => {
           const ky = K[tur], Ey = await sayfalarAl(tur), ilk = salonSay[r.salon].find(x => x.tur === tur);
           for (let j = 0; j < Ey.length; j++) { const p = koy(doc, Ey[j], degrees);
             if (j === 0) serit(p, ky.sayfalar[0], [[`${ilk.dersAd} · ${ilk.sv}. sınıf`, 1], [`     ${tarihM}     yedek kâğıt`, 0]], `${r.salon} salonu · yedek`); }
+          if (A.cift && Ey.length % 2) doc.addPage(Ey[0].boy);
         }
       }
       i++; if (ilerle && i % 10 === 0) await ilerle(i, liste.length);
@@ -448,6 +449,8 @@ window.UmalKbCikti = (() => {
       } catch (e) { console.warn('kbcikti bas:', e); uyar('Çıktı hazırlanamadı: ' + (e.message || e)); if (il) il.innerHTML = ''; }
       mesgul = false; const not = il ? il.innerHTML : ''; ciz(); const il2 = kutu.querySelector('#kbcIlerle'); if (il2) il2.innerHTML = not;
     }
+    // düğme verisi "oturum|tür" biçiminde; tür de "Ders|seviye" olduğu için yalnız ilk çizgiden ayrılır
+    const ayir = v => { v = String(v || ''); const i = v.indexOf('|'); return i < 0 ? [v, ''] : [v.slice(0, i), v.slice(i + 1)]; };
     kutu.onclick = async e => {
       const t = e.target.closest('button,[data-yukle]'); if (!t || t.disabled) return; const ds = t.dataset;
       if (ds.gun) { gun = ds.gun; kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>'; try { await gunYukle(); } catch (er) { uyar('Plan okunamadı. İnterneti kontrol edin.'); } ciz(); return; }
@@ -455,7 +458,7 @@ window.UmalKbCikti = (() => {
       if (ds.kelebek !== undefined) { X.kelebekAc(); return; }
       if (ds.tekbul !== undefined) { tekBul(); return; }
       if (ds.tekbas) { const [a, no] = ds.tekbas.split('|'); await tekBas(a, no); return; }
-      const [a, b] = String(ds.kontrol || ds.kaldir || ds.bas || ds.zarf || ds.zarfac || ds.ibas || ds.tum || ds.itum || ds.eksik || '').split('|');
+      const [a, b] = ayir(ds.kontrol || ds.kaldir || ds.bas || ds.zarf || ds.zarfac || ds.ibas || ds.tum || ds.itum || ds.eksik);
       if (ds.eksik) { eksik(a, b); return; }
       if (ds.kontrol) { await kontrol(a, b); return; }
       if (ds.kaldir) { delete bellek(a)[b]; ciz(); return; }
@@ -475,10 +478,10 @@ window.UmalKbCikti = (() => {
     kutu.onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'kbcTekNo') tekBul(); };
     kutu.onchange = e => {
       const t = e.target, ds = t.dataset;
-      if (ds.yukle) { const [a, b] = ds.yukle.split('|'); yukle(a, b, t.files && t.files[0]); return; }
+      if (ds.yukle) { const [a, b] = ayir(ds.yukle); yukle(a, b, t.files && t.files[0]); return; }
       if (ds.yedek !== undefined) { yedek = Math.max(0, Math.min(5, +t.value || 0)); return; }
       if (ds.cift !== undefined) { cift = t.checked; return; }
-      if (ds.iyedek) { const [a, b] = ds.iyedek.split('|'), B = bellek(a); (B._yedek = B._yedek || {})[b] = Math.max(0, +t.value || 0); ciz(); }
+      if (ds.iyedek) { const [a, b] = ayir(ds.iyedek), B = bellek(a); (B._yedek = B._yedek || {})[b] = Math.max(0, +t.value || 0); ciz(); }
     };
     try { await kutuphane(taban); await gunYukle(); } catch (e) { console.warn('kbcikti:', e); kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
     ciz();
