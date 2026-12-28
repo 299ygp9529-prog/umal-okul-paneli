@@ -1357,6 +1357,7 @@ a.dugme { display: inline-block; text-decoration: none; padding: 9px 16px; borde
   .kk-sira { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 14px; }
   .kk-kutu { display: flex; flex-direction: column; gap: 6px; padding: 14px 12px; border-radius: 16px; background: rgba(20, 40, 68, .55); border: 1px solid rgba(34, 232, 255, .28); min-width: 0; }
   .kk-kutu small { font-size: 12px; color: #22e8ff; } .kk-kutu b { font-size: 17px; line-height: 1.25; color: #ffc94d; overflow-wrap: anywhere; } .kk-kutu span { font-size: 12px; color: #cfdcec; }
+  .kk-kutu[role="button"] { cursor: pointer; } .kk-kutu em { font-style: normal; font-size: 12px; color: #9fb3cc; margin-top: auto; }
   .tm-grup { margin-top: 14px; }
   .tm-bas { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--g); padding-left: 10px; border-left: 4px solid var(--g); margin-bottom: 8px; }
   .tm-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -4426,3 +4427,11 @@ html body .ot-sat.ot-r .ot-r-dug .ot-r-ad, html body #kSiniflar .k-hizli .k-hizl
 .szd-genis { width: 100%; margin-top: 4px; }
 .szd-iki { display: flex; gap: 8px; margin-top: 8px; } .szd-iki > button { flex: 1; }
 .szd-satir select, .szd-satir input { max-width: 58%; }
+/* 28 Aralık 2026: tüm kültür sıralaması penceresi */
+.kk-baslik { margin: 0 44px 14px 0; }
+.kk-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.kk-sec button { padding: 10px; border-radius: 12px; border: 1px solid var(--cizgi); background: transparent; color: #9fb3cc; font: inherit; }
+.kk-sec button[aria-pressed="true"] { border-color: var(--neon); color: var(--neon); background: rgba(34, 232, 255, .1); }
+.kk-satir { display: flex; align-items: center; gap: 12px; padding: 9px 12px; margin-bottom: 6px; border-radius: 14px; border: 1px solid rgba(34, 232, 255, .22); background: rgba(20, 40, 68, .55); }
+.kk-satir i { font-style: normal; font-weight: 800; width: 30px; color: #ffc94d; } .kk-satir div { flex: 1; min-width: 0; } .kk-satir b { display: block; font-size: 15px; } .kk-satir small { font-size: 12px; color: #9fb3cc; } .kk-satir span { font-weight: 800; color: #ffc94d; }
+.kk-not { font-size: 12px; color: #9fb3cc; text-align: center; }

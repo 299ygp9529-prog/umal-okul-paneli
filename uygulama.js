@@ -2322,12 +2322,28 @@
     const ciz = v => { if (!v || !d.isConnected || d.querySelector('.kk-sira')) return;
       const k = (baslik, x, alt) => `<div class="kk-kutu"><small>${baslik}</small><b>${x ? esc(x.ad) : '—'}</b><span>${x ? esc(alt(x)) : 'Henüz puan yok'}</span></div>`;
       const h = `<div class="kk-sira">${k('En kültürlü öğrenci', v[0], x => (x.sinif ? x.sinif + ' · ' : '') + x.puan + ' puan')}${k('En kültürlü sınıf', v[1], x => x.puan + ' puan')}</div>`;
-      const m = d.querySelector('.mod-sat'); if (m) m.insertAdjacentHTML('afterend', h); else d.insertAdjacentHTML('afterbegin', h); };
+      const m = d.querySelector('.mod-sat'); if (m) m.insertAdjacentHTML('afterend', h); else d.insertAdjacentHTML('afterbegin', h);
+      d.querySelectorAll('.kk-sira .kk-kutu').forEach((e, i) => { e.setAttribute('role', 'button'); e.tabIndex = 0; e.insertAdjacentHTML('beforeend', '<em>Tüm sıralama</em>');   // 28 Aralık 2026: kutuya basınca tam liste
+        e.onclick = ev => { ev.stopPropagation(); kulturTum(i ? 'sinif' : 'ogrenci'); };
+        e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); e.click(); } }; }); };
     if (!kulturOnb || Date.now() - kulturT > 3600000) {
       try { const R = await Promise.all(['ogrenci', 'sinif'].map(t => sb.rpc('umal_bilgi_siralama', { p_tur: t, p_donem: 'genel' })));
         if (R.some(r => r.error)) return; kulturOnb = R.map(r => ((r.data && r.data.liste) || [])[0] || null); kulturT = Date.now(); } catch (e) { return; }
     }
     ciz(kulturOnb);
+  }
+  // 28 Aralık 2026: tüm kültür sıralaması. Yalnız kutuya basınca istenir; SQL henüz yoksa ilk 10 gösterilir.
+  async function kulturTum(tur) {
+    pencereAc(`<h3 class="kk-baslik">Kültür sıralaması</h3><div class="kk-sec">${[['ogrenci', 'Öğrenciler'], ['sinif', 'Sınıflar']].map(([t, a]) => `<button type="button" data-kkt="${t}" aria-pressed="${t === tur}">${a}</button>`).join('')}</div><div class="kk-liste">Yükleniyor…</div>`);
+    const K = $('#pencereIcerik'), L = K.querySelector('.kk-liste');
+    K.querySelectorAll('[data-kkt]').forEach(b => b.onclick = () => kulturTum(b.dataset.kkt));
+    let r, ilk10 = false;
+    try { r = await sb.rpc('umal_bilgi_siralama_tum', { p_tur: tur });
+      if (r.error) { ilk10 = true; r = await sb.rpc('umal_bilgi_siralama', { p_tur: tur, p_donem: 'genel' }); } } catch (e) { r = { error: e }; }
+    if (!L.isConnected) return;
+    if (r.error) { L.textContent = 'Sıralama alınamadı.'; return; }
+    const v = (r.data && r.data.liste) || [];
+    L.innerHTML = v.length ? v.map((x, i) => `<div class="kk-satir"><i>${i + 1}</i><div><b>${esc(x.ad)}</b>${x.sinif ? `<small>${esc(x.sinif)}</small>` : ''}</div><span>${esc(x.puan)}</span></div>`).join('') + (ilk10 ? '<p class="kk-not">Yalnız ilk 10 gösteriliyor.</p>' : '') : 'Henüz puan yok';
   }
   function menuKur() {
     if (!document.getElementById('icGeri')) { const g = document.createElement('div'); g.id = 'icGeri'; g.className = 'ic-geri-sat gizli'; g.innerHTML = `<button type="button" class="ic-geri" aria-label="Geri">${ICG_SVG}<span>Geri</span></button>`; $('#icerik').before(g);   // K-774: telefonda menüden açılan bütün iç ekranlarda Geri
