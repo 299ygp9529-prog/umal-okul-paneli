@@ -17,7 +17,7 @@
 <script src="../bildirim.js?v=202612211045"></script>
 <script src="../atlas-tanit.js?v=202612242130"></script>
 <script src="../atlas-ofis.js?v=202612250600"></script>
-<link rel="stylesheet" href="ogrenci.css?v=202612291505">
+<link rel="stylesheet" href="ogrenci.css?v=202612292145">
 <style>#acilis { display: none; } html.oturumlu #giris { display: none !important; }
 html.ogr-yenile #acilis:not(.tikli) { display: none !important; }   /* K-788: yenilemede tam ekran açılış yok; Atlas kartı "Yenilendi" der */
 .atl-onay { position: fixed; left: 50%; top: calc(104px + env(safe-area-inset-top)); z-index: 60; display: flex; align-items: center; gap: 12px; width: min(92vw, 380px); padding: 10px 20px 10px 10px; border-radius: 22px; background: linear-gradient(180deg, rgba(22,40,66,.97), rgba(13,25,43,.97)); border: 1px solid rgba(110,231,168,.55); box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 26px rgba(62,240,138,.22); transform: translate(-50%, -30px) scale(.92); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.2,1.4,.4,1), opacity .25s; }
@@ -267,12 +267,15 @@ body.ozel .ust .ust-ad small.aa-alt { font-family: inherit; text-transform: none
     </div>
     <div id="rhRandevu" class="gizli">
       <div id="rvBenim"></div>
-      <div class="kart"><h2>Boş saatler</h2><div class="soluk kucuk">Rehber öğretmenlerinin açtığı saatler. Birini seçersen randevun hemen kesinleşir.</div><div id="rvMusait"></div></div>
-      <div class="kart"><h2>Uygun saat yok mu?</h2><div class="soluk kucuk">İsteğini bırak; rehber öğretmenin sana bir saat verip seni davet etsin.</div>
-        <label>Ne için görüşmek istiyorsun?</label><div class="mk-cipler rv-neden" id="rvNeden"></div><label>Ne zaman uygunsun? (isteğe bağlı)</label><div class="mk-cipler" id="rvTercih"></div>
-        <label for="rvNot">Kısaca konu (isteğe bağlı)</label><textarea id="rvNot" rows="3" maxlength="500" placeholder="ör. Meslek seçimi hakkında konuşmak istiyorum"></textarea>
-        <button class="birincil" id="rvTalepBtn">Randevu iste</button><div id="rvBilgi" class="bilgi"></div></div>
-      <div class="not">Randevu saatin ders saatine denk gelirse dersten izinli sayılırsın; rehberlik servisi öğretmenine bilgi verir.</div>
+      <div class="kart" id="rvForm"><h2>Ne için görüşmek istiyorsun?</h2><div class="rv-neden" id="rvNeden"></div>
+        <div id="rvMusait"></div>
+        <details class="rv-ek" id="rvEk"><summary><span id="rvEkAd">Not ekle</span><i aria-hidden="true"><ok-r></ok-r></i></summary>
+          <div id="rvTercihKutu"><label>Ne zaman uygunsun?</label><div class="rv-neden" id="rvTercih"></div></div>
+          <label for="rvNot">Notun</label><textarea id="rvNot" rows="3" maxlength="400" placeholder="Rehber öğretmenine yazmak istediğin"></textarea></details>
+        <button class="birincil" id="rvTalepBtn">Randevu iste</button></div>
+      <div id="rvBilgi" class="bilgi"></div>
+      <div id="rvEski"></div>
+      <div class="not">Randevun derse denk gelirse izinli sayılırsın.</div>
     </div>
   </section>
 
@@ -295,7 +298,7 @@ body.ozel .ust .ust-ad small.aa-alt { font-family: inherit; text-transform: none
 <script src="../sohbet-klavye.js?v=202612171740"></script>
 <script src="bilgi.js?v=202611292230"></script>
 <script src="../odev-kart.js?v=202612070615"></script>
-<script src="ogrenci.js?v=202612291505"></script>
+<script src="ogrenci.js?v=202612292145"></script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {}));</script>
 </body>
 </html>

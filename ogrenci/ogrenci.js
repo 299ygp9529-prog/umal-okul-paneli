@@ -1462,7 +1462,7 @@
 
   // ---- K-549: Rehberlik sayfası iki kutu (mektup / randevu) + randevu
   const RV = { L: [], M: [], sec: null, tercih: new Set(), gorunum: '' };
-  const RV_NEDEN = ['Çalışma planı', 'Kendimi iyi hissetmiyorum', 'Dersler', 'Meslek / üniversite', 'Arkadaşlık', 'Aile', 'Başka bir konu'];
+  const RV_NEDEN = ['Kendimi iyi hissetmiyorum', 'Çalışma planı', 'Dersler', 'Meslek / üniversite', 'Arkadaşlık', 'Aile', 'Başka bir konu'];
   const TERCIH = ['Teneffüste', 'Öğle arasında', 'Ders saatinde olabilir', 'Okul çıkışında'];
   const RV_D = { talep: ['İsteğin iletildi', 'tur'], davet: ['Davet edildin', 'tur'], onay: ['Kesinleşti', 'yes'], gelemem: ['Gelemeyeceğini bildirdin', 'kir'], iptal: ['İptal edildi', 'kir'], gorusuldu: ['Görüşüldü', 'yes'], gelmedi: ['Gelmedin', 'kir'] };
   const rvT = z => new Date(z);
@@ -1516,19 +1516,26 @@
         ${!gc && x.durum === 'davet' ? `<div class="dg"><button class="birincil" data-rc="geliyorum" data-id="${x.id}">Geliyorum</button><button class="ikincil" data-rc="gelemem" data-id="${x.id}">Gelemem</button></div>` : ''}
         ${!gc && x.durum === 'onay' ? `<div class="dg"><button class="ikincil" data-rc="${x.kaynak === 'saat' ? 'iptal' : 'gelemem'}" data-id="${x.id}">${x.kaynak === 'saat' ? 'Randevuyu iptal et' : 'Gelemeyeceğim'}</button></div>` : ''}
         ${!gc && x.durum === 'talep' ? `<div class="dg"><button class="ikincil" data-rc="iptal" data-id="${x.id}">İsteği geri al</button></div>` : ''}</div>`; };
-    $('#rvBenim').innerHTML = (benim.length ? `<div class="rvgun">RANDEVULARIN</div>${benim.map(x => kart(x)).join('')}` : '')
-      + (gecmis.length ? `<div class="rvgun">ÖNCEKİLER</div>${gecmis.map(x => kart(x, true)).join('')}` : '');
+    $('#rvBenim').innerHTML = (benim.length ? `<div class="rvgun">Randevuların</div>${benim.map(x => kart(x)).join('')}${RV.L.filter(x => x.durum === 'talep' || rvEtkin(x)).length >= 2 ? '<div class="soluk kucuk">Yeni randevu için önce birini iptal et.</div>' : ''}` : '');
+    const eskiAcik = !!$('#rvEski details[open]');
+    $('#rvEski').innerHTML = gecmis.length ? `<details class="sn-kat"${eskiAcik ? ' open' : ''}><summary><b>Önceki randevuların</b><i aria-hidden="true"><ok-r></ok-r></i></summary>${gecmis.map(x => kart(x, true)).join('')}</details>` : '';
     const talepVar = RV.L.some(x => x.durum === 'talep'), dolu = RV.L.filter(x => x.durum === 'talep' || rvEtkin(x)).length >= 2;
-    let gun = '';
-    $('#rvMusait').innerHTML = dolu ? '<div class="soluk kucuk" style="margin-top:10px">İki bekleyen randevun var. Yeni saat almak için önce birini iptal et.</div>' : RV.M.length ? RV.M.map(m => { const g = rvGunAd(m.zaman), h = g !== gun ? `${gun ? '</div>' : ''}<div class="rvgun">${esc(g.toLocaleUpperCase(tr))}</div><div class="rvsaat">` : ''; gun = g;
-        return h + `<button data-al="${m.id}" class="${RV.sec === m.id ? 'secili' : ''}">${rvSaat(m.zaman)}<small>${esc(m.ogretmen ? hoca(m.ogretmen) : m.yer)} · ${m.sure_dk} dk</small></button>`; }).join('') + '</div>'
-        + (RV.sec ? `<label for="rvAlNot">Kısaca konu (isteğe bağlı)</label><input id="rvAlNot" maxlength="500" placeholder="ör. Ders çalışma düzenim"><button class="birincil" id="rvAlBtn">${esc(rvGunAd(RV.M.find(m => m.id === RV.sec).zaman))} ${rvSaat(RV.M.find(m => m.id === RV.sec).zaman)} randevusunu al</button>` : '')
-      : '<div class="soluk kucuk" style="margin-top:10px">Şu an açık boş saat yok. Aşağıdan randevu isteyebilirsin.</div>';
+    // 29 Aralık 2026 (Ahmet: "Çok karmaşık"): tek kart — neden, varsa saat, istenirse not; tek düğme
+    $('#rvForm').classList.toggle('gizli', dolu || (talepVar && !RV.M.length));
+    if (RV.sec && !RV.M.some(m => m.id === RV.sec)) RV.sec = null;
+    const gunler = []; RV.M.forEach(m => { const g = rvGunAd(m.zaman), s = gunler[gunler.length - 1]; s && s.g === g ? s.L.push(m) : gunler.push({ g, L: [m] }); });
+    const ilk = RV.hepsi ? gunler : gunler.slice(0, 2);
+    $('#rvMusait').innerHTML = RV.M.length ? `<label>Saat seç</label>${talepVar ? '' : '<div class="soluk kucuk rv-ip">Uyan saat yoksa seçmeden iste.</div>'}${ilk.map(x => `<div class="rvgun">${esc(x.g)}</div><div class="rvsaat">${x.L.map(m =>
+        `<button type="button" data-al="${m.id}" class="${RV.sec === m.id ? 'secili' : ''}"><span>${rvSaat(m.zaman)}<em>${m.sure_dk} dk</em></span><small>${esc(m.ogretmen ? hoca(m.ogretmen) : m.yer)}</small></button>`).join('')}</div>`).join('')}`
+        + (gunler.length > ilk.length ? '<button type="button" class="rv-dahasi" data-rvhepsi>Diğer günler<ok-r class="t"></ok-r></button>' : '') : '';
     RV.neden = RV.neden || new Set();   // K-599: tek dokunuşla görüşme nedeni
     $('#rvNeden').innerHTML = RV_NEDEN.map(k => `<button type="button" class="${RV.neden.has(k) ? 'secili' : ''} ${k === 'Kendimi iyi hissetmiyorum' ? 'iyi' : ''}" data-rn="${esc(k)}">${esc(k)}</button>`).join('');
     $('#rvTercih').innerHTML = TERCIH.map(k => `<button type="button" class="${RV.tercih.has(k) ? 'secili' : ''}" data-t="${esc(k)}">${esc(k)}</button>`).join('');
-    $('#rvTalepBtn').disabled = talepVar || dolu;
-    $('#rvTalepBtn').textContent = talepVar ? 'İsteğin rehberlik servisinde' : dolu ? 'İki bekleyen randevun var' : 'Randevu iste';
+    $('#rvTercihKutu').classList.toggle('gizli', !!RV.sec || talepVar);
+    $('#rvEkAd').textContent = RV.sec || talepVar ? 'Not ekle' : 'Zaman ya da not ekle';
+    const sm = RV.sec && RV.M.find(m => m.id === RV.sec);
+    $('#rvTalepBtn').disabled = talepVar && !sm;
+    $('#rvTalepBtn').textContent = sm ? `${rvKisa(sm.zaman).replace(/^\S+ (?=\d+ \S+ )/, '')} randevusunu al` : talepVar ? 'Bir saat seç' : 'Randevu iste';
   }
   const rvSonuc = (data, bil, ok) => { bil.classList.remove('hata');
     if (!data) { bil.textContent = 'Sunucuya ulaşılamadı, internet bağlantını kontrol edip yeniden dene.'; bil.classList.add('hata'); return false; }
@@ -1538,13 +1545,14 @@
   const rpc = async (ad, arg) => { try { const { data } = await sb.rpc(ad, Object.assign({ p_no: S.no, p_kod: S.kod }, arg)); return data; } catch (e) { return null; } };
   $('#rhRandevu').onclick = async ev => {
     const t = ev.target, bil = $('#rvBilgi');
-    const al = t.closest('[data-al]'); if (al) { RV.sec = RV.sec === al.dataset.al ? null : al.dataset.al; rvCiz(); if (RV.sec) $('#rvAlBtn').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    const al = t.closest('[data-al]'); if (al) { RV.sec = RV.sec === al.dataset.al ? null : al.dataset.al; rvCiz(); return; }
+    if (t.closest('[data-rvhepsi]')) { RV.hepsi = true; rvCiz(); return; }
     const rn = t.closest('[data-rn]'); if (rn) { RV.neden.has(rn.dataset.rn) ? RV.neden.delete(rn.dataset.rn) : RV.neden.add(rn.dataset.rn); rvCiz(); return; }
     const tc = t.closest('[data-t]'); if (tc) { RV.tercih.has(tc.dataset.t) ? RV.tercih.delete(tc.dataset.t) : RV.tercih.add(tc.dataset.t); rvCiz(); return; }
-    if (t.id === 'rvAlBtn') { t.disabled = true; const d = await rpc('umal_ogrenci_randevu_al', { p_id: RV.sec, p_not: ($('#rvAlNot').value || '').trim() });
-      if (rvSonuc(d, bil, '')) window.scrollTo({ top: 0, behavior: 'smooth' }); else t.disabled = false; return; }
-    if (t.id === 'rvTalepBtn') { t.disabled = true; const d = await rpc('umal_ogrenci_randevu_talep', { p_tercih: [...RV.tercih].join(', '), p_not: [RV.neden && RV.neden.size ? 'Konu: ' + [...RV.neden].join(', ') : '', $('#rvNot').value.trim()].filter(Boolean).join(' — ') });
-      if (rvSonuc(d, bil, '✓ İsteğin rehberlik servisine ulaştı. Sana saat verilince burada görünür.')) { RV.tercih.clear(); RV.neden && RV.neden.clear(); $('#rvNot').value = ''; rvCiz(); } else t.disabled = false; return; }
+    if (t.id === 'rvTalepBtn') { t.disabled = true; bil.textContent = '';
+      const p_not = [RV.neden && RV.neden.size ? 'Konu: ' + [...RV.neden].join(', ') : '', $('#rvNot').value.trim()].filter(Boolean).join(' — ');
+      const d = RV.sec ? await rpc('umal_ogrenci_randevu_al', { p_id: RV.sec, p_not }) : await rpc('umal_ogrenci_randevu_talep', { p_tercih: [...RV.tercih].join(', '), p_not });
+      if (rvSonuc(d, bil, '')) { RV.tercih.clear(); RV.neden && RV.neden.clear(); RV.hepsi = false; $('#rvNot').value = ''; $('#rvEk').open = false; rvCiz(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else rvCiz(); return; }
     const rc = t.closest('[data-rc]'); if (rc) {
       const c = rc.dataset.rc; let not = '';
       if (c === 'gelemem') { const m = await girdiAl('Neden gelemeyeceğini kısaca yazabilirsin (isteğe bağlı). Rehber öğretmenin sana yeni bir saat verebilir.', ''); if (m === null) return; not = m; }
