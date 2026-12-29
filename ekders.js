@@ -117,7 +117,9 @@
   // sec: {dilim} ya da {matrah: bu ödemeden önceki toplam vergi matrahı}
   function ucret(h, ay, sec, ogrenim) {
     var kat = (KATSAYI.filter(function (x) { return x[0] <= h.donem.bit; }).pop() || KATSAYI[0])[1], birim = 140 * kat;
-    var brut = kr(h.toplam * birim + (h.kalem.ders + (h.kalem.yonetim || 0)) * birim * (ogrenim === 'yl' ? 0.07 : ogrenim === 'dr' ? 0.20 : 0)), T = TARIFE[ay.slice(0, 4)], par = [];
+    // Bordro brütü ek ders kodlarına göre satır satır yuvarlanıp toplanır: 101 ders; 110 rehberlik/kulüp, planlama, seminer, yönetim görevi; 119 nöbet
+    var K = h.kalem, art = ogrenim === 'yl' ? 1.07 : ogrenim === 'dr' ? 1.2 : 1;
+    var brut = kr([K.ders * art, K.plan + K.sosyal + K.mesleki + (K.yonetim || 0) * art, K.nobet].reduce(function (a, x) { return a + kr(x * birim); }, 0)), T = TARIFE[ay.slice(0, 4)], par = [];
     if (sec.matrah != null && T) { var m = sec.matrah, kal = brut; T.forEach(function (d) { var p = Math.min(kal, Math.max(0, d[0] - m)); if (p > 0) { par.push([kr(p), d[1]]); m += p; kal -= p; } }); }
     else par = [[brut, sec.dilim || varsayilanDilim(ay)]];
     var gv = kr(par.reduce(function (a, p) { return a + p[0] * p[1] / 100; }, 0)), dv = kr(brut * DAMGA);
@@ -259,7 +261,7 @@
       : '';
     var hf = '<div class="ekd" data-k="haftalar"></div>';
     html += (k.idare ? '' : hf) + '</div><div class="ekd-s"><div class="ekd"><h2>Vergi dilimi</h2><div data-k="dilimler"></div>' +
-      (TARIFE[AY.slice(0, 4)] ? '<label class="ekd-k" for="ekdMatrah">Bu ödemeden önceki toplam vergi matrahı (isteğe bağlı)</label><input id="ekdMatrah" inputmode="decimal" autocomplete="off" placeholder="Örnek: 250.000,00" value="' + esc(matrah) + '"><p class="ekd-k">Maaş bordronuzda yazar. Girerseniz dilim geçişi de hesaba katılır. Yalnız bu cihazda durur.</p>' : '') +
+      (TARIFE[AY.slice(0, 4)] ? '<label class="ekd-k" for="ekdMatrah">Bu ödemeden önceki toplam vergi matrahı (isteğe bağlı)</label><input id="ekdMatrah" inputmode="decimal" autocomplete="off" placeholder="Örnek: 250.000,00" value="' + esc(matrah) + '"><p class="ekd-k">O ayın maaş bordrosundaki iki satırı toplayıp yazın: “Geçen Aylar Vergi Matrahı Toplamı” ve “Aylık Vergi Matrahı”. Girerseniz dilim geçişi de hesaba katılır. Yalnız bu cihazda durur.</p>' : '') +
       '<label class="ekd-k" for="ekdOgr">Öğrenim</label><select id="ekdOgr"><option value="ls"' + (ogr === 'ls' ? ' selected' : '') + '>Lisans</option><option value="yl"' + (ogr === 'yl' ? ' selected' : '') + '>Yüksek lisans (%7)</option><option value="dr"' + (ogr === 'dr' ? ' selected' : '') + '>Doktora (%20)</option></select></div>' +
       '<div class="ekd" data-k="hesap"></div><div class="ekd" data-k="saatler"></div>' + (k.idare ? hf : '') + '</div></div>';
     html += '<p class="ekd-k ekd-dip">Tahmindir; resmî olan MEB puantajıdır. Güncel ders programı ve nöbet çizelgesine göre, <i>saati ' + tl(u.birim) + '</i> brüt ile hesaplanır' +
