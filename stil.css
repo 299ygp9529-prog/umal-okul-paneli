@@ -4530,7 +4530,7 @@ html body .dd-sinif-bas { display: none; }
 
 @media (min-width: 761px) { .reh-sekme { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .reh-sekme button { justify-content: center; } }
 /* 29 Aralık 2026 (Ahmet: "Çok dağınık asla istemiyorum"): ortak ekran üstü, eşit düğmeler, tek sıra eşit sekme, eşit kart düğmeleri */
-.dz-ust { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 14px; } .dz-ust h1 { margin: 0; } @media (min-width: 761px) { body:has(.mk-zarf:not(.gizli)) :is(.reh-sekme, .dz-ust):first-child { margin-right: 80px; } }
+.dz-ust { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 14px; } .dz-ust h1 { margin: 0; } @media (min-width: 761px) { body:has(.mk-zarf:not(.gizli)) #icerik > :is(.reh-sekme, .dz-ust):not(#icerik > :not(.gizli) ~ *) { margin-right: 80px; min-height: 50px; } }
 .dz-dug { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(180px, 1fr); gap: 10px; } .dz-dug button { min-height: 44px; margin: 0; padding: 6px 12px; font-size: 15px; }
 .dz-sekme { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 14px; border: 1px solid var(--cizgi); border-radius: 14px; background: rgba(127,178,255,.05); }
 .dz-sekme button { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 6px 4px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--soluk); font: inherit; font-size: 14.5px; font-weight: 600; line-height: 1.2; text-align: center; text-transform: none; cursor: pointer; }
