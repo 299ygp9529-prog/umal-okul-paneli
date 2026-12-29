@@ -17,7 +17,6 @@ window.UmalKelebekKilit = (() => {
 .kkl-sag{display:flex;gap:8px;flex-wrap:wrap}.kkl-sag button{min-width:104px;padding:8px 12px}.kkl-yedek{margin:14px 0;padding:16px 10px;border:1px solid var(--neon);border-radius:12px;background:rgba(34,232,255,.08);text-align:center;font-size:30px;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums;user-select:all}`;
   const KILIT = b => `<svg viewBox="0 0 24 24" width="${b}" height="${b}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.500"/><path d="M8 10.5V7.500a4 4 0 0 1 8 0v3"/><path d="M12 14.500v2.500"/></svg>`;
   const TEL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></svg>';
-  const dk = s => `${Math.floor(s / 60)}.${String(Math.max(0, s) % 60).padStart(2, '0')}`;
   let acik = null;   // aynı anda tek ekran
 
   // "Bu telefonu hazırla": izin, kayıt ve adresin özeti (sunucudaki "iz" ile aynı). Yalnız iPhone ve Android'de.
@@ -36,8 +35,8 @@ window.UmalKelebekKilit = (() => {
 
   // Kod kutusu: hem ekranın kapısında hem kurucunun penceresinde kullanılır. tamam(oturum) doğru kodda çağrılır.
   function kodEkrani(X, yer, { hemen, dar, baslik, tamam }) {
-    const { sb, esc } = X; let zam = 0, bitis = 0, tekrar = 0, mesgul = false;
-    const dur = () => clearInterval(zam);
+    const { sb, esc } = X; let zam = 0, tekrar = 0, mesgul = false;
+    const dur = () => clearTimeout(zam);
     const cagir = async (ad, a, ms, kez) => { try { const { data, error } = await cagri(sb, ad, a, ms, kez); if (error) throw error; return data || { ok: false }; } catch (e) { console.warn('kilit:', ad, e && e.message); return { ok: false, neden: 'ag' }; } };
     const telAd = L => (L || []).map(t => t === 'iPhone' ? 'iPhone\'unuzdaki' : t + ' telefonunuzdaki').join(' ve ') || 'telefonunuzdaki';
     function ciz(ust, dugme, alt) {
@@ -52,16 +51,14 @@ window.UmalKelebekKilit = (() => {
     }
     const bil = (m, hata) => { const b = yer.querySelector('.kkl-bil'); if (b) { b.textContent = m; b.classList.toggle('hata', !!hata); } };
     const YEDEK = 'Kod gelmezse kurucudan 8 haneli yedek kod isteyip buraya yazabilirsiniz.';
-    function say() {
-      dur(); const is = () => { if (!yer.isConnected) return dur(); const n = Date.now(), k = Math.ceil((bitis - n) / 1000), t = Math.ceil((tekrar - n) / 1000), y = yer.querySelector('[data-kkl="iste"]'), s = yer.querySelector('[data-kkl="sure"]');
-        if (y) { y.disabled = t > 0; y.textContent = t > 0 ? `Yeniden gönder (${t})` : 'Yeniden gönder'; }
-        if (s) s.textContent = k > 0 ? dk(k) : 'doldu'; if (k <= 0 && bitis) { bitis = 0; bil('Kodun süresi doldu. Yeniden gönder\'e basın.', true); } }; is(); zam = setInterval(is, 1000); }
+    // Kod tek kullanımlıktır, ekranda süre yazmaz (Ahmet: "orada bir süreye gerek yok"). Yeniden gönder, art arda basılmasın diye 30 saniye kapalı durur.
+    function say() { dur(); const y = () => yer.querySelector('[data-kkl="iste"]'); if (y()) y().disabled = true; zam = setTimeout(() => { if (y()) y().disabled = false; }, Math.max(0, tekrar - Date.now())); }
     async function iste() {
       if (mesgul) return; mesgul = true; const y = yer.querySelector('[data-kkl="iste"]'); if (y) { y.disabled = true; y.textContent = 'Gönderiliyor…'; }
       const d = await cagir('umal_ks_iste', undefined, 8000, 2); mesgul = false; if (!yer.isConnected) return; const DUG = '<button class="ikincil" data-kkl="iste">Yeniden gönder</button>';
-      if (d.ok) { bitis = Date.now() + d.sure * 1000; tekrar = Date.now() + Math.max(0, d.bekle) * 1000;
-        ciz(`<p>${esc(telAd(d.telefon))} Atlas'a <b>6 haneli kod</b> gönderildi. Gelen kodu yazın. Kalan süre <b data-kkl="sure"></b></p>`, DUG, YEDEK); say(); return; }
-      dur(); bitis = 0; tekrar = 0;
+      if (d.ok) { tekrar = Date.now() + Math.max(0, d.bekle) * 1000;
+        ciz(`<p>${esc(telAd(d.telefon))} Atlas'a <b>6 haneli kod</b> gönderildi. Gelen kodu yazın.</p>`, DUG, YEDEK); say(); return; }
+      dur(); tekrar = 0;
       if (d.neden === 'telefon') { const bek = d.telefon === 'onaybekliyor' || d.telefon === 'kaldirildi';
         if (!bek && telefonMu()) { ciz('<p>Kod almak için önce bu telefonu hazırlayın.</p>', '<button class="birincil" data-kkl="hazirla">Bu telefonu hazırla</button>', 'Beklemeden girmek için kurucudan 8 haneli yedek kod isteyip yukarıya yazın.'); return; }
         ciz(d.telefon === 'kaldirildi' ? '<p>Kurucu telefonunuzu listeden çıkardı. Kod almak için kurucuya haber verin.</p>' : bek ? '<p>Telefonunuz onay bekliyor. Kodla giriş penceresinden onaylayın.</p>' : '<ol><li>Telefonunuzda Atlas\'ı açın. iPhone\'da önce ana ekrana ekleyip oradan açın.</li><li>Çıkan soruda bildirimlere izin verin.</li><li>Buraya dönüp Yeniden dene\'ye basın; kod telefonunuza gelir.</li></ol>',
@@ -75,7 +72,7 @@ window.UmalKelebekKilit = (() => {
       const d = await cagir('umal_ks_ac', { p_kod: g.value }); mesgul = false; if (!yer.isConnected) { if (d.ok) cagir('umal_ks_kilitle', { p_oturum: d.oturum }); return; }
       if (d.ok) { dur(); tamam(d.oturum); return; }
       if (d.neden === 'ag') { a.disabled = false; bil('Kod denetlenemedi. İnterneti kontrol edip yeniden deneyin.', true); return; }
-      if (d.neden === 'kilit') { dur(); bitis = 0; tekrar = 0; ciz(`<p>Beş kez yanlış kod yazıldı. Yeni kod <b>${Math.max(1, Math.ceil(d.kalan / 60))} dakika</b> sonra istenebilir.</p>`, '<button class="ikincil" data-kkl="iste">Yeniden dene</button>', 'Acele ise kurucudan 8 haneli yedek kod isteyip yukarıya yazın.'); return; }
+      if (d.neden === 'kilit') { dur(); tekrar = 0; ciz(`<p>Beş kez yanlış kod yazıldı. Yeni kod <b>${Math.max(1, Math.ceil(d.kalan / 60))} dakika</b> sonra istenebilir.</p>`, '<button class="ikincil" data-kkl="iste">Yeniden dene</button>', 'Acele ise kurucudan 8 haneli yedek kod isteyip yukarıya yazın.'); return; }
       g.value = ''; g.focus(); bil(d.neden === 'yanlis' ? `Kod yanlış. ${d.hak} deneme hakkınız kaldı.` : d.neden === 'sure' ? 'Bu kod artık geçerli değil. Yeniden gönder\'e basın.' : d.hata || 'Kod açılamadı.', true);
     }
     if (hemen) { yer.innerHTML = `<div class="${dar ? 'kkl dar' : 'kart kkl'}"><div class="kkl-im">${KILIT(30)}</div><h2>${esc(baslik)}</h2><p>Telefonunuza kod gönderiliyor…</p></div>`; iste(); }
