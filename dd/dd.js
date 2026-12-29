@@ -159,7 +159,7 @@
     const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
     if (V.length) { const sn = [...new Set(V.map(o => o.sinif))].sort(sinifSira), ts = V.map(o => o.teslim).sort().pop();
       return `<span class="dd-k-alt"><span class="dd-k-odev verildi" role="button" tabindex="0" data-ddodev="${d.id}">${svg('<path d="M5.5 12.5l4.3 4.3L18.5 8"/>')}<span>Ödev verildi · ${esc(sn.join(', '))} · teslim ${esc(new Date(ts + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' }))}</span></span>`; }
-    return `<span class="dd-k-alt"><span class="dd-k-odev" role="button" tabindex="0" data-ddodev="${d.id}">${svg(IK)}<span>Ödev olarak ata</span></span>`;
+    return `<span class="dd-k-alt"><span class="dd-k-odev" role="button" tabindex="0" data-ddodev="${d.id}">${svg(IK)}<span>Ödev Ver</span></span>`;
   }
   function odevAta(d) {
     const f = pdfDosya(d); if (!f) return;
@@ -181,7 +181,7 @@
     const IK_GOZ = '<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>', IK_ANL = '<path d="M7.5 10.5v9h-3v-9zM7.5 10.5l3.6-6.3a1.8 1.8 0 0 1 3.3 1.2l-.6 3.6h5a2 2 0 0 1 2 2.3l-1.1 6.4a2 2 0 0 1-2 1.8H7.5"/>', IK_TEK = '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/>', IK_SORU = '<path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2Z"/>';
     const sayilar = zumre ? '<span class="dd-al">Kendi sınıflarıma gönder</span>' : `<span class="dd-k-cubuk"><i style="width:${yuzde}%"></i></span><span class="dd-k-yuzde">%${yuzde}</span>
       <span class="dd-k-kutular">${kutu('', IK_GOZ, `${o.acan} / ${o.n}`, (d.tur === 'duyuru' ? 'Okudu' : 'Açtı') + (S.sf ? ' · ' + S.sf : ''))}${d.ayar && d.ayar.tepki === false ? '' : kutu(o.anl ? 'iyi' : '', IK_ANL, o.anl, 'Anladım') + kutu(o.tek ? 'uyari' : '', IK_TEK, o.tek, 'Tekrar')}${o.so ? kutu(o.yeniSoru ? 'uyari' : '', IK_SORU, o.so, o.yeniSoru ? 'soru · ' + o.yeniSoru + ' cevapsız' : 'Soru') : ''}</span>
-      ${odevAtaHtml(d, tur)}<span class="dd-k-git">${d.tur === 'duyuru' ? 'Detay gör' : 'İncele / Kimler açtı'} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span>${odevAtaHtml(d, tur) ? '</span>' : ''}`;
+      ${odevAtaHtml(d, tur)}<span class="dd-k-git">${d.tur === 'duyuru' ? 'Detay gör' : 'Kimler açtı'} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span>${odevAtaHtml(d, tur) ? '</span>' : ''}`;
     return `<button class="dd-satir dd-kart2" data-dd="${d.id}"${zumre ? ' data-zum="1"' : ''}><span class="dd-k-ust"><span class="dd-tur dd-${tur.toLocaleLowerCase('tr')}">${tur}</span><b class="dd-k-bas">${esc(d.baslik)}</b></span>
       <small class="dd-k-meta">${sahip} ${meta}</small>${sayilar}</button>`;   // 15 Aralık 2026: kart düzeni (tür etiketi başlığın yanında, açılma çubuğu, simgeli sayı kutuları)
   }
