@@ -1,9 +1,10 @@
-/* 28 Aralık 2026: Ek Ders bölümü. Saatler ders programı ve nöbet çizelgesinden hesaplanır; idare yalnız istisnayı (raporlu, izinli, görevli,
+/* 29 Aralık 2026: dönem MEB haftalarıyla sayılır, vergi dilimi aya göre gelir, öğretmen gelmediği günü takvimden işaretler.
+   28 Aralık 2026: Ek Ders bölümü. Saatler ders programı ve nöbet çizelgesinden hesaplanır; idare istisnayı (raporlu, izinli, görevli,
    fazladan ders) işaretler. Sonuç tahmindir, resmî olan MEB puantajıdır. Dağıtım düzeni e-okul puantajındaki gibidir:
    maaş karşılığını (15) aşan dersler ders günlerine sırayla birer birer, rehberlik 2 saati rehberlik gününe, planlama haftanın son ders gününe. */
 (function (g) {
   'use strict';
-  var BIRIM = 220.57, DAMGA = 0.00759;   // Temmuz–Aralık 2026 gündüz brüt saat ücreti
+  var DAMGA = 0.00759;
   var YIL_BAS = '2026-09-07', YIL_BIT = '2027-06-25';
   var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -18,9 +19,15 @@
       if (reh(h.ders)) G[i].reh = true; else G[i].ders++; }); });
     return G;
   }
+  function donem(ay) {   // {bas, bit}: MEB ek ders dönemi, pazartesi-pazar haftalar; yıl sınırında kesilir (Kasım 2026: 2-29, Aralık 2026: 30 Kasım-31 Aralık)
+    var y = +ay.slice(0, 4), m = +ay.slice(5, 7) - 1, bas = new Date(y, m, 4, 12), bit = new Date(y, m + 1, 4, 12);
+    bas.setDate(bas.getDate() - (bas.getDay() + 6) % 7); bit.setDate(bit.getDate() - (bit.getDay() + 6) % 7 - 1);
+    var a = iso(bas), b = iso(bit); if (a < y + '-01-01' || m === 0) a = y + '-01-01'; if (m === 11) b = y + '-12-31';
+    return { bas: a, bit: b };
+  }
   // o: {ay:'2026-12', program: gunler(), nobetci(iso)->bool, tatil(iso)->{ad}|null, istisna:[{tarih,tur,saat}]}
   function hesapla(o) {
-    var y = +o.ay.slice(0, 4), m = +o.ay.slice(5, 7) - 1, ilk = new Date(y, m, 1, 12), son = new Date(y, m + 1, 0, 12);
+    var D = donem(o.ay), ilk = new Date(D.bas + 'T12:00:00'), son = new Date(D.bit + 'T12:00:00'), gunluk = {};
     var T = { ders: 0, nobet: 0, plan: 0, sosyal: 0, mesleki: 0 }, haftalar = [];
     var toplamDers = o.program.reduce(function (a, x) { return a + x.ders; }, 0), fazla = Math.max(0, toplamDers - 15), pay = [0, 0, 0, 0, 0];
     for (var tur = 0; fazla > 0 && tur < 40; tur++) for (var i = 0; i < 5 && fazla > 0; i++) if (pay[i] < o.program[i].ders) { pay[i]++; fazla--; }
@@ -31,7 +38,7 @@
       var H = [0, 1, 2, 3, 4].map(function (i) {
         var d = new Date(p); d.setDate(p.getDate() + i); var t = iso(d), tt = o.tatil(t), ad = (tt && tt.ad) || '';
         var tur_ = t < YIL_BAS || t > YIL_BIT ? 'yok' : /ara tatil/i.test(ad) ? 'ara' : /yarıyıl/i.test(ad) ? 'yok' : tt ? 'resmi' : 'okul';
-        return { t: t, i: i, tur: tur_, ay: d.getMonth() === m && d.getFullYear() === y, ex: (o.istisna || []).filter(function (x) { return x.tarih === t; }) };
+        return { t: t, i: i, tur: tur_, ay: t >= D.bas && t <= D.bit, ex: (o.istisna || []).filter(function (x) { return x.tarih === t; }) };
       });
       var yokGun = function (x) { return x.ex.some(function (e) { return (e.tur === 'rapor' || e.tur === 'izin') && !e.saat; }); };
       var okutulan = H.reduce(function (a, x) { return a + (x.tur === 'yok' || x.tur === 'ara' || yokGun(x) ? 0 : o.program[x.i].ders); }, 0);
@@ -59,80 +66,216 @@
           ['ders', 'sosyal', 'nobet', 'plan', 'mesleki'].forEach(function (k) { var a = Math.min(s, v[k]); v[k] -= a; s -= a; });
         });
         if (!x.ay) return;
-        ilkAy = ilkAy || x.t; sonAy = x.t;
+        ilkAy = ilkAy || x.t; sonAy = x.t; gunluk[x.t] = { tur: x.tur, saat: v.ders + v.nobet + v.plan + v.sosyal + v.mesleki, ders: o.program[x.i].ders };
         Object.keys(T).forEach(function (k) { T[k] += v[k]; hafta += v[k]; });
       });
       if (ilkAy) haftalar.push({ bas: ilkAy, bit: sonAy, saat: hafta });
     }
     var toplam = T.ders + T.nobet + T.plan + T.sosyal + T.mesleki;
-    return { kalem: T, haftalar: haftalar, toplam: toplam, kulup: kulup };
+    return { kalem: T, haftalar: haftalar, toplam: toplam, kulup: kulup, gunluk: gunluk, donem: D };
   }
-  function ucret(h, dilim, ogrenim) {
-    var brut = h.toplam * BIRIM + h.kalem.ders * BIRIM * (ogrenim === 'yl' ? 0.07 : ogrenim === 'dr' ? 0.20 : 0);
-    return { brut: brut, net: brut * (1 - dilim / 100 - DAMGA) };
+  // Aylık katsayı (saat = 140 x katsayı) ve ücret vergi tarifesi. Yeni katsayı/tarife yayımlanınca yalnız buraya satır eklenir.
+  var KATSAYI = [['2026-07-01', 1.575512]];
+  var TARIFE = { 2026: [[190000, 15], [400000, 20], [1500000, 27], [5300000, 35], [Infinity, 40]] };   // GV Genel Tebliği 332 (RG 31.12.2025)
+  var kr = function (n) { return Math.round((n + 1e-9) * 100) / 100; };
+  // Aya göre başlangıç dilimi: tahmindir (gerçek dilim yıl içindeki toplam matraha bağlıdır); ocakta başa döner. Öğretmen değiştirir.
+  function varsayilanDilim(ay) { var m = +ay.slice(5); return m <= 5 ? 15 : m <= 11 ? 20 : 27; }
+  // sec: {dilim} ya da {matrah: bu ödemeden önceki toplam vergi matrahı}
+  function ucret(h, ay, sec, ogrenim) {
+    var kat = (KATSAYI.filter(function (x) { return x[0] <= h.donem.bit; }).pop() || KATSAYI[0])[1], birim = 140 * kat;
+    var brut = kr(h.toplam * birim + h.kalem.ders * birim * (ogrenim === 'yl' ? 0.07 : ogrenim === 'dr' ? 0.20 : 0)), T = TARIFE[ay.slice(0, 4)], par = [];
+    if (sec.matrah != null && T) { var m = sec.matrah, kal = brut; T.forEach(function (d) { var p = Math.min(kal, Math.max(0, d[0] - m)); if (p > 0) { par.push([kr(p), d[1]]); m += p; kal -= p; } }); }
+    else par = [[brut, sec.dilim || varsayilanDilim(ay)]];
+    var gv = kr(par.reduce(function (a, p) { return a + p[0] * p[1] / 100; }, 0)), dv = kr(brut * DAMGA);
+    return { brut: brut, gv: gv, dv: dv, net: kr(brut - gv - dv), parca: par, birim: birim };
   }
 
-  var STIL = '.ekd{background:rgba(28,52,86,.6);border:1px solid rgba(34,232,255,.25);border-radius:16px;padding:12px 14px;margin-top:10px}' +
-    '.ekd-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ekd-r:last-child{border:0}' +
-    '.ekd-b{font-size:28px;font-weight:600;color:#ffc94d}.ekd-k{font-size:12.5px;color:#cfdcec}.ekd-ay{font-size:17px;text-align:center;flex:1}.ekd-ust{display:flex;align-items:center;gap:10px;justify-content:space-between}' +
-    '.ekd select,.ekd input{width:100%;box-sizing:border-box;margin-top:8px}.ekd-c{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}' +
-    '.ekd-c button{padding:10px;border-radius:12px;border:1px solid #3a5072;background:transparent;color:inherit;font:inherit;cursor:pointer}.ekd-c button.on{border-color:#22e8ff;background:rgba(34,232,255,.14)}';
+  var STIL = '.ekd{background:rgba(28,52,86,.6);border:1px solid rgba(34,232,255,.25);border-radius:16px;padding:14px}' +
+    '.ekd h2{font-size:17px;margin:0 0 6px}.ekd-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ekd-r:last-child{border:0;padding-bottom:0}' +
+    '.ekd-r>span:last-child{white-space:nowrap;text-align:right}.ekd-r small{display:block;font-size:12.5px;color:#cfdcec;white-space:nowrap}.ekd-son{font-weight:700;color:#ffc94d}' +
+    '.ekd-oz{text-align:center}.ekd-b{font-size:32px;line-height:1.2;font-weight:700;color:#ffc94d;white-space:nowrap}.ekd-k{font-size:13px;color:#cfdcec;margin:0}.ekd-k i{font-style:normal;white-space:nowrap}label.ekd-k{display:block;margin-top:12px}' +
+    '.ekd-ust{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:12px;text-align:center;margin:0 0 12px}.ekd-ust .op-ok{width:40px;height:40px}.ekd-ay{display:block;font-size:18px;text-align:center}.ekd-ust small{font-size:13px;color:#cfdcec}' +
+    '.ekd-iz,.ekd-s{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}' +
+    '.ekd select,.ekd input{width:100%;height:46px;box-sizing:border-box;margin:6px 0 0;font-size:16px}.ekd input+.ekd-k{margin-top:8px}' +
+    '.ekd-tk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}.ekd-tk>em{font-style:normal;text-align:center;font-size:13px;color:#b4c3d6}' +
+    '.ekd-g{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;height:54px;padding:0;border-radius:12px;border:1px solid #3a5072;background:rgba(15,28,46,.45);color:#fff;font:inherit;cursor:pointer;touch-action:manipulation}' +
+    '.ekd-g b{font-size:17px;line-height:1.2}.ekd-g small{font-size:12px;line-height:1.35;color:#cfdcec;white-space:nowrap}.ekd-g:disabled{cursor:default}.ekd-g.dis{opacity:.35;border-style:dashed}' +
+    '.ekd-g.tat{border-color:rgba(255,180,70,.45);background:rgba(255,180,70,.12)}.ekd-g.tat b,.ekd-g.tat small{color:#ffcf8a}.ekd-g.yok{border-color:#ff5a6a;background:rgba(255,59,78,.24)}.ekd-g.yok small{color:#ffd0d5}' +
+    '.ekd-g.gor{border-color:#2fbf71;background:rgba(47,191,113,.22)}.ekd-g.gor small{color:#c6f3d9}.ekd-g.sec{box-shadow:0 0 0 2px #22e8ff}' +
+    '.ekd-alt{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}.ekd-alt>b{display:block;margin-bottom:8px}' +
+    '.ekd-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.ekd-c.uc{grid-template-columns:repeat(3,minmax(0,1fr))}.ekd-c.dort{grid-template-columns:repeat(4,minmax(0,1fr))}.ekd-c+.ekd-k{margin-top:8px}' +
+    '.ekd-c button{height:44px;padding:0 4px;border-radius:12px;border:1px solid #3a5072;background:transparent;color:inherit;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}' +
+    '.ekd-c button.on{border-color:#22e8ff;background:rgba(34,232,255,.16)}.ekd-c button.on.kir{border-color:#ff5a6a;background:rgba(255,59,78,.24)}.ekd-c button.on.yes{border-color:#2fbf71;background:rgba(47,191,113,.22)}' +
+    '.ekd-msj:empty{display:none}.ekd-msj{margin-top:8px;color:#ffcf8a}.ekd-dip{margin-top:14px;text-align:center}' +
+    '@media(min-width:900px){.ekd{padding:18px}.ekd-iz{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.ekd-iz,.ekd-s{gap:16px}.ekd-ust{max-width:520px;margin:0 auto 16px}.ekd-tk{gap:8px}.ekd-g{height:64px}}';
   var TUR = { rapor: 'Raporlu', izin: 'İzinli', gorevli: 'Görevli', fazla: 'Fazladan ders' };
-  var DURUM = { ay: null, ad: '', tur: 'rapor' };
+  var GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+  var DURUM = { ay: null, ad: '', tur: 'rapor', gun: '' };
+  var tl = function (n) { return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL'; };
+  var gunYaz = function (t) { return +t.slice(8) + ' ' + AYLAR[+t.slice(5, 7) - 1]; };
+  // "391.500,00", "391500", "391500.25" okunur; boş ya da anlaşılmayan null
+  function sayi(s) {
+    s = String(s || '').replace(/[^\d.,]/g, ''); if (!s) return null;
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    return isFinite(+s) ? +s : null;
+  }
+  var oku = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  var yazK = function (k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
+
+  /* Takvim kaydı: dokunuşlar ekranda hemen görünür, sunucuya 0,7 sn sonra yalnız son hâli gider (üç dokunuş = tek istek).
+     Ay ya da öğretmen değişince, sekme gizlenince bekleyen hemen gönderilir. KAYIT: sunucudaki son hâl (kayıt numarasıyla). */
+  var BEKLE = {}, KAYIT = {}, SIRA = Promise.resolve();
+  function planla(k, ad, t, e, bitti) {   // e: {tur, saat} ya da null (boş gün)
+    var a = ad + '|' + t, b = BEKLE[a] || (BEKLE[a] = {}); clearTimeout(b.z);
+    b.is = function () { clearTimeout(b.z); delete BEKLE[a]; SIRA = SIRA.then(function () { return kaydet(k, ad, t, e); }).then(function () { bitti(''); }, function (h) { bitti(hataYaz(h)); }); return SIRA; };
+    b.z = setTimeout(b.is, 700);
+  }
+  function hataYaz(h) { return h && h.code === '23505' ? 'bu gün başka bir yerden işaretlenmiş' : h && h.code === '42501' ? 'bu hesabın yetkisi yok' : (h && h.message) || 'bağlantı yok'; }
+  function bosalt() { Object.keys(BEKLE).forEach(function (x) { BEKLE[x].is(); }); return SIRA; }
+  async function kaydet(k, ad, t, e) {
+    var a = ad + '|' + t, v = KAYIT[a], T = k.sb.from('umal_ekders_istisna'), s, y = e && { tur: e.tur, saat: e.saat || null };
+    if (!v && !e || v && e && v.tur === y.tur && (v.saat || null) === y.saat) return;
+    if (!v) s = await T.insert({ ogretmen: ad, tarih: t, tur: y.tur, saat: y.saat }).select('id');
+    else s = await (e ? T.update(y) : T.delete()).eq('id', v.id).select('id');
+    if (s.error) throw s.error;
+    if (!(s.data || []).length) throw new Error('bu günü idare işaretlemiş');
+    if (e) KAYIT[a] = { id: s.data[0].id, tur: y.tur, saat: y.saat }; else delete KAYIT[a];
+  }
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', function () { if (document.hidden) bosalt(); });
 
   // k: {el, sb, idare, esc, hocalar:[ad], ben, program(ad)->gunler, nobetci(ad, iso), tatil, bugun}
-  async function ciz(k) {
+  async function ciz(k, not_) {
     var el = k.el, esc = k.esc;
     DURUM.ay = DURUM.ay || k.bugun.slice(0, 7);
+    var AY = DURUM.ay, D = donem(AY);
     var ad = k.idare ? (k.hocalar.indexOf(DURUM.ad) >= 0 ? DURUM.ad : k.ben || k.hocalar[0] || '') : k.ben;
-    var baslik = '<h1>' + (k.idare ? 'Ek ders' : 'Ek dersim') + '</h1><div class="ekd-ust"><button type="button" class="op-ok" data-ay="-1" aria-label="Önceki ay"><ok-s></ok-s></button><b class="ekd-ay">' +
-      AYLAR[+DURUM.ay.slice(5) - 1] + ' ' + DURUM.ay.slice(0, 4) + '</b><button type="button" class="op-ok" data-ay="1" aria-label="Sonraki ay"><ok-r></ok-r></button></div>';
-    if (!ad) { el.innerHTML = '<style>' + STIL + '</style>' + baslik + '<div class="ekd">Adınız ders programında bulunamadı.</div>'; bagla(); return; }
+    var baslik = '<style>' + STIL + '</style><h1 style="text-align:center;margin:0 0 12px">' + (k.idare ? 'Ek ders' : 'Ek dersim') + '</h1><div class="ekd-ust"><button type="button" class="op-ok" data-ay="-1" aria-label="Önceki ay"><ok-s></ok-s></button><div><b class="ekd-ay">' +
+      AYLAR[+AY.slice(5) - 1] + ' ' + AY.slice(0, 4) + '</b><small>' + gunYaz(D.bas) + ' – ' + gunYaz(D.bit) + '</small></div><button type="button" class="op-ok" data-ay="1" aria-label="Sonraki ay"><ok-r></ok-r></button></div>';
+    if (!ad) { el.innerHTML = baslik + '<div class="ekd">Adınız ders programında bulunamadı.</div>'; ayBagla(); return; }
+    await bosalt();
     var ex = [], kurulu = true;
     try {
-      var son = new Date(+DURUM.ay.slice(0, 4), +DURUM.ay.slice(5), 6, 12), bas = new Date(+DURUM.ay.slice(0, 4), +DURUM.ay.slice(5) - 1, -5, 12);
+      var bas = new Date(D.bas + 'T12:00:00'), son = new Date(D.bit + 'T12:00:00'); bas.setDate(bas.getDate() - 6); son.setDate(son.getDate() + 6);
       var r = await k.sb.from('umal_ekders_istisna').select('id,ogretmen,tarih,tur,saat').gte('tarih', iso(bas)).lte('tarih', iso(son)).order('tarih');
       if (r.error) kurulu = false; else ex = (r.data || []).filter(function (x) { return nk(x.ogretmen) === nk(ad); });
     } catch (e) { kurulu = false; }
-    if (!el.isConnected) return;
-    var h = hesapla({ ay: DURUM.ay, program: k.program(ad), nobetci: function (t) { return k.nobetci(ad, t); }, tatil: k.tatil, istisna: ex });
-    var dilim = 15, ogr = 'ls'; try { dilim = +localStorage.getItem('atlasEkdDilim') || 15; ogr = localStorage.getItem('atlasEkdOgrenim') || 'ls'; } catch (e) {}
-    var u = ucret(h, dilim, ogr), tl = function (n) { return Math.round(n).toLocaleString('tr-TR') + ' TL'; };
-    var sat = function (a, b) { return '<div class="ekd-r"><span>' + a + '</span><span>' + b + '</span></div>'; };
-    var gun = function (t) { return +t.slice(8) + ' ' + AYLAR[+t.slice(5, 7) - 1]; };
-    var K = h.kalem, html = '<style>' + STIL + '</style>' + baslik;
-    if (k.idare) html += '<div class="ekd"><span class="ekd-k">Öğretmen</span><select id="ekdHoca">' + k.hocalar.map(function (a) { return '<option' + (a === ad ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></div>';
-    html += '<div class="ekd"><div class="ekd-b">' + h.toplam + ' saat</div><div class="ekd-k">Brüt ' + tl(u.brut) + ' · tahmini net ' + tl(u.net) + '</div></div>';
-    html += '<div class="ekd">' + sat('Ders', K.ders + ' saat') + sat('Nöbet', K.nobet + ' saat') + sat('Hazırlık ve planlama', K.plan + ' saat') + sat('Sosyal ve kişilik (' + (h.kulup ? 'kulüp' : 'rehberlik') + ')', K.sosyal + ' saat') + (K.mesleki ? sat('Mesleki çalışma', K.mesleki + ' saat') : '') + '</div>';
-    html += '<div class="ekd">' + (h.haftalar.map(function (w) { return sat(+w.bas.slice(8) + '–' + gun(w.bit), w.saat); }).join('') || '<span class="ekd-k">Bu ay ders yok.</span>') + '</div>';
-    if (ex.length) html += '<div class="ekd">' + ex.filter(function (x) { return x.tarih.slice(0, 7) === DURUM.ay; }).map(function (x) {
-      return sat(gun(x.tarih) + ' · ' + (TUR[x.tur] || '') + (x.saat ? ' · ' + x.saat + ' saat' : ''), k.idare ? '<button type="button" class="ikincil" data-sil="' + +x.id + '">Sil</button>' : ''); }).join('') + '</div>';
-    if (k.idare) html += kurulu ? '<div class="ekd"><b>İstisna işaretle</b><div class="ekd-c">' + Object.keys(TUR).map(function (t) { return '<button type="button" data-tur="' + t + '" class="' + (t === DURUM.tur ? 'on' : '') + '">' + TUR[t] + '</button>'; }).join('') +
+    if (kurulu) Object.keys(KAYIT).forEach(function (a) { var p = a.split('|'); if (p[0] === ad && p[1] >= D.bas && p[1] <= D.bit) delete KAYIT[a]; });
+    if (!el.isConnected || DURUM.ay !== AY) return;
+    ex.forEach(function (x) { if (x.tur !== 'fazla') KAYIT[ad + '|' + x.tarih] = x; });
+    var program = k.program(ad), KD = 'atlasEkdDilim:' + nk(ad) + ':' + AY, KM = 'atlasEkdMatrah:' + nk(ad) + ':' + AY, KO = 'atlasEkdOgrenim:' + nk(ad);
+    var dilim = +oku(KD) || 0, matrah = TARIFE[AY.slice(0, 4)] ? oku(KM) : '', ogr = oku(KO) || (ad === k.ben && oku('atlasEkdOgrenim')) || 'ls', mesaj = not_ || '';
+    var h, u;
+    var gunKaydi = function (t) { return ex.filter(function (x) { return x.tarih === t && x.tur !== 'fazla'; })[0]; };
+    var sat = function (a, b, c) { return '<div class="ekd-r' + (c ? ' ekd-son' : '') + '"><span>' + a + '</span><span>' + b + '</span></div>'; };
+    var dug = function (ad_, v, yazi, on, renk) { return '<button type="button" data-' + ad_ + '="' + v + '" class="' + (on ? 'on ' + (renk || '') : '') + '" aria-pressed="' + !!on + '">' + yazi + '</button>'; };
+    var hesapYap = function () { h = hesapla({ ay: AY, program: program, nobetci: function (t) { return k.nobetci(ad, t); }, tatil: k.tatil, istisna: ex }); u = ucret(h, AY, { dilim: dilim, matrah: sayi(matrah) }, ogr); };
+
+    function ozet() {
+      return '<div class="ekd-b">' + tl(u.net) + '</div><p class="ekd-k">' + (sayi(matrah) == null ? 'Tahmini net' : 'Yazdığınız matraha göre net') + ' · <i>' + h.toplam + ' saat</i> · <i>brüt ' + tl(u.brut) + '</i></p>';
+    }
+    function takvim() {
+      var p = new Date(D.bas + 'T12:00:00'), son = new Date(D.bit + 'T12:00:00'), H = '<h2>' + (k.idare ? 'Gelmediği günler' : 'Gelmediğim günler') + '</h2><p class="ekd-k">Güne dokundukça değişir: Gelmedim, Görevli, boş.</p><div class="ekd-tk"><em>Pzt</em><em>Sal</em><em>Çar</em><em>Per</em><em>Cum</em>';
+      for (p.setDate(p.getDate() - (p.getDay() + 6) % 7); p <= son; p.setDate(p.getDate() + 7)) for (var i = 0; i < 5; i++) {
+        var d = new Date(p); d.setDate(p.getDate() + i);
+        var t = iso(d), g = h.gunluk[t], e = gunKaydi(t), c = '', y;
+        if (!g) { H += '<span class="ekd-g dis"><b>' + d.getDate() + '</b><small>&nbsp;</small></span>'; continue; }
+        y = g.saat ? g.saat + ' saat' : 'Yok';
+        if (g.tur === 'ara') { c = 'tat'; y = 'Seminer'; } else if (g.tur !== 'okul') { c = 'tat'; y = 'Tatil'; }
+        if (e) { c = e.tur === 'gorevli' ? 'gor' : 'yok'; y = e.tur === 'gorevli' ? 'Görevli' : e.saat ? '−' + e.saat + ' ders' : 'Gelmedim'; }
+        H += '<button type="button" class="ekd-g ' + c + (t === DURUM.gun ? ' sec' : '') + '" data-gun="' + t + '" aria-label="' + gunYaz(t) + ', ' + y + '"' + (kurulu && (g.tur === 'okul' || g.tur === 'ara') ? '' : ' disabled') + '><b>' + d.getDate() + '</b><small>' + y + '</small></button>';
+      }
+      H += '</div>';
+      var G = h.gunluk[DURUM.gun], E = gunKaydi(DURUM.gun);
+      if (G && kurulu) {
+        H += '<div class="ekd-alt"><b>' + gunYaz(DURUM.gun) + ' ' + GUN[(new Date(DURUM.gun + 'T12:00:00').getDay() + 6) % 7] + '</b><div class="ekd-c uc">' + dug('is', '', 'Okuldaydım', !E) + dug('is', 'izin', 'Gelmedim', E && E.tur !== 'gorevli', 'kir') + dug('is', 'gorevli', 'Görevliydim', E && E.tur === 'gorevli', 'yes') + '</div>';
+        if (E && E.tur !== 'gorevli' && G.tur === 'okul' && G.ders > 1) { H += '<div class="ekd-c dort">' + dug('saat', 0, 'Tüm gün', !E.saat, 'kir'); for (var s = 1; s < G.ders; s++) H += dug('saat', s, s + ' ders', E.saat === s, 'kir'); H += '</div>'; }
+        H += '</div>';
+      }
+      return H + '<p class="ekd-k ekd-msj" role="status">' + esc(mesaj) + '</p>';
+    }
+    function dilimler() {
+      var m = sayi(matrah), v = dilim || varsayilanDilim(AY);
+      return '<div class="ekd-c dort">' + [15, 20, 27, 35].map(function (x) { return dug('dilim', x, '%' + x, m == null ? x === v : u.parca.some(function (p) { return p[1] === x; })); }).join('') + '</div><p class="ekd-k">' +
+        (m != null ? 'Yazdığınız matraha göre bulundu.' : dilim ? 'Sizin seçiminiz.' : AYLAR[+AY.slice(5) - 1] + ' için varsayılan %' + v + '. Bordronuza göre değiştirebilirsiniz.') + '</p>';
+    }
+    function hesapKart() {
+      return '<h2>Hesap</h2>' + sat('Brüt', tl(u.brut)) + u.parca.map(function (p) { return sat('Gelir vergisi %' + p[1] + (u.parca.length > 1 ? '<small>' + tl(p[0]) + ' için</small>' : ''), '−' + tl(kr(p[0] * p[1] / 100))); }).join('') +
+        sat('Damga vergisi', '−' + tl(u.dv)) + sat('Net', tl(u.net), 1);
+    }
+    function saatler() {
+      var K = h.kalem;
+      return '<h2>Saatler</h2>' + sat('Ders', K.ders + ' saat') + sat('Nöbet', K.nobet + ' saat') + sat('Hazırlık ve planlama', K.plan + ' saat') + sat('Sosyal ve kişilik (' + (h.kulup ? 'kulüp' : 'rehberlik') + ')', K.sosyal + ' saat') +
+        (K.mesleki ? sat('Mesleki çalışma', K.mesleki + ' saat') : '') + sat('Toplam', h.toplam + ' saat', 1);
+    }
+    function haftalar() { return '<h2>Haftalar</h2>' + (h.haftalar.map(function (w) { return sat(gunYaz(w.bas) + ' – ' + gunYaz(w.bit), w.saat + ' saat'); }).join('') || '<p class="ekd-k">Bu ay ders yok.</p>'); }
+    function kayitlar() {   // idare: bu dönemin bütün kayıtları; öğretmen: yalnız idarenin eklediği fazladan dersler (günler takvimde)
+      var L = ex.filter(function (x) { return x.tarih >= D.bas && x.tarih <= D.bit && (k.idare || x.tur === 'fazla'); });
+      return L.length ? '<h2>' + (k.idare ? 'İşaretli günler' : 'Fazladan dersler') + '</h2>' + L.map(function (x) {
+        return sat(gunYaz(x.tarih) + ' · ' + (TUR[x.tur] || '') + (x.saat ? ' · ' + x.saat + ' saat' : ''), k.idare && x.id ? '<button type="button" class="ikincil" data-sil="' + +x.id + '">Sil</button>' : ''); }).join('') : '';
+    }
+
+    hesapYap();
+    var html = baslik + '<div class="ekd-iz"><div class="ekd-s">';
+    if (k.idare) html += '<div class="ekd"><label class="ekd-k" for="ekdHoca" style="margin-top:0">Öğretmen</label><select id="ekdHoca">' + k.hocalar.map(function (a) { return '<option' + (a === ad ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></div>';
+    html += '<div class="ekd ekd-oz" data-k="ozet"></div><div class="ekd" data-k="takvim"></div><div class="ekd" data-k="kayitlar"></div>';
+    if (k.idare) html += kurulu ? '<div class="ekd"><h2>İstisna işaretle</h2><div class="ekd-c">' + Object.keys(TUR).map(function (t) { return '<button type="button" data-tur="' + t + '" class="' + (t === DURUM.tur ? 'on' : '') + '">' + TUR[t] + '</button>'; }).join('') +
       '</div><input type="date" id="ekdTarih" value="' + k.bugun + '"><input type="number" id="ekdSaat" min="1" max="12" inputmode="numeric" placeholder="Saat (boşsa bütün gün; görevlide düşülmez)"><button type="button" class="birincil" id="ekdKaydet" style="margin-top:10px;width:100%">Kaydet</button><div class="ekd-k" id="ekdMsj"></div></div>'
-      : '<div class="ekd ekd-k">İstisna kaydı için veritabanı kurulumu henüz yapılmamış.</div>';
-    html += '<div class="ekd"><span class="ekd-k">Vergi dilimi (yalnız bu cihazda saklanır)</span><select id="ekdDilim">' + [15, 20, 27, 35].map(function (v) { return '<option value="' + v + '"' + (v === dilim ? ' selected' : '') + '>%' + v + '</option>'; }).join('') +
-      '</select><select id="ekdOgr"><option value="ls"' + (ogr === 'ls' ? ' selected' : '') + '>Lisans</option><option value="yl"' + (ogr === 'yl' ? ' selected' : '') + '>Yüksek lisans (%7)</option><option value="dr"' + (ogr === 'dr' ? ' selected' : '') + '>Doktora (%20)</option></select></div>';
-    html += '<p class="ekd-k">Tahmindir; resmî olan MEB puantajıdır. Güncel ders programı ve nöbet çizelgesine göre, saati ' + String(BIRIM).replace('.', ',') + ' TL brüt ile hesaplanır' + (DURUM.ay > '2026-12' ? '; 2027 katsayısı girilmedi' : '') + '.</p>';
-    el.innerHTML = html; bagla();
+      : '';
+    var hf = '<div class="ekd" data-k="haftalar"></div>';
+    html += (k.idare ? '' : hf) + '</div><div class="ekd-s"><div class="ekd"><h2>Vergi dilimi</h2><div data-k="dilimler"></div>' +
+      (TARIFE[AY.slice(0, 4)] ? '<label class="ekd-k" for="ekdMatrah">Bu ödemeden önceki toplam vergi matrahı (isteğe bağlı)</label><input id="ekdMatrah" inputmode="decimal" autocomplete="off" placeholder="Örnek: 250.000,00" value="' + esc(matrah) + '"><p class="ekd-k">Maaş bordronuzda yazar. Girerseniz dilim geçişi de hesaba katılır. Yalnız bu cihazda durur.</p>' : '') +
+      '<label class="ekd-k" for="ekdOgr">Öğrenim</label><select id="ekdOgr"><option value="ls"' + (ogr === 'ls' ? ' selected' : '') + '>Lisans</option><option value="yl"' + (ogr === 'yl' ? ' selected' : '') + '>Yüksek lisans (%7)</option><option value="dr"' + (ogr === 'dr' ? ' selected' : '') + '>Doktora (%20)</option></select></div>' +
+      '<div class="ekd" data-k="hesap"></div><div class="ekd" data-k="saatler"></div>' + (k.idare ? hf : '') + '</div></div>';
+    html += '<p class="ekd-k ekd-dip">Tahmindir; resmî olan MEB puantajıdır. Güncel ders programı ve nöbet çizelgesine göre, <i>saati ' + tl(u.birim) + '</i> brüt ile hesaplanır' +
+      (D.bit > '2026-12-31' ? '; 2027 katsayısı ve vergi dilimleri girilmedi, 2026 rakamı kullanıldı' : D.bas < KATSAYI[0][0] ? '; bu dönemin katsayısı girilmedi' : '') + '.</p>';
+    el.innerHTML = html;
+    if (!kurulu) mesaj = 'Kayıtlar şu an okunamıyor, günler işaretlenemez.';
+    var KART = { ozet: ozet, takvim: takvim, kayitlar: kayitlar, dilimler: dilimler, hesap: hesapKart, saatler: saatler, haftalar: haftalar };
+    var tazele = function () { hesapYap(); Object.keys(KART).forEach(function (a) { var q = el.querySelector('[data-k="' + a + '"]'); if (!q) return; var y = KART[a](); if (q._y !== y) { q._y = y; q.innerHTML = y; q.style.display = y ? '' : 'none'; } }); };
+    tazele(); bagla();
+
+    function isaretle(t, e) {
+      var v = gunKaydi(t); ex = ex.filter(function (x) { return x !== v; }); if (e) ex.push({ tarih: t, tur: e.tur, saat: e.saat || null, ogretmen: ad });
+      ex.sort(function (a, b) { return a.tarih < b.tarih ? -1 : a.tarih > b.tarih ? 1 : 0; });
+      DURUM.gun = t; mesaj = ''; tazele();
+      planla(k, ad, t, e, function (hata) {
+        var burada = el.isConnected && el.querySelector('[data-k="takvim"]');
+        if (hata) { hata = gunYaz(t) + ' kaydedilemedi: ' + hata + '.'; if (burada) ciz(k, hata); else alert(hata); return; }
+        var y = gunKaydi(t), s = KAYIT[ad + '|' + t]; if (y && s && burada && DURUM.ay === AY) { y.id = s.id; tazele(); }   // idarede Sil düğmesi için kayıt numarası
+      });
+    }
+    function ayBagla() { el.querySelectorAll('[data-ay]').forEach(function (b) { b.onclick = function () { var d = new Date(+DURUM.ay.slice(0, 4), +DURUM.ay.slice(5) - 1 + +b.dataset.ay, 1, 12); DURUM.ay = iso(d).slice(0, 7); DURUM.gun = ''; ciz(k); }; }); }
     function bagla() {
-      el.querySelectorAll('[data-ay]').forEach(function (b) { b.onclick = function () { var d = new Date(+DURUM.ay.slice(0, 4), +DURUM.ay.slice(5) - 1 + +b.dataset.ay, 1, 12); DURUM.ay = iso(d).slice(0, 7); ciz(k); }; });
+      ayBagla();
       var q = function (s) { return el.querySelector(s); };
-      if (q('#ekdHoca')) q('#ekdHoca').onchange = function () { DURUM.ad = this.value; ciz(k); };
-      if (q('#ekdDilim')) q('#ekdDilim').onchange = function () { try { localStorage.setItem('atlasEkdDilim', this.value); } catch (e) {} ciz(k); };
-      if (q('#ekdOgr')) q('#ekdOgr').onchange = function () { try { localStorage.setItem('atlasEkdOgrenim', this.value); } catch (e) {} ciz(k); };
+      q('[data-k="takvim"]').onclick = function (ev) {
+        var b = ev.target.closest('button'); if (!b || b.disabled) return; var v;
+        if (b.dataset.gun) { v = gunKaydi(b.dataset.gun); isaretle(b.dataset.gun, !v ? { tur: 'izin' } : v.tur !== 'gorevli' ? { tur: 'gorevli' } : null); }
+        else if (b.dataset.is != null) isaretle(DURUM.gun, b.dataset.is ? { tur: b.dataset.is } : null);
+        else if (b.dataset.saat != null) { v = gunKaydi(DURUM.gun); isaretle(DURUM.gun, { tur: (v && v.tur) || 'izin', saat: +b.dataset.saat || null }); }
+      };
+      q('[data-k="dilimler"]').onclick = function (ev) { var b = ev.target.closest('[data-dilim]'); if (!b) return; dilim = +b.dataset.dilim; matrah = ''; yazK(KD, String(dilim)); yazK(KM, ''); if (q('#ekdMatrah')) q('#ekdMatrah').value = ''; tazele(); };
+      if (q('#ekdMatrah')) q('#ekdMatrah').oninput = function () { matrah = this.value; yazK(KM, sayi(matrah) == null ? '' : matrah.trim()); tazele(); };
+      if (q('#ekdHoca')) q('#ekdHoca').onchange = function () { DURUM.ad = this.value; DURUM.gun = ''; ciz(k); };
+      q('#ekdOgr').onchange = function () { ogr = this.value; yazK(KO, ogr); tazele(); };
       el.querySelectorAll('[data-tur]').forEach(function (b) { b.onclick = function () { DURUM.tur = b.dataset.tur; el.querySelectorAll('[data-tur]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
-      el.querySelectorAll('[data-sil]').forEach(function (b) { b.onclick = async function () { if (!confirm('Kayıt silinsin mi?')) return; var r = await k.sb.from('umal_ekders_istisna').delete().eq('id', +b.dataset.sil); if (r.error) alert('Silinemedi: ' + r.error.message); ciz(k); }; });
+      q('[data-k="kayitlar"]').onclick = async function (ev) { var b = ev.target.closest('[data-sil]'); if (!b) return; if (!confirm('Kayıt silinsin mi?')) return; var r = await k.sb.from('umal_ekders_istisna').delete().eq('id', +b.dataset.sil); if (r.error) alert('Silinemedi: ' + r.error.message); ciz(k); };
       if (q('#ekdKaydet')) q('#ekdKaydet').onclick = async function () {
         var t = q('#ekdTarih').value, s = +q('#ekdSaat').value || null, m = q('#ekdMsj');
         if (!t) { m.textContent = 'Tarih seçin.'; return; }
         if (DURUM.tur === 'fazla' && !s) { m.textContent = 'Fazladan ders için saat yazın.'; return; }
-        this.disabled = true;
+        this.disabled = true; await bosalt();
         var r = await k.sb.from('umal_ekders_istisna').insert({ ogretmen: ad, tarih: t, tur: DURUM.tur, saat: s });
-        if (r.error) { this.disabled = false; m.textContent = 'Kaydedilemedi: ' + r.error.message; return; }
-        DURUM.ay = t.slice(0, 7); ciz(k);
+        if (r.error) { this.disabled = false; m.textContent = r.error.code === '23505' ? 'Bu gün zaten işaretli. Takvimden değiştirin ya da listeden silin.' : 'Kaydedilemedi: ' + r.error.message; return; }
+        DURUM.ay = ayBul(t); DURUM.gun = ''; ciz(k);
       };
     }
   }
-  var api = { hesapla: hesapla, ucret: ucret, gunler: gunler, ciz: ciz };
+  function ayBul(t) {   // tarihin düştüğü ek ders dönemi (30 Kasım → Aralık)
+    var d = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, 1, 12);
+    for (var i = -1; i < 2; i++) { var a = iso(new Date(d.getFullYear(), d.getMonth() + i, 1, 12)).slice(0, 7), x = donem(a); if (t >= x.bas && t <= x.bit) return a; }
+    return t.slice(0, 7);
+  }
+  var api = { donem: donem, ayBul: ayBul, varsayilanDilim: varsayilanDilim, sayi: sayi, hesapla: hesapla, ucret: ucret, gunler: gunler, ciz: ciz };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.UmalEkDers = api;
 })(this);
