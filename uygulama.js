@@ -2377,6 +2377,7 @@
   function ac(id) {
     const b = BOLUMLER.find(x => x.id === id && bolIzin(x));
     if (!b) return;
+    if (D.bolum && D.bolum !== id) D.onceki = D.bolum;   // 29 Aralık 2026: Kelebek sınav çıktıları geri oku gelinen ekrana döner
     D.bolum = id; location.hash = id; menuSayArt(id, b.ust); try { menuSonYaz(); } catch (e) {}
     document.querySelectorAll('.menu-oge').forEach(m => m.classList.toggle('secili', m.dataset.b === (b.ust || id)));
     const sec = document.querySelector('.menu-oge.secili'); { const g = sec && sec.closest('.mg'); if (g && !g.classList.contains('acik')) { g.classList.add('acik'); const h = g.querySelector('.mg-bas'); if (h) h.setAttribute('aria-expanded', 'true'); document.querySelectorAll('#menu .mg.acik').forEach(o => { if (o !== g) { o.classList.remove('acik'); const b_ = o.querySelector('.mg-bas'); if (b_) b_.setAttribute('aria-expanded', 'false'); } }); try { localStorage.setItem(menuGrupAnahtar(), JSON.stringify([g.dataset.g])); } catch (e) {} } }   // 15 Aralık 2026: gruplu menüde seçilen bölümün grubu açılır
@@ -5721,7 +5722,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   const ZKB = { n: 0 };
   async function zkbYukle() { if (D.rol !== 'ogretmen') return; const { data } = await sb.rpc('umal_zk_benim'), n = data && data.ok ? (data.sinavlar || []).length : 0; if (n !== ZKB.n) { ZKB.n = n; menuYaz(); if (n && ILK_HASH === 'zumrekagit' && D.bolum !== 'zumrekagit') ac('zumrekagit'); else if (n && document.body.classList.contains('tm-acik') && !location.hash.startsWith('#bolumler-')) tumuAc(false); } }
   const betikAl = (ad, src) => window[ad] ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => red(new Error(src)); document.head.appendChild(sc); });
-  const SK_BETIK = 'sinav-kagidi.js?v=202612291730', KBC_BETIK = 'kelebek-cikti.js?v=202612291745';
+  const SK_BETIK = 'sinav-kagidi.js?v=202612291730', KBC_BETIK = 'kelebek-cikti.js?v=202612291800';
   const zilAraligi = (tarih, n) => { const g = (new Date(tarih + 'T12:00:00').getDay() + 6) % 7, z = (((D.program || {}).zil || {})[g === 4 ? 'cuma' : 'normal'] || []).find(x => parseInt(x.ders, 10) === +n); return z ? `${z.bas.replace(':', '.')}–${z.bit.replace(':', '.')}` : ''; };
   async function zumreKagitBolumu() {
     try { await Promise.all([betikAl('UmalSinavKagidi', SK_BETIK), betikAl('UmalKbCikti', KBC_BETIK), programYukle()]); }
@@ -5737,7 +5738,8 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     await programYukle();
     const zil = (tarih, n) => { const g = (new Date(tarih + 'T12:00:00').getDay() + 6) % 7, z = (((D.program || {}).zil || {})[g === 4 ? 'cuma' : 'normal'] || []).find(x => parseInt(x.ders, 10) === +n); return z ? `${z.bas.replace(':', '.')}–${z.bit.replace(':', '.')}` : ''; };
     window.UmalKbCikti.ac({ sinavKagidi: window.UmalSinavKagidi, sb, esc, uyar, onayla, kutu: $('#icerik'), bolum: () => D.bolum, baslik, seviye, sinifSira, kbKod, kisaDers, bugunISO, zil, eposta: D.eposta, rol: D.rol, okul: 'Ümraniye Merkez Anadolu Lisesi',
-      pencereAc: html => { pencereAc(html); $('#pencere .pencere-ic').classList.add('genis'); }, pencereKapat: () => $('#pencere').classList.add('gizli'), kelebekAc: () => ac('kelebek') });
+      pencereAc: html => { pencereAc(html); $('#pencere .pencere-ic').classList.add('genis'); }, pencereKapat: () => $('#pencere').classList.add('gizli'), kelebekAc: () => ac('kelebek'),
+      geriAc: () => { const o = D.onceki; ac(o && o !== 'kbcikti' && BOLUMLER.some(x => x.id === o && bolIzin(x)) ? o : 'kelebek'); } });
   }
   async function oturmaBolumu() {
     try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612261100'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }

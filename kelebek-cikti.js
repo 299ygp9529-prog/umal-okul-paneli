@@ -300,6 +300,12 @@ window.UmalKbCikti = (() => {
 .kbc-salonlar{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:12px!important}.kbc-salon{padding:12px 16px;gap:4px!important}.kbc-salon b{font-size:22px!important}.kbc-sdur{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;margin-top:8px}.kbc-sdur .tam{width:100%}.kbc-zarfli{display:inline-flex;align-items:center;gap:6px;color:var(--yesil)}
 .kbc-yesil{background:rgba(47,191,113,.14);color:var(--yesil);border:1px solid var(--yesil);border-radius:11px;padding:7px 18px;font-weight:700}.kbc-ek{display:flex;gap:14px}.kbc-ek button{background:none;border:0;padding:2px 0;color:var(--soluk);font-size:12px;text-decoration:underline;cursor:pointer}
 .kbc-sekme.kart{display:flex;flex-wrap:wrap;gap:14px;padding:10px 14px;margin:0 0 16px}.kbc-sekme.kart button{min-width:236px}.kbc-tsar{overflow-x:auto}.kbc-tablo td{padding:10px 8px!important}.kbc-tablo td.kbc-dug{display:table-cell;text-align:right;white-space:nowrap}.kbc-tablo td.kbc-dug>*{min-width:126px;justify-content:center}
+.kbc-bas-ad{flex:1;min-width:0}.kbc-isimsiz{flex:none;padding:8px 16px}
+.kbc-kt{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0}.kbc-kt-on{flex:1 1 560px;min-width:0;padding:10px}.kbc-tuval{background:#fff;border-radius:10px;overflow:auto;max-height:62vh}.kbc-tuval canvas{display:block;width:100%;height:auto}
+.kbc-kt-on .kbc-ayar{margin:10px 4px 2px}.kbc-kt-yan{flex:0 1 260px;align-self:flex-start;display:flex;flex-direction:column;gap:6px;padding:14px 16px}.kbc-kt-yan b{font-size:16px}.kbc-kt-yan .kbc-satir{border:0;padding:6px 0}
+.kbc-kt-uyari{display:flex;gap:12px;align-items:flex-start;border-color:var(--turuncu);margin:0 0 16px;padding:14px 18px}.kbc-kt-uyari b{color:var(--turuncu);font-size:15px}
+.kbc-kt-son{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 16px}.kbc-kt-son .kbc-dug>*{min-width:180px;padding:10px 16px}
+@media (max-width:760px){body.icg #icerik .kbc-cikis{display:none!important}.kbc-tablo td.kbc-dug>*{min-width:0;padding:8px 12px}.kbc-tablo th,.kbc-tablo td{padding:8px 4px!important}.kbc-tablo input[data-iyedek]{width:52px}.kbc-isimsiz{flex:1 1 100%}.kbc-bas{flex-wrap:wrap}.kbc-kt-son .kbc-dug{flex:1 1 100%;flex-wrap:wrap}.kbc-kt-son .kbc-dug>*{flex:1 1 100%;min-width:0}.kbc-kt-yan{flex:1 1 100%}}
 .kbc-alt{display:flex;justify-content:flex-end;margin:4px 0 16px}.kbc-alt button{min-width:220px;padding:10px 16px}
 @media (max-width:760px){.kbc-satir{flex-wrap:wrap}.kbc-satir .kbc-dug{flex:1 1 100%;padding-left:34px}.kbc-satir .kbc-dug>*{flex:1 1 0;min-width:0}.kbc-son button,.kbc-ilerleme>button,.kbc-alt button,.kbc-sekme.kart button{flex:1 1 100%;min-width:0}.kbc-gun{min-width:96px}.kbc-bas h1{font-size:21px}}
 .kbc-dug{display:flex;flex-wrap:wrap;gap:8px;flex:none}.kbc-eks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:46vh;overflow:auto;margin:8px 0}.kbc-eks label{display:flex;gap:8px;align-items:center;background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:6px 8px}.kbc-salonlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
@@ -326,7 +332,7 @@ window.UmalKbCikti = (() => {
     const gunler = [...new Set(oturumlar.map(o => o.tarih))];
     if (!gunler.length) { kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Henüz kayıtlı Kelebek planı yok. Planlar Kelebek Sistemi ekranında hazırlanınca günler burada görünür.</div>'; return; }
     const bugun = X.bugunISO();
-    let gun = gunler.find(g => g >= bugun) || gunler[gunler.length - 1], tekNo = '', kip = 'adli', aktif = null, yedek = 0, cift = false, PLAN = {}, DURUM = {}, mesgul = false;
+    let gun = gunler.find(g => g >= bugun) || gunler[gunler.length - 1], tekNo = '', kip = 'adli', aktif = null, kontrolde = null, yedek = 0, cift = false, PLAN = {}, DURUM = {}, mesgul = false;
     const SK = X.sinavKagidi || null; let ZK = null, zkGizli = null, zkImza = '';   // 29 Aralık 2026: zümre başkanının yüklediği şifreli kâğıtlar (SQL kurulu değilse ZK boş kalır, ekran eskisi gibi)
     const dersAd = r => baslik(r.ders), kisaAd = d => X.kisaDers ? X.kisaDers(baslik(d)) : baslik(d);
     async function gunYukle() {
@@ -416,10 +422,10 @@ window.UmalKbCikti = (() => {
       if (yedek > 0) for (const t of T) n += yedek * es(B[t].sayfa); return n; };
 
     function ciz() {
-      if (X.bolum() !== 'kbcikti') return;
+      if (X.bolum() !== 'kbcikti' || kontrolde) return;   // ilk kâğıt kontrolü sayfası açıkken ekran yeniden çizilmez
       const L = oturumlar.filter(o => o.tarih === gun);
       if (aktif && !L.some(o => o.anahtar === aktif && PLAN[o.anahtar] && hazir(o.anahtar, PLAN[o.anahtar]))) aktif = null;   // kâğıt değişti ya da gün değişti: yükleme ekranına dön
-      const bas_ = (alt, geri) => `<div class="kbc-bas">${geri ? `<button class="kbc-ok" data-geri data-ustgeri aria-label="Geri">${OK('sol')}</button>` : ''}<div><h1>Kelebek sınav çıktıları</h1><div class="soluk">${alt}</div></div></div>`;
+      const bas_ = (alt, geri, sag) => `<div class="kbc-bas">${geri ? `<button class="kbc-ok" data-geri data-ustgeri aria-label="Geri">${OK('sol')}</button>` : `<button class="kbc-ok kbc-cikis" data-cikis aria-label="Geri">${OK('sol')}</button>`}<div class="kbc-bas-ad"><h1>Kelebek sınav çıktıları</h1><div class="soluk">${alt}</div></div>${sag || ''}</div>`;
       const sekme = `<div class="kart kbc-sekme"><button class="${kip === 'adli' ? 'birincil' : 'ikincil'}" data-kip="adli">Atlas ile adlı basım</button><button class="${kip === 'isimsiz' ? 'birincil' : 'ikincil'}" data-kip="isimsiz">İsimsiz düz basım</button></div>`;
       // ---------------- salon salon basım ekranı
       if (aktif && kip === 'adli') {
@@ -478,13 +484,14 @@ window.UmalKbCikti = (() => {
           <div class="kbc-son"><span class="soluk kucuk">${h ? 'Bütün kâğıtlar yüklendi ve onaylandı; salonların basımına geçebilirsiniz.' : 'Bütün kâğıtlar yüklenip ilk kâğıtları onaylanınca açılır.'}${digerKalan ? ' ' + esc(digerKalan) + '.' : ''}</span>
           <button class="${h ? 'birincil' : 'kbc-sol'}" data-bitti="${esc(o.anahtar)}" ${h ? '' : 'disabled'}>Yükleme bitti</button></div></div>`;
       }).join('');
-      kutu.innerHTML = bas_(kip === 'adli' ? 'Günü seçin; Atlas o günün Kelebek planına göre hangi soru kâğıtlarının gerektiğini listeler' : 'İsimsiz basım: Atlas yalnız kaç kopya gerektiğini söyler, kâğıda hiçbir şey eklemez', false)
+      kutu.innerHTML = bas_(kip === 'adli' ? 'Günü seçin; Atlas o günün Kelebek planına göre hangi soru kâğıtlarının gerektiğini listeler' : 'İsimsiz basım: Atlas yalnız kaç kopya gerektiğini söyler, kâğıda hiçbir şey eklemez', false,
+        kip === 'adli' ? '<button class="kbc-sol kbc-isimsiz" data-kip="isimsiz">İsimsiz düz basım</button>' : '')
         + `<div class="kbc-gunler">${gunH}</div>
         ${ZK && ZK.anahtar ? '<div class="kbc-uyari">Bilgisayardan yüklediğiniz PDF bu bilgisayardan çıkmaz. Zümre başkanlarının yüklediği kâğıtlar sunucuda şifreli durur, basım parolasıyla yalnız burada açılır ve sınav günü saat 17.00\'de silinir.</div>'
           : '<div class="kbc-uyari">Sorular bu bilgisayardan çıkmaz: yüklenen PDF sunucuya gönderilmez, internete çıkmaz, sayfa kapanınca silinir.</div>'}
         ${ZK && (ZK.kurar || ZK.anahtar && zkGizli) ? `<div class="kart kbc-oturum kbc-zk"><div class="kbc-ad"><b>Zümre başkanlarının kâğıtları</b><div class="soluk kucuk">${!ZK.anahtar ? 'Basım parolası kurulunca zümre başkanları kendi sınavlarının PDF\'ini Atlas\'tan yükleyebilir.' : zkGizli ? 'Basım parolası bu bilgisayarda açık.' : 'Yükleme açık. Kâğıdı alırken basım parolası sorulur.'}</div></div>
           <div class="kbc-dug">${ZK.anahtar && zkGizli ? '<button class="ikincil" data-zkunut>Parolayı unut</button>' : ''}${ZK.kurar ? ZK.anahtar ? '<button class="ikincil" data-zkkur="yenile">Parolayı yenile</button>' : '<button class="birincil" data-zkkur="kur">Basım parolasını kur</button>' : ''}</div></div>` : ''}
-        ${sekme}<div id="kbcIlerle"></div>${otH}
+        ${kip === 'isimsiz' ? sekme : ''}<div id="kbcIlerle"></div>${otH}
         ${kip === 'adli' ? `<div class="kart kbc-oturum"><b>Tek öğrenci kâğıdı</b><div class="soluk kucuk">Kâğıdı olmayan ya da kaybolan öğrencinin numarasını yazın; Atlas o günkü dersini, salonunu ve sırasını bulup yalnız onun kâğıdını basar.</div>
           <div class="kbc-ayar"><input id="kbcTekNo" inputmode="numeric" placeholder="Okul numarası" style="width:160px" value="${esc(tekNo)}"><button class="ikincil" data-tekbul>Bul</button></div><div id="kbcTekSonuc"></div></div>` : ''}`;
     }
@@ -540,16 +547,18 @@ window.UmalKbCikti = (() => {
     async function kontrol(a, tur) {   // İlk kâğıt kontrolü: o türün ilk öğrencisinin 1. sayfası, basılacağı gibi
       const p = PLAN[a], k = bellek(a)[tur], o = oturumlar.find(x => x.anahtar === a), ilk = ornekOgr(p, tur); if (!k || !ilk) return;
       const r = zenginle(o, [{ salon: ilk.s, k: ilk.k, n: ilk.n, sira: ilk.r.sira, no: String(ilk.r.no), ad: ilk.r.ad, sinif: ilk.r.sinif, ders: ilk.r.ders, sv: seviye(ilk.r.sinif), tur }])[0];
-      X.pencereAc(`<h2>İlk kâğıt kontrolü · ${esc(baslik(r.ders))} · ${r.sv}. sınıf</h2><div class="kbc-kontrol"><div style="flex:2;min-width:300px"><canvas id="kbcOn"></canvas>
-        <div class="kbc-ayar"><span class="soluk">Ad yerini kaydır</span>${['sol', 'sag', 'yukari', 'asagi'].map(y => `<button class="kbc-ok" data-kay="${y}" aria-label="${y}">${OK(y)}</button>`).join('')}<span class="soluk kucuk" id="kbcKay"></span></div></div>
-        <div class="kbc-yan kart"><b>Kâğıtta bulunanlar</b><div id="kbcBulunan" style="margin-top:8px"></div></div></div>
-        <div class="kbc-ayar" style="justify-content:space-between"><span class="soluk kucuk">Bu ayar ${esc(baslik(r.ders))} ${r.sv}. sınıfın bütün kâğıtlarına uygulanır. Onaylanmadan bu kâğıt basılmaz.</span>
-        <span class="kbc-dug"><button class="kbc-sol" id="kbcKaldir">Kâğıdı kaldır</button><button class="ikincil" id="kbcVazgec">Vazgeç</button><button class="birincil" id="kbcDogru">Doğru, basıma geç</button></span></div>`);
-      const bul = document.getElementById('kbcBulunan'), s0 = k.sayfalar[0];
-      bul.innerHTML = [['Adı ve Soyadı', k.alanlar.ad], ['Sınıfı/Şubesi', k.alanlar.sinif || k.alanlar.sinifno], ['Öğrenci Numarası', k.alanlar.no || k.alanlar.sinifno]].map(([ad, v]) => `<div class="kbc-satir" style="border:0;padding:4px 0">${imge(v ? 'tamam' : 'uyari')}<span>${ad}${v ? '' : ' bulunamadı'}</span></div>`).join('')
-        + `<div class="soluk kucuk" style="margin-top:8px">Üst boş kenar ${s0.ust.toFixed(1)} mm, alt ${s0.alt.toFixed(1)} mm. ${s0.ust >= SERIT_GEREK ? 'İnce satır üstte.' : s0.alt >= SERIT_GEREK ? 'Üstte yer yok; ince satır altta.' : 'Kenarlarda ince satır için yer yok.'}</div>`
-        + (k.uyari ? `<div class="kbc-uyari" style="margin-top:8px">${esc(k.uyari)}</div>` : '')
-        + `<div class="soluk kucuk" style="margin-top:8px">Yerler kâğıdın kendi yazılarından bulundu; sabit yer kullanılmaz. Sorulara ve sayfa düzenine dokunulmaz.</div>`;
+      const n = turlar(p).find(t => t.tur === tur), s0 = k.sayfalar[0], A = k.alanlar;
+      const bul = [['Adı ve Soyadı', A.ad], ['Sınıfı/Şubesi', A.sinif || A.sinifno], ['Öğrenci Numarası', A.no || A.sinifno]].map(([ad, v]) => [ad + (v ? '' : ' bulunamadı'), !!v]);
+      bul.push([s0.ust >= SERIT_GEREK ? `Üst boşluk ${s0.ust.toFixed(1).replace('.', ',')} mm` : s0.alt >= SERIT_GEREK ? `Üstte yer yok, alt boşluk ${s0.alt.toFixed(1).replace('.', ',')} mm` : 'Kenarlarda ince satır için yer yok', s0.ust >= SERIT_GEREK || s0.alt >= SERIT_GEREK]);
+      const eks = bul.filter(x => !x[1]).map(x => x[0]);
+      kontrolde = { a, tur }; window.scrollTo(0, 0);
+      kutu.innerHTML = `<div class="kbc-bas"><button class="kbc-ok" id="kbcVazgec" data-ustgeri aria-label="Geri">${OK('sol')}</button><div class="kbc-bas-ad"><h1>Kelebek sınav çıktıları</h1><div class="soluk">İlk kâğıt kontrolü · ${esc(baslik(r.ders))} · ${r.sv}. sınıf · ${n ? n.n : ''} kâğıt</div></div></div>
+        <div class="kbc-kt"><div class="kart kbc-kt-on"><div class="kbc-tuval"><canvas id="kbcOn"></canvas></div>
+          <div class="kbc-ayar"><span class="soluk">Ad yerini kaydır</span>${['sol', 'sag', 'yukari', 'asagi'].map(y => `<button class="kbc-ok" data-kay="${y}" aria-label="${{ sol: 'Sola', sag: 'Sağa', yukari: 'Yukarı', asagi: 'Aşağı' }[y]}">${OK(y)}</button>`).join('')}<span class="soluk kucuk">Ayar ${esc(baslik(r.ders))} ${r.sv}. sınıfın bütün kâğıtlarına uygulanır. <span id="kbcKay"></span></span></div></div>
+          <div class="kart kbc-kt-yan"><b>Kâğıtta bulunanlar</b><div id="kbcBulunan">${bul.map(([ad, v]) => `<div class="kbc-satir">${imge(v ? 'tamam' : 'uyari')}<span>${esc(ad)}</span></div>`).join('')}</div>
+            <div class="soluk kucuk">Yerler kâğıdın kendi yazılarından bulundu; sabit yer kullanılmaz. Sorulara ve sayfa düzenine dokunulmaz.</div></div></div>
+        ${eks.length || k.uyari ? `<div class="kart kbc-kt-uyari">${imge('uyari')}<div><b>${eks.length ? 'Bu kâğıtta bazı yerler bulunamadı' : 'Bu kâğıtta dikkat edilecek bir şey var'}</b><div class="soluk kucuk">${esc([eks.length ? eks.join(', ') + '. Atlas tahmin etmez; bulunamayan bilgiler yalnız ince satıra yazılır' : '', k.uyari || ''].filter(Boolean).join('. '))}.</div></div></div>` : ''}
+        <div class="kbc-kt-son"><span class="soluk kucuk">Her dersin ilk kâğıdı onaylanmadan o ders basılmaz.</span><span class="kbc-dug"><button class="kbc-sol" id="kbcKaldir">Kâğıdı kaldır</button><button class="ikincil" id="kbcYer">Yeri düzelt</button><button class="birincil" id="kbcDogru">Doğru, basıma geç</button></span></div>`;
       const cv = document.getElementById('kbcOn');
       async function goster() {
         const bayt = await pdfUret(window.PDFLib, { [tur]: k }, [r], FONT, { tarih: o.tarih, dersNo: o.ders, kod: X.kbKod(p), okul: X.okul, kapak: false });
@@ -559,9 +568,11 @@ window.UmalKbCikti = (() => {
       }
       await goster();
       document.querySelectorAll('[data-kay]').forEach(b => b.onclick = async () => { const y = b.dataset.kay; if (y === 'sol') k.dx -= 2; if (y === 'sag') k.dx += 2; if (y === 'yukari') k.dy += 1.5; if (y === 'asagi') k.dy -= 1.5; k.onay = false; await goster(); });
-      document.getElementById('kbcVazgec').onclick = () => { X.pencereKapat(); ciz(); };
-      document.getElementById('kbcKaldir').onclick = () => { delete bellek(a)[tur]; X.pencereKapat(); ciz(); };
-      document.getElementById('kbcDogru').onclick = () => { k.onay = true; X.pencereKapat(); ciz(); };
+      const kapat = () => { kontrolde = null; ciz(); window.scrollTo(0, 0); };
+      document.getElementById('kbcVazgec').onclick = kapat;
+      document.getElementById('kbcKaldir').onclick = () => { delete bellek(a)[tur]; kapat(); };
+      document.getElementById('kbcYer').onclick = () => { const b = kutu.querySelector('[data-kay="yukari"]'); if (b) { b.scrollIntoView({ block: 'center' }); b.focus(); } };
+      document.getElementById('kbcDogru').onclick = () => { k.onay = true; kapat(); };
     }
     async function bas(a, salonlar, dosyaAdi, sec) {   // sec: { siralar: Set, kapak: false, tekNo } eksik ya da tek öğrenci basımı
       if (mesgul) return; mesgul = true; const p = PLAN[a], o = oturumlar.find(x => x.anahtar === a), B = bellek(a), il = kutu.querySelector('#kbcIlerle');
@@ -587,10 +598,11 @@ window.UmalKbCikti = (() => {
     const ayir = v => { v = String(v || ''); const i = v.indexOf('|'); return i < 0 ? [v, ''] : [v.slice(0, i), v.slice(i + 1)]; };
     kutu.onclick = async e => {
       const t = e.target.closest('button,[data-yukle]'); if (!t || t.disabled) return; const ds = t.dataset;
-      if (ds.gun) { gun = ds.gun; aktif = null; kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>'; try { await gunYukle(); } catch (er) { uyar('Plan okunamadı. İnterneti kontrol edin.'); } ciz(); return; }
+      if (ds.gun) { gun = ds.gun; aktif = null; kontrolde = null; kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>'; try { await gunYukle(); } catch (er) { uyar('Plan okunamadı. İnterneti kontrol edin.'); } ciz(); return; }
       if (ds.kip) { kip = ds.kip; ciz(); return; }
-      if (ds.bitti) { aktif = ds.bitti; ciz(); window.scrollTo(0, 0); return; }
+      if (ds.bitti) { aktif = ds.bitti; try { await gunYukle(); } catch (er) {} ciz(); window.scrollTo(0, 0); return; }   // basım ekranına geçerken plan ve salon durumları yeniden okunur (basımdan sonra değişen salon görünsün)
       if (ds.geri !== undefined) { aktif = null; ciz(); return; }
+      if (ds.cikis !== undefined) { if (X.geriAc) X.geriAc(); else X.kelebekAc(); return; }   // yükleme ekranının geri oku: gelinen ekrana, yoksa Kelebek Sistemi'ne
       if (ds.kelebek !== undefined) { X.kelebekAc(); return; }
       if (ds.tekbul !== undefined) { tekBul(); return; }
       if (ds.zkal) { const [za, zt] = ayir(ds.zkal); await zkAl(za, zt); return; }
