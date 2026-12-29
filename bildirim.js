@@ -18,7 +18,7 @@
   // ac({ sb, kim: 'ogrenci'|'veli'|'personel', no, kod })  (personel: panel oturumu; no = e-posta) -> { ok, hata }
   async function ac(o) {
     if (!destek() || (ios && !ekranda())) return { ok: false, hata: ios ? 'iPhone\'da bildirim için önce sayfayı ana ekrana ekleyin (Paylaş › Ana Ekrana Ekle), sonra oradan açın.' : 'Bu tarayıcı bildirimleri desteklemiyor. Chrome ile açmayı deneyin.' };
-    const izin = await Notification.requestPermission();
+    const izin = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
     if (izin !== 'granted') return { ok: false, hata: 'Bildirim izni verilmedi. Telefonun ayarlarından bu site için bildirimlere izin verebilirsiniz.' };
     let asama = '';   // K-1236: hata telefonun bildirim servisinden mi (abonelik) ayırt edilsin
     try {
@@ -87,11 +87,13 @@
   async function karsila(o) {
     try {
       if (acikPencere || !o || !o.sb) return;
+      if (o.kim === 'personel' && destek() && Notification.permission === 'granted' && (await ac(o)).ok) return;   // 29 Aralık 2026: izin zaten varsa karşılama beklenmeden sessizce kaydolur
       // karşılama, şifre belirleme, acil duyuru gibi ekranlar kapanana kadar bekle
       const sifreAcik = () => { const x = document.getElementById('sifre'); return !!x && !x.closest('.gizli'); };   // 29 Aralık 2026: panelde #sifre, girişten sonra gizlenen giriş ekranının içindeki kutudur; gizli ekrandaki engel sayılmaz
-      const engel = () => !!(document.getElementById('panelSelam') || document.querySelector('#selam:not(.gizli)') || document.getElementById('sifreEkran') || document.getElementById('acilEkran') || sifreAcik());
-      await new Promise(r => setTimeout(r, 2500)); for (let i = 0; i < 120 && engel(); i++) await new Promise(r => setTimeout(r, 800)); if (engel() || acikPencere) return;
-      const d = await durum();
+      const engel = () => !!(document.getElementById('panelSelam') || document.querySelector('#selam:not(.gizli)') || document.getElementById('sifreEkran') || document.getElementById('acilEkran') || sifreAcik() || (o.kim === 'personel' && (location.hash === '#kbcikti' || document.querySelector('.kkl-ust'))));   // Kelebek sınav çıktıları açıkken (kod yazarken, basarken) araya girmez
+      await new Promise(r => setTimeout(r, 2500)); let d = '', i = 0;
+      do { for (; i < 120 && engel(); i++) await new Promise(r => setTimeout(r, 800)); if (engel() || acikPencere) return; d = await durum(); } while (engel() && i < 120);   // durum sorulurken araya bir ekran girdiyse yeniden beklenir
+      if (engel() || acikPencere) return;
       if (d === 'acik') { tazele(o); return; }
       if (o.zorunlu && d === 'kapali' && muaf(o)) { tazele(o); return; }   // K-1236
       if (d !== 'kapali' && d !== 'ios-ekle' && d !== 'red') return;

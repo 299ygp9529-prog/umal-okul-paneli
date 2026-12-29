@@ -5723,7 +5723,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   const ZKB = { n: 0 };
   async function zkbYukle() { if (D.rol !== 'ogretmen') return; const { data } = await sb.rpc('umal_zk_benim'), n = data && data.ok ? (data.sinavlar || []).length : 0; if (n !== ZKB.n) { ZKB.n = n; menuYaz(); if (n && ILK_HASH === 'zumrekagit' && D.bolum !== 'zumrekagit') ac('zumrekagit'); else if (n && document.body.classList.contains('tm-acik') && !location.hash.startsWith('#bolumler-')) tumuAc(false); } }
   const betikAl = (ad, src) => window[ad] ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => red(new Error(src)); document.head.appendChild(sc); });
-  const SK_BETIK = 'sinav-kagidi.js?v=202612291900', KBC_BETIK = 'kelebek-cikti.js?v=202612291900', KKL_BETIK = 'kelebek-kilit.js?v=202612291900';
+  const SK_BETIK = 'sinav-kagidi.js?v=202612291900', KBC_BETIK = 'kelebek-cikti.js?v=202612291900', KKL_BETIK = 'kelebek-kilit.js?v=202612291910';
   const zilAraligi = (tarih, n) => { const g = (new Date(tarih + 'T12:00:00').getDay() + 6) % 7, z = (((D.program || {}).zil || {})[g === 4 ? 'cuma' : 'normal'] || []).find(x => parseInt(x.ders, 10) === +n); return z ? `${z.bas.replace(':', '.')}–${z.bit.replace(':', '.')}` : ''; };
   async function zumreKagitBolumu() {
     try { await Promise.all([betikAl('UmalSinavKagidi', SK_BETIK), betikAl('UmalKbCikti', KBC_BETIK), programYukle()]); }
