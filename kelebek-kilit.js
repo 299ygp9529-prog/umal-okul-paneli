@@ -68,7 +68,7 @@ window.UmalKelebekKilit = (() => {
       else { ciz('<p>Kod istenemedi. Bu bilgisayarın internetini kontrol edip yeniden deneyin.</p>', '<button class="ikincil" data-kkl="iste">Yeniden dene</button>', 'Ekran internet olmadan açılmaz; gerekirse bilgisayarı telefonunuzun internetine bağlayın.'); }
     }
     async function dene() {
-      const g = yer.querySelector('.kkl-kod'), a = yer.querySelector('[data-kkl="ac"]'); if (mesgul || !g || ![6, 8].includes(g.value.length)) return; mesgul = true; a.disabled = true; bil('Bakılıyor…');
+      const g = yer.querySelector('.kkl-kod'), a = yer.querySelector('[data-kkl="ac"]'); if (mesgul || !g || ![6, 8].includes(g.value.length)) return; mesgul = true; a.disabled = true; bil('Bakılıyor…'); if (X.hazirTut) X.hazirTut();
       const d = await cagir('umal_ks_ac', { p_kod: g.value }); mesgul = false; if (!yer.isConnected) { if (d.ok) cagir('umal_ks_kilitle', { p_oturum: d.oturum }); return; }
       if (d.ok) { dur(); tamam(d.oturum); return; }
       if (d.neden === 'ag') { a.disabled = false; bil('Kod denetlenemedi. İnterneti kontrol edip yeniden deneyin.', true); return; }
@@ -155,7 +155,7 @@ window.UmalKelebekKilit = (() => {
     function kapat() { X.pencereAc(''); X.pencereKapat(); const v = document.querySelector('.sor-kutu:not(.kapan) [data-s="0"]'); if (v) v.click(); }   // açık önizleme ya da soru penceresi ekranda kalmasın
     function kilitle(ilk) {
       if (kilitli && !ilk) return; kilitli = true; const o = oturum; oturum = null; birak(o); if (!ilk) kapat(); ic.remove(); kap.append(kapi); ustCiz();
-      if (kodDur) kodDur(); kodDur = kodEkrani(X2, kapi, { hemen: !!ilk, baslik: 'Kelebek sınav çıktıları', tamam: ac_ });
+      if (kodDur) kodDur(); kodDur = kodEkrani(Object.assign({}, X2, { hazirTut: basladi ? null : X.hazirTut }), kapi, { hemen: !!ilk, baslik: 'Kelebek sınav çıktıları', tamam: ac_ });
     }
     function ac_(o) { oturum = o; kilitli = false; sonDok = sonNabiz = Date.now(); if (kodDur) kodDur(); kodDur = null; kapi.remove(); kapi.innerHTML = ''; kap.append(ic); ustCiz(); if (!basladi) { basladi = true; X.ciktiAc(X2); } }
     async function nabiz() { sonNabiz = Date.now(); const o = oturum; try { const { data, error } = await cagri(sb, 'umal_ks_yasat', { p_oturum: o }); if (!error && data && !data.ok && o === oturum && !mesgul()) kilitle(); } catch (e) {} }
@@ -169,7 +169,8 @@ window.UmalKelebekKilit = (() => {
       const k = Math.ceil((BOSTA - (n - sonDok)) / 1000), s = ust.querySelector('[data-kilitle] span'); if (s) { const y = k <= 30 && !mesgul() ? `Kilitle · ${k}` : 'Kilitle'; if (s.textContent !== y) s.textContent = y; }
     }, 1000);
     kap.append(kapi); kapi.innerHTML = '<div class="soluk">Yükleniyor…</div>'; ustCiz();
-    let d = null, yok = false; try { const r = await cagri(sb, 'umal_ks_durum', undefined, 8000, 2); if (r.error) { yok = r.error.code === 'PGRST202'; if (!yok) throw r.error; } d = r.data; } catch (e) { console.warn('kilit durum:', e && e.message); }
+    let d = null, yok = false; try { const ilk = X.durum; X.durum = null;   // bölüm açılırken betiklerle birlikte istendi
+      let r = ilk ? await Promise.race([ilk, new Promise(ok => setTimeout(() => ok(null), 8000))]) : null; if (!r || (r.error && !r.error.code)) r = await cagri(sb, 'umal_ks_durum', undefined, 8000, ilk ? 1 : 2); if (r.error) { yok = r.error.code === 'PGRST202'; if (!yok) throw r.error; } d = r.data; } catch (e) { console.warn('kilit durum:', e && e.message); }
     if (acik !== ben || !kap.isConnected) return;
     if (yok) { ac_(null); return; }   // sunucuda bu özellik yoksa ekran eskisi gibi
     if (!d || !d.ok) { kapi.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Ekran açılamadı. İnterneti kontrol edip yeniden deneyin.</div><div class="kkl-dug" style="justify-content:flex-start;margin-top:12px"><button class="birincil" style="flex:0 0 auto" data-yeniden>Yeniden dene</button></div>'; kapi.querySelector('[data-yeniden]').onclick = () => ac(X); return; }

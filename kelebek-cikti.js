@@ -331,7 +331,26 @@ window.UmalKbCikti = (() => {
   let YER = null;   // son bakılan gün ve salon ekranı: kilit açılınca ya da bölüme dönünce kalınan yerden sürer
   const BELLEK = {};   // oturum anahtarı → { [tur]: kâğıt }  (yalnız bu sekmenin belleği)
 
+  // 29 Aralık 2026 (Ahmet: "Kelebek ekranı geç açılıyor"): kod ekranı dururken plan listesi, açılacak günün planı ve başkanların kâğıt listesi hazırlanır; kod kabul edilince beklenmez.
+  // Kâğıtların kendisi (umal_zk_ac) burada istenmez, onlar yalnız kodla açılır. Bir dakikadan eskiyse ya da gelmediyse her şey yeniden istenir.
+  const LISTE = sb => sb.from('umal_ayarlar').select('anahtar').like('anahtar', 'kelebek_%'), PLANLAR = (sb, keys) => sb.from('umal_ayarlar').select('anahtar,deger').in('anahtar', keys), ZKLER = (sb, g) => sb.rpc('umal_zk_hazir', { p_tarih: g });
+  const ayikla = L => L.map(a => { const m = /^kelebek_(\d{4}-\d{2}-\d{2})_(\d+)$/.exec(a); return m ? { anahtar: a, tarih: m[1], ders: +m[2] } : null; }).filter(Boolean)
+    .sort((a, b) => (a.tarih + String(a.ders).padStart(2, '0')).localeCompare(b.tarih + String(b.ders).padStart(2, '0')));
+  const gunSec = (gunler, bugun) => YER && gunler.includes(YER.gun) ? YER.gun : gunler.find(g => g >= bugun) || gunler[gunler.length - 1];
+  const gunAnahtar = (O, gun) => { const L = O.filter(o => o.tarih === gun); return L.map(o => o.anahtar).concat(L.map(o => `kbcikti_${o.tarih}_${o.ders}`)); };
+  let ON = null;
+  const alHazir = (p, yavas) => p.catch(e => { if (e && e.code) throw e; if (yavas) yavas(); return null; });   // asılan hazırlık yeniden istenir, sunucunun kendi hatası istenmez
+  function hazirla(X) {
+    if (ON && ON.kim === X.eposta && Date.now() - ON.z < 60000) return;   // tazesi duruyor
+    const { sb } = X, on = ON = { z: Date.now(), kim: X.eposta, gun: '' };
+    on.liste = iste(() => LISTE(sb), { kez: 1 }).then(d => (d || []).map(r => r.anahtar));
+    const g = on.liste.then(L => { const O = ayikla(L); on.gun = gunSec([...new Set(O.map(o => o.tarih))], X.bugunISO()) || ''; if (!on.gun) throw new Error('gün yok'); return O; });
+    on.plan = g.then(O => iste(() => PLANLAR(sb, gunAnahtar(O, on.gun)), { kez: 1 })); on.zk = g.then(() => X.sinavKagidi ? iste(() => ZKLER(sb, on.gun), { kez: 1 }) : null);
+    for (const p of [on.liste, g, on.plan, on.zk]) p.catch(() => {});
+  }
+
   async function ac(X) {
+    let on = ON && ON.kim === X.eposta && Date.now() - ON.z < 60000 ? ON : null; ON = null;
     const { sb, esc, uyar, onayla, kutu, baslik, seviye, sinifSira } = X, taban = new URL('.', location.href).href;
     if (!document.getElementById('kbcStil')) { const st = document.createElement('style'); st.id = 'kbcStil'; st.textContent = STIL; document.head.appendChild(st); }
     kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>';
@@ -340,29 +359,28 @@ window.UmalKbCikti = (() => {
     const olmadi = (e, yeniden) => { const z = !(e && e.code); kontrolde = null; kutu.innerHTML = `<h1>Kelebek sınav çıktıları</h1><div class="kart"><b>${z ? 'Bağlantı zayıf' : 'Sınav planları okunamadı'}</b><div class="soluk" style="margin-top:6px">${z ? 'Sınav planları alınamadı. İnterneti kontrol edip yeniden deneyin.' : 'Biraz sonra yeniden deneyin.'}</div><button class="birincil" style="margin-top:14px" data-yeniden>Yeniden dene</button></div>`;
       kutu.querySelector('[data-yeniden]').onclick = v => { v.stopPropagation(); kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>'; yeniden(); }; };
     let kontrolde = null; const ben = X._sira = (X._sira || 0) + 1;
-    try { anahtarlar = ((await iste(() => sb.from('umal_ayarlar').select('anahtar').like('anahtar', 'kelebek_%'), { yine: bekliyor })) || []).map(r => r.anahtar); }
+    try { anahtarlar = on && await alHazir(on.liste, bekliyor) || ((await iste(() => LISTE(sb), { yine: bekliyor, kez: on ? 1 : 2 })) || []).map(r => r.anahtar); }
     catch (e) { console.warn('kbcikti plan listesi:', e && e.message); if (X.bolum() === 'kbcikti' && ben === X._sira) olmadi(e, () => ac(X)); return; }
     if (X.bolum() !== 'kbcikti' || ben !== X._sira) return;
-    const oturumlar = anahtarlar.map(a => { const m = /^kelebek_(\d{4}-\d{2}-\d{2})_(\d+)$/.exec(a); return m ? { anahtar: a, tarih: m[1], ders: +m[2] } : null; }).filter(Boolean)
-      .sort((a, b) => (a.tarih + String(a.ders).padStart(2, '0')).localeCompare(b.tarih + String(b.ders).padStart(2, '0')));
+    const oturumlar = ayikla(anahtarlar);
     const gunler = [...new Set(oturumlar.map(o => o.tarih))];
     if (!gunler.length) { kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Henüz kayıtlı Kelebek planı yok. Planlar Kelebek Sistemi ekranında hazırlanınca günler burada görünür.</div>'; return; }
     const bugun = X.bugunISO();
-    let gun = gunler.find(g => g >= bugun) || gunler[gunler.length - 1], tekNo = '', kip = 'adli', aktif = null, yedek = 0, cift = false, PLAN = {}, DURUM = {}, mesgul = false; X.mesgulMu = () => mesgul;   // basım hazırlanırken ekran kilitlenmez
+    let gun = gunSec(gunler, bugun), tekNo = '', kip = 'adli', aktif = null, yedek = 0, cift = false, PLAN = {}, DURUM = {}, mesgul = false; X.mesgulMu = () => mesgul;   // basım hazırlanırken ekran kilitlenmez
     if (YER && gunler.includes(YER.gun)) ({ gun, kip, aktif } = YER);
     const SK = X.sinavKagidi || null; let ZK = null, zkHal = '';   // 29 Aralık 2026: zümre başkanının yüklediği şifreli kâğıtlar (SQL kurulu değilse ZK boş kalır, ekran eskisi gibi)
     const dersAd = r => baslik(r.ders), kisaAd = d => X.kisaDers ? X.kisaDers(baslik(d)) : baslik(d);
     async function gunYukle() {
-      const L = oturumlar.filter(o => o.tarih === gun), keys = L.map(o => o.anahtar).concat(L.map(o => `kbcikti_${o.tarih}_${o.ders}`));
-      const g = gun, zk = zkYukle(), data = await iste(() => sb.from('umal_ayarlar').select('anahtar,deger').in('anahtar', keys), { yine: bekliyor });
+      const keys = gunAnahtar(oturumlar, gun), h = on && on.gun === gun ? on : null; on = null;   // hazır olan yalnız ilk açılışta kullanılır
+      const g = gun, zk = zkYukle(h), data = h && await alHazir(h.plan, bekliyor) || await iste(() => PLANLAR(sb, keys), { yine: bekliyor, kez: h ? 1 : 2 });
       if (g !== gun) return; PLAN = {}; DURUM = {};   // eldeki plan ancak yenisi gelince değişir
       for (const r of data || []) { let v = null; try { v = JSON.parse(r.deger); } catch (e) {} if (!v) continue; if (r.anahtar.startsWith('kelebek_')) PLAN[r.anahtar] = v; else DURUM[r.anahtar.replace('kbcikti_', 'kelebek_')] = v; }
       let gec = false; await Promise.race([zk, new Promise(ok => setTimeout(() => { gec = true; ok(); }, 1500))]);   // başkanların kâğıtları gecikirse planlar onları beklemez, gelince eklenir
       if (gec && zkHal === 'bekle') zk.then(() => { if (g === gun && ben === X._sira && !mesgul) ciz(); });
     }
-    async function zkYukle() {
+    async function zkYukle(h) {
       const g = gun; ZK = null; zkHal = ''; if (!SK) return; zkHal = 'bekle';
-      try { const data = await iste(() => sb.rpc('umal_zk_hazir', { p_tarih: g })); if (g !== gun) return; zkHal = ''; if (data && data.ok && data.yol === 2) ZK = data; } catch (e) { if (g === gun) zkHal = e && e.code ? '' : 'yok'; }
+      try { const data = h && await alHazir(h.zk) || await iste(() => ZKLER(sb, g), { kez: h ? 1 : 2 }); if (g !== gun) return; zkHal = ''; if (data && data.ok && data.yol === 2) ZK = data; } catch (e) { if (g === gun) zkHal = e && e.code ? '' : 'yok'; }
     }
     const zkBul = (a, tur) => ZK && (ZK.kagitlar || []).find(k => k.anahtar === a && k.tur === tur) || null;
     async function zkAl(a, tur) {   // şifreli kâğıdı indir, burada aç; sonrası elle yüklenen kâğıtla aynı (ilk kâğıt onayı dahil)
@@ -627,5 +645,5 @@ window.UmalKbCikti = (() => {
     async function gunAc() { const g = gun; try { await gunYukle(); } catch (e) { console.warn('kbcikti plan:', e && e.message); if (g === gun && X.bolum() === 'kbcikti') olmadi(e, gunAc); return; } if (g !== gun || ben !== X._sira) return; ciz(); araclar(taban).catch(() => {}); }
     await gunAc();
   }
-  return { ac, _motor: { kutuKaydir, gorunenOgeler, gom, koy, satirlar, etiketBul, baslikKontrol, salonImza, dizilim, pdfUret, isimsizUret } };
+  return { ac, hazirla, _motor: { kutuKaydir, gorunenOgeler, gom, koy, satirlar, etiketBul, baslikKontrol, salonImza, dizilim, pdfUret, isimsizUret } };
 })();
