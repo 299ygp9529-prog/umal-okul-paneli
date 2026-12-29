@@ -88,7 +88,8 @@
     try {
       if (acikPencere || !o || !o.sb) return;
       // karşılama, şifre belirleme, acil duyuru gibi ekranlar kapanana kadar bekle
-      const engel = () => !!(document.getElementById('panelSelam') || document.querySelector('#selam:not(.gizli)') || document.getElementById('sifreEkran') || document.getElementById('acilEkran') || document.querySelector('#sifre:not(.gizli)'));
+      const sifreAcik = () => { const x = document.getElementById('sifre'); return !!x && !x.closest('.gizli'); };   // 29 Aralık 2026: panelde #sifre, girişten sonra gizlenen giriş ekranının içindeki kutudur; gizli ekrandaki engel sayılmaz
+      const engel = () => !!(document.getElementById('panelSelam') || document.querySelector('#selam:not(.gizli)') || document.getElementById('sifreEkran') || document.getElementById('acilEkran') || sifreAcik());
       await new Promise(r => setTimeout(r, 2500)); for (let i = 0; i < 120 && engel(); i++) await new Promise(r => setTimeout(r, 800)); if (engel() || acikPencere) return;
       const d = await durum();
       if (d === 'acik') { tazele(o); return; }
