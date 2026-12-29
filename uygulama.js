@@ -1622,7 +1622,7 @@
     setTimeout(() => siradakiBaslat().catch(e => console.warn('sıradaki', e)), 1500);
     setTimeout(() => senaryoKampanya().catch(e => console.warn('senaryo kampanyası', e)), 2200);   // 9 Aralık 2026
     if (ALT_SEKME[rol]) ogtAltKur();   // K-741 · K-756: idare ve Kurucu da
-    const bldSor = tamam => { if (window.UmalBildirim && ['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol)) UmalBildirim.karsila({ sb, kim: 'personel', no: String(D.eposta || '').toLowerCase(), tamam }); };
+    const bldSor = tamam => { if (window.UmalBildirim && ['bas', 'yonetici', 'rehberlik', 'ogretmen', 'baski'].includes(D.rol)) UmalBildirim.karsila({ sb, kim: 'personel', no: String(D.eposta || '').toLowerCase(), tamam }); };
     if (!kurulumSonrasi(() => bldSor(() => setTimeout(() => atlasOnay('Kurulum tamam', 'Atlas ana ekranda, bildirimler açık'), 1900)))) bldSor();   // K-850 · K-1155: karekodla kurulduysa sıra: şifre › ana ekran › bildirim › bitti
     cihazBildir();   // K-856: ana ekran / bildirim durumu Kurucuya   // K-730: girişte bildirim izni   // K-720   // K-716ak: girişte Atlas karşılar (öğrenci panelindeki gibi)
     if (rol === 'rehberlik' || rol === 'bas') mektupZarfi();   // K-551: baş yönetici yalnız randevu hareketlerini görür (mektup içerikleri RLS ile yalnız rehberlikte)
@@ -5723,7 +5723,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   const ZKB = { n: 0 };
   async function zkbYukle() { if (D.rol !== 'ogretmen') return; const { data } = await sb.rpc('umal_zk_benim'), n = data && data.ok ? (data.sinavlar || []).length : 0; if (n !== ZKB.n) { ZKB.n = n; menuYaz(); if (n && ILK_HASH === 'zumrekagit' && D.bolum !== 'zumrekagit') ac('zumrekagit'); else if (n && document.body.classList.contains('tm-acik') && !location.hash.startsWith('#bolumler-')) tumuAc(false); } }
   const betikAl = (ad, src) => window[ad] ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => red(new Error(src)); document.head.appendChild(sc); });
-  const SK_BETIK = 'sinav-kagidi.js?v=202612291730', KBC_BETIK = 'kelebek-cikti.js?v=202612291800';
+  const SK_BETIK = 'sinav-kagidi.js?v=202612291900', KBC_BETIK = 'kelebek-cikti.js?v=202612291900', KKL_BETIK = 'kelebek-kilit.js?v=202612291900';
   const zilAraligi = (tarih, n) => { const g = (new Date(tarih + 'T12:00:00').getDay() + 6) % 7, z = (((D.program || {}).zil || {})[g === 4 ? 'cuma' : 'normal'] || []).find(x => parseInt(x.ders, 10) === +n); return z ? `${z.bas.replace(':', '.')}–${z.bit.replace(':', '.')}` : ''; };
   async function zumreKagitBolumu() {
     try { await Promise.all([betikAl('UmalSinavKagidi', SK_BETIK), betikAl('UmalKbCikti', KBC_BETIK), programYukle()]); }
@@ -5736,9 +5736,10 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     try { if (!window.UmalKbCikti) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = KBC_BETIK; sc.onload = ok; sc.onerror = () => red(new Error('kelebek-cikti')); document.head.appendChild(sc); }); }
     catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
     await betikAl('UmalSinavKagidi', SK_BETIK).catch(() => {});   // yüklenemezse ekran eskisi gibi çalışır
-    await programYukle();
+    try { await betikAl('UmalKelebekKilit', KKL_BETIK); } catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
+    await programYukle(); if (D.bolum !== 'kbcikti') return;
     const zil = (tarih, n) => { const g = (new Date(tarih + 'T12:00:00').getDay() + 6) % 7, z = (((D.program || {}).zil || {})[g === 4 ? 'cuma' : 'normal'] || []).find(x => parseInt(x.ders, 10) === +n); return z ? `${z.bas.replace(':', '.')}–${z.bit.replace(':', '.')}` : ''; };
-    window.UmalKbCikti.ac({ sinavKagidi: window.UmalSinavKagidi, sb, esc, uyar, onayla, kutu: $('#icerik'), bolum: () => D.bolum, baslik, seviye, sinifSira, kbKod, kisaDers, bugunISO, zil, eposta: D.eposta, rol: D.rol, okul: 'Ümraniye Merkez Anadolu Lisesi',
+    window.UmalKelebekKilit.ac({ ciktiAc: x => window.UmalKbCikti.ac(x), sinavKagidi: window.UmalSinavKagidi, sb, esc, uyar, onayla, kutu: $('#icerik'), bolum: () => D.bolum, baslik, seviye, sinifSira, kbKod, kisaDers, bugunISO, zil, eposta: D.eposta, rol: D.rol, okul: 'Ümraniye Merkez Anadolu Lisesi',
       pencereAc: html => { pencereAc(html); $('#pencere .pencere-ic').classList.add('genis'); }, pencereKapat: () => $('#pencere').classList.add('gizli'), kelebekAc: () => ac('kelebek'),
       geriAc: () => { const o = D.onceki; ac(o && o !== 'kbcikti' && BOLUMLER.some(x => x.id === o && bolIzin(x)) ? o : 'kelebek'); } });
   }
