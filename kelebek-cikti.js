@@ -243,11 +243,22 @@ window.UmalKbCikti = (() => {
   // ------------------------------------------------------------------ Tarayıcı: kütüphaneler, yazı tipi, tuval görselleri
   let pdfjs = null, FONT = null;
   async function kutuphane(taban) {
-    const betik = (ad, src) => window[ad] ? null : new Promise((ok, red) => { const s = document.createElement('script'); s.src = taban + src; s.onload = ok; s.onerror = () => red(new Error(src)); document.head.appendChild(s); });
+    const d = kutDeneme > 1 ? '?d=' + kutDeneme : '';   // yeniden denerken adres değişir: tarayıcı asılı kalmış eski indirmeye bağlanmasın
+    const betik = (ad, src) => window[ad] ? null : new Promise((ok, red) => { const s = document.createElement('script'); s.src = taban + src + d; s.onload = ok; s.onerror = () => { s.remove(); red(new Error(src)); }; document.head.appendChild(s); });
     await Promise.all([betik('PDFLib', 'soru/pdf-lib.min.js'), betik('fontkit', 'soru/fontkit.umd.min.js')]);
-    if (!pdfjs) { pdfjs = await import(taban + 'soru/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = taban + 'soru/pdf.worker.min.mjs'; }
-    if (!FONT) { const al = async f => new Uint8Array(await (await fetch(taban + f)).arrayBuffer());   // yalnız sitenin kendi yazı tipi dosyası indirilir
+    if (!pdfjs) { pdfjs = await import(taban + 'soru/pdf.min.mjs' + d); pdfjs.GlobalWorkerOptions.workerSrc = taban + 'soru/pdf.worker.min.mjs'; }
+    if (!FONT) { const al = async f => new Uint8Array(await (await fetch(taban + f + d)).arrayBuffer());   // yalnız sitenin kendi yazı tipi dosyası indirilir
       const [normal, kalin] = await Promise.all([al('fonts/DejaVuSans-tr.ttf'), al('fonts/DejaVuSans-Bold-tr.ttf')]); FONT = { fontkit: window.fontkit, normal, kalin }; }
+  }
+  // 29 Aralık 2026 ("Takıldı"): zayıf internette hiçbir istek ekranı sonsuza dek bekletmez. PDF araçları (yaklaşık 1 MB iner) plan listesini bekletmeden arkada iner; kâğıt yüklenirken hazır değilse beklenir.
+  let KUT = null, kutDeneme = 0;
+  const sinirli = (is, ms) => { let z; return Promise.race([is, new Promise((_, red) => { z = setTimeout(() => red(new Error('süre doldu')), ms); })]).finally(() => clearTimeout(z)); };
+  const araclar = taban => KUT || (kutDeneme++, KUT = sinirli(kutuphane(taban), 30000).catch(e => { KUT = null; throw e; }));
+  // yap(): supabase sorgusu. ms içinde cevap gelmezse istek bırakılır, kez kadar denenir. Sunucunun kendi hatası (kodu olan) yeniden denenmez.
+  async function iste(yap, { ms = 8000, kez = 2, yine } = {}) {
+    let son; for (let i = 0; i < kez; i++) { if (i && yine) yine(); const k = new AbortController();
+      try { let q = yap(); if (q.abortSignal) q = q.abortSignal(k.signal); const c = await sinirli(Promise.resolve(q), ms); if (c.error) throw c.error; return c.data; } catch (e) { son = e; k.abort(); if (e && e.code && e.name !== 'AbortError') break; } }
+    throw son;
   }
   // Bir sayfanın üst ve alt boş kenarı (mm): sayfa küçük çizilir, beyaz olmayan ilk ve son satır bulunur
   async function kenarOlc(page) {
@@ -325,35 +336,40 @@ window.UmalKbCikti = (() => {
     if (!document.getElementById('kbcStil')) { const st = document.createElement('style'); st.id = 'kbcStil'; st.textContent = STIL; document.head.appendChild(st); }
     kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>';
     let anahtarlar = [];
-    try { const { data, error } = await sb.from('umal_ayarlar').select('anahtar').like('anahtar', 'kelebek_%'); if (error) throw error; anahtarlar = (data || []).map(r => r.anahtar); } catch (e) {}
-    if (X.bolum() !== 'kbcikti') return;
+    const bekliyor = () => { const b = kutu.querySelector('.soluk'); if (b && b.textContent === 'Yükleniyor…') b.textContent = 'Bağlantı yavaş, yeniden deneniyor…'; };
+    const olmadi = (e, yeniden) => { const z = !(e && e.code); kontrolde = null; kutu.innerHTML = `<h1>Kelebek sınav çıktıları</h1><div class="kart"><b>${z ? 'Bağlantı zayıf' : 'Sınav planları okunamadı'}</b><div class="soluk" style="margin-top:6px">${z ? 'Sınav planları alınamadı. İnterneti kontrol edip yeniden deneyin.' : 'Biraz sonra yeniden deneyin.'}</div><button class="birincil" style="margin-top:14px" data-yeniden>Yeniden dene</button></div>`;
+      kutu.querySelector('[data-yeniden]').onclick = v => { v.stopPropagation(); kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>'; yeniden(); }; };
+    let kontrolde = null; const ben = X._sira = (X._sira || 0) + 1;
+    try { anahtarlar = ((await iste(() => sb.from('umal_ayarlar').select('anahtar').like('anahtar', 'kelebek_%'), { yine: bekliyor })) || []).map(r => r.anahtar); }
+    catch (e) { console.warn('kbcikti plan listesi:', e && e.message); if (X.bolum() === 'kbcikti' && ben === X._sira) olmadi(e, () => ac(X)); return; }
+    if (X.bolum() !== 'kbcikti' || ben !== X._sira) return;
     const oturumlar = anahtarlar.map(a => { const m = /^kelebek_(\d{4}-\d{2}-\d{2})_(\d+)$/.exec(a); return m ? { anahtar: a, tarih: m[1], ders: +m[2] } : null; }).filter(Boolean)
       .sort((a, b) => (a.tarih + String(a.ders).padStart(2, '0')).localeCompare(b.tarih + String(b.ders).padStart(2, '0')));
     const gunler = [...new Set(oturumlar.map(o => o.tarih))];
     if (!gunler.length) { kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Henüz kayıtlı Kelebek planı yok. Planlar Kelebek Sistemi ekranında hazırlanınca günler burada görünür.</div>'; return; }
     const bugun = X.bugunISO();
-    let gun = gunler.find(g => g >= bugun) || gunler[gunler.length - 1], tekNo = '', kip = 'adli', aktif = null, kontrolde = null, yedek = 0, cift = false, PLAN = {}, DURUM = {}, mesgul = false; X.mesgulMu = () => mesgul;   // basım hazırlanırken ekran kilitlenmez
+    let gun = gunler.find(g => g >= bugun) || gunler[gunler.length - 1], tekNo = '', kip = 'adli', aktif = null, yedek = 0, cift = false, PLAN = {}, DURUM = {}, mesgul = false; X.mesgulMu = () => mesgul;   // basım hazırlanırken ekran kilitlenmez
     if (YER && gunler.includes(YER.gun)) ({ gun, kip, aktif } = YER);
-    const SK = X.sinavKagidi || null; let ZK = null;   // 29 Aralık 2026: zümre başkanının yüklediği şifreli kâğıtlar (SQL kurulu değilse ZK boş kalır, ekran eskisi gibi)
+    const SK = X.sinavKagidi || null; let ZK = null, zkHal = '';   // 29 Aralık 2026: zümre başkanının yüklediği şifreli kâğıtlar (SQL kurulu değilse ZK boş kalır, ekran eskisi gibi)
     const dersAd = r => baslik(r.ders), kisaAd = d => X.kisaDers ? X.kisaDers(baslik(d)) : baslik(d);
     async function gunYukle() {
       const L = oturumlar.filter(o => o.tarih === gun), keys = L.map(o => o.anahtar).concat(L.map(o => `kbcikti_${o.tarih}_${o.ders}`));
-      PLAN = {}; DURUM = {};
-      const { data, error } = await sb.from('umal_ayarlar').select('anahtar,deger').in('anahtar', keys);
-      if (error) throw error;
+      const g = gun, zk = zkYukle(), data = await iste(() => sb.from('umal_ayarlar').select('anahtar,deger').in('anahtar', keys), { yine: bekliyor });
+      if (g !== gun) return; PLAN = {}; DURUM = {};   // eldeki plan ancak yenisi gelince değişir
       for (const r of data || []) { let v = null; try { v = JSON.parse(r.deger); } catch (e) {} if (!v) continue; if (r.anahtar.startsWith('kelebek_')) PLAN[r.anahtar] = v; else DURUM[r.anahtar.replace('kbcikti_', 'kelebek_')] = v; }
-      await zkYukle();
+      let gec = false; await Promise.race([zk, new Promise(ok => setTimeout(() => { gec = true; ok(); }, 1500))]);   // başkanların kâğıtları gecikirse planlar onları beklemez, gelince eklenir
+      if (gec && zkHal === 'bekle') zk.then(() => { if (g === gun && ben === X._sira && !mesgul) ciz(); });
     }
     async function zkYukle() {
-      const g = gun; ZK = null; if (!SK) return;
-      try { const { data, error } = await sb.rpc('umal_zk_hazir', { p_tarih: g }); if (error || !data || !data.ok || data.yol !== 2 || g !== gun) return; ZK = data; } catch (e) { return; }
+      const g = gun; ZK = null; zkHal = ''; if (!SK) return; zkHal = 'bekle';
+      try { const data = await iste(() => sb.rpc('umal_zk_hazir', { p_tarih: g })); if (g !== gun) return; zkHal = ''; if (data && data.ok && data.yol === 2) ZK = data; } catch (e) { if (g === gun) zkHal = e && e.code ? '' : 'yok'; }
     }
     const zkBul = (a, tur) => ZK && (ZK.kagitlar || []).find(k => k.anahtar === a && k.tur === tur) || null;
     async function zkAl(a, tur) {   // şifreli kâğıdı indir, burada aç; sonrası elle yüklenen kâğıtla aynı (ilk kâğıt onayı dahil)
       if (mesgul || !ZK) return;
       mesgul = true; const il = kutu.querySelector('#kbcIlerle'); if (il) il.innerHTML = '<div class="kart soluk">Kâğıt alınıyor…</div>';
       try {
-        const { data, error } = await sb.rpc('umal_zk_ac', Object.assign({ p_anahtar: a, p_tur: tur }, X.oturum && X.oturum() ? { p_oturum: X.oturum() } : {})); if (error) throw error;
+        const data = await iste(() => sb.rpc('umal_zk_ac', Object.assign({ p_anahtar: a, p_tur: tur }, X.oturum && X.oturum() ? { p_oturum: X.oturum() } : {})), { ms: 90000, kez: 1 });
         if (data && data.neden === 'kapi' && X.kilitle) { mesgul = false; ciz(); X.kilitle(); return; }
         if (!data || !data.ok) { uyar((data && data.hata) || 'Kâğıt alınamadı.'); await zkYukle(); ciz(); return; }
         let bayt; try { bayt = await SK.coz(a, tur, data); } catch (e) { uyar('Kâğıt açılamadı. Zümre başkanından yeniden yüklemesini isteyin ya da PDF\'i bilgisayardan yükleyin.'); ciz(); return; }
@@ -365,7 +381,7 @@ window.UmalKbCikti = (() => {
     // Basımdan hemen önce: başkanın kâğıdı bu arada değişmiş mi? Değişmediyse sunucuda kilitlenir, değiştiyse eski kâğıt basılmaz
     async function zkKilit(a, turler_) {
       const B = bellek(a), L = turler_.filter(t => B[t] && B[t].zk); if (!L.length) return true;
-      let data = null, error = null; try { ({ data, error } = await sb.rpc('umal_zk_kilit', { p_anahtar: a, p_surumler: Object.fromEntries(L.map(t => [t, B[t].zk])) })); } catch (e) { error = e; }
+      let data = null, error = null; try { data = await iste(() => sb.rpc('umal_zk_kilit', { p_anahtar: a, p_surumler: Object.fromEntries(L.map(t => [t, B[t].zk])) })); } catch (e) { error = e; }
       if (error || !data) return onayla('İnternet yok: zümre başkanının kâğıdı değiştirip değiştirmediği denetlenemedi. Elinizdeki kâğıtla yine de basılsın mı?');
       if (data.ok) return true;
       if (data.neden === 'degisti') { for (const t of data.turler) delete B[t]; await zkYukle(); ciz(); uyar(`Zümre başkanı kâğıdı değiştirmiş: ${data.turler.map(t => baslik(t.split('|')[0]) + ' ' + t.split('|')[1] + '. sınıf').join(', ')}. Eski kâğıt basılmadı; yenisini alıp ilk kâğıdı yeniden kontrol edin.`); return false; }
@@ -375,14 +391,13 @@ window.UmalKbCikti = (() => {
     const bellek = a => BELLEK[a] || (BELLEK[a] = {});
     const hazir = (a, p) => turlar(p).every(t => bellek(a)[t.tur] && bellek(a)[t.tur].onay && !bellek(a)[t.tur].bos);   // hiçbir bilgi yazılamayacak kâğıtla adlı basım yok
     const durumYaz = async (a, salon, alan, kok) => {   // sunucuya yalnız durum: kim, ne zaman, hangi plan imzasıyla (soru yok)
-      const anah = a.replace('kelebek_', 'kbcikti_'), { data, error: okuHata } = await sb.from('umal_ayarlar').select('deger').eq('anahtar', anah).maybeSingle();
-      if (okuHata) throw okuHata;   // okunamadıysa yazma: öteki salonların durumu silinmesin
+      const anah = a.replace('kelebek_', 'kbcikti_'), data = await iste(() => sb.from('umal_ayarlar').select('deger').eq('anahtar', anah).maybeSingle());   // okunamadıysa yazma: öteki salonların durumu silinmesin
       let v = {}; try { v = data && data.deger ? JSON.parse(data.deger) : {}; } catch (e) {}
       v.salonlar = v.salonlar || {};
       if (salon) { const s = v.salonlar[salon] = Object.assign(v.salonlar[salon] || {}, alan(v.salonlar[salon] || {})); if (s.zarf === null) delete s.zarf; }
       if (kok) kok(v);
-      const { error } = await sb.from('umal_ayarlar').upsert({ anahtar: anah, deger: JSON.stringify(v) }, { onConflict: 'anahtar' });
-      if (error) throw error; DURUM[a] = v;
+      await iste(() => sb.from('umal_ayarlar').upsert({ anahtar: anah, deger: JSON.stringify(v) }, { onConflict: 'anahtar' }));
+      DURUM[a] = v;
     };
     const zilYaz = o => { const z = X.zil ? X.zil(o.tarih, o.ders) : ''; return `${o.ders}. ders${z ? ' · ' + z : ''}`; };
 
@@ -463,6 +478,7 @@ window.UmalKbCikti = (() => {
         + `<div class="kbc-gunler">${gunH}</div>
         ${ZK && (ZK.kagitlar || []).some(k => k.kagit) ? '<div class="kbc-uyari">Buradan yüklenen PDF bu bilgisayardan çıkmaz. Zümre başkanlarının yükledikleri sınav günü saat 17.00\'de silinir.</div>'
           : '<div class="kbc-uyari">Sorular bu bilgisayardan çıkmaz: yüklenen PDF sunucuya gönderilmez, internete çıkmaz, sayfa kapanınca silinir.</div>'}
+        ${zkHal === 'bekle' ? '<div class="kbc-uyari">Zümre başkanlarının yüklediği kâğıtlar alınıyor…</div>' : zkHal === 'yok' ? '<div class="kbc-uyari">Bağlantı zayıf: zümre başkanlarının yüklediği kâğıtlar alınamadı. <button class="ikincil" style="margin-left:8px" data-zkyeni>Yeniden dene</button></div>' : ''}
         ${kip === 'isimsiz' ? sekme : ''}<div id="kbcIlerle"></div>${otH}
         ${kip === 'adli' ? `<div class="kart kbc-oturum"><b>Tek öğrenci kâğıdı</b><div class="soluk kucuk">Kâğıdı olmayan ya da kaybolan öğrencinin numarasını yazın; Atlas o günkü dersini, salonunu ve sırasını bulup yalnız onun kâğıdını basar.</div>
           <div class="kbc-ayar"><input id="kbcTekNo" inputmode="numeric" placeholder="Okul numarası" style="width:160px" value="${esc(tekNo)}"><button class="ikincil" data-tekbul>Bul</button></div><div id="kbcTekSonuc"></div></div>` : ''}`;
@@ -472,6 +488,8 @@ window.UmalKbCikti = (() => {
       try {
         const bayt = new Uint8Array(await dosya.arrayBuffer());   // dosya yalnız bellekte; hiçbir yere gönderilmez
         if (String.fromCharCode(...bayt.slice(0, 5)) !== '%PDF-') { uyar('Bu dosya PDF değil.'); ciz(); return; }
+        if (ilk && !(window.PDFLib && FONT)) ilk.innerHTML = '<div class="kart soluk">PDF araçları indiriliyor…</div>';
+        try { await araclar(taban).catch(() => araclar(taban)); } catch (e) { console.warn('kbcikti araç:', e && e.message); uyar('Bağlantı zayıf: PDF araçları indirilemedi. İnterneti kontrol edip kâğıdı yeniden yükleyin.'); ciz(); return; }
         const r = await incele(bayt), [ders, sv] = tur.split('|');
         if ((await window.PDFLib.PDFDocument.load(bayt, { ignoreEncryption: true })).isEncrypted) { uyar('Bu PDF şifreli (düzenleme kilitli). Atlas kilitli dosyaya bilgi yazamaz; kilitsiz hâlini yükleyin.'); ciz(); return; }
         const yerYok = !r.sayfalar.some(s => s.ust >= SERIT_GEREK || s.alt >= SERIT_GEREK);
@@ -570,9 +588,10 @@ window.UmalKbCikti = (() => {
     const ayir = v => { v = String(v || ''); const i = v.indexOf('|'); return i < 0 ? [v, ''] : [v.slice(0, i), v.slice(i + 1)]; };
     kutu.onclick = async e => {
       const t = e.target.closest('button,[data-yukle]'); if (!t || t.disabled) return; const ds = t.dataset;
-      if (ds.gun) { gun = ds.gun; aktif = null; kontrolde = null; kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>'; try { await gunYukle(); } catch (er) { uyar('Plan okunamadı. İnterneti kontrol edin.'); } ciz(); return; }
+      if (ds.gun) { gun = ds.gun; aktif = null; kontrolde = null; kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="soluk">Yükleniyor…</div>'; await gunAc(); return; }
       if (ds.kip) { kip = ds.kip; ciz(); return; }
-      if (ds.bitti) { aktif = ds.bitti; try { await gunYukle(); } catch (er) {} ciz(); window.scrollTo(0, 0); return; }   // basım ekranına geçerken plan ve salon durumları yeniden okunur (basımdan sonra değişen salon görünsün)
+      if (ds.zkyeni !== undefined) { t.disabled = true; t.textContent = 'Yükleniyor…'; await zkYukle(); ciz(); return; }
+      if (ds.bitti) { const g = gun, il = kutu.querySelector('#kbcIlerle'); if (il) il.innerHTML = '<div class="kart soluk">Yükleniyor…</div>'; try { await gunYukle(); } catch (er) { uyar('Güncel plan alınamadı, bağlantı zayıf. Ekrandaki planla sürdürebilirsiniz.'); } if (g !== gun) return; aktif = ds.bitti; ciz(); window.scrollTo(0, 0); return; }   // basım ekranına geçerken plan ve salon durumları yeniden okunur (basımdan sonra değişen salon görünsün)
       if (ds.geri !== undefined) { aktif = null; ciz(); return; }
       if (ds.cikis !== undefined) { if (X.geriAc) X.geriAc(); else X.kelebekAc(); return; }   // yükleme ekranının geri oku: gelinen ekrana, yoksa Kelebek Sistemi'ne
       if (ds.kelebek !== undefined) { X.kelebekAc(); return; }
@@ -605,8 +624,8 @@ window.UmalKbCikti = (() => {
       if (ds.cift !== undefined) { cift = t.checked; ciz(); return; }   // tek sayıda sayfalı kâğıtların notu güncellensin
       if (ds.iyedek) { const [a, b] = ayir(ds.iyedek), B = bellek(a); (B._yedek = B._yedek || {})[b] = Math.max(0, +t.value || 0); ciz(); }
     };
-    try { await kutuphane(taban); await gunYukle(); } catch (e) { console.warn('kbcikti:', e); kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
-    ciz();
+    async function gunAc() { const g = gun; try { await gunYukle(); } catch (e) { console.warn('kbcikti plan:', e && e.message); if (g === gun && X.bolum() === 'kbcikti') olmadi(e, gunAc); return; } if (g !== gun || ben !== X._sira) return; ciz(); araclar(taban).catch(() => {}); }
+    await gunAc();
   }
   return { ac, _motor: { kutuKaydir, gorunenOgeler, gom, koy, satirlar, etiketBul, baslikKontrol, salonImza, dizilim, pdfUret, isimsizUret } };
 })();

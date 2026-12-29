@@ -27,11 +27,18 @@ window.UmalKelebekKilit = (() => {
   // Deneme bildirimi bu telefona gerçekten ulaştı mı: bildirimi gösteren sw.js açık sayfaya da haber verir
   const gelsin = sn => { let dur; const s = new Promise(ok => { const f = e => { if (e.data && e.data.tur === 'anlik' && e.data.tag === 'ks-dene') dur(true); }, z = setTimeout(() => dur(false), sn * 1000); dur = v => { clearTimeout(z); navigator.serviceWorker.removeEventListener('message', f); ok(v); }; navigator.serviceWorker.addEventListener('message', f); }); return { s, dur }; };
 
+  // Zayıf internet: ms içinde cevap gelmezse istek bırakılır, ekran beklemede kalmaz. kez: yalnız yinelenmesi zararsız isteklerde 1'den büyük. Hiç hata fırlatmaz.
+  async function cagri(sb, ad, a, ms = 15000, kez = 1) {
+    let son = null; for (let i = 0; i < kez; i++) { const k = new AbortController(); let z;
+      try { const q = sb.rpc(ad, a), c = await Promise.race([q.abortSignal ? q.abortSignal(k.signal) : q, new Promise((_, red) => { z = setTimeout(() => { red(new Error('süre doldu')); k.abort(); }, ms); })]); if (!c.error || c.error.code) return c; son = c.error; } catch (e) { son = e; } finally { clearTimeout(z); } }
+    return { data: null, error: son };
+  }
+
   // Kod kutusu: hem ekranın kapısında hem kurucunun penceresinde kullanılır. tamam(oturum) doğru kodda çağrılır.
   function kodEkrani(X, yer, { hemen, dar, baslik, tamam }) {
     const { sb, esc } = X; let zam = 0, bitis = 0, tekrar = 0, mesgul = false;
     const dur = () => clearInterval(zam);
-    const cagir = async (ad, a) => { try { const { data, error } = await sb.rpc(ad, a); if (error) throw error; return data || { ok: false }; } catch (e) { console.warn('kilit:', ad, e && e.message); return { ok: false, neden: 'ag' }; } };
+    const cagir = async (ad, a, ms, kez) => { try { const { data, error } = await cagri(sb, ad, a, ms, kez); if (error) throw error; return data || { ok: false }; } catch (e) { console.warn('kilit:', ad, e && e.message); return { ok: false, neden: 'ag' }; } };
     const telAd = L => (L || []).map(t => t === 'iPhone' ? 'iPhone\'unuzdaki' : t + ' telefonunuzdaki').join(' ve ') || 'telefonunuzdaki';
     function ciz(ust, dugme, alt) {
       yer.innerHTML = `<div class="${dar ? 'kkl dar' : 'kart kkl'}"><div class="kkl-im">${KILIT(30)}</div><h2>${esc(baslik)}</h2>${ust}
@@ -51,7 +58,7 @@ window.UmalKelebekKilit = (() => {
         if (s) s.textContent = k > 0 ? dk(k) : 'doldu'; if (k <= 0 && bitis) { bitis = 0; bil('Kodun süresi doldu. Yeniden gönder\'e basın.', true); } }; is(); zam = setInterval(is, 1000); }
     async function iste() {
       if (mesgul) return; mesgul = true; const y = yer.querySelector('[data-kkl="iste"]'); if (y) { y.disabled = true; y.textContent = 'Gönderiliyor…'; }
-      const d = await cagir('umal_ks_iste'); mesgul = false; if (!yer.isConnected) return; const DUG = '<button class="ikincil" data-kkl="iste">Yeniden gönder</button>';
+      const d = await cagir('umal_ks_iste', undefined, 8000, 2); mesgul = false; if (!yer.isConnected) return; const DUG = '<button class="ikincil" data-kkl="iste">Yeniden gönder</button>';
       if (d.ok) { bitis = Date.now() + d.sure * 1000; tekrar = Date.now() + Math.max(0, d.bekle) * 1000;
         ciz(`<p>${esc(telAd(d.telefon))} Atlas'a <b>6 haneli kod</b> gönderildi. Gelen kodu yazın. Kalan süre <b data-kkl="sure"></b></p>`, DUG, YEDEK); say(); return; }
       dur(); bitis = 0; tekrar = 0;
@@ -81,7 +88,7 @@ window.UmalKelebekKilit = (() => {
     const { sb, esc, uyar, onayla } = X; let yetki = null, V = null, buIz = '', hz = null; const ic = () => document.getElementById('kklTel');
     const ac_ = () => { X.pencereAc('<h2>Kodla giriş</h2><div id="kklTel"><div class="soluk">Yükleniyor…</div></div>'); };
     const ad = k => k.ad ? X.baslik(k.ad) : k.eposta, ROL = { bas: 'Kurucu', yonetici: 'İdare', baski: 'Baskı görevlisi' };
-    async function oku() { try { if (telefonMu() && Notification.permission === 'granted') buIz = await Promise.race([izAl(), new Promise(r => setTimeout(() => r(''), 2000))]); } catch (e) {} const { data, error } = await sb.rpc('umal_ks_telefonlar'); if (error || !data || !data.ok) throw error || new Error('liste'); V = data; }
+    async function oku() { try { if (telefonMu() && Notification.permission === 'granted') buIz = await Promise.race([izAl(), new Promise(r => setTimeout(() => r(''), 2000))]); } catch (e) {} const { data, error } = await cagri(sb, 'umal_ks_telefonlar', undefined, 8000, 2); if (error || !data || !data.ok) throw error || new Error('liste'); V = data; }
     function ciz() {
       const y = ic(); if (!y) return; const hazir = k => k.telefonlar.some(t => t.onayli), eksik = V.kisiler.filter(k => !hazir(k));
       const bu = buIz && V.kisiler.some(k => k.eposta === String(X.eposta || '').toLowerCase() && k.telefonlar.some(t => t.iz === buIz && t.onayli));
@@ -94,13 +101,13 @@ window.UmalKelebekKilit = (() => {
         const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, bol = v => { const i = v.indexOf('|'); return { p_eposta: v.slice(0, i), p_iz: v.slice(i + 1) }; };
         if (d.hazirla !== undefined) return hazirla();
         if (d.yenile !== undefined) return yap(async () => ({ ok: true }));
-        if (d.dene) { b.disabled = true; const r = (await sb.rpc('umal_ks_dene', bol(d.dene))).data; b.textContent = r && r.ok ? 'Gönderildi' : 'Dene'; if (!r || !r.ok) { b.disabled = false; uyar((r && r.hata) || 'Gönderilemedi.'); } return; }
-        if (d.onay) { if (!await onayla(`Bu telefon ${ad(V.kisiler.find(k => k.eposta === bol(d.onay).p_eposta))} için eklensin mi? Sınav kodları bu telefona gelecek.`)) return; return yap(o => sb.rpc('umal_ks_telefon_yaz', Object.assign(bol(d.onay), { p_onay: true, p_oturum: o }))); }
-        if (d.kaldir) { if (!await onayla('Bu telefon listeden çıkarılsın mı? Kod artık bu telefona gitmez.')) return; return yap(o => sb.rpc('umal_ks_telefon_yaz', Object.assign(bol(d.kaldir), { p_onay: false, p_oturum: o }))); }
-        if (d.yedek) return yap(o => sb.rpc('umal_ks_yedek', { p_eposta: d.yedek, p_oturum: o }), r => yedekGoster(V.kisiler.find(k => k.eposta === d.yedek), r.kod));
+        if (d.dene) { b.disabled = true; const r = (await cagri(sb, 'umal_ks_dene', bol(d.dene))).data; b.textContent = r && r.ok ? 'Gönderildi' : 'Dene'; if (!r || !r.ok) { b.disabled = false; uyar((r && r.hata) || 'Gönderilemedi.'); } return; }
+        if (d.onay) { if (!await onayla(`Bu telefon ${ad(V.kisiler.find(k => k.eposta === bol(d.onay).p_eposta))} için eklensin mi? Sınav kodları bu telefona gelecek.`)) return; return yap(o => cagri(sb, 'umal_ks_telefon_yaz', Object.assign(bol(d.onay), { p_onay: true, p_oturum: o }))); }
+        if (d.kaldir) { if (!await onayla('Bu telefon listeden çıkarılsın mı? Kod artık bu telefona gitmez.')) return; return yap(o => cagri(sb, 'umal_ks_telefon_yaz', Object.assign(bol(d.kaldir), { p_onay: false, p_oturum: o }))); }
+        if (d.yedek) return yap(o => cagri(sb, 'umal_ks_yedek', { p_eposta: d.yedek, p_oturum: o }), r => yedekGoster(V.kisiler.find(k => k.eposta === d.yedek), r.kod));
         if (d.zor) { const bas = d.zor === '1';
           if (!await onayla(bas ? (eksik.length ? `Telefonu hazır olmayanlar: ${eksik.map(ad).join(', ')}. Bu kişiler yalnız sizin vereceğiniz yedek kodla girebilir. Yine de başlatılsın mı?` : 'Kelebek sınav çıktıları ekranı bundan sonra telefona gelen kodla açılsın mı?') : 'Kodla giriş durdurulsun mu? Ekran yeniden kodsuz açılır.')) return;
-          return yap(o => sb.rpc('umal_ks_zorunlu', { p_acik: bas, p_oturum: o }), () => { if (degisti) degisti(bas); }); }
+          return yap(o => cagri(sb, 'umal_ks_zorunlu', { p_acik: bas, p_oturum: o }), () => { if (degisti) degisti(bas); }); }
       };
     }
     // Tek düğme: izin + kayıt + onay + deneme bildirimi. Bildirim gelmezse kayıt bir kez yenilenip yeniden denenir.
@@ -112,9 +119,9 @@ window.UmalKelebekKilit = (() => {
           de(i ? 'Bildirim gelmedi, kayıt yenileniyor…' : 'Telefon hazırlanıyor…');
           if (i) { await window.UmalBildirim.kapat({ sb, kim: 'personel', no: ben }); const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription(); if (s) await s.unsubscribe(); await new Promise(r => setTimeout(r, 4000)); }
           const k = await kaydet(sb, X.eposta); if (!k.ok) return bitti(k.hata, 'hata');
-          const o = await sb.rpc('umal_ks_telefon_yaz', { p_eposta: ben, p_iz: k.iz, p_onay: true, p_oturum: X.oturum() || yetki }); if (o.error) throw o.error;
+          const o = await cagri(sb, 'umal_ks_telefon_yaz', { p_eposta: ben, p_iz: k.iz, p_onay: true, p_oturum: X.oturum() || yetki }); if (o.error) throw o.error;
           if (!o.data.ok) return bitti(o.data.neden === 'oturum' ? 'Telefon kaydedildi. Kodla giriş açık olduğu için aşağıda Onayla\'ya basıp gelen kodu yazın.' : o.data.hata || 'Telefon onaylanamadı.', 'hata');
-          de('Deneme bildirimi bekleniyor…'); const g = gelsin(12), d = await sb.rpc('umal_ks_dene', { p_eposta: ben, p_iz: k.iz });
+          de('Deneme bildirimi bekleniyor…'); const g = gelsin(12), d = await cagri(sb, 'umal_ks_dene', { p_eposta: ben, p_iz: k.iz });
           if (d.error || !d.data.ok) { g.dur(false); if (d.error) throw d.error; return bitti(d.data.hata || 'Deneme bildirimi gönderilemedi.', 'hata'); }
           if (await g.s) return bitti('Bu telefon hazır. Deneme bildirimi geldi.', 'ok');
           if (V.zorunlu) break;
@@ -141,7 +148,7 @@ window.UmalKelebekKilit = (() => {
     let oturum = null, zorunlu = false, basladi = false, kilitli = true, sonDok = Date.now(), sonNabiz = Date.now(), kodDur = null, zam = 0;
     const X2 = Object.assign({}, X, { kutu: ic, oturum: () => oturum, kilitle: () => kilitle() }), mesgul = () => !!(X2.mesgulMu && X2.mesgulMu());
     const dok = () => { sonDok = Date.now(); }, OLAY = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'];
-    const birak = o => { if (o) sb.rpc('umal_ks_kilitle', { p_oturum: o }).then(() => {}, () => {}); };
+    const birak = o => { if (o) cagri(sb, 'umal_ks_kilitle', { p_oturum: o }).then(() => {}, () => {}); };
     const ben = { bitir() { clearInterval(zam); if (kodDur) kodDur(); OLAY.forEach(o => document.removeEventListener(o, dok, true)); birak(oturum); oturum = null; if (acik === ben) acik = null; } }; acik = ben;
     function ustCiz() {
       const bas = X.rol === 'bas'; ust.style.display = bas || (zorunlu && !kilitli) ? '' : 'none';
@@ -154,7 +161,7 @@ window.UmalKelebekKilit = (() => {
       if (kodDur) kodDur(); kodDur = kodEkrani(X2, kapi, { hemen: !!ilk, baslik: 'Kelebek sınav çıktıları', tamam: ac_ });
     }
     function ac_(o) { oturum = o; kilitli = false; sonDok = sonNabiz = Date.now(); if (kodDur) kodDur(); kodDur = null; kapi.remove(); kapi.innerHTML = ''; kap.append(ic); ustCiz(); if (!basladi) { basladi = true; X.ciktiAc(X2); } }
-    async function nabiz() { sonNabiz = Date.now(); const o = oturum; try { const { data, error } = await sb.rpc('umal_ks_yasat', { p_oturum: o }); if (!error && data && !data.ok && o === oturum && !mesgul()) kilitle(); } catch (e) {} }
+    async function nabiz() { sonNabiz = Date.now(); const o = oturum; try { const { data, error } = await cagri(sb, 'umal_ks_yasat', { p_oturum: o }); if (!error && data && !data.ok && o === oturum && !mesgul()) kilitle(); } catch (e) {} }
     OLAY.forEach(o => document.addEventListener(o, dok, { capture: true, passive: true }));
     zam = setInterval(() => {
       if (!kap.isConnected || X.bolum() !== 'kbcikti') { ben.bitir(); return; }   // başka bölüme geçildi
@@ -165,7 +172,7 @@ window.UmalKelebekKilit = (() => {
       const k = Math.ceil((BOSTA - (n - sonDok)) / 1000), s = ust.querySelector('[data-kilitle] span'); if (s) { const y = k <= 30 && !mesgul() ? `Kilitle · ${k}` : 'Kilitle'; if (s.textContent !== y) s.textContent = y; }
     }, 1000);
     kap.append(kapi); kapi.innerHTML = '<div class="soluk">Yükleniyor…</div>'; ustCiz();
-    let d = null, yok = false; try { const r = await sb.rpc('umal_ks_durum'); if (r.error) { yok = r.error.code === 'PGRST202'; if (!yok) throw r.error; } d = r.data; } catch (e) { console.warn('kilit durum:', e && e.message); }
+    let d = null, yok = false; try { const r = await cagri(sb, 'umal_ks_durum', undefined, 8000, 2); if (r.error) { yok = r.error.code === 'PGRST202'; if (!yok) throw r.error; } d = r.data; } catch (e) { console.warn('kilit durum:', e && e.message); }
     if (acik !== ben || !kap.isConnected) return;
     if (yok) { ac_(null); return; }   // sunucuda bu özellik yoksa ekran eskisi gibi
     if (!d || !d.ok) { kapi.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Ekran açılamadı. İnterneti kontrol edip yeniden deneyin.</div><div class="kkl-dug" style="justify-content:flex-start;margin-top:12px"><button class="birincil" style="flex:0 0 auto" data-yeniden>Yeniden dene</button></div>'; kapi.querySelector('[data-yeniden]').onclick = () => ac(X); return; }
