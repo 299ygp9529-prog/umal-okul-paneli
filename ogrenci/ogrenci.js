@@ -526,7 +526,7 @@
       const G = SV.filter(x => x.tarih === nx.tarih), bugun_ = nx.tarih === iso(s);
       const yerS = x => x.yer ? `<span class="sg-yer">Salon ${esc(x.yer.salon)} · Sıra ${esc(x.yer.sira)}</span>` : x.sinifta ? '<span class="sg-yer">Kendi sınıfın</span>' : '<span class="soluk">Yerin plan yayınlanınca görünür</span>';
       // 24 Aralık 2026 (Ahmet: telefonda büyük boş bilet yer kaplamasın): telefonda sınavın haftasından önceki cumartesiye kadar tek satırlık takvim kutusu, o cumartesiden itibaren küçük bilet; tam bilet Sınavlarım'da. Bilgisayar görünümü aynen.
-      if (TEL()) { bk.innerHTML = bkTelHtml(nx, G, s, bugun_, fark); bk.classList.add('bk-sade'); bk.classList.remove('gizli'); }
+      if (TEL() || $('#anaBugun')) { bk.innerHTML = bkTelHtml(nx, G, s, bugun_, fark); bk.classList.add('bk-sade'); bk.classList.remove('gizli'); }
       else { bk.classList.remove('bk-sade');
       bk.innerHTML = `<h2 style="margin:0">${bugun_ ? 'Bugünkü sınavların' : `Sıradaki sınav günün: ${GUN[gunIdx(nx.d)]} ${nx.d.getDate()} ${AY[nx.d.getMonth()]}`}</h2>
         <div class="soluk kucuk">${G.length} sınav · sıradaki ${esc(nx.ad)} · ${esc(nx.ders)} · ${nx.bas.replace(':', '.')}</div>
@@ -629,7 +629,7 @@
   function icGeri(ev, kok) { const ic = document.querySelector(kok + ' [data-geri][data-dis]'); if (!ic) return false; ev.preventDefault(); ev.stopImmediatePropagation(); ic.click(); window.scrollTo(0, 0); return true; }
   function egDon(ev) { if (!EG.ici) return; EG.ici = false; if (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); } egAc(); }
   function egCiz() {
-    const k = $('#egKok'), h1 = $('#s-eglence .ust2 h1'); if (h1) h1.textContent = 'Eğlence';
+    const k = $('#egKok'), h1 = $('#s-eglence .ust2 h1'); if (h1) h1.textContent = 'Oyunlar';   // 29 Aralık 2026: "Eğlence" artık bunun üstündeki başlık
     k.innerHTML = EG_KAT.map(([ad, c, bg, G]) => `<div class="eg-kat" style="--c:${c};--bg:${bg};--cb:${c}8c;--cv:${c}cc"><b class="eg-ad">${esc(ad)}</b><div class="eg-iki">${G.map(([g, id, du]) => `<button class="eg-oy ${id ? 'var' : ''}" data-egoy="${id}" data-egad="${esc(g)}"><span>${esc(g)}</span>${id ? '' : '<small>yeni</small>'}${du ? EG_KILIC : ''}</button>`).join('')}</div></div>`).join('')
       + `<div class="eg-not">Renkli çerçeveli oyunlar telefonda oynanır, "yeni" yazanlar eklenecek. ${EG_KILIC} işaretli oyunlarda arkadaşınla düello yapabilirsin.</div>`;
   }
@@ -782,7 +782,7 @@
     const nx = sinavlarim().filter(x => !bitti(x))[0], sinavGunu = !!nx && nx.tarih === iso(s), var_ = [[od, !!oa], [sv, !$('#bugunKart').classList.contains('gizli')], [dr, !$('#bugunSerit').classList.contains('gizli')]];
     const sira = sinavGunu ? [sv, od, dr] : [od, dr, sv], ic = $('#bgIc'); if (sira.some((e, i) => ic.children[i] !== e)) sira.forEach(e => ic.appendChild(e));   // sınav günü bilet en üstte
     let ilk = true; sira.forEach(e => { const v = var_.find(x => x[0] === e)[1]; e.classList.toggle('gizli', !v); e.classList.toggle('ilk', v && ilk); if (v) ilk = false; });
-    { const g = sira.filter(e => !e.classList.contains('gizli')); sira.forEach(e => e.classList.toggle('son', e === g[g.length - 1])); B.classList.toggle('iki', g.length > 1 && g.includes(sv)); }   // bilgisayarda sınav bileti sağ sütunda
+    { const g = sira.filter(e => !e.classList.contains('gizli')); sira.forEach(e => e.classList.toggle('son', e === g[g.length - 1])); B.classList.toggle('iki', g.length > 1 && g.includes(sv)); B.classList.toggle('uc', g.length === 3); }   // bilgisayarda sınav bileti sağ sütunda
     B.classList.toggle('gizli', ilk); const tg = `${s.getDate()} ${AY[s.getMonth()]} ${GUN[gunIdx(s)]}`; if ($('#bgTarih').textContent !== tg) $('#bgTarih').textContent = tg;
     K.classList.toggle('bos', !K.querySelector(':scope > .gz-ana, :scope > .il-ana, :scope > .gb-uyari'));   // yalnız gezi ve uyarı kartları burada görünür
     const kalan = sinavlarim().filter(x => !bitti(x)).length, svVar = sinavlarim().length;
