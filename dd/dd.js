@@ -74,6 +74,13 @@
     let ad = kok_ + ek; for (let k = 2; dolu.has(ad.toLocaleLowerCase(tr)); k++) ad = `${kok_}${ek} (${k})`;   // aynı ad varsa tahta yenisini indirmez
     dolu.add(ad.toLocaleLowerCase(tr)); return ad;
   }
+  // 29 Aralık 2026 (Ahmet: büyük PDF beklemesin, Supabase'e yük binmesin): 3 MB'tan büyük PDF sunucuya hiç uğramaz; Drive köprüsü onu doğrudan PDF Havuzu'na
+  // koyar, tahtalar Drive'dan indirir. Köprü yapamazsa (eski kod, 25 MB üstü, bağlantı) null döner ve eski yol sürer.
+  const KOPRU_EN_COK = 25 * 1048576;
+  async function kusKopru(g, boyut) {
+    if (!(boyut > KUS_HIZLI && boyut <= KOPRU_EN_COK)) return null;
+    try { const j = await kopru(Object.assign({ op: 'havuz' }, g)); return j.id && j.havuz_ad ? j : null; } catch (e) { return null; }
+  }
   // bloblar: {ek sırası: Blob} (yeni yüklenen); yoksa Drive'dan okunur. Sonuç: kullanıcıya gösterilecek uyarı ('' = sorun yok)
   async function kusaKoy(d, bloblar) {
     const E = kusEksik(d); if (!E.length) return '';
@@ -88,11 +95,18 @@
       for (const i of [...new Set(E.map(e => e.i))]) {
         const f = d.dosyalar[i], yol = 'havuz/' + kimlik() + '.pdf'; let kondu = 0, yuklendi = false;
         try {
+          const by = bloblar && bloblar[i] ? bloblar[i].size : +f.boyut || 0; let kalan = E.filter(e => e.i === i);
+          if (f.id && by > KUS_HIZLI) { const K2 = [];
+            for (const e of kalan) { const ad = kusAd(d, i, e.s, dolu[e.s]), j = await kusKopru({ id: f.id, sinif: e.s, klasor: '', ad }, by); if (!j) { dolu[e.s].delete(ad.toLocaleLowerCase(tr)); K2.push(e); continue; }
+              const id = kimlik(), { error } = await C.sb.from('umal_havuz_yukle').insert({ id, ad, sinif: e.s, klasor: '', hazirlayan: C.eposta, boyut: by, yol: 'havuz/drive-' + j.id, havuzda: new Date().toISOString(), havuz_ad: j.havuz_ad });
+              if (error) { try { await kopru({ op: 'havuzSil', id: j.id }); } catch (e2) {} throw error; }
+              K.push({ i, s: e.s, id, drive: j.id }); }
+            kalan = K2; if (!kalan.length) continue; }
           const blob = (bloblar && bloblar[i]) || (f.url ? await fetch(f.url).then(r => { if (!r.ok) throw new Error('Dosya okunamadı'); return r.blob(); }) : await driveOku(f.id));
           if (blob.size > 40 * 1048576) throw new Error('40 MB\'tan büyük');
           const bas = new Uint8Array(await blob.slice(0, 4).arrayBuffer()); if (String.fromCharCode(...bas) !== '%PDF') throw new Error('PDF açılamadı');
           const up = await C.sb.storage.from('umal-testler').upload(yol, blob, { contentType: 'application/pdf', upsert: false }); if (up.error) throw up.error; yuklendi = true;
-          for (const { s } of E.filter(e => e.i === i)) {
+          for (const { s } of kalan) {
             const id = kimlik(), { error } = await C.sb.from('umal_havuz_yukle').insert({ id, ad: kusAd(d, i, s, dolu[s]), sinif: s, klasor: '', hazirlayan: C.eposta, boyut: blob.size, yol }); if (error) throw error;
             K.push({ i, s, id }); kondu++;
           }
@@ -107,8 +121,11 @@
     return [olmadi.length ? `Kuş'a konamadı: ${olmadi.join(', ')} (${son}). Paylaşımı açıp "Kuş'a koy" ile yeniden deneyin.` : '',
       buyuk.length ? `3 MB'tan büyük: ${buyuk.join(', ')}. Tahtalara, Öğretmenler odası tahtası açıkken iner.` : ''].filter(Boolean).join(' ');
   }
+  async function havuzdanSil(drive, id) {   // köprüyle konan PDF'i Öğretmenler odası tahtasını beklemeden havuzdan kaldırır; olmazsa o tahta açılınca siler
+    try { await kopru({ op: 'havuzSil', id: drive }); await C.sb.rpc('umal_havuz_kopru_silindi', { p_id: id }); } catch (e) {}
+  }
   async function kustanSil(L) {   // L: silinen paylaşımın ayar.kus kayıtları; yalnız gönderen silebilir (umal_havuz_sil)
-    let hata = 0; for (const k of L) { try { const { error } = await C.sb.rpc('umal_havuz_sil', { p_id: k.id }); if (error) hata++; } catch (e) { hata++; } } return hata;
+    let hata = 0; for (const k of L) { try { const { error } = await C.sb.rpc('umal_havuz_sil', { p_id: k.id }); if (error) hata++; else if (k.drive) await havuzdanSil(k.drive, k.id); } catch (e) { hata++; } } return hata;
   }
   async function dosyaAc(f) {
     if (window.atlasPdfAc && /\/umal-testler\/odev\/[\w-]+\.pdf$/.test(f.url || '')) return window.atlasPdfAc(f.url, String(f.ad || 'PDF').replace(/\.pdf$/i, ''));   // 23 Aralık 2026
@@ -506,6 +523,8 @@
       }
       if (BELGE_SERIDI && T.ayar.tahta && (T.siniflar || []).length) {   // K-1101: "Sınıf tahtasında da göster" → PDF'ler sınıf tahtasına "Belge" mesajı olarak
         for (const m of T.mevcut) if (/pdf/i.test(m.mime || '') || /\.pdf$/i.test(m.ad || '')) tahtaPdf.push({ id: m.id, ad: m.ad });   // iPhone kısayolundan / önceki paylaşımdan gelen PDF
+        const kopruyle = new Set(kusKonan(data).filter(k => k.drive).map(k => k.i));   // köprüyle Kuş'a konan büyük PDF ayrıca şerit olarak yüklenmez (sunucu yükü)
+        if (kopruyle.size) for (let n = tahtaPdf.length - 1; n >= 0; n--) if ([...kopruyle].some(i => data.dosyalar[i].id === tahtaPdf[n].id || kusBlob[i] === tahtaPdf[n].blob && tahtaPdf[n].blob)) tahtaPdf.splice(n, 1);
         if (tahtaPdf.length) { durum('Sınıf tahtasına gönderiliyor…'); tahtaUyari = [tahtaUyari, await tahtayaGonder(data.id, tahtaPdf)].filter(Boolean).join(' '); }
       }
       S.L.unshift(data); S.T = null; S.sec = data.id; S.ekran = 'takip'; S.sekme = 'ben'; ciz();

@@ -7918,7 +7918,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const PH = { s: '12', L: {}, zaman: null, bek: [] };
     const yukle = async () => {
       let [a, b] = await Promise.all([sb.from('umal_havuz_liste').select('veri,zaman').eq('id', 1).maybeSingle(),
-        sb.from('umal_havuz_yukle').select('id,ad,sinif,klasor,hazirlayan,olusturma,havuzda,eposta,silinecek,silindi').order('olusturma', { ascending: false }).limit(60)]);
+        sb.from('umal_havuz_yukle').select('id,ad,sinif,klasor,hazirlayan,olusturma,havuzda,eposta,silinecek,silindi,yol').order('olusturma', { ascending: false }).limit(60)]);
       PH.silVar = !b.error;   // K-1114: silme SQL'i çalıştırılmadıysa eski sütunlarla (silme düğmesi görünmez)
       if (b.error) b = await sb.from('umal_havuz_yukle').select('id,ad,sinif,klasor,hazirlayan,olusturma,havuzda').order('olusturma', { ascending: false }).limit(40);
       if (a.error) throw a.error; if (b.error) throw b.error;
@@ -7961,6 +7961,16 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         return { yol, sha256: sha, boyut: f.size };
       } catch (e) { return { hata: hataYaz(e) }; }
     };
+    // 29 Aralık 2026 (Ahmet: büyük PDF beklemesin, Supabase'e yük binmesin): 3 MB - 25 MB arası PDF sunucuya uğramaz, Drive köprüsüyle doğrudan PDF Havuzu'na konur.
+    // Köprü yapamazsa null döner, eski yol sürer.
+    const kopruIs = async g => { const { data } = await sb.rpc('umal_dd_ayar'); if (!data || !data.url) throw new Error('Köprü yok');
+      const o = await sb.auth.getSession(), jwt = ((o.data || {}).session || {}).access_token || '';
+      const j = await (await fetch(data.url, { method: 'POST', body: JSON.stringify(Object.assign({ jwt }, g)) })).json(); if (!j.ok) throw new Error(j.hata || 'Drive hatası'); return j; };
+    const kopruKoy = async (f, sec, ad) => {
+      if (f.size <= 3 * 1048576 || f.size > 25 * 1048576) return null;
+      try { const veri = await new Promise((ok, red) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => red(r.error); r.readAsDataURL(f); });
+        const j = await kopruIs({ op: 'havuz', sinif: sec.s, klasor: sec.k, ad, veri }); return j.id && j.havuz_ad ? j : null; } catch (e) { return null; }
+    };
     const gonder = async (f, tahta, bas) => {
       if (!f) return;
       if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { uyar('Yalnız PDF dosyası gönderilebilir.'); return; }
@@ -7992,11 +8002,12 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       try {
         const id = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2), yol = 'havuz/' + id + '.pdf';
         const hemen = sec.t ? hemenYukle(f) : null;   // iki yükleme birlikte: bekleme uzamaz
-        const { error: e1 } = await sb.storage.from('umal-testler').upload(yol, f, { contentType: 'application/pdf', upsert: false }); if (e1) throw e1;
+        const ad_ = f.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 150) || 'Belge', kp = await kopruKoy(f, sec, ad_);
+        if (!kp) { const { error: e1 } = await sb.storage.from('umal-testler').upload(yol, f, { contentType: 'application/pdf', upsert: false }); if (e1) throw e1; }
         const ad = f.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 150) || 'Belge';
-        const kayit = sb.from('umal_havuz_yukle').insert({ ad, sinif: sec.s, klasor: sec.k, hazirlayan: D.eposta, boyut: f.size, yol });
+        const kayit = sb.from('umal_havuz_yukle').insert(Object.assign({ ad, sinif: sec.s, klasor: sec.k, hazirlayan: D.eposta, boyut: f.size, yol }, kp ? { yol: 'havuz/drive-' + kp.id, havuzda: new Date().toISOString(), havuz_ad: kp.havuz_ad } : {}));
         const { data: yk, error: e2 } = await (sec.t ? kayit.select('id').single() : kayit);
-        if (e2) { await sb.storage.from('umal-testler').remove([yol]); throw e2; }
+        if (e2) { if (kp) { try { await kopruIs({ op: 'havuzSil', id: kp.id }); } catch (e) {} } else await sb.storage.from('umal-testler').remove([yol]); throw e2; }
         if (sec.t) {
           let h = await hemen, b0 = sec.t === tahta ? hemenBas(bas) : null;
           if (!h.hata) try { const { data: r, error } = await sb.rpc('umal_kus_tahtaya', { p_id: yk.id, p_sinif: sec.t, p_pdf: h, p_bas: b0 }); if (error) throw error; if (!r || !r.ok) throw new Error((r && r.hata) || 'gönderilemedi'); sinyalVer(); } catch (e) { h = { hata: hataYaz(e) }; }
@@ -8005,7 +8016,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           return;
         }
         PH.s = sec.s; await yukle(); ciz();
-        uyar(`“${ad}” gönderildi. Öğretmenler odası tahtası birkaç dakika içinde ${sec.s}. Sınıflar${sec.k ? ' › ' + sec.k : ''} klasörüne koyacak.`);
+        uyar(kp ? `“${ad}” gönderildi. Birkaç dakika içinde ${sec.s}. sınıf tahtalarında Kuş'ta görünür${sec.k ? ' (' + sec.k + ' klasöründe)' : ''}.` : `“${ad}” gönderildi. Öğretmenler odası tahtası birkaç dakika içinde ${sec.s}. Sınıflar${sec.k ? ' › ' + sec.k : ''} klasörüne koyacak.`);
       } catch (e) { uyar('Gönderilemedi: ' + hataYaz(e)); ciz(); }
     };
     $('#icerik').onclick = ev => {
@@ -8016,6 +8027,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         if (!await onayla(`“${r.ad}” silinsin mi? ${r.havuzda ? 'Birkaç dakika içinde bütün tahtalardaki PDF Havuzu\'ndan kalkar.' : 'Henüz tahtalara gitmedi; hiçbir tahtaya inmeyecek.'}`)) return;
         sl.disabled = true; const { data: d, error } = await sb.rpc('umal_havuz_sil', { p_id: r.id });
         if (error) { uyar('Silinemedi: ' + hataYaz(error)); sl.disabled = false; return; }
+        const dm = /^havuz\/drive-([\w-]+)$/.exec(r.yol || ''); if (dm) { try { await kopruIs({ op: 'havuzSil', id: dm[1] }); await sb.rpc('umal_havuz_kopru_silindi', { p_id: r.id }); } catch (e) {} }   // Öğretmenler odası beklenmez
         uyar(d === 'iptal' ? `“${r.ad}” gönderimi iptal edildi.` : `“${r.ad}” siliniyor; birkaç dakika içinde tahtalardan kalkar.`);
         try { await yukle(); } catch (e) {} ciz(); })(); return; }
       if (ev.target.closest('[data-phsec]')) { const i = $('#phDosya'); i.value = ''; i.onchange = () => gonder(i.files[0]); i.click(); }
