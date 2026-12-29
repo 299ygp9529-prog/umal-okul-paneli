@@ -1246,7 +1246,10 @@
     let ben = KISI.get(String(D.eposta).toLowerCase()) || ''; if (!ben) try { ben = localStorage.getItem('umalAd:' + String(D.eposta).toLowerCase()) || ''; } catch (e) {}
     ben = (await ogtEsle()) || ben; ben = programAdBul(ben, hocalar) || '';
     const nobetci = (ad, t) => { try { const L = nobetBugun(ogtNobetGun.N || {}, new Date(t + 'T12:00:00')), b = programAdBul(ad, L.map(x => x.ad)); return !!b; } catch (e) { return false; } };
-    await UmalEkDers.ciz({ el: I, sb, idare, esc, hocalar, ben, program: ad => UmalEkDers.gunler(P, ad), nobetci, tatil: tatilOf, bugun: bugunISO() });
+    // yönetici: müdür adı KB_MUDUR'dan, müdür yardımcısı nöbet çizelgesinin "Nöbetçi Müdür Yardımcısı" satırından
+    const yrd = new Set(); for (let i = 0; i < 7; i++) { const d = new Date(bugunISO() + 'T12:00:00'); d.setDate(d.getDate() + i); try { nobetBugun(ogtNobetGun.N || {}, d).forEach(x => { if (x.yer === 'Nöbetçi Müdür Yardımcısı') yrd.add(programAdBul(x.ad, hocalar)); }); } catch (e) {} }
+    const mudur = programAdBul(KB_MUDUR, hocalar), gorev = ad => !ad ? '' : ad === mudur ? 'mudur' : yrd.has(ad) ? 'yrd' : '';
+    await UmalEkDers.ciz({ el: I, sb, idare, esc, hocalar, ben, program: ad => UmalEkDers.gunler(P, ad), nobetci, gorev, tatil: tatilOf, bugun: bugunISO() });
   }
   async function ogtProgram() {
     if (!OP.tarih) OP.tarih = bugunISO();
