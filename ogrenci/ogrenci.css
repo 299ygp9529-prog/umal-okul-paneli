@@ -1209,16 +1209,6 @@ html body #bugunKart.bk-sade { background: none !important; border: 0; padding: 
 .od-o .od-ogr svg { flex: none; }
 .od-o .od-ogr .od-ogr-ad { display: block; min-width: 0; margin: 0; font-size: 13.5px; font-weight: 700; color: #3ef08a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
 
-.soru-bolum { text-transform: none; letter-spacing: 0; font-size: 15px; }
-.soru.kompakt .secenek { line-height: 1.25; font-size: 14px; text-align: center; } .soru.kompakt.grup .secenek { font-size: 12.5px; padding: 10px 4px; }
-@media (max-width: 760px) { body.ogr-alt #form .alt-cubuk { bottom: calc(83px + env(safe-area-inset-bottom)); } }
-/* 29 Aralık 2026: ana sayfanın en üstündeki anket kartı */
-.au-kart { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; color: #fff; font: inherit; cursor: pointer; padding: 12px; box-sizing: border-box; }
-html body .au-kart { border-color: rgba(34,232,255,.6); }
-.au-ik { width: 44px; height: 44px; border-radius: 12px; background: rgba(34,232,255,.12); color: #22e8ff; display: flex; align-items: center; justify-content: center; flex: none; } .au-ik svg { width: 24px; height: 24px; }
-.au-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .au-m b { font-size: 16px; line-height: 1.3; } .au-m small { font-size: 13px; line-height: 1.35; color: #cfdcec; } .au-t { white-space: nowrap; } @media (max-width: 374px) { .au-kart { gap: 9px; } .au-m small { font-size: 12px; } }
-.au-ok { width: 34px; height: 34px; border-radius: 10px; background: rgba(127,178,255,.12); color: #eaf6ff; display: flex; align-items: center; justify-content: center; flex: none; }
-.au-kart:active { transform: scale(.98); }
 /* 29 Aralık 2026: ödev başına tek kart, "Hepsini bitirdim" ve "Geri al" */
 .ok-k { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; padding: 12px 14px 14px; margin-bottom: 10px; color: #fff; }
 .ok-k.bit { border-color: rgba(62,240,138,.45); }
@@ -1236,3 +1226,14 @@ button.ok-u { cursor: pointer; } .ok-u .od-tik { margin-top: 4px; } .ok-k .od-ti
 .od-ana .ok-k { background: rgba(15, 28, 46, .55); margin-bottom: 8px; } .od-ana.kucuk > .ok-k { display: none; }
 .ok-k .od-vid { margin: 12px 0 0; }
 .kart.ok-l { padding: 0; } .kart.ok-l.dg { padding-bottom: 14px; } .ok-l > .ok-d, .ok-l > .ok-gs { margin-left: 16px; margin-right: 16px; } .ok-l > .ok-gs { margin-top: 0; } .ok-l > .od-o + .ok-d { margin-top: 0; }
+
+.soru-bolum { text-transform: none; letter-spacing: 0; font-size: 15px; }
+.soru.kompakt .secenek { line-height: 1.25; font-size: 14px; text-align: center; } .soru.kompakt.grup .secenek { font-size: 12.5px; padding: 10px 4px; }
+@media (max-width: 760px) { body.ogr-alt #form .alt-cubuk { bottom: calc(83px + env(safe-area-inset-bottom)); } }
+/* 29 Aralık 2026: ana sayfanın en üstündeki anket kartı */
+.au-kart { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; color: #fff; font: inherit; cursor: pointer; padding: 12px; box-sizing: border-box; }
+html body .au-kart { border-color: rgba(34,232,255,.6); }
+.au-ik { width: 44px; height: 44px; border-radius: 12px; background: rgba(34,232,255,.12); color: #22e8ff; display: flex; align-items: center; justify-content: center; flex: none; } .au-ik svg { width: 24px; height: 24px; }
+.au-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .au-m b { font-size: 16px; line-height: 1.3; } .au-m small { font-size: 13px; line-height: 1.35; color: #cfdcec; } .au-t { white-space: nowrap; } @media (max-width: 374px) { .au-kart { gap: 9px; } .au-m small { font-size: 12px; } }
+.au-ok { width: 34px; height: 34px; border-radius: 10px; background: rgba(127,178,255,.12); color: #eaf6ff; display: flex; align-items: center; justify-content: center; flex: none; }
+.au-kart:active { transform: scale(.98); }
