@@ -267,12 +267,15 @@ body.ozel .ust .ust-ad small.aa-alt { font-family: inherit; text-transform: none
     </div>
     <div id="rhRandevu" class="gizli">
       <div id="rvBenim"></div>
-      <div class="kart"><h2>Boş saatler</h2><div class="soluk kucuk">Rehber öğretmenlerinin açtığı saatler. Birini seçersen randevun hemen kesinleşir.</div><div id="rvMusait"></div></div>
-      <div class="kart"><h2>Uygun saat yok mu?</h2><div class="soluk kucuk">İsteğini bırak; rehber öğretmenin sana bir saat verip seni davet etsin.</div>
-        <label>Ne için görüşmek istiyorsun?</label><div class="mk-cipler rv-neden" id="rvNeden"></div><label>Ne zaman uygunsun? (isteğe bağlı)</label><div class="mk-cipler" id="rvTercih"></div>
-        <label for="rvNot">Kısaca konu (isteğe bağlı)</label><textarea id="rvNot" rows="3" maxlength="500" placeholder="ör. Meslek seçimi hakkında konuşmak istiyorum"></textarea>
-        <button class="birincil" id="rvTalepBtn">Randevu iste</button><div id="rvBilgi" class="bilgi"></div></div>
-      <div class="not">Randevu saatin ders saatine denk gelirse dersten izinli sayılırsın; rehberlik servisi öğretmenine bilgi verir.</div>
+      <div class="kart" id="rvForm"><h2>Ne için görüşmek istiyorsun?</h2><div class="rv-neden" id="rvNeden"></div>
+        <div id="rvMusait"></div>
+        <details class="rv-ek" id="rvEk"><summary><span id="rvEkAd">Not ekle</span><i aria-hidden="true"><ok-r></ok-r></i></summary>
+          <div id="rvTercihKutu"><label>Ne zaman uygunsun?</label><div class="rv-neden" id="rvTercih"></div></div>
+          <label for="rvNot">Notun</label><textarea id="rvNot" rows="3" maxlength="400" placeholder="Rehber öğretmenine yazmak istediğin"></textarea></details>
+        <button class="birincil" id="rvTalepBtn">Randevu iste</button></div>
+      <div id="rvBilgi" class="bilgi"></div>
+      <div id="rvEski"></div>
+      <div class="not">Randevun derse denk gelirse izinli sayılırsın.</div>
     </div>
   </section>
 

@@ -1219,3 +1219,24 @@ html body .au-kart { border-color: rgba(34,232,255,.6); }
 .au-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .au-m b { font-size: 16px; line-height: 1.3; } .au-m small { font-size: 13px; line-height: 1.35; color: #cfdcec; } .au-t { white-space: nowrap; } @media (max-width: 374px) { .au-kart { gap: 9px; } .au-m small { font-size: 12px; } }
 .au-ok { width: 34px; height: 34px; border-radius: 10px; background: rgba(127,178,255,.12); color: #eaf6ff; display: flex; align-items: center; justify-content: center; flex: none; }
 .au-kart:active { transform: scale(.98); }
+
+/* 29 Aralık 2026 (Ahmet: "Çok karmaşık"): rehberlik randevusu tek kart */
+#rhRandevu .rv-neden { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#rhRandevu .rv-neden button { min-height: 50px; padding: 6px 9px; border: 1px solid var(--cizgi); border-radius: 14px; background: rgba(127,178,255,.06); color: #dbe7f7; font-size: clamp(13.2px, 3.75vw, 15px); line-height: 1.25; cursor: pointer; }
+#rhRandevu .rv-neden button.secili { border-color: var(--neon); background: rgba(34,232,255,.14); color: #fff; }
+#rhRandevu .rv-neden button.iyi { grid-column: 1 / -1; border-color: rgba(176,107,255,.7); color: #e2c9ff; font-weight: 700; }
+#rhRandevu .rv-neden button.iyi.secili { border-color: #b06bff; background: rgba(176,107,255,.30); color: #fff; }
+#rhRandevu #rvForm h2 { margin-bottom: 14px; }
+#rhRandevu #rvMusait label { margin: 18px 0 0; color: #fff; font-size: 17px; font-weight: 700; }
+#rhRandevu .rvgun { letter-spacing: 0; font-size: 14px; margin: 10px 0 8px; } #rhRandevu #rvBenim .rvgun { margin-top: 0; }
+#rhRandevu .rvsaat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #rhRandevu .rvsaat button { min-height: 58px; }
+#rhRandevu .rvsaat button span { display: flex; justify-content: space-between; align-items: baseline; } #rhRandevu .rvsaat button em { font-style: normal; font-size: 12.5px; font-weight: 400; color: var(--soluk); }
+#rhRandevu .rvsaat button small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; } #rhRandevu .rvsaat button.secili em, #rhRandevu .rvsaat button.secili small { color: #fff; }
+#rhRandevu .rv-dahasi { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin: 10px 0 0; padding: 0; background: none; border: 0; color: var(--soluk); font-size: 15px; font-weight: 600; cursor: pointer; } #rhRandevu .rv-dahasi ok-r { width: 27px; height: 27px; }
+#rhRandevu .rv-ip { margin-top: 2px; } #rhRandevu .rv { margin-bottom: 14px; }
+#rhRandevu .rv-ek > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; margin-top: 10px; min-height: 44px; color: var(--soluk); font-size: 15px; font-weight: 600; }
+#rhRandevu .rv-ek > summary::-webkit-details-marker { display: none; }
+#rhRandevu .rv-ek > summary i { font-style: normal; font-size: 22px; transition: transform .2s; } #rhRandevu .rv-ek[open] > summary i { transform: rotate(90deg); }
+#rhRandevu .rv-ek label:first-child { margin-top: 4px; }
+#rhRandevu #rvTalepBtn { display: block; width: 100%; max-width: none; margin: 10px 0 0; }
+#rhRandevu #rvBilgi:empty { display: none; } #rhRandevu #rvBilgi { margin: 0 0 14px; }
