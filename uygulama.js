@@ -1630,6 +1630,7 @@
     if (rol === 'bas') { erisimRozet(); bdRozet(); msjRozet(); }
     if (['bas', 'yonetici', 'rehberlik'].includes(rol)) yrRozet();   // 13 Aralık 2026: onay bekleyen öğrenci yorumu sayısı
     tfgYukle().catch(() => {});   // K-716cr: telafi görevleri
+    zkbYukle().catch(() => {});   // 29 Aralık 2026: zümre başkanının yükleyeceği sınav kâğıdı var mı
     syYukle().catch(() => {});   // K-1134: bugün sınav varsa salon yoklaması (menü ve ana ekran kartı)
     tatilYukle(true);   // K-841: okul tatil takvimi · K-HIZ2: son 1 saatte alındıysa bu cihazdan
     tzDurum().then(() => { if (ILK_HASH === 'telsiz' && D.bolum !== 'telsiz' && tzGorunur()) ac('telsiz'); }).catch(() => {});   // K-808: açık Gezi Telsizi var mı (gezideysem menüde ve ana ekranda görünür)
@@ -1831,6 +1832,7 @@
     { id: 'takvim', ad: 'Sınav takvimi', roller: ['bas', 'yonetici', 'ogretmen'], ciz: takvim },   // K-615: öğretmen yalnız görür   // K-379
     { id: 'kelebek', ad: 'Kelebek Sistemi', roller: ['bas', 'yonetici', 'baski'], ciz: kelebek },   // K-380
     { id: 'kbcikti', ad: 'Kelebek sınav çıktıları', roller: ['bas', 'yonetici', 'baski'], ciz: () => kbCiktiBolumu() },   // 26 Aralık 2026: kişiye özel sınav kâğıdı (yalnız idare); sorular tarayıcıdan çıkmaz
+    { id: 'zumrekagit', ad: 'Sınav Kâğıdı Yükle', roller: ['ogretmen'], ciz: () => zumreKagitBolumu(), kosul: () => ZKB.n > 0 },   // 29 Aralık 2026: zümre başkanı kendi dersinin ortak sınav PDF'ini yükler (cihazda şifrelenir)
     { id: 'sinifduzen', ad: 'Sınıf Düzenleri', roller: ['bas', 'yonetici'], ciz: () => sinifDuzenBolumu() },   // 26 Aralık 2026: sınıf aç/kapat, sıra düzeni; Kelebek ve oturma planı buradan okur
     { id: 'nobet', ad: 'Nöbet', roller: ['bas', 'yonetici'], ciz: nobet },   // K-381
     { id: 'anket', ad: 'Anketler', roller: ['bas', 'yonetici', 'rehberlik'], ciz: anketler },
@@ -1904,6 +1906,7 @@
     sinav: '<rect x="5" y="4.500" width="14" height="16" rx="2.500"/><path d="M9 4.500V3.500h6v1M8.800 13l2.200 2.200 4.200-4.400"/>',
     takvim: '<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>',
     sinifduzen: '<rect x="3.500" y="4" width="17" height="16" rx="2.500" fill="currentColor" fill-opacity=".18"/><path d="M6.500 8h4M13.500 8h4M6.500 12h4M13.500 12h4M6.500 16h4M13.500 16h4"/>',
+    zumrekagit: '<path d="M6.500 3h7.500l4 4v4.500" /><path d="M14 3v4h4"/><path d="M6.500 3A1.500 1.500 0 0 0 5 4.500v15A1.500 1.500 0 0 0 6.500 21H11"/><path d="M8.500 11h5M8.500 14.500h2.500"/><circle cx="17" cy="17.500" r="4" fill="currentColor" fill-opacity=".18"/><path d="M17 19.600v-4M15.300 17.100L17 15.400l1.700 1.700"/>',
     kbcikti: '<path d="M7 8.500V4h10v4.500"/><rect x="3.500" y="8.500" width="17" height="8" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M7 14h10v6H7z"/><path d="M9.500 17h5"/>',
     kelebek: '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>',
     nobet: '<path d="M12 3.500l7 2.600v5.400c0 4.300-2.900 7.400-7 9-4.100-1.600-7-4.700-7-9V6.100l7-2.600Z"/><path d="M9.200 12l2 2 3.600-3.800"/>',
@@ -1963,7 +1966,7 @@
   MENU_IK.sinavyok = MENU_IK.sinavyok || MENU_IK.dersyoklama;   // K-1134
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
-  const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'uyesiz', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'kbcikti', 'konu']],
+  const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'uyesiz', 'telkur', 'print']], ['Sınav', '#ffb867', ['zumrekagit', 'sinav', 'takvim', 'kelebek', 'kbcikti', 'konu']],
     ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['ekders', 'dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'odev', 'kus', 'yonlendir', 'sinifform', 'oturma', 'dpistek', 'atlasdas', 'arena', 'artieksi']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'sinifduzen', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
@@ -2015,7 +2018,7 @@
     const grupAck = L => { const t = L.map(id => KISA[id] || '').filter(Boolean).join(', '); return t ? t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) : ''; };   // K-716ai
     const OG_ACK = { ekders: 'Aylık ek ders saatleri ve tahmini ücret', artieksi: 'Kriterlerinizi belirleyin, sınıf listesini PDF alın', odev: 'Sınıfına ödev ver, kimin yaptığını gör', otahta: 'Dersinizdeki tahtayı kilitle, aç, kapat', oprogram: 'Günlük ders programınız', obil: D.rol === 'ogretmen' ? 'İdareden gelen bildirimler' : 'Veliye, öğrenciye, öğretmene bildirim', gb: 'Öğrenciye ve veliye tebrik, uyarı', veli: 'Veli giriş kodları ve kartları', dersyoklama: 'Tahtada alınan yoklamalar', gorev: 'Gelmeyen öğretmenin derslerine görevli', dersprog: 'Dersleri dağıt, taslak, yayın', dpistek: 'Boş gün, uygun olmadığın saatler', cikti: 'PDF seç, okul yazıcısına gönder', takvim: 'Hangi sınav, hangi gün', konu: 'Sınav konusu ve senaryo seç', giriskod: 'Öğrenci giriş kodlarını yazdır', duyuru: 'Sınıfa duyuru, kim okudu', yorum: 'Öğrenci yorumlarını onayla, tahtada göster',
       atlasdas: 'Kitap paylaş, ödünç al', notlar: 'e-Okul notlarını öğrenciye aç', disiplin: 'Kurullar, telafi, veli toplantısı', rehberlik: 'Öğrenci formları ve anketler', randevu: 'Öğrenci randevu istekleri', yonlendirme: 'Öğretmenlerin bildirdikleri', sorutakip: 'Öğrencilerin soru ve netleri', calismaplan: 'Öğrenciye çalışma planı', mektup: 'Öğrencilerden gelen mektuplar', anket: 'Öğrenci anketleri ve sonuçlar', gezikayit: 'İlan, başvuru, ödeme, veli izni', gezi: 'Gezi otobüsleri ve biletler', harita: 'Sınıf, ders ve öğretmen haritası', kontrol: 'Tahtaları kilitle ya da aç', ogretmenler: 'Öğretmen ekle, rol ver, zümreler', print: 'Okul yazıcılarından çıktı', nobet: 'Nöbet çizelgesi', acil: 'Bütün tahtalara acil duyuru', soru: 'Sorulardan PDF test hazırla', testler: 'Hazırlanan testleri indir', pdfhavuz: 'Tahtalara PDF gönder, havuzu gör', kus: 'Tahtalara PDF gönder, havuzu gör', yonlendir: 'Öğrenciyi rehberliğe bildir',
-      album: 'Girdiğiniz sınıfların fotoğrafları', sinavhaz: 'Yazılı ve test hazırla', arena: 'Canlı bilgi yarışması planla, izle', sinavyok: 'Sınav günü salon yoklaması', telsiz: 'Gezi günü canlı grup yazışması', sinifform: 'Sınıfınızın rehberlik formları', oturma: 'Sınıfın sıra düzenini kur', yazili: 'Yazılı kâğıdı hazırla' };   // 15 Aralık 2026: altında yalnız grup adı yazan kartlara işlev açıklaması
+      album: 'Girdiğiniz sınıfların fotoğrafları', sinavhaz: 'Yazılı ve test hazırla', arena: 'Canlı bilgi yarışması planla, izle', sinavyok: 'Sınav günü salon yoklaması', zumrekagit: 'Ortak sınavın PDF\'ini yükle', telsiz: 'Gezi günü canlı grup yazışması', sinifform: 'Sınıfınızın rehberlik formları', oturma: 'Sınıfın sıra düzenini kur', yazili: 'Yazılı kâğıdı hazırla' };   // 15 Aralık 2026: altında yalnız grup adı yazan kartlara işlev açıklaması
     if (!G && D.rol === 'ogretmen') {   // K-716m: öğretmende bütün bölümler doğrudan kutu: Ders Dosyaları tam satır, diğerleri ikişer
       const VS = MENU_GRUP.flatMap(g => g[2]).concat(['rehberlik', 'randevu', 'yonlendirme', 'sorutakip', 'calismaplan']), vs = id => { const i = VS.indexOf(id); return i < 0 ? 999 : i; };   // varsayılan sıra
       const L = (t => gruplar.flatMap(([g, rk, I]) => I.map(id => [id, rk, g])).concat(izin.has('dosyalar') ? [['dosyalar', '#7fb2ff', '']] : []).concat(izin.has('cikti') ? [['cikti', '#22e8ff', '']] : []).sort((a, b) => (t[b[0]] || 0) - (t[a[0]] || 0) || vs(a[0]) - vs(b[0])))(menuSon());   // K-716da
@@ -2086,7 +2089,7 @@
   // K-990: Atlas'ta ara — bölüm adları ve içlerindeki işlerin anahtar kelimeleriyle; yazdıkça süzülür
   const ARA_EK = {
     harita: 'öğrenci nerede konum sınıf yer bulucu', kontrol: 'akıllı tahta kilitle aç kapat tahtalar ekran', sinav: 'sınav kartı oturma salon yoklama gözetmen', takvim: 'yazılı ortak sınav tarih takvim program',
-    album: 'sınıf albümü fotoğraf öğrenci fotoğrafları yüz tanı sınıf listesi', kelebek: 'oturma planı salon dağıtım sıra yerleşim', kbcikti: 'akıllı fotokopi sınav kâğıdı çıktı basım zarf kapak isimli kâğıt ortak sınav oyss', nobet: 'nöbetçi öğretmen nöbet çizelgesi', anket: 'anket form soru rehberlik', konu: 'senaryolar sınav konuları kazanım konu dağılımı',
+    album: 'sınıf albümü fotoğraf öğrenci fotoğrafları yüz tanı sınıf listesi', kelebek: 'oturma planı salon dağıtım sıra yerleşim', kbcikti: 'akıllı fotokopi sınav kâğıdı çıktı basım zarf kapak isimli kâğıt ortak sınav oyss', zumrekagit: 'zümre başkanı ortak sınav kâğıdı yükle soru pdf', nobet: 'nöbetçi öğretmen nöbet çizelgesi', anket: 'anket form soru rehberlik', konu: 'senaryolar sınav konuları kazanım konu dağılımı',
     dosyalar: 'ders dosyaları atlas sınıf pdf havuzu belge dosya paylaş', dersprog: 'ders programı hazırla çizelge saat', gorev: 'boş ders görevlendirme izinli öğretmen ders doldurma', dpistek: 'ders programı isteği boş gün tercih',
     gb: 'tebrik uyarı yazılı uyarı öğrenci veli mesaj takdir', veli: 'veli kodları veli kartı giriş kodu erişim', otahta: 'tahta kilitle aç kapat dersim', oprogram: 'ders programım günlük ders saat',
     obil: 'bildirim duyuru okul bildirimi gönder', dersyoklama: 'yoklama devamsızlık gelmeyen ders', sinavyok: 'sınav yoklaması salon gözcü kelebek gelmeyen', notlar: 'not yükle e-okul puan kâğıdı soru puan fotoğraf not', duyuru: 'duyuru öğrenci haber', yorum: 'yorum öğrenci yorumları onay tahta kitap',
@@ -2199,7 +2202,7 @@
     sinav: GRUP_SVG['Sınav'], rehberlik: GRUP_SVG.Rehberlik, okul: GRUP_SVG.Okul, diger: GRUP_SVG['Diğer'] };
   const menuGrupRenk = id => { const g = menuGrupMasa().find(x => x[2].includes(id)); return MG_RENK[g ? g[0] : 'diger']; };
   function menuGrupMasa() { return [['ders', 'Ders ve Sınıf', ['kontrol', 'otahta', 'oprogram', 'dersyoklama', 'sinavyok', 'dosyalar', 'odev', 'kus', 'cikti', 'artieksi', 'album']],
-    ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'kbcikti', 'konu', 'sinavhaz', 'testler', 'notlar']],
+    ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'kbcikti', 'zumrekagit', 'konu', 'sinavhaz', 'testler', 'notlar']],
     ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'oturma', 'gezikayit', 'telsiz', 'arena']],
     ['rehberlik', 'Rehberlik', ['rehberlik', 'mektup', 'mesajsikayet']],
     ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve İdare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'uyesiz', 'telkur', 'print', 'ozelders', 'acil']]]; }
@@ -5664,12 +5667,26 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       programSiniflar: () => Object.keys((D.program || {}).siniflar || {}).filter(s => /^\d+-[A-ZÇĞİÖŞÜ]$/.test(s)),
       ogrSay: async () => { const say = {}; (await ogrencileriYukle()).forEach(o => { say[o.sinif] = (say[o.sinif] || 0) + 1; }); return say; } });
   }
-  async function kbCiktiBolumu() {   // 26 Aralık 2026: Kelebek sınav çıktıları. Bölüm açılınca yüklenir; soru PDF'leri yalnız bu tarayıcıda işlenir.
-    try { if (!window.UmalKbCikti) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'kelebek-cikti.js?v=202612281830'; sc.onload = ok; sc.onerror = () => red(new Error('kelebek-cikti')); document.head.appendChild(sc); }); }
+  // 29 Aralık 2026: zümre başkanıysa ve yaklaşan ortak sınavı varsa menüde "Sınav Kâğıdı Yükle" görünür (girişte tek küçük istek)
+  const ZKB = { n: 0 };
+  async function zkbYukle() { if (D.rol !== 'ogretmen') return; const { data } = await sb.rpc('umal_zk_benim'), n = data && data.ok ? (data.sinavlar || []).length : 0; if (n !== ZKB.n) { ZKB.n = n; menuYaz(); if (n && ILK_HASH === 'zumrekagit' && D.bolum !== 'zumrekagit') ac('zumrekagit'); else if (n && document.body.classList.contains('tm-acik') && !location.hash.startsWith('#bolumler-')) tumuAc(false); } }
+  const betikAl = (ad, src) => window[ad] ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => red(new Error(src)); document.head.appendChild(sc); });
+  const SK_BETIK = 'sinav-kagidi.js?v=202612291600', KBC_BETIK = 'kelebek-cikti.js?v=202612291600';
+  const zilAraligi = (tarih, n) => { const g = (new Date(tarih + 'T12:00:00').getDay() + 6) % 7, z = (((D.program || {}).zil || {})[g === 4 ? 'cuma' : 'normal'] || []).find(x => parseInt(x.ders, 10) === +n); return z ? `${z.bas.replace(':', '.')}–${z.bit.replace(':', '.')}` : ''; };
+  async function zumreKagitBolumu() {
+    try { await Promise.all([betikAl('UmalSinavKagidi', SK_BETIK), betikAl('UmalKbCikti', KBC_BETIK), programYukle()]); }
     catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
+    if (D.bolum !== 'zumrekagit') return;
+    await window.UmalSinavKagidi.ac({ sb, esc, uyar, israrla, kutu: $('#icerik'), bolum: () => D.bolum, baslik, zil: zilAraligi, baslikKontrol: window.UmalKbCikti._motor.baslikKontrol,
+      pencereAc: html => { pencereAc(html); $('#pencere .pencere-ic').classList.add('genis'); }, pencereKapat: () => $('#pencere').classList.add('gizli') });
+  }
+  async function kbCiktiBolumu() {   // 26 Aralık 2026: Kelebek sınav çıktıları. Bölüm açılınca yüklenir; soru PDF'leri yalnız bu tarayıcıda işlenir.
+    try { if (!window.UmalKbCikti) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = KBC_BETIK; sc.onload = ok; sc.onerror = () => red(new Error('kelebek-cikti')); document.head.appendChild(sc); }); }
+    catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
+    await betikAl('UmalSinavKagidi', SK_BETIK).catch(() => {});   // yüklenemezse ekran eskisi gibi çalışır
     await programYukle();
     const zil = (tarih, n) => { const g = (new Date(tarih + 'T12:00:00').getDay() + 6) % 7, z = (((D.program || {}).zil || {})[g === 4 ? 'cuma' : 'normal'] || []).find(x => parseInt(x.ders, 10) === +n); return z ? `${z.bas.replace(':', '.')}–${z.bit.replace(':', '.')}` : ''; };
-    window.UmalKbCikti.ac({ sb, esc, uyar, onayla, kutu: $('#icerik'), bolum: () => D.bolum, baslik, seviye, sinifSira, kbKod, kisaDers, bugunISO, zil, eposta: D.eposta, okul: 'Ümraniye Merkez Anadolu Lisesi',
+    window.UmalKbCikti.ac({ sinavKagidi: window.UmalSinavKagidi, sb, esc, uyar, onayla, kutu: $('#icerik'), bolum: () => D.bolum, baslik, seviye, sinifSira, kbKod, kisaDers, bugunISO, zil, eposta: D.eposta, okul: 'Ümraniye Merkez Anadolu Lisesi',
       pencereAc: html => { pencereAc(html); $('#pencere .pencere-ic').classList.add('genis'); }, pencereKapat: () => $('#pencere').classList.add('gizli'), kelebekAc: () => ac('kelebek') });
   }
   async function oturmaBolumu() {

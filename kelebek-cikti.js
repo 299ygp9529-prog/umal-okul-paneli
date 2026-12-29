@@ -4,6 +4,8 @@
 // belleğinde durur, çıktı burada üretilip indirilir; sekme kapanınca silinir. Sunucuya (umal_ayarlar 'kbcikti_<tarih>_<ders>')
 // yalnız salonların basıldı / zarflandı durumu yazılır. Sorulara ve sayfa düzenine dokunulmaz, sayfa ölçeklenmez.
 // Kâğıttaki "Adı ve Soyadı / Sınıfı-Şubesi / Numarası" yazıları her yüklemede PDF'in metninden bulunur (sabit yer yok);
+// (29 Aralık 2026: zümre başkanının kendi cihazından yüklediği kâğıt sunucuda şifreli durur; yalnız burada, basım parolasıyla açılır.
+// Bilgisayardan elle yüklenen PDF eskisi gibi hiçbir yere gönderilmez. Şifreleme: sinav-kagidi.js)
 // bulunamazsa tahmin edilmez, bilgiler yalnız boş kenardaki ince satıra yazılır ve bu açıkça söylenir. Her kâğıt türünün
 // ilk kâğıdı onaylanmadan o tür basılmaz.
 window.UmalKbCikti = (() => {
@@ -296,7 +298,9 @@ window.UmalKbCikti = (() => {
 .kbc-ayar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}.kbc-ayar input[type=number]{width:70px}
 .kbc-kontrol{display:flex;flex-wrap:wrap;gap:14px}.kbc-kontrol canvas{max-width:100%;border-radius:10px;background:#fff}.kbc-yan{flex:1;min-width:220px}
 .kbc-ok{width:42px;height:38px;display:inline-flex;align-items:center;justify-content:center;background:var(--kart);border:1px solid var(--cizgi);border-radius:11px;color:#eef5ff;padding:0}
-.kbc-tablo{width:100%;border-collapse:collapse}.kbc-tablo td,.kbc-tablo th{padding:8px 6px;border-top:1px solid var(--cizgi);text-align:left}.kbc-tablo th{color:var(--soluk);font-size:12px}.kbc-tablo input{width:64px}`;
+.kbc-tablo{width:100%;border-collapse:collapse}.kbc-tablo td,.kbc-tablo th{padding:8px 6px;border-top:1px solid var(--cizgi);text-align:left}.kbc-tablo th{color:var(--soluk);font-size:12px}.kbc-tablo input{width:64px}
+@media (max-width:760px){.kbc-satir:has([data-zkal]){flex-wrap:wrap}.kbc-satir:has([data-zkal]) .kbc-dug{flex:1 1 100%;padding-left:34px}}
+.kbc-zk{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.kbc-zk .kbc-ad{flex:1 1 260px}.kbc-parola{margin:14px 0;padding:16px 10px;border:1px solid var(--neon);border-radius:12px;background:rgba(34,232,255,.08);text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(17px,4.6vw,26px);font-weight:700;letter-spacing:.04em;user-select:all}`;
   const OK = yon => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${{ sol: 'M14.5 6l-6 6 6 6', sag: 'M9.5 6l6 6-6 6', yukari: 'M6 14.5l6-6 6 6', asagi: 'M6 9.5l6 6 6-6' }[yon]}"/></svg>`;
   const BELLEK = {};   // oturum anahtarı → { [tur]: kâğıt }  (yalnız bu sekmenin belleği)
 
@@ -313,6 +317,7 @@ window.UmalKbCikti = (() => {
     if (!gunler.length) { kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Henüz kayıtlı Kelebek planı yok. Planlar Kelebek Sistemi ekranında hazırlanınca günler burada görünür.</div>'; return; }
     const bugun = X.bugunISO();
     let gun = gunler.find(g => g >= bugun) || gunler[gunler.length - 1], tekNo = '', kip = 'adli', yedek = 0, cift = false, PLAN = {}, DURUM = {}, mesgul = false;
+    const SK = X.sinavKagidi || null; let ZK = null, zkGizli = null, zkImza = '';   // 29 Aralık 2026: zümre başkanının yüklediği şifreli kâğıtlar (SQL kurulu değilse ZK boş kalır, ekran eskisi gibi)
     const dersAd = r => baslik(r.ders), kisaAd = d => X.kisaDers ? X.kisaDers(baslik(d)) : baslik(d);
     async function gunYukle() {
       const L = oturumlar.filter(o => o.tarih === gun), keys = L.map(o => o.anahtar).concat(L.map(o => `kbcikti_${o.tarih}_${o.ders}`));
@@ -320,6 +325,62 @@ window.UmalKbCikti = (() => {
       const { data, error } = await sb.from('umal_ayarlar').select('anahtar,deger').in('anahtar', keys);
       if (error) throw error;
       for (const r of data || []) { let v = null; try { v = JSON.parse(r.deger); } catch (e) {} if (!v) continue; if (r.anahtar.startsWith('kelebek_')) PLAN[r.anahtar] = v; else DURUM[r.anahtar.replace('kbcikti_', 'kelebek_')] = v; }
+      await zkYukle();
+    }
+    async function zkYukle() {
+      const g = gun; ZK = null; if (!SK) return;
+      try { const { data, error } = await sb.rpc('umal_zk_hazir', { p_tarih: g }); if (error || !data || !data.ok || g !== gun) return; ZK = data; } catch (e) { return; }
+      const a = ZK.anahtar; if (!a) { zkGizli = null; zkImza = ''; } else if (zkImza !== a.imza) { zkGizli = await SK.hatirlanan(X.eposta, a.imza); zkImza = zkGizli ? a.imza : ''; }
+    }
+    const zkBul = (a, tur) => ZK && (ZK.kagitlar || []).find(k => k.anahtar === a && k.tur === tur) || null;
+    // Basım parolası: yalnız bu tarayıcıda kullanılır, sunucuya gönderilmez
+    const zkParola = () => new Promise(son => {
+      X.pencereAc(`<h2>Basım parolası</h2><div class="soluk">Zümre başkanlarının yüklediği kâğıtlar bu parolayla açılır.</div>
+        <div class="kbc-ayar"><input id="kbcPar" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" style="flex:1 1 280px;letter-spacing:.06em"></div>
+        <div class="kbc-ayar"><label><input type="checkbox" id="kbcParHat"> Bu bilgisayarda hatırla</label></div><div class="kucuk" id="kbcParB" style="color:var(--kirmizi);min-height:18px"></div>
+        <div class="kbc-ayar" style="justify-content:flex-end"><button class="ikincil" id="kbcParVaz">Vazgeç</button><button class="birincil" id="kbcParAc">Aç</button></div>`);
+      const i = document.getElementById('kbcPar'), b = document.getElementById('kbcParAc'), bil = document.getElementById('kbcParB'); i.focus();
+      const dene = async () => { if (b.disabled) return; b.disabled = true; bil.textContent = '';
+        try { const k = await SK.gizliAc(ZK.anahtar, i.value); if (document.getElementById('kbcParHat').checked) await SK.hatirla(X.eposta, ZK.anahtar.imza, k).catch(() => {}); zkGizli = k; zkImza = ZK.anahtar.imza; X.pencereKapat(); son(true); }
+        catch (e) { bil.textContent = 'Parola yanlış. İdarenin verdiği 20 harfli parolayı yazın.'; b.disabled = false; } };
+      b.onclick = dene; i.onkeydown = e => { if (e.key === 'Enter') dene(); }; document.getElementById('kbcParVaz').onclick = () => { X.pencereKapat(); son(false); };
+    });
+    async function zkAl(a, tur) {   // şifreli kâğıdı indir, burada aç; sonrası elle yüklenen kâğıtla aynı (ilk kâğıt onayı dahil)
+      if (mesgul || !ZK || !ZK.anahtar) return; if (!zkGizli && !await zkParola()) return;
+      mesgul = true; const il = kutu.querySelector('#kbcIlerle'); if (il) il.innerHTML = '<div class="kart soluk">Kâğıt alınıyor…</div>';
+      try {
+        const { data, error } = await sb.rpc('umal_zk_ac', { p_anahtar: a, p_tur: tur }); if (error) throw error;
+        if (!data || !data.ok) { uyar((data && data.hata) || 'Kâğıt alınamadı.'); await zkYukle(); ciz(); return; }
+        let bayt; try { bayt = await SK.coz(zkGizli, a, tur, data); } catch (e) { uyar('Kâğıt bu parolayla açılamadı. Zümre başkanından yeniden yüklemesini isteyin ya da PDF\'i bilgisayardan yükleyin.'); ciz(); return; }
+        const once = bellek(a)[tur]; await yukle(a, tur, { name: data.dosya, arrayBuffer: async () => bayt.buffer });
+        const k = bellek(a)[tur]; if (k && k !== once) { k.zk = data.surum; ciz(); }
+      } catch (e) { console.warn('kbcikti zk:', e); uyar('Kâğıt alınamadı. İnterneti kontrol edip yeniden deneyin.'); ciz(); }
+      finally { mesgul = false; }
+    }
+    // Basımdan hemen önce: başkanın kâğıdı bu arada değişmiş mi? Değişmediyse sunucuda kilitlenir, değiştiyse eski kâğıt basılmaz
+    async function zkKilit(a, turler_) {
+      const B = bellek(a), L = turler_.filter(t => B[t] && B[t].zk); if (!L.length) return true;
+      let data = null, error = null; try { ({ data, error } = await sb.rpc('umal_zk_kilit', { p_anahtar: a, p_surumler: Object.fromEntries(L.map(t => [t, B[t].zk])) })); } catch (e) { error = e; }
+      if (error || !data) return onayla('İnternet yok: zümre başkanının kâğıdı değiştirip değiştirmediği denetlenemedi. Elinizdeki kâğıtla yine de basılsın mı?');
+      if (data.ok) return true;
+      if (data.neden === 'degisti') { for (const t of data.turler) delete B[t]; await zkYukle(); ciz(); uyar(`Zümre başkanı kâğıdı değiştirmiş: ${data.turler.map(t => baslik(t.split('|')[0]) + ' ' + t.split('|')[1] + '. sınıf').join(', ')}. Eski kâğıt basılmadı; yenisini alıp ilk kâğıdı yeniden kontrol edin.`); return false; }
+      uyar(data.hata || 'Basım denetlenemedi.'); return false;
+    }
+    async function zkKur(yenile) {   // idare: parolayı kur ya da yenile
+      if (mesgul || !ZK || !ZK.kurar) return;
+      if (yenile && !await onayla('Basım parolası yenilensin mi? Yüklenmiş kâğıtlar silinir; zümre başkanlarının hepsini yeniden yüklemesi gerekir.')) return;
+      mesgul = true; X.pencereAc('<h2>Basım parolası</h2><div class="soluk">Hazırlanıyor…</div>'); let y;
+      try { y = await SK.kur(); } catch (e) { X.pencereKapat(); uyar('Parola hazırlanamadı. Tarayıcıyı güncelleyip yeniden deneyin.'); return; } finally { mesgul = false; }
+      X.pencereAc(`<h2>Basım parolası</h2><div class="soluk">Bu parola yalnız şimdi görünür; Atlas saklamaz ve sonradan gösteremez. Yazıp güvenli bir yerde tutun, baskı görevlisine elden verin.</div>
+        <div class="kbc-parola">${y.parola}</div>
+        <div class="kbc-ayar" style="justify-content:space-between"><button class="ikincil" id="kbcPKop">Kopyala</button><span class="kbc-dug"><button class="ikincil" id="kbcPVaz">Vazgeç</button><button class="birincil" id="kbcPKay">Yazdım, kaydet</button></span></div>`);
+      document.getElementById('kbcPKop').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(y.parola); b.textContent = 'Kopyalandı'; } catch (er) { uyar('Kopyalanamadı; parolayı elle yazın.'); } };
+      document.getElementById('kbcPVaz').onclick = () => X.pencereKapat();
+      document.getElementById('kbcPKay').onclick = async e => { const b = e.currentTarget; b.disabled = true;
+        try { const { data, error } = await sb.rpc('umal_zk_anahtar_kur', Object.assign({ p_yenile: !!yenile }, y.kayit)); if (error) throw error;
+          X.pencereKapat(); if (!data || !data.ok) uyar((data && data.hata) || 'Kaydedilemedi.');
+          zkGizli = null; zkImza = ''; for (const B of Object.values(BELLEK)) for (const t of Object.keys(B)) if (B[t] && B[t].zk) delete B[t]; await zkYukle(); ciz(); }
+        catch (er) { b.disabled = false; uyar('Kaydedilemedi. İnterneti kontrol edip yeniden deneyin.'); } };
     }
     const turlar = p => { const say = {}; for (const L of Object.values(p.salonlar || {})) for (const r of L) { const t = r.ders + '|' + seviye(r.sinif); (say[t] = say[t] || { tur: t, ders: r.ders, sv: seviye(r.sinif), n: 0 }).n++; } return Object.values(say).sort((a, b) => a.sv.localeCompare(b.sv, 'tr', { numeric: true }) || a.ders.localeCompare(b.ders, 'tr')); };
     const bellek = a => BELLEK[a] || (BELLEK[a] = {});
@@ -344,9 +405,12 @@ window.UmalKbCikti = (() => {
         const p = PLAN[o.anahtar]; if (!p || !p.salonlar) return `<div class="kart kbc-oturum soluk">${esc(tarihYaz(o.tarih, true))} · ${o.ders}. ders: plan okunamadı.</div>`;
         const T = turlar(p), B = bellek(o.anahtar), yuklu = T.filter(t => B[t.tur]).length, ogr = T.reduce((s, t) => s + t.n, 0), salonlar = Object.keys(p.salonlar).sort(sinifSira);
         const satir = t => { const k = B[t.tur], ad = `${baslik(t.ders)} · ${t.sv}. sınıf`;
-          let im = 'kbc-im', alt = `${t.n} kâğıt`, dug = `<label class="ikincil" style="cursor:pointer">PDF yükle<input type="file" accept="application/pdf,.pdf" data-yukle="${esc(o.anahtar)}|${esc(t.tur)}" hidden></label>`;
+          const z = zkBul(o.anahtar, t.tur), zk = z && z.kagit;   // zümre başkanının yüklediği kâğıt
+          const zkDug = zk && !(k && k.zk === zk.surum) ? `<button class="${k && !k.zk ? 'ikincil' : 'birincil'}" data-zkal="${esc(o.anahtar)}|${esc(t.tur)}">${k && k.zk ? 'Yenisini al' : 'Kâğıdı al'}</button>` : '';
+          let im = 'kbc-im', alt = `${t.n} kâğıt${zk ? ` · ${zk.ad} yükledi, ${SK.zamanYaz(zk.zaman)} · ${zk.sayfa}\u00a0sayfa` : z && ZK.anahtar ? z.baskan ? ` · ${z.baskan} henüz yüklemedi${z.hesap ? '' : ' (Atlas hesabı yok)'}` : ' · zümre başkanı yazılı değil, bilgisayardan yükleyin' : ''}`, dug = zkDug + `<label class="ikincil" style="cursor:pointer">PDF yükle<input type="file" accept="application/pdf,.pdf" data-yukle="${esc(o.anahtar)}|${esc(t.tur)}" hidden></label>`;
           if (k) {
             const notlar = [`${k.sayfa} sayfa`];
+            if (k.zk) notlar.push(zk && zk.surum !== k.zk ? `${zk.ad} kâğıdı değiştirdi, yenisini alın` : `${zk ? zk.ad : 'zümre başkanı'} yükledi`);
             if (k.uyari) notlar.push(k.uyari);
             if (!k.alanlar.ad) notlar.push('ad yeri bulunamadı, bilgiler yalnız ince satıra yazılacak');
             else if (!k.alanlar.sinifno && !(k.alanlar.sinif && k.alanlar.no)) notlar.push(`${!k.alanlar.sinif && !k.alanlar.no ? 'sınıf ve numara' : !k.alanlar.sinif ? 'sınıf' : 'numara'} yeri bulunamadı; bunlar ince satıra yazılacak`);
@@ -355,7 +419,7 @@ window.UmalKbCikti = (() => {
             else if (k.sayfalar[0].ust < SERIT_GEREK && k.sayfalar[0].alt < SERIT_GEREK) notlar.push(`1. sayfanın kenarında boş yer yok; salon ve sıra 1. sayfaya yazılmayacak${k.sayfa > 1 ? ', 2. sayfadan itibaren yazılacak' : ''}`);
             im += k.onay ? ' tamam' : (k.uyari || k.yerYok || !k.alanlar.ad || (k.sayfalar[0].ust < SERIT_GEREK && k.sayfalar[0].alt < SERIT_GEREK)) ? ' uyari' : '';
             alt = `${t.n} kâğıt · ${notlar.join(' · ')}`;
-            dug = `${kip === 'adli' ? `<button class="${k.onay ? 'ikincil' : 'birincil'}" data-kontrol="${esc(o.anahtar)}|${esc(t.tur)}">${k.onay ? 'Onaylandı' : 'İlk kâğıdı kontrol et'}</button>` : ''}<button class="ikincil" data-kaldir="${esc(o.anahtar)}|${esc(t.tur)}">Kaldır</button>`;
+            dug = `${k.zk ? zkDug : ''}${kip === 'adli' ? `<button class="${k.onay ? 'ikincil' : 'birincil'}" data-kontrol="${esc(o.anahtar)}|${esc(t.tur)}">${k.onay ? 'Onaylandı' : 'İlk kâğıdı kontrol et'}</button>` : ''}<button class="ikincil" data-kaldir="${esc(o.anahtar)}|${esc(t.tur)}">Kaldır</button>`;
           }
           return `<div class="kbc-satir"><span class="${im}"></span><div class="kbc-ad"><b>${esc(ad)}</b><small class="${k && (k.uyari || k.yerYok) ? 'tur' : ''}">${esc(alt)}</small></div><div class="kbc-dug">${dug}</div></div>`; };
         let alt = '';
@@ -384,7 +448,10 @@ window.UmalKbCikti = (() => {
       }).join('');
       kutu.innerHTML = `<h1>Kelebek sınav çıktıları</h1><div class="soluk">Günü seçin; Atlas o günün Kelebek planına göre hangi soru kâğıtlarının gerektiğini listeler.</div>
         <div class="kbc-gunler">${gunH}</div>
-        <div class="kbc-uyari">Sorular bu bilgisayardan çıkmaz: yüklenen PDF sunucuya gönderilmez, internete çıkmaz, sayfa kapanınca silinir.</div>
+        ${ZK && ZK.anahtar ? '<div class="kbc-uyari">Bilgisayardan yüklediğiniz PDF bu bilgisayardan çıkmaz. Zümre başkanlarının yüklediği kâğıtlar sunucuda şifreli durur, basım parolasıyla yalnız burada açılır ve sınav günü saat 17.00\'de silinir.</div>'
+          : '<div class="kbc-uyari">Sorular bu bilgisayardan çıkmaz: yüklenen PDF sunucuya gönderilmez, internete çıkmaz, sayfa kapanınca silinir.</div>'}
+        ${ZK && (ZK.kurar || ZK.anahtar && zkGizli) ? `<div class="kart kbc-oturum kbc-zk"><div class="kbc-ad"><b>Zümre başkanlarının kâğıtları</b><div class="soluk kucuk">${!ZK.anahtar ? 'Basım parolası kurulunca zümre başkanları kendi sınavlarının PDF\'ini Atlas\'tan yükleyebilir.' : zkGizli ? 'Basım parolası bu bilgisayarda açık.' : 'Yükleme açık. Kâğıdı alırken basım parolası sorulur.'}</div></div>
+          <div class="kbc-dug">${ZK.anahtar && zkGizli ? '<button class="ikincil" data-zkunut>Parolayı unut</button>' : ''}${ZK.kurar ? ZK.anahtar ? '<button class="ikincil" data-zkkur="yenile">Parolayı yenile</button>' : '<button class="birincil" data-zkkur="kur">Basım parolasını kur</button>' : ''}</div></div>` : ''}
         <div class="kbc-sekme"><button class="cip ${kip === 'adli' ? 'secili' : ''}" data-kip="adli">Atlas ile adlı basım</button><button class="cip ${kip === 'isimsiz' ? 'secili' : ''}" data-kip="isimsiz">İsimsiz düz basım</button></div>
         ${kip === 'adli' ? `<div class="kart kbc-oturum"><b>Tek öğrenci kâğıdı</b><div class="soluk kucuk">Kâğıdı olmayan ya da kaybolan öğrencinin numarasını yazın; Atlas o günkü dersini, salonunu ve sırasını bulup yalnız onun kâğıdını basar.</div>
           <div class="kbc-ayar"><input id="kbcTekNo" inputmode="numeric" placeholder="Okul numarası" style="width:160px" value="${esc(tekNo)}"><button class="ikincil" data-tekbul>Bul</button></div><div id="kbcTekSonuc"></div></div>` : ''}
@@ -469,6 +536,7 @@ window.UmalKbCikti = (() => {
       try {
         const liste = zenginle(o, dizilim(p, salonlar, seviye).filter(r => !sec || (sec.siralar ? sec.siralar.has(r.sira) : r.no === sec.tekNo))), t0 = performance.now();
         if (!liste.length) throw new Error('basılacak kâğıt yok');
+        if (!await zkKilit(a, [...new Set(liste.map(r => r.tur))])) { mesgul = false; return; }
         const ilerle = async (i, n) => { if (il) il.innerHTML = `<div class="kart">Hazırlanıyor… ${i} / ${n} kâğıt<div class="kbc-cubuk"><i style="width:${Math.round(100 * i / n)}%"></i></div></div>`; await new Promise(r => setTimeout(r, 0)); };
         await ilerle(0, liste.length);
         const bayt = await pdfUret(window.PDFLib, B, liste, FONT, { tarih: o.tarih, dersNo: o.ders, kod: X.kbKod(p), okul: X.okul, gozcu: p.gozcu, yedek: sec ? 0 : yedek, cift, kapak: !sec }, ilerle);
@@ -491,6 +559,9 @@ window.UmalKbCikti = (() => {
       if (ds.kip) { kip = ds.kip; ciz(); return; }
       if (ds.kelebek !== undefined) { X.kelebekAc(); return; }
       if (ds.tekbul !== undefined) { tekBul(); return; }
+      if (ds.zkal) { const [za, zt] = ayir(ds.zkal); await zkAl(za, zt); return; }
+      if (ds.zkkur) { await zkKur(ds.zkkur === 'yenile'); return; }
+      if (ds.zkunut !== undefined) { await SK.unut(); zkGizli = null; zkImza = ''; ciz(); return; }
       if (ds.tekbas) { const [a, no] = ds.tekbas.split('|'); await tekBas(a, no); return; }
       const [a, b] = ayir(ds.kontrol || ds.kaldir || ds.bas || ds.zarf || ds.zarfac || ds.ibas || ds.tum || ds.itum || ds.eksik);
       if (ds.eksik) { eksik(a, b); return; }
@@ -506,6 +577,7 @@ window.UmalKbCikti = (() => {
       if (ds.ibas || ds.itum) {
         const p = PLAN[a], B = bellek(a), T = turlar(p).filter(t => B[t.tur] && (!ds.ibas || t.tur === b));
         const ad = T.map(t => [t.tur, t.n + ((B._yedek || {})[t.tur] ?? Math.max(3, Math.round(t.n * 0.03)))]);
+        if (!await zkKilit(a, T.map(t => t.tur))) return;
         try { const bayt = await isimsizUret(window.PDFLib, B, ad); indir(bayt, `${on}-isimsiz${ds.ibas ? '-' + b.replace('|', '-') : ''}.pdf`.replace(/\s+/g, '-')); } catch (er) { uyar('Çıktı hazırlanamadı: ' + (er.message || er)); }
         return; }
     };
