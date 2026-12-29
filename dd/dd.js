@@ -57,6 +57,59 @@
     if (!hata) return '';
     return (/umal_dd_tahtaya/.test(son) ? 'Paylaşım yapıldı; tahtaya göndermek için Supabase\'de 20261203100000_umal_dd_tahta.sql çalıştırılmalı.' : `Paylaşım yapıldı, ancak ${hata} PDF sınıf tahtasına gönderilemedi: ${son}`);
   }
+  // 29 Aralık 2026 (Ahmet): paylaşımdaki PDF, Kuşa Gönder ile aynı yoldan Kuş'a konur: umal-testler/havuz + umal_havuz_yukle; Drive'daki PDF Havuzu'na
+  // Öğretmenler odası tahtası koyar, 3 MB'a kadar olanı sınıf tahtaları beklemeden indirir. Kuş sınıf seviyesine göre ortaktır; seviyenin bütün
+  // sınıfları seçilmediyse dosya adının sonuna sınıflar yazılır. Konanlar ayar.kus içinde durur ({i: ek sırası, s: seviye, id}); aynı ek ikinci kez konmaz.
+  const BELGE_SERIDI = true;   // tahtadaki "Belge" şeridi; Kuş'a iniş gerçek tahtada görülünce kapanacak
+  const KUS_HIZLI = 3 * 1048576, kimlik = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+  const pdfMi = f => /pdf/i.test(f.mime || f.type || '') || /\.pdf$/i.test(f.ad || f.name || '');
+  const kusSeviye = d => [...new Set((d.siniflar || []).map(x => String(x).split('-')[0]))].filter(x => ['9', '10', '11', '12'].includes(x));
+  const kusKonan = d => (d.ayar && Array.isArray(d.ayar.kus) ? d.ayar.kus : []);
+  const kusEksik = d => { const V = kusSeviye(d), K = kusKonan(d), E = []; (d.dosyalar || []).forEach((f, i) => { if (pdfMi(f)) V.forEach(s => { if (!K.some(k => k.i === i && k.s === s)) E.push({ i, s }); }); }); return E; };
+  function kusAd(d, i, s, dolu) {
+    const temiz = x => String(x || '').replace(/[\\/:*?"<>|\s]+/g, ' ').trim().replace(/^[.\s]+/, ''), P = (d.dosyalar || []).filter(pdfMi), dosya = temiz(String(d.dosyalar[i].ad || '').replace(/\.pdf$/i, ''));
+    const secili = (d.siniflar || []).filter(x => x.split('-')[0] === s).sort(sinifSira), hepsi = [...new Set(C.ogrenciler().map(o => o.sinif))].filter(x => x.split('-')[0] === s);
+    const ek = hepsi.length && hepsi.every(x => secili.includes(x)) ? '' : ` (${s}-${secili.map(x => x.slice(s.length + 1)).join(', ')})`;
+    const kok_ = ((P.length > 1 && dosya ? temiz(d.baslik) + ' · ' + dosya : temiz(d.baslik) || dosya).replace(/\.pdf$/i, '') || 'Belge').slice(0, 140 - ek.length).trim();
+    let ad = kok_ + ek; for (let k = 2; dolu.has(ad.toLocaleLowerCase(tr)); k++) ad = `${kok_}${ek} (${k})`;   // aynı ad varsa tahta yenisini indirmez
+    dolu.add(ad.toLocaleLowerCase(tr)); return ad;
+  }
+  // bloblar: {ek sırası: Blob} (yeni yüklenen); yoksa Drive'dan okunur. Sonuç: kullanıcıya gösterilecek uyarı ('' = sorun yok)
+  async function kusaKoy(d, bloblar) {
+    const E = kusEksik(d); if (!E.length) return '';
+    const buyuk = [], olmadi = [], K = []; let son = '';
+    try {
+      const V = [...new Set(E.map(e => e.s))], dolu = Object.fromEntries(V.map(s => [s, new Set()])), ekle = (s, y) => dolu[s].add(String(y).replace(/\.pdf$/i, '').toLocaleLowerCase(tr));
+      const [a, b] = await Promise.all([C.sb.from('umal_havuz_liste').select('veri').eq('id', 1).maybeSingle(),
+        C.sb.from('umal_havuz_yukle').select('ad,sinif,havuz_ad').in('sinif', V).eq('klasor', '').order('olusturma', { ascending: false }).limit(500)]);
+      if (a.error) throw a.error; if (b.error) throw b.error;
+      V.forEach(s => Object.keys((((a.data || {}).veri || {})[s] || {}).dosyalar || {}).filter(y => !y.includes('/')).forEach(y => ekle(s, y)));
+      (b.data || []).forEach(r => { ekle(r.sinif, r.ad); if (r.havuz_ad) ekle(r.sinif, String(r.havuz_ad).split(/[\\/]/).pop()); });
+      for (const i of [...new Set(E.map(e => e.i))]) {
+        const f = d.dosyalar[i], yol = 'havuz/' + kimlik() + '.pdf'; let kondu = 0, yuklendi = false;
+        try {
+          const blob = (bloblar && bloblar[i]) || (f.url ? await fetch(f.url).then(r => { if (!r.ok) throw new Error('Dosya okunamadı'); return r.blob(); }) : await driveOku(f.id));
+          if (blob.size > 40 * 1048576) throw new Error('40 MB\'tan büyük');
+          const bas = new Uint8Array(await blob.slice(0, 4).arrayBuffer()); if (String.fromCharCode(...bas) !== '%PDF') throw new Error('PDF açılamadı');
+          const up = await C.sb.storage.from('umal-testler').upload(yol, blob, { contentType: 'application/pdf', upsert: false }); if (up.error) throw up.error; yuklendi = true;
+          for (const { s } of E.filter(e => e.i === i)) {
+            const id = kimlik(), { error } = await C.sb.from('umal_havuz_yukle').insert({ id, ad: kusAd(d, i, s, dolu[s]), sinif: s, klasor: '', hazirlayan: C.eposta, boyut: blob.size, yol }); if (error) throw error;
+            K.push({ i, s, id }); kondu++;
+          }
+          if (blob.size > KUS_HIZLI) buyuk.push(f.ad);
+        } catch (e) { son = C.hataYaz(e); olmadi.push(f.ad); if (yuklendi && !kondu) { try { await C.sb.storage.from('umal-testler').remove([yol]); } catch (e2) {} } }
+      }
+    } catch (e) { son = C.hataYaz(e); olmadi.push(...new Set(E.map(e_ => d.dosyalar[e_.i].ad))); }
+    if (K.length) {
+      d.ayar = Object.assign({}, d.ayar, { kus: [...kusKonan(d), ...K] });
+      try { const r = await C.sb.from('umal_dd').update({ ayar: d.ayar }).eq('id', d.id); if (r.error) await C.sb.from('umal_dd').update({ ayar: d.ayar }).eq('id', d.id); } catch (e) {}
+    }
+    return [olmadi.length ? `Kuş'a konamadı: ${olmadi.join(', ')} (${son}). Paylaşımı açıp "Kuş'a koy" ile yeniden deneyin.` : '',
+      buyuk.length ? `3 MB'tan büyük: ${buyuk.join(', ')}. Tahtalara, Öğretmenler odası tahtası açıkken iner.` : ''].filter(Boolean).join(' ');
+  }
+  async function kustanSil(L) {   // L: silinen paylaşımın ayar.kus kayıtları; yalnız gönderen silebilir (umal_havuz_sil)
+    let hata = 0; for (const k of L) { try { const { error } = await C.sb.rpc('umal_havuz_sil', { p_id: k.id }); if (error) hata++; } catch (e) { hata++; } } return hata;
+  }
   async function dosyaAc(f) {
     if (window.atlasPdfAc && /\/umal-testler\/odev\/[\w-]+\.pdf$/.test(f.url || '')) return window.atlasPdfAc(f.url, String(f.ad || 'PDF').replace(/\.pdf$/i, ''));   // 23 Aralık 2026
     const w = window.open('', '_blank'); if (w) w.document.write('<p style="font:16px system-ui;padding:20px">Dosya açılıyor…</p>');
@@ -309,7 +362,7 @@
               <input type="file" id="ddDosya" multiple accept=".pdf,image/*,video/*,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" style="display:none"></div>
             ${T.testAcik ? `<div id="ddTestler" class="dd-testler"><span class="soluk kucuk">Testler yükleniyor…</span></div>` : ''}
             <div class="dd-ikili"><input id="ddLink" type="url" placeholder="Link ekle: YouTube, EBA, site (https://…)"><button class="ikincil" id="ddLinkEkle" style="flex:0 0 auto">+ Link</button></div>
-            <div class="dd-dosyalar">${dosyalar}</div></div>
+            <div class="dd-dosyalar">${dosyalar}</div>${T.ayar.tahta && [...T.mevcut, ...T.dosyalar].some(f => !pdfMi(f)) ? '<small class="soluk">PDF olmayan ekler tahtadaki Kuş\'a gitmez, öğrencilere gider.</small>' : ''}</div>
           <details class="dd-fazla" ${T.acik ? 'open' : ''} id="ddFazla"><summary>Daha fazla seçenek</summary>
             <div class="dd-fgrup"><b>Kime</b>
               <label class="dd-isaret"><input type="checkbox" id="ddOgrSec" ${T.ogrSecAcik ? 'checked' : ''}><span><b>Yalnız seçili öğrencilere</b><small>${T.ogrenciler.length ? T.ogrenciler.length + ' öğrenci seçildi' : 'Seçilen sınıflardan öğrenci işaretleyin'}</small></span></label>${ogrSec}</div>
@@ -327,7 +380,7 @@
               ${isaret('soru', 'Bana soru sorabilsin', 'Yalnız siz görürsünüz; bir cevabı adsız olarak sınıfa açabilirsiniz')}
               ${isaret('tepki', 'Anladım / Tekrar anlatılsın düğmeleri')}
               ${isaret('calistim', 'Çalıştım işareti', 'Çalışma haritasına ve rehberliğe yansır')}
-              ${isaret('tahta', 'Sınıf tahtasında da göster', 'PDF sınıfın tahtasında Belge olarak çıkar, tek dokunuşla açılır')}
+              ${isaret('tahta', 'Tahtada Kuş\'a koy', 'PDF, sınıfın tahtasında kuşa dokununca açılan listede durur. Resim, Word ve video yalnız öğrencilere gider')}
               ${isaret('zumre', 'Zümreyle paylaş', 'Zümredeki öğretmenler kendi sınıflarına gönderebilir')}</div>
             <button class="bag" id="ddVars">Bu seçenekleri varsayılanım yap</button>
           </details>
@@ -428,12 +481,13 @@
     if (T.kayit) return hata('Önce ses kaydını durdurun.');
     const b = $('#ddGonder'); b.disabled = true;
     try {
-      const dosyalar = T.mevcut.slice(), tahtaPdf = [];   // K-1101: tahtaya da gidecek PDF'ler (küçültülmüş hâli)
+      const dosyalar = T.mevcut.slice(), tahtaPdf = [], kusBlob = {};   // K-1101: tahtaya da gidecek PDF'ler (küçültülmüş hâli)
       for (let i = 0; i < T.dosyalar.length; i++) {
         let f = T.dosyalar[i]; durum(`${f.name} hazırlanıyor…`);
         f = f.type === 'application/pdf' ? await pdfKucult(f, durum) : /^video\//.test(f.type) ? f : await resimKucult(f);
         durum(`Yükleniyor ${i + 1}/${T.dosyalar.length} · ${f.name} (${boyutYaz(f.size)})`);
         dosyalar.push(await driveYukle(f, f.name, f.type));
+        if (pdfMi(f)) kusBlob[dosyalar.length - 1] = f;
         if (f.type === 'application/pdf') tahtaPdf.push({ blob: f, ad: f.name || T.dosyalar[i].name });
       }
       let ses = T.ses || null; if (T.sesBlob) { durum('Sesli açıklama yükleniyor…'); const s = await driveYukle(T.sesBlob, 'aciklama.' + (T.sesBlob.type.includes('mp4') ? 'm4a' : 'webm'), T.sesBlob.type); ses = { id: s.id, mime: s.mime, sure: Math.round(T.sesSure || 0) }; }
@@ -446,9 +500,13 @@
         sinav: T.sinav, gorunme: T.gorunme ? new Date(T.gorunme).toISOString() : null, cevap, test: anahtar ? { anahtar, n: anahtar.length } : null, ayar: T.ayar, zumre: !!T.zumre, kaynak: T.kaynak || null };
       const { data, error } = await C.sb.from('umal_dd').insert(kayit).select().single(); if (error) throw error;
       let tahtaUyari = '';
-      if (T.ayar.tahta && (T.siniflar || []).length) {   // K-1101: "Sınıf tahtasında da göster" → PDF'ler sınıf tahtasına "Belge" mesajı olarak
+      if (T.ayar.tahta && kusEksik(data).length) {   // 29 Aralık 2026: PDF'ler Kuş'a (Kuşa Gönder ile aynı yol)
+        if (data.gorunme && new Date(data.gorunme) > new Date()) tahtaUyari = 'Görünme saati ileride olduğu için PDF şimdi Kuş\'a konmadı. Saati gelince paylaşımı açıp "Kuş\'a koy" düğmesine dokunun.';
+        else { durum('Kuş\'a konuyor…'); tahtaUyari = await kusaKoy(data, kusBlob); }
+      }
+      if (BELGE_SERIDI && T.ayar.tahta && (T.siniflar || []).length) {   // K-1101: "Sınıf tahtasında da göster" → PDF'ler sınıf tahtasına "Belge" mesajı olarak
         for (const m of T.mevcut) if (/pdf/i.test(m.mime || '') || /\.pdf$/i.test(m.ad || '')) tahtaPdf.push({ id: m.id, ad: m.ad });   // iPhone kısayolundan / önceki paylaşımdan gelen PDF
-        if (tahtaPdf.length) { durum('Sınıf tahtasına gönderiliyor…'); tahtaUyari = await tahtayaGonder(data.id, tahtaPdf); }
+        if (tahtaPdf.length) { durum('Sınıf tahtasına gönderiliyor…'); tahtaUyari = [tahtaUyari, await tahtayaGonder(data.id, tahtaPdf)].filter(Boolean).join(' '); }
       }
       S.L.unshift(data); S.T = null; S.sec = data.id; S.ekran = 'takip'; S.sekme = 'ben'; ciz();
       if (tahtaUyari) C.uyar(tahtaUyari);
@@ -469,8 +527,8 @@
     const ort = testler.length ? (testler.reduce((s, g) => s + g.test_puan.d, 0) / testler.length).toFixed(1).replace('.', ',') : '–';
     const kilit = d.cevap ? (d.cevap.acilis && new Date(d.cevap.acilis) > new Date() ? `kilitli ek ${tarihYaz(d.cevap.acilis)} tarihinde açılacak` : 'kilitli ek açıldı') : '';
     kok.innerHTML = `<div class="sinav-ust" style="margin-top:0"><button class="ikincil" id="ddGeri"><ok-s class=t></ok-s> Atlas Sınıf</button><span class="soluk">${esc(d.ders)} · ${esc(tarihYaz(d.gorunme || d.olusturma))}${d.gorunme && new Date(d.gorunme) > new Date() ? ' · <b class="turuncu">henüz görünmüyor</b>' : ''}</span></div>
-      <div class="rv-bas dd-ust"><div><h1 style="margin:0">${esc(d.baslik)}</h1><div class="soluk kucuk">${esc(kim(d))}${d.sinav && d.sinav.konu ? ' · sınav konusu: ' + esc(d.sinav.konu) : ''}${kilit ? ' · ' + esc(kilit) : ''}${d.zumre ? ' · zümreyle paylaşıldı' : ''}${d.ayar && d.ayar.tahta ? ' · tahtada' : ''}</div></div>
-        <div class="dugmeler" style="margin:0">${(d.dosyalar || []).map((f, i) => `<button class="ikincil" data-ac="${i}">Aç${d.dosyalar.length > 1 ? ' ' + (i + 1) : ''}</button>`).join('')}${(d.linkler && d.linkler.length ? d.linkler : d.link ? [d.link] : []).map((l, i, A) => `<a class="ikincil" href="${esc(l)}" target="_blank" rel="noopener">${ytId(l) ? 'Video' : 'Link'}${A.length > 1 ? ' ' + (i + 1) : ''}</a>`).join('')}${d.ses ? '<button class="ikincil" id="ddSesDinle">▶ Sesli açıklama</button>' : ''}${benim ? '<button class="tehlike" id="ddSil">Sil</button>' : ''}</div></div>
+      <div class="rv-bas dd-ust"><div><h1 style="margin:0">${esc(d.baslik)}</h1><div class="soluk kucuk">${esc(kim(d))}${d.sinav && d.sinav.konu ? ' · sınav konusu: ' + esc(d.sinav.konu) : ''}${kilit ? ' · ' + esc(kilit) : ''}${d.zumre ? ' · zümreyle paylaşıldı' : ''}${kusKonan(d).length ? ' · Kuş\'ta' : BELGE_SERIDI && d.ayar && d.ayar.tahta ? ' · tahtada' : ''}</div></div>
+        <div class="dugmeler" style="margin:0">${(d.dosyalar || []).map((f, i) => `<button class="ikincil" data-ac="${i}">Aç${d.dosyalar.length > 1 ? ' ' + (i + 1) : ''}</button>`).join('')}${(d.linkler && d.linkler.length ? d.linkler : d.link ? [d.link] : []).map((l, i, A) => `<a class="ikincil" href="${esc(l)}" target="_blank" rel="noopener">${ytId(l) ? 'Video' : 'Link'}${A.length > 1 ? ' ' + (i + 1) : ''}</a>`).join('')}${d.ses ? '<button class="ikincil" id="ddSesDinle">▶ Sesli açıklama</button>' : ''}${d.yukleyen === C.eposta && kusEksik(d).length ? '<button class="ikincil" id="ddKus">Kuş\'a koy</button>' : ''}${benim ? '<button class="tehlike" id="ddSil">Sil</button>' : ''}</div></div>
       ${d.aciklama ? `<div class="kart soluk" style="white-space:pre-line">${esc(d.aciklama)}</div>` : ''}
       ${sinifL.length > 1 ? `<div class="cipler"><button class="cip ${!S.tsinif ? 'secili' : ''}" data-ts="">Hepsi</button>${sinifL.map(s => `<button class="cip ${S.tsinif === s ? 'secili' : ''}" data-ts="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
       <div class="dd-sayilar"><div><small>${d.tur === 'duyuru' ? 'Okudu' : 'Açtı'}</small><b>${acan.length}<span>/ ${HS.length}</span></b></div>${d.ayar && d.ayar.tepki === false ? '' : `<div><small>Anladım</small><b>${say(g => g.tepki === 'anladim')}</b></div><div class="${say(g => g.tepki === 'tekrar') ? 'uyari' : ''}"><small>Tekrar anlatılsın</small><b>${say(g => g.tepki === 'tekrar')}</b></div>`}${d.ayar && d.ayar.calistim === false ? '' : `<div><small>Çalıştım</small><b>${say(g => g.calistim)}</b></div>`}${d.test ? `<div><small>Test · ortalama doğru</small><b>${ort}<span>/ ${d.test.n} · ${testler.length} kişi</span></b></div>` : ''}</div>
@@ -498,12 +556,16 @@
       if (b.dataset.ckaydet) { const id = b.dataset.ckaydet, ta = kok.querySelector(`[data-cevap="${id}"]`), cb = kok.querySelector(`[data-sinifa="${id}"]`), cevap = ta.value.trim();
         b.disabled = true; const { error } = await C.sb.from('umal_dd_soru').update({ cevap: cevap || null, sinifa: !!cb.checked, cevaplayan: C.eposta, cevap_zaman: new Date().toISOString() }).eq('id', id); b.disabled = false;
         if (error) return C.uyar(C.hataYaz(error)); const s = S.SO.find(x => x.id === id); Object.assign(s, { cevap: cevap || null, sinifa: !!cb.checked }); takipCiz(); return; }
-      if (b.id === 'ddSil') { if (!await C.onayla(`"${d.baslik}" silinsin mi? Öğrencilerin panelinden de kalkar; Drive'daki dosyası çöp kutusuna gider.`)) return;
+      if (b.id === 'ddKus') { b.disabled = true; b.textContent = 'Kuş\'a konuyor…'; const V = [...new Set(kusEksik(d).map(e => e.s))], u = await kusaKoy(d); if (S.ekran === 'takip' && S.sec === d.id && kok.isConnected) takipCiz();
+        C.uyar(u || `Kuş'a kondu. Birkaç dakika içinde ${V.map(v => v + '.').join(', ')} sınıf tahtalarında görünür.`); return; }
+      if (b.id === 'ddSil') { if (!await C.onayla(`"${d.baslik}" silinsin mi? Öğrencilerin panelinden de kalkar; Drive'daki dosyası çöp kutusuna gider.${kusKonan(d).length ? ' Tahtalardaki Kuş\'tan da kalkar.' : ''}`)) return;
         const idler = [...(d.dosyalar || []).filter(f => f.id).map(f => f.id), d.ses && d.ses.id, d.cevap && d.cevap.id].filter(Boolean);
         const baskasi = S.L.some(x => x.id !== d.id && [...(x.dosyalar || []).map(f => f.id), x.ses && x.ses.id, x.cevap && x.cevap.id].some(i => idler.includes(i)));
         const { error } = await C.sb.from('umal_dd').delete().eq('id', d.id); if (error) return C.uyar(C.hataYaz(error));
+        const kh = await kustanSil(kusKonan(d));
         if (!baskasi) for (const id of idler) { try { await kopru({ op: 'sil', id }); } catch (e) {} }
-        S.L = S.L.filter(x => x.id !== d.id); S.ekran = 'liste'; ciz(); }
+        S.L = S.L.filter(x => x.id !== d.id); S.ekran = 'liste'; ciz();
+        if (kh) C.uyar('Paylaşım silindi, ama Kuş\'taki kopyası kaldı. Gönderen öğretmen, Kuşa Gönder ekranındaki "Gönderdiklerim" listesinden silebilir.'); }
     };
   }
 
@@ -524,8 +586,8 @@
           S.url = u; const k = await kopru({ op: 'kota' }); bil.className = 'kucuk yeşil'; bil.textContent = `Bağlandı ✓ · Drive: ${boyutYaz(k.kullanilan)} / ${boyutYaz(k.sinir)}`;
         } catch (e) { bil.className = 'kucuk kirmizi'; bil.textContent = C.hataYaz(e); } return; }
       if (b.id === 'ddEskiSil') { const sec = [...kok.querySelectorAll('[data-eski]:checked')].map(i => i.dataset.eski); if (!sec.length) return;
-        if (!await C.onayla(`${sec.length} dosya silinsin mi?`)) return; b.disabled = true;
-        for (const id of sec) { const d = S.L.find(x => x.id === id); const { error } = await C.sb.from('umal_dd').delete().eq('id', id); if (error) continue;
+        if (!await C.onayla(`${sec.length} dosya silinsin mi?${sec.some(id => kusKonan(S.L.find(x => x.id === id) || {}).length) ? ' Kuş\'a konmuş olanlar tahtalardan da kalkar.' : ''}`)) return; b.disabled = true;
+        for (const id of sec) { const d = S.L.find(x => x.id === id); const { error } = await C.sb.from('umal_dd').delete().eq('id', id); if (error) continue; await kustanSil(kusKonan(d));
           for (const f of [...(d.dosyalar || []), d.ses, d.cevap].filter(x => x && x.id)) { if (!S.L.some(x => x.id !== id && JSON.stringify(x).includes(f.id))) { try { await kopru({ op: 'sil', id: f.id }); } catch (e) {} } }
           S.L = S.L.filter(x => x.id !== id); }
         ayarCiz(); }
