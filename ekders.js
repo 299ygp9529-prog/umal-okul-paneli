@@ -111,9 +111,18 @@
   // Aylık katsayı (saat = 140 x katsayı) ve ücret vergi tarifesi. Yeni katsayı/tarife yayımlanınca yalnız buraya satır eklenir.
   var KATSAYI = [['2026-07-01', 1.575512]];
   var TARIFE = { 2026: [[190000, 15], [400000, 20], [1500000, 27], [5300000, 35], [Infinity, 40]] };   // GV Genel Tebliği 332 (RG 31.12.2025)
+  var ASGARI = { 2026: 33030 };   // brüt asgari ücret: aylık vergi istisnasının ölçüsü (GVK 23/18, GV Genel Tebliği 319)
   var kr = function (n) { return Math.round((n + 1e-9) * 100) / 100; };
   // Aya göre başlangıç dilimi: tahmindir (gerçek dilim yıl içindeki toplam matraha bağlıdır); ocakta başa döner. Öğretmen değiştirir.
   function varsayilanDilim(ay) { var m = +ay.slice(5); return m <= 5 ? 15 : m <= 11 ? 20 : 27; }
+  // Ek ders ertesi ayın başında, o ayın maaşından önce yatar; Aralık'ınki bütçe yılı kapandığı için Aralık'ta, maaştan sonra
+  function odeme(ay) { var y = +ay.slice(0, 4), m = +ay.slice(5); return m === 12 ? { yil: y, ay: 12, once: false } : { yil: y, ay: m + 1, once: true }; }
+  // O ayın vergi istisnası, ayda ilk hesaplanan ödemeye uygulanır (KBS duyurusu 2022/3). Rakamı girilmemiş yılda son bilinen yıl kullanılır.
+  function istisna(yil, ay) {
+    var son = function (o) { return o[yil] || o[Object.keys(o).pop()]; }, A = son(ASGARI), T = son(TARIFE), m = A * .85;
+    var v = function (x) { var a = 0, g = 0; T.forEach(function (d) { g += Math.max(0, Math.min(x, d[0]) - a) * d[1] / 100; a = d[0]; }); return g; };
+    return { gv: kr(v(m * ay) - v(m * (ay - 1))), dv: kr(A * DAMGA) };
+  }
   // sec: {dilim} ya da {matrah: bu ödemeden önceki toplam vergi matrahı}
   function ucret(h, ay, sec, ogrenim) {
     var kat = (KATSAYI.filter(function (x) { return x[0] <= h.donem.bit; }).pop() || KATSAYI[0])[1], birim = 140 * kat;
@@ -123,7 +132,9 @@
     if (sec.matrah != null && T) { var m = sec.matrah, kal = brut; T.forEach(function (d) { var p = Math.min(kal, Math.max(0, d[0] - m)); if (p > 0) { par.push([kr(p), d[1]]); m += p; kal -= p; } }); }
     else par = [[brut, sec.dilim || varsayilanDilim(ay)]];
     var gv = kr(par.reduce(function (a, p) { return a + p[0] * p[1] / 100; }, 0)), dv = kr(brut * DAMGA);
-    return { brut: brut, gv: gv, dv: dv, net: kr(brut - gv - dv), parca: par, birim: birim };
+    // Maaştan önce yatıyorsa vergi önce istisnadan karşılanır; o kadarı aynı ayın maaşında istisnasız kalır (maastan)
+    var O = odeme(ay), I = O.once ? istisna(O.yil, O.ay) : { gv: 0, dv: 0 }, maastan = kr(Math.min(gv, I.gv) + Math.min(dv, I.dv));
+    return { brut: brut, gv: gv, dv: dv, maastan: maastan, net: kr(brut - gv - dv + maastan), parca: par, birim: birim, odeme: O };
   }
 
   var STIL = '.ekd{background:rgba(28,52,86,.6);border:1px solid rgba(34,232,255,.25);border-radius:16px;padding:14px}' +
@@ -207,7 +218,7 @@
     var hesapYap = function () { h = hesapla({ ay: AY, program: program, gorev: gorev, nobetci: function (t) { return k.nobetci(ad, t); }, tatil: k.tatil, istisna: ex }); u = ucret(h, AY, { dilim: dilim, matrah: sayi(matrah) }, ogr); };
 
     function ozet() {
-      return '<div class="ekd-b">' + tl(u.net) + '</div><p class="ekd-k">' + (sayi(matrah) == null ? 'Tahmini net' : 'Yazdığınız matraha göre net') + ' · <i>' + h.toplam + ' saat</i> · <i>brüt ' + tl(u.brut) + '</i></p>';
+      return '<div class="ekd-b">' + tl(u.net) + '</div><p class="ekd-k">' + (sayi(matrah) == null ? 'Tahmini net' : 'Yazdığınız matraha göre net') + ' · <i>' + h.toplam + ' saat</i> · <i>brüt ' + tl(u.brut) + '</i></p><p class="ekd-k">' + AYLAR[+AY.slice(5) - 1] + ' ek dersi, ' + (u.odeme.once ? AYLAR[u.odeme.ay - 1] + ' başında yatar' : 'yıl bittiği için Aralık’ın sonuna doğru yatar') + '.</p>';
     }
     function takvim() {
       var p = new Date(D.bas + 'T12:00:00'), son = new Date(D.bit + 'T12:00:00'), H = '<h2>' + (k.idare ? 'Gelmediği günler' : 'Gelmediğim günler') + '</h2><p class="ekd-k">Güne dokundukça değişir: Gelmedim, Görevli, boş.' + (gorev ? ' Yarım gün izinde yönetim saati düşmez.' : '') + '</p><div class="ekd-tk"><em>Pzt</em><em>Sal</em><em>Çar</em><em>Per</em><em>Cum</em>';
@@ -236,7 +247,8 @@
     }
     function hesapKart() {
       return '<h2>Hesap</h2>' + sat('Brüt', tl(u.brut)) + u.parca.map(function (p) { return sat('Gelir vergisi %' + p[1] + (u.parca.length > 1 ? '<small>' + tl(p[0]) + ' için</small>' : ''), '−' + tl(kr(p[0] * p[1] / 100))); }).join('') +
-        sat('Damga vergisi', '−' + tl(u.dv)) + sat('Net', tl(u.net), 1);
+        sat('Damga vergisi', '−' + tl(u.dv)) + (u.maastan ? sat('Vergi istisnası', '+' + tl(u.maastan)) : '') + sat('Net', tl(u.net), 1) +
+        (u.maastan ? '<p class="ekd-k">Maaştan önce yattığı için aylık vergi istisnası önce ek derse uygulanır. Bu <i>' + tl(u.maastan) + '</i> ' + AYLAR[u.odeme.ay - 1] + ' maaşından kesilir.</p>' : '');
     }
     function saatler() {
       var K = h.kalem;
@@ -314,6 +326,6 @@
     for (var i = -1; i < 2; i++) { var a = iso(new Date(d.getFullYear(), d.getMonth() + i, 1, 12)).slice(0, 7), x = donem(a); if (t >= x.bas && t <= x.bit) return a; }
     return t.slice(0, 7);
   }
-  var api = { donem: donem, ayBul: ayBul, varsayilanDilim: varsayilanDilim, sayi: sayi, hesapla: hesapla, ucret: ucret, gunler: gunler, ciz: ciz };
+  var api = { donem: donem, ayBul: ayBul, varsayilanDilim: varsayilanDilim, odeme: odeme, vergiIstisnasi: istisna, sayi: sayi, hesapla: hesapla, ucret: ucret, gunler: gunler, ciz: ciz };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.UmalEkDers = api;
 })(this);
