@@ -452,7 +452,7 @@ input::placeholder { color: #8fa6c4; opacity: 1; }
 .prog-satir.bos .p-ders { color: var(--cok-soluk); font-weight: 500; }
 .prog-satir.simdi { border-color: #22e8ff; box-shadow: 0 0 12px rgba(34,232,255,.4); } .prog-satir.simdi .p-no { background: #22e8ff; color: #0d1726; }
 .p-simdi { background: #22e8ff; color: #0d1726; font-weight: 800; font-size: 12px; border-radius: 8px; padding: 2px 8px; }
-@media (max-width: 600px) { .prog-satir { grid-template-columns: 30px 1fr auto; } .prog-satir .p-saat { grid-column: 2; } .prog-satir .p-ders, .prog-satir .p-ogr { grid-column: 2 / 4; } }
+@media (max-width: 600px) { .prog-satir { grid-template-columns: 30px 1fr auto; } .prog-satir .p-saat { grid-column: 2; } .prog-satir .p-ders, .prog-satir .p-ogr { grid-column: 2 / 4; } .prog-satir .p-simdi { grid-column: 3; grid-row: 1; white-space: nowrap; } }   /* 29 Aralık 2026: şimdi etiketi saat satırının sağında; yeri yazılmayınca 30px'lik ilk sütuna düşüp kesiliyordu */
 
 /* Harita: açık tahta turuncu neon çerçeve, yeşil ışık; sınav kırmızı */
 .tahta.acik { border: 1.5px solid #ff9a3a; background: linear-gradient(180deg, rgba(40,20,4,.55), var(--kart)); box-shadow: 0 0 10px rgba(255,154,58,.55), inset 0 0 10px rgba(255,154,58,.18); }
