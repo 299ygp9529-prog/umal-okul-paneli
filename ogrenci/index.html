@@ -175,27 +175,30 @@ body.ozel .ust .ust-ad small.aa-alt { font-family: inherit; text-transform: none
       <div class="gi-adim"><b>3</b><span>İlk girişte kendi şifreni belirlersin.</span></div>
       <div id="gistDurum" class="bilgi"></div><div class="gi-dug"><button type="button" class="birincil" id="gistDon">Girişe dön</button><button type="button" class="ikincil" id="gistIptal">İsteği geri al</button></div></div>
   </section>
-  <section id="liste" class="gizli">
+  <section id="liste" class="gizli sade">
     <div id="anketUst"></div>   <!-- 29 Aralık 2026: tanımında ust:true olan anket en üstte durur, doldurunca kalkar -->
     <div class="kart selam gizli" id="selam"></div>
     <div id="tzAnaKart"></div>
     <div id="tanitAnaKart" class="atn-yer"></div>   <!-- 24 Aralık 2026: Atlas'ı tanı (tanıtım videosu, izleyince kalkar) -->
     <div id="ofisAnaKart"></div>   <!-- 25 Aralık 2026: Atlas'ı ziyaret et (Atlas Ofisi, atlas-ofis.js) -->
     <div id="yorumAnaKart"></div>   <!-- 13 Aralık 2026: Atlas'a yorum yaz (18 Aralık'a kadar) -->
-    <div class="kart bugun gizli" id="bugunKart"></div>
     <div class="kart gizli" id="dersKart"><h2>Bugünkü derslerin</h2><div class="dersler" id="bugunDersler"></div></div>
     <button class="kart rvana gizli" id="rvAnaKart"></button>
     <button class="kart duyana gizli" id="duyAnaKart"></button>
     <div id="bldKart"></div><div id="obilKart"></div>
     <button class="kart gbana gizli" id="gbAnaKart"></button>
     <div class="izg" id="kutular"></div>
-    <div class="bugun-serit gizli" id="bugunSerit"></div>
+    <!-- 29 Aralık 2026: sade ana sayfa — Bugün kartı, yeri sabit dört kutu, dört başlık (ogrenci.js sadeDuzen) -->
+    <div class="kart ana-bugun gizli" id="anaBugun"><div class="bg-bas"><b>Bugün</b><span id="bgTarih"></span></div><div id="bgIc"><div class="bg-p izg" id="bgOdev"></div><div class="bg-p" id="bgDers"><div class="bugun-serit gizli" id="bugunSerit"></div></div><div class="bg-p" id="bgSinav"><div class="kart bugun gizli" id="bugunKart"></div></div></div></div>
+    <div class="izg" id="anaDort"></div>
+    <div class="kart ana-bas" id="anaBas"></div>
     <div class="soz" id="gununSozu"></div>
     <div class="seri-kart gizli" id="seriKart"></div>
   </section>
 
   <section id="s-sinav" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Sınavlarım</h1></div><div class="soluk kucuk" id="sinavAlt"></div><div id="snSekme"></div><div id="snHarita"></div><div id="sinavListe"></div><div id="snDd"></div></section>
   <section id="s-program" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Ders programım</h1></div><div class="gunsec" id="gunSec"></div><div id="programListe"></div></section>
+  <section id="s-grup" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1 id="grBaslik">Derslerim</h1></div><div class="izg" id="grIc"></div></section>
   <section id="s-notlar" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Notlarım</h1></div><div id="notListe"></div><div class="not">Notlarını yalnız sen görürsün. Resmî notların e-Okul'dadır; bir yanlışlık görürsen dersin öğretmenine söyle.</div></section>
   <section id="s-gezi" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1 id="gzBaslik">Gezi</h1></div><div id="gzIc"></div></section>
   <section id="s-ayar" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Ayarlar</h1></div><div id="ayIc"></div></section>

@@ -757,6 +757,55 @@ html.hafif #yenileUst svg, html.hafif .ust2-yen svg { filter: none !important; }
   #liste.uzun > #bugunSerit.gizli + #gununSozu { margin-top: auto; }
   #liste.uzun > #gununSozu { margin-bottom: 0; }
 }
+/* 29 Aralık 2026: sade ana sayfa (Bugün kartı, dört sabit kutu, dört başlık). Kutu biçimi #kutular kutularıyla aynı. */
+#liste.sade > #ofisAnaKart, #liste.sade > #yorumAnaKart, #liste.sade > #kutular > :not(.gz-ana):not(.il-ana):not(.gb-uyari), #liste.sade > #kutular.bos { display: none !important; }
+#anaDort > button, #grIc > button { height: 96px; overflow: hidden; display: grid; grid-template-columns: 40px minmax(0, 1fr) 9px; grid-template-rows: auto auto; column-gap: 9px; row-gap: 2px; align-content: center; align-items: center; padding: 10px 9px 10px 11px; border-radius: 18px; background: linear-gradient(180deg, #172944, #111e34); border-color: #22385a; transition: transform .12s ease; }
+#anaDort > button:active, #grIc > button:active { transform: scale(.965); }
+#anaDort > button > .ik, #grIc > button > .ik { grid-row: 1 / 3; grid-column: 1; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(145deg, color-mix(in srgb, var(--c) 26%, transparent), color-mix(in srgb, var(--c) 8%, transparent)); box-shadow: 0 4px 14px color-mix(in srgb, var(--c) 22%, transparent); }
+#anaDort > button > .ik svg, #grIc > button > .ik svg { width: 21px; height: 21px; }
+#anaDort > button > b, #grIc > button > b { grid-column: 2; grid-row: 1; align-self: end; font-size: 14px; line-height: 1.18; padding-right: 0; }
+#anaDort > button > small, #grIc > button > small { grid-column: 2; grid-row: 2; align-self: start; font-size: 11.5px; line-height: 1.25; }
+#anaDort > button > .k-ok, #grIc > button > .k-ok { grid-column: 3; grid-row: 1 / 3; align-self: center; color: #6f88aa; width: 10px; height: 10px; }
+#anaDort > button > .zarf:not(.etiket), #grIc > button > .zarf:not(.etiket) { top: 9px; right: 9px; width: 10px; height: 10px; min-width: 0; padding: 0; border-radius: 50%; background: #ff3b47; box-shadow: 0 0 0 2px #14233c, 0 0 8px rgba(255,59,71,.6); } #anaDort > button > .zarf:not(.etiket) svg, #grIc > button > .zarf:not(.etiket) svg { display: none; }
+#anaDort > button > .zarf.etiket, #grIc > button > .zarf.etiket { top: 6px; right: 6px; transform: scale(.85); transform-origin: top right; }
+html.hafif #anaDort > button, html.hafif #grIc > button { box-shadow: none; }
+#grIc { margin-top: 2px; }
+.ana-bugun, .ana-bas { padding: 14px; }
+.ana-bugun:has(.od-ana:not(.tamam)) { border-color: #ff9a3a; box-shadow: 0 0 16px rgba(255,154,58,.18); }
+.bg-bas { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 12px; } .bg-bas b { font-size: 17px; } .bg-bas span { font-size: 12.5px; color: var(--soluk); }
+#anaBugun .bg-p { display: block; margin: 0; padding: 12px 0; border-top: 1px solid var(--cizgi); } #anaBugun .bg-p.gizli { display: none; } #anaBugun .bg-p.ilk { border-top: 0; padding-top: 0; } #anaBugun .bg-p.son { padding-bottom: 0; }
+#anaBugun .od-ana { border: 0; box-shadow: none; background: none; padding: 0; border-radius: 0; } #anaBugun .od-a-bas { margin-bottom: 10px; } #anaBugun .od-ana.kucuk .od-a-bas { margin-bottom: 0; } #anaBugun .od-a-bas b { font-size: 16px; } #anaBugun .od-ana .od-a-git { padding: 10px 0 0; }
+#anaBugun .od-a-bas, #anaBugun .bk-satir, #anaBugun .bs-ic { gap: 12px; }
+#anaBugun .od-a-bas > .ik, #anaBugun .bs-z, #anaBugun .bk-t { flex: none; width: 52px; height: 52px; padding: 0; box-sizing: border-box; border-radius: 13px; justify-content: center; }
+#anaBugun .od-a-bas > .ik svg { width: 24px; height: 24px; }
+#anaBugun .bugun-serit { margin: 0; } #anaBugun .bs-ic, #anaBugun .bk-satir { padding: 0; border: 0; background: none; border-radius: 0; } #anaBugun .bs-z b { font-size: 15.5px; } #anaBugun .bs-m small { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 400; }
+#anaBugun #bugunKart { margin: 0; } #anaBugun #bugunKart:not(.bk-sade) { padding: 0; border: 0; background: none !important; box-shadow: none; }
+#anaBugun .bk-ok { display: block; width: 18px; height: 18px; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; line-height: 0; color: var(--soluk); }
+#anaBugun .bk-ok > ok-r { width: 18px; height: 18px; margin: 0; vertical-align: 0; } #anaBugun .bs-ok, #anaBugun .bk-ok > ok-r, .ab-s > .k-ok { opacity: .8; }
+#anaBugun .bk-dg { position: relative; } #anaBugun .bk-dgy { padding-right: 40px; min-height: 40px; box-sizing: border-box; line-height: 22px; } #anaBugun .bk-dg .bk-ok { position: absolute; right: 12px; top: 11px; }
+.ana-bas { padding-top: 0; padding-bottom: 0; } .ab-g + .ab-g { border-top: 1px solid var(--cizgi); }
+.ab-s { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; box-sizing: border-box; padding: 12px 0; margin: 0; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ab-s > .ik { flex: none; width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); } .ab-s > .ik svg { width: 25px; height: 25px; }
+.ab-s > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ab-s b { font-size: 15.5px; } .ab-s small { font-size: 12.5px; line-height: 1.35; color: var(--soluk); }
+.ab-s > em { flex: none; font-style: normal; font-size: 12px; font-weight: 700; color: #ffd2a1; border: 1px solid rgba(255,154,58,.7); border-radius: 999px; padding: 3px 9px; } .ab-s > .k-ok { flex: none; width: 18px; height: 18px; color: var(--soluk); }
+.ab-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 12px; }
+.ab-iki button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; margin: 0; padding: 0 6px; border-radius: 13px; border: 1px solid rgba(176,107,255,.5); background: rgba(176,107,255,.10); color: #e6d6ff; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; } .ab-iki svg { flex: none; width: 18px; height: 18px; }
+@media (min-width: 1000px) {   /* bilgisayar: dört kutu tek sırada, sınav bileti sağ sütunda, başlıklar iki sütun */
+  #anaDort { grid-template-columns: repeat(4, minmax(0, 1fr)); } #grIc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #anaDort > button, #grIc > button { padding: 10px 14px 10px 16px; } #anaDort > button > b, #grIc > button > b { font-size: 15px; } #anaDort > button > small, #grIc > button > small { font-size: 12.5px; }
+  .ana-bugun, .ana-bas { padding-left: 18px; padding-right: 18px; }
+  #anaBugun.iki #bgIc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 32px; align-items: start; }
+  #anaBugun.iki .bg-p { grid-column: 1; } #anaBugun.iki #bgOdev { padding-top: 0; border-top: 0; } #anaBugun.iki #bgOdev.gizli + #bgDers, #anaBugun.iki #bgSinav + #bgOdev.gizli + #bgDers { padding-top: 0; border-top: 0; }
+  #anaBugun.iki #bgSinav { grid-column: 2; grid-row: 1 / span 2; padding: 0; border-top: 0; }
+  .ana-bas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; } .ab-g { position: relative; } .ab-g:nth-child(2) { border-top: 0; }
+  .ab-iki { position: absolute; right: 34px; top: 16px; width: 272px; padding: 0; }
+}
+@media (max-width: 380px) { .ab-s { min-height: 84px; } #anaDort > button > b, #grIc > button > b { font-size: 13px; } }   /* dar telefonda satırlar yine eşit boy */
+@media (max-width: 760px) {
+  #liste.uzun > #gununSozu { margin-top: auto; }
+  html:not(.hafif) body.ogr-alt #anaDort > button, html:not(.hafif) body.ogr-alt #grIc > button { background: var(--hs); }
+}
+
 /* K-1027: son sırada tek kalan kutu tam satır */
 @media (max-width: 760px) { .izg > button.k-tam { grid-column: 1 / -1; } }
 /* K-1031: tam ekran duyuruda bağlantı */
