@@ -57,12 +57,15 @@
           var m = Math.min(n, evMaas); evMaas -= m; n -= m; n = Math.min(n, evSinir); evSinir -= n; if (n) evL.push({ t: tg, saat: n, k: e.tur === 'evde_gece' || g7 > 4 ? 'evdeGece' : 'evde' }); }); }
       var planSaat = Math.min(3, Math.floor(Math.max(0, okutulan - eksik + evTop) / 10));
       var planGun = H.filter(function (x) { return x.tur === 'okul' && o.program[x.i].ders && !yokGun(x); }).pop();
+      // Kulübün 2 saati haftalıktır (2006/11350 md. 6/5; gün yazmaz). Cuma sayılır (varsayım); cuma resmî tatilse o haftanın son ders gününe geçer:
+      // 1 Ocak 2027 cuma olduğundan 28-31 Aralık haftasının kulübü Aralık'ta kalır, Ocak'a kaymaz
+      var sosGun = H[rehGun]; if (kulup && sosGun.tur === 'resmi') sosGun = planGun || H.filter(function (x) { return x.tur === 'okul' && !yokGun(x); }).pop() || sosGun;
       var hafta = 0, nobetHafta = 0, ilkAy = null, sonAy = null;
       H.forEach(function (x) {
         var v = { ders: 0, nobet: 0, plan: 0, sosyal: 0, mesleki: 0, evde: 0, evdeGece: 0, dersGece: 0 };
         if (x.tur === 'ara') v.mesleki = 3;
         else if (x.tur !== 'yok') {
-          v.ders = payH[x.i]; if (x.i === rehGun) v.sosyal = 2;
+          v.ders = payH[x.i]; if (x === sosGun) v.sosyal = 2;
           if (x.tur === 'okul' && o.nobetci(x.t) && nobetHafta < 3) { v.nobet = 3 - nobetHafta; nobetHafta = 3; }
           if (planGun === x) v.plan = planSaat;
         }
