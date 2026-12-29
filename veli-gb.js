@@ -227,14 +227,15 @@
     I.querySelectorAll('[data-obs]').forEach(b => b.onclick = () => { OB.sek = b.dataset.obs; OB.sonuc = ''; obCiz(); });
     telCiz(); if (OB.sek === 'gonder') gonderObCiz(); else if (OB.sek === 'giden') gidenCiz(); else gelenCiz();
   }
+  document.addEventListener('umalBildirim', () => { if ($('#obTel')) telCiz(); });   // üst çubuktaki zilden değişince
   async function telCiz() {   // öğretmenin kendi telefonu
-    const k = $('#obTel'); if (!k || !window.UmalBildirim) return; const d = await UmalBildirim.durum(); if (!$('#obTel')) return;
+    const k = $('#obTel'); if (!k || !window.UmalBildirim) return; const NO = String(X.D.eposta || '').toLowerCase(), d = await UmalBildirim.personelDurum(NO); if (!$('#obTel')) return;
     if (d === 'acik') { k.innerHTML = `<div class="ob-tel-ince"><i>${ZIL}</i><span>Bu cihazda bildirimler açık</span><button class="ob-anahtar" id="obKapat" role="switch" aria-checked="true" aria-label="Bu cihazda bildirimleri kapat"><b></b></button></div>`;   // K-761: tek satır, küçük anahtar
-      $('#obKapat').onclick = async () => { const kb = $('#obKapat'); kb.classList.add('kapaniyor'); await UmalBildirim.kapat({ sb: X.sb, kim: 'personel', no: String(X.D.eposta || '').toLowerCase() }); try { const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (e) {} telCiz(); }; return; }
+      $('#obKapat').onclick = async () => { const kb = $('#obKapat'); kb.classList.add('kapaniyor'); await UmalBildirim.personelKapat(X.sb, NO); telCiz(); }; return; }
     if (d === 'yok') { k.innerHTML = ''; return; }
     const M = { kapali: ['Bildirimleri bu cihazda açın', 'Boş ders görevi, müdür çağrısı gibi bildirimler telefonunuza anında gelsin.'], 'ios-ekle': ['iPhone\'da bildirim için', 'Safari\'de Paylaş › "Ana Ekrana Ekle"ye dokunun; ana ekrandaki Atlas simgesinden açıp buradan bildirimleri açın.'], red: ['Bildirimler engellenmiş', 'Telefonun ayarlarından bu site için bildirimlere izin verin.'] }[d];
     k.innerHTML = `<div class="kart ob-tel"><i>${ZIL}</i><div><b>${M[0]}</b><span>${M[1]}</span><span class="hata" id="obTelH"></span></div>${d === 'kapali' ? '<button class="birincil" id="obAc">Bildirimleri aç</button>' : ''}</div>`;
-    const a = $('#obAc'); if (a) a.onclick = async () => { a.disabled = true; const r = await UmalBildirim.ac({ sb: X.sb, kim: 'personel' }); if (r.ok) telCiz(); else { a.disabled = false; $('#obTelH').textContent = r.hata; } };
+    const a = $('#obAc'); if (a) a.onclick = async () => { a.disabled = true; const r = await UmalBildirim.personelAc(X.sb, NO); if (r.ok) telCiz(); else { a.disabled = false; $('#obTelH').textContent = r.hata; } };
   }
   function aliciHtml() {
     if (OB.kim === 'ogretmen') {
