@@ -1569,9 +1569,9 @@
       let h = '', k = '';
       const yAl = simdi && !alinan.has(simdi.sinif + '|ders-' + simdi.n);   // 19 Aralık 2026: yoklama alındıktan sonra da bugün teslim ödevi varsa kart ders boyunca kalır
       if (simdi && (yAl || OB.length)) { k = (yAl ? 'y' : 'o') + simdi.sinif + simdi.n; const b0 = dk(simdi.bas), b1 = dk(simdi.bit), kal = b1 - t;
-        h = kart(simdi, `ŞU AN DERSİNİZ${simdi.gorev ? ' · GÖREVLENDİRME' : ''}`, t < b0 ? `${b0 - t} dk sonra başlıyor` : `${kal} dk kaldı`, t < b0 ? 0 : (t - b0) / Math.max(1, b1 - b0), (yAl ? `<button class="birincil sr-dug" data-sry="${esc(simdi.sinif)}|${simdi.n}">Yoklamayı al</button>` : '') + `<div class="sr-ikili">${kusDugme(simdi.sinif, `PDF'i ${simdi.sinif} tahtasındaki kuşa gönder`)}${odevDugme(simdi.sinif, simdi.ders)}</div>`); }
+        h = kart(simdi, `ŞU AN DERSİNİZ${simdi.gorev ? ' · GÖREVLENDİRME' : ''}`, t < b0 ? `${b0 - t} dk sonra başlıyor` : `${kal} dk kaldı`, t < b0 ? 0 : (t - b0) / Math.max(1, b1 - b0), (yAl ? `<button class="birincil sr-dug" data-sry="${esc(simdi.sinif)}|${simdi.n}">Yoklamayı al</button>` : '') + `<div class="sr-ikili">${kusDugme(simdi.sinif, `PDF'i ${simdi.sinif} tahtasındaki kuşa gönder`, simdi.bas)}${odevDugme(simdi.sinif, simdi.ders)}</div>`); }
       else if (sonraki && (!simdi || alinan.has(simdi.sinif + '|ders-' + simdi.n)) && dk(sonraki.bas) - t <= 45) { k = 's' + sonraki.sinif + sonraki.n; const kal = dk(sonraki.bas) - t;
-        h = kart(sonraki, `SIRADAKİ DERSİNİZ${sonraki.gorev ? ' · GÖREVLENDİRME' : ''}`, kal <= 0 ? 'şimdi başlıyor' : `${kal} dk sonra`, null, `<div class="sr-ikili">${kusDugme(sonraki.sinif, `PDF'i ${sonraki.sinif} tahtasındaki kuşa gönder`)}${odevDugme(sonraki.sinif, sonraki.ders)}</div>`); }
+        h = kart(sonraki, `SIRADAKİ DERSİNİZ${sonraki.gorev ? ' · GÖREVLENDİRME' : ''}`, kal <= 0 ? 'şimdi başlıyor' : `${kal} dk sonra`, null, `<div class="sr-ikili">${kusDugme(sonraki.sinif, `PDF'i ${sonraki.sinif} tahtasındaki kuşa gönder`, sonraki.bas)}${odevDugme(sonraki.sinif, sonraki.ders)}</div>`); }
       if (!h || kapali().includes(k)) { el.classList.add('gizli'); return; }
       el.innerHTML = h + `<button class="sr-x x-kapat" aria-label="Kapat" title="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; el.classList.remove('gizli'); yerles();
       el.querySelector('.sr-x').onclick = () => { try { sessionStorage.setItem('srKapali', JSON.stringify(kapali().concat([k]).slice(-20))); } catch (e) {} el.classList.add('gizli'); };
@@ -7659,13 +7659,13 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   // K-1111: Kuşa Gönder — PDF tahtadaki kuşa (PDF Havuzu). Dosya seçici düğmeye dokunulduğu anda açılır (telefon izin versin);
   // seçilen dosya PDF Havuzu bölümünün var olan gönderme penceresine (seviye + klasör) verilir.
   const KUS_IMG = '<img src="kus.svg" alt="" class="kus-img">';
-  function kusaGonder(sinif) {
+  function kusaGonder(sinif, bas) {
     const i = document.createElement('input'); i.type = 'file'; i.accept = 'application/pdf,.pdf'; i.style.display = 'none'; document.body.appendChild(i);
-    i.onchange = () => { const f = i.files && i.files[0]; i.remove(); if (!f) return; const sv = String(sinif || '').match(/^(9|10|11|12)\b/); window.__kusDosya = { f, s: sv ? sv[1] : '' }; try { tumuKapat(); } catch (e) {} if (D.bolum === 'pdfhavuz' || D.bolum === 'kus') pdfHavuzBolumu(); else ac('kus'); };
+    i.onchange = () => { const f = i.files && i.files[0]; i.remove(); if (!f) return; const sv = String(sinif || '').match(/^(9|10|11|12)\b/); window.__kusDosya = { f, s: sv ? sv[1] : '', t: sv ? String(sinif) : '', bas: bas || '' }; try { tumuKapat(); } catch (e) {} if (D.bolum === 'pdfhavuz' || D.bolum === 'kus') pdfHavuzBolumu(); else ac('kus'); };
     i.click();
   }
-  const kusDugme = (sinif, alt) => `<button class="kus-btn" type="button" data-kus="${esc(sinif || '')}"><span class="kus-kz">${KUS_IMG}</span><span>Kuşa Gönder<small>${esc(alt || 'PDF tahtadaki kuşa gider')}</small></span></button>`;
-  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kus]'); if (!b) return; ev.preventDefault(); kusaGonder(b.dataset.kus); });
+  const kusDugme = (sinif, alt, bas) => `<button class="kus-btn" type="button" data-kus="${esc(sinif || '')}" data-kusbas="${esc(bas || '')}"><span class="kus-kz">${KUS_IMG}</span><span>Kuşa Gönder<small>${esc(alt || 'PDF tahtadaki kuşa gider')}</small></span></button>`;
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kus]'); if (!b) return; ev.preventDefault(); kusaGonder(b.dataset.kus, b.dataset.kusbas); });
   // 19 Aralık 2026: Ödev sistemi — öğretmen ödev verir; günlük plan burada (öğretmenin cihazında) hesaplanır ve sınıf için bir kez kaydedilir.
   // Öğrenci Ödevlerim'de işaretler, veli ilerlemeyi görür. Sunucu: umal_odev_ver · umal_odev_ogretmen · umal_odev_sil.
   const OD_KAYNAK = [['umal', 'UMAL Kitabı'], ['meb', 'MEB Kitabı'], ['kitap', 'Başka kitap'], ['pdf', 'Atlas PDF'], ['etkinlik', 'Etkinlik'], ['link', 'Link']];   // 20 Aralık 2026: Link = video linki
@@ -7945,26 +7945,42 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         ${!n && !bek.length && !klasorler(PH.s).length ? `<div class="kart soluk">${PH.zaman ? 'Bu sınıfın havuzunda henüz PDF yok.' : 'Havuz listesi henüz gelmedi. Öğretmenler odası tahtası açıkken birkaç dakika içinde görünür.'}</div>` : ''}</div></div>
         ${PH.benim && PH.benim.length ? `<div class="ph-benim"><div class="ph-k" style="margin-top:18px">Gönderdiklerim</div><div class="soluk ph-not" style="margin-top:-2px">Sildiğiniz PDF birkaç dakika içinde bütün tahtalardan kalkar.</div>${PH.benim.map(r => `<div class="ph-d">${PDF_I}<div class="ph-b"><span>${esc(r.ad)}</span><em>${esc(r.sinif)}. Sınıflar${r.klasor ? ' › ' + esc(r.klasor) : ''} · ${r.silinecek ? 'siliniyor' : r.havuzda ? 'tahtalarda' : 'tahtalara gidiyor'}</em></div>${r.silinecek ? '' : `<button class="ph-sil" data-phsil="${esc(r.id)}" title="Sil">Sil</button>`}</div>`).join('')}</div>` : ''}</div>`;
     };
-    const gonder = async f => {
+    // 29 Aralık 2026: seçilen tek tahtada hemen çıkar. Kuş yolu (Drive) aynen sürer; buna ek olarak PDF o sınıfın tahtasına belge şeridiyle
+    // gider (umal_kus_tahtaya, dd ile aynı yol) ve anlık sinyal verilir. Yalnız bir tahta indirir. Sıradaki ders için şerit ders saatinde çıkar.
+    const HEMEN_EN_COK = 10 * 1048576;
+    const hemenSiniflar = s_ => Object.keys((D.program && D.program.siniflar) || {}).filter(x => x.startsWith(s_ + '-')).sort(sinifSira);
+    const hemenBas = bas => { const m = /^(\d{1,2})[:.](\d{2})$/.exec(String(bas || '')); if (!m) return null; const d = new Date(); d.setHours(+m[1], +m[2], 0, 0); return d > new Date() ? Math.floor(d / 1000) : null; };
+    const hemenYukle = async f => {   // dosya umal-pdf'e; hata olursa kuşa gönderim etkilenmez
+      try {
+        const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
+        const yol = 'tahta/dd/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '.pdf';
+        const { error } = await sb.storage.from('umal-pdf').upload(yol, f, { contentType: 'application/pdf', upsert: false }); if (error) throw error;
+        return { yol, sha256: sha, boyut: f.size };
+      } catch (e) { return { hata: hataYaz(e) }; }
+    };
+    const gonder = async (f, tahta, bas) => {
       if (!f) return;
       if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { uyar('Yalnız PDF dosyası gönderilebilir.'); return; }
       if (f.size > 40 * 1048576) { uyar('Dosya 40 MB\'tan büyük (' + mb(f.size) + '). Daha küçük bir PDF seçin.'); return; }
       const kl = klasorler(PH.s);
       const sec = await new Promise(ok => {
         const k = document.createElement('div'); k.className = 'ph-ortu';
-        let s_ = PH.s, kls = '';
+        let s_ = PH.s, kls = ''; const hemenVar = f.size <= HEMEN_EN_COK; let t_ = hemenVar && tahta && hemenSiniflar(s_).includes(tahta) ? tahta : '';
         const ic = () => { const L_ = klasorler(s_); return `<div class="ph-kutu" role="dialog" aria-label="PDF gönder"><button class="x-kapat" data-x aria-label="Kapat" title="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2>PDF gönder</h2>
           <div class="ph-dosya">${PDF_I}<span>${esc(f.name)} · ${mb(f.size)}</span></div>
           <label>Sınıf</label><div class="ph-cips">${['9', '10', '11', '12'].map(x => `<button class="cip ${s_ === x ? 'secili' : ''}" data-ks="${x}">${x}. Sınıflar</button>`).join('')}</div>
           <label>Klasör</label><div class="ph-cips"><button class="cip ${!kls ? 'secili' : ''}" data-kk="">Klasörsüz</button>${L_.map(x => `<button class="cip ${kls === x ? 'secili' : ''}" data-kk="${esc(x)}">${esc(x)}</button>`).join('')}${kls && !L_.includes(kls) ? `<button class="cip secili" data-kk="${esc(kls)}">${esc(kls)}</button>` : ''}<button class="cip" data-yeni>+ Yeni klasör</button></div>
+          ${hemenVar && hemenSiniflar(s_).length ? `<label>Hemen açılacak tahta</label><div class="ph-cips"><button class="cip ${!t_ ? 'secili' : ''}" data-kt="">Yok</button>${hemenSiniflar(s_).map(x => `<button class="cip ${t_ === x ? 'secili' : ''}" data-kt="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+          <div class="soluk ph-hemen">${!t_ ? 'Yalnız kuşa gider.' : t_ === tahta && hemenBas(bas) ? `${esc(t_)} tahtasında ders başlayınca (${esc(String(bas).replace(':', '.'))}) “Aç” düğmesiyle çıkar. Kuşa da gider.` : `${esc(t_)} tahtasının üstünde “Aç” düğmesiyle çıkar. Kuşa da gider.`}</div>` : ''}
           <button class="birincil ph-btn" data-ok>Gönder</button></div>`; };
         const yaz = () => { k.innerHTML = ic(); };
         k.onclick = async ev => {
           if (ev.target === k || ev.target.closest('[data-x]')) { k.remove(); ok(null); return; }
-          const a = ev.target.closest('[data-ks]'); if (a) { s_ = a.dataset.ks; kls = ''; yaz(); return; }
+          const a = ev.target.closest('[data-ks]'); if (a) { s_ = a.dataset.ks; kls = ''; t_ = hemenVar && tahta && hemenSiniflar(s_).includes(tahta) ? tahta : ''; yaz(); return; }
+          const c = ev.target.closest('[data-kt]'); if (c) { t_ = c.dataset.kt; yaz(); return; }
           const b = ev.target.closest('[data-kk]'); if (b) { kls = b.dataset.kk; yaz(); return; }
           if (ev.target.closest('[data-yeni]')) { const v = ((await girdiAl('Yeni klasörün adı (ör. Matematik):', '')) || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/^\.+/, '').trim().slice(0, 60); if (v) { kls = v.charAt(0).toLocaleUpperCase(tr) + v.slice(1); yaz(); } return; }
-          if (ev.target.closest('[data-ok]')) { k.remove(); ok({ s: s_, k: kls }); }
+          if (ev.target.closest('[data-ok]')) { k.remove(); ok({ s: s_, k: kls, t: t_ }); }
         };
         yaz(); document.body.appendChild(k);
       });
@@ -7972,10 +7988,19 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const b = $('[data-phsec]'); if (b) { b.disabled = true; b.lastChild.textContent = 'Gönderiliyor…'; }
       try {
         const id = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2), yol = 'havuz/' + id + '.pdf';
+        const hemen = sec.t ? hemenYukle(f) : null;   // iki yükleme birlikte: bekleme uzamaz
         const { error: e1 } = await sb.storage.from('umal-testler').upload(yol, f, { contentType: 'application/pdf', upsert: false }); if (e1) throw e1;
         const ad = f.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 150) || 'Belge';
-        const { error: e2 } = await sb.from('umal_havuz_yukle').insert({ ad, sinif: sec.s, klasor: sec.k, hazirlayan: D.eposta, boyut: f.size, yol });
+        const kayit = sb.from('umal_havuz_yukle').insert({ ad, sinif: sec.s, klasor: sec.k, hazirlayan: D.eposta, boyut: f.size, yol });
+        const { data: yk, error: e2 } = await (sec.t ? kayit.select('id').single() : kayit);
         if (e2) { await sb.storage.from('umal-testler').remove([yol]); throw e2; }
+        if (sec.t) {
+          let h = await hemen, b0 = sec.t === tahta ? hemenBas(bas) : null;
+          if (!h.hata) try { const { data: r, error } = await sb.rpc('umal_kus_tahtaya', { p_id: yk.id, p_sinif: sec.t, p_pdf: h, p_bas: b0 }); if (error) throw error; if (!r || !r.ok) throw new Error((r && r.hata) || 'gönderilemedi'); sinyalVer(); } catch (e) { h = { hata: hataYaz(e) }; }
+          PH.s = sec.s; await yukle(); ciz();
+          uyar(h.hata ? `“${ad}” kuşa gönderildi, ama ${sec.t} tahtasında hemen açılamayacak: ${h.hata}` : `“${ad}” ${sec.t} tahtasına gönderildi. ${b0 ? 'Ders başlayınca tahtanın' : 'Tahtanın'} üstünde “Aç” düğmesiyle çıkar; birkaç dakika içinde kuşa da düşer.`);
+          return;
+        }
         PH.s = sec.s; await yukle(); ciz();
         uyar(`“${ad}” gönderildi. Öğretmenler odası tahtası birkaç dakika içinde ${sec.s}. Sınıflar${sec.k ? ' › ' + sec.k : ''} klasörüne koyacak.`);
       } catch (e) { uyar('Gönderilemedi: ' + hataYaz(e)); ciz(); }
@@ -7992,9 +8017,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
         try { await yukle(); } catch (e) {} ciz(); })(); return; }
       if (ev.target.closest('[data-phsec]')) { const i = $('#phDosya'); i.value = ''; i.onchange = () => gonder(i.files[0]); i.click(); }
     };
+    if (!(D.program && D.program.siniflar)) programYukle().catch(() => {});   // gönderme penceresindeki sınıf listesi için (önbellekli)
     try { await yukle(); } catch (e) { $('#icerik').innerHTML = `<div class="ust"><h1>PDF Havuzu</h1></div><div class="kart soluk">PDF Havuzu henüz hazır değil (${esc(hataYaz(e))}).</div>`; return; }
     ciz(); yenile(async () => { if (document.querySelector('.ph-ortu')) return; await yukle(); ciz(); }, 60);
-    const kd = window.__kusDosya; if (kd && kd.f) { window.__kusDosya = null; if (kd.s) { PH.s = kd.s; ciz(); } gonder(kd.f); }   // K-1111: Kuşa Gönder
+    const kd = window.__kusDosya; if (kd && kd.f) { window.__kusDosya = null; if (kd.s) { PH.s = kd.s; ciz(); } if (kd.t && !(D.program && D.program.siniflar)) await programYukle().catch(() => {}); gonder(kd.f, kd.t, kd.bas); }   // K-1111: Kuşa Gönder
   }
   // ------------------------------------------------------------------ K-543: Rehberliğe mektuplar
   const MK = { L: [], suz: 'yeni', sec: null };
