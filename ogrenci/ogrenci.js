@@ -2441,10 +2441,16 @@
   const tkYenile = () => { if (!$('#s-dd').classList.contains('gizli') && !DD.sec) ddListeCiz(); };
 
   // ---- 24 Aralık 2026: günde bir kez 4 saniyelik karşılama (dokununca geçer)
-  const KR_BILGI = ['Bal arıları bir çiçeğin yerini arkadaşlarına dans ederek anlatır.', 'Ahtapotun üç kalbi vardır.', 'Venüs gezegeninde bir gün, bir Venüs yılından uzundur.', 'Sıfırı da sayı olarak kullanan hesap kurallarını Hint matematikçi Brahmagupta yazdı.', 'Işık, Güneş\'ten Dünya\'ya yaklaşık 8 dakikada ulaşır.', '“Algoritma” sözcüğü, matematikçi Harezmî\'nin adından gelir.', 'Bir insanın parmak izi gibi dil izi de kendine özgüdür.', 'İstanbul, iki kıtaya yayılan bir şehirdir: Asya ve Avrupa.'];
+  const KR_BILGI = ['Bal arıları bir çiçeğin yerini arkadaşlarına dans ederek anlatır.', 'Venüs gezegeninde bir gün, bir Venüs yılından uzundur.', 'Sıfırı da sayı olarak kullanan hesap kurallarını Hint matematikçi Brahmagupta yazdı.', 'Işık, Güneş\'ten Dünya\'ya yaklaşık 8 dakikada ulaşır.', '“Algoritma” sözcüğü, matematikçi Harezmî\'nin adından gelir.', 'İstanbul, iki kıtaya yayılan bir şehirdir: Asya ve Avrupa.'];
   const KR_SAKA = ['Matematik kitabı neden üzgündü? Çünkü çok problemi vardı.', 'Sıfır, sekize ne demiş? “Kemerin çok yakışmış.”', 'Geometri öğretmeni neden güneşlenmez? Zaten yeterince açısı var.', 'Öğretmen: “Saat kaç?” Öğrenci: “Teneffüse 12 dakika kala.”'];
   const KR_AILE = ['Bu okul seninle daha güzel.', 'Atlas ailesinin bir parçasısın, iyi ki varsın.', 'Bugün bir soru sormaktan çekinme; buradayız.', 'Küçük adımlar da ilerlemedir. İyi ki bizimlesin.'];
   const krSec = L => L[Math.floor(Math.random() * L.length)];
+  // 28 Aralık 2026: bilgiler ayrı dosyada (bilgiler.js, 16 branş); yalnız karşılama açılınca yüklenir. Dosya 2,5 sn'de gelmezse yukarıdaki kısa liste kullanılır
+  const krBilgi = () => new Promise(r => {
+    let tamam = false; const ver = () => { if (tamam) return; tamam = true; let t = ''; try { t = window.AtlasBilgi.sec(S.no); } catch (e) {} r(t || krSec(KR_BILGI)); };
+    if (window.AtlasBilgi) return ver();
+    const s = document.createElement('script'); s.src = 'bilgiler.js?v=202612290530'; s.onload = s.onerror = ver; document.head.appendChild(s); setTimeout(ver, 2500);
+  });
   // 24 Aralık 2026: ayrıntılı karşılama — her yeni açılışta ve 3 saatten uzun aradan sonra; 12 sn, yalnız "Atlas'a geç" ile erken kapanır
   const KR_SURE = 12000, KR_ARA = 3 * 36e5;
   const krSon = () => { try { const v = JSON.parse(sessionStorage.getItem('umalKarsilaT') || 'null'); return v && v.no === S.no ? v.t : 0; } catch (e) { return 0; } };
@@ -2460,13 +2466,14 @@
     krIz();
     const s = simdi(), h = s.getHours();
     const sel = h >= 5 && h < 11 ? 'Günaydın' : h >= 11 && h < 17 ? 'İyi günler' : h >= 17 && h < 22 ? 'İyi akşamlar' : 'İyi geceler';
-    const bilgiSozu = Math.random() < .7;
-    let alt = bilgiSozu ? krSec(KR_BILGI) : krSec(KR_SAKA), hv = null;
+    const bilgiSozu = Math.random() < .9;   // 28 Aralık 2026: şaka yalnız 4 tane, daha seyrek çıkar
+    let alt = bilgiSozu ? '' : krSec(KR_SAKA), hv = null;
     const el = document.createElement('div'); el.id = 'karsila'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     el.innerHTML = `<div class="ksl-ic"><div class="ksl-ust"><h1>${sel}, ${esc(baslik(S.ad).split(' ')[0])}</h1><p>${esc(s.toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }))}<br>${esc(krSec(KR_AILE))}</p></div>
-      <div class="ksl-govde"><div class="ksl-liste"><div class="ksl-bos">Günün hazırlanıyor…</div></div><b class="ksl-b">${bilgiSozu ? 'BİLİYOR MUYDUN?' : 'GÜLÜMSE'}</b><div class="ksl-alt">${esc(alt)}<span class="ksl-hava"></span></div></div>
+      <div class="ksl-govde"><div class="ksl-liste"><div class="ksl-bos">Günün hazırlanıyor…</div></div><b class="ksl-b">${bilgiSozu ? 'BİLİYOR MUYDUN?' : 'GÜLÜMSE'}</b><div class="ksl-alt"><span class="ksl-soz">${esc(alt) || '&nbsp;'}</span><span class="ksl-hava"></span></div></div>
       <button type="button" class="ksl-git">Atlas'a geç</button><div class="ksl-sure"><i></i></div></div>`;
     document.body.appendChild(el);
+    if (bilgiSozu) krBilgi().then(t => { el.querySelector('.ksl-soz').textContent = t; });
     let bitti_ = false, bekci = 0;
     const kapat = () => { if (bitti_) return; bitti_ = true; clearInterval(bekci); krIz(); el.classList.add('kapan'); setTimeout(() => el.remove(), 350); };
     el.querySelector('.ksl-git').onclick = kapat;
