@@ -27,6 +27,7 @@
   }
   // o: {ay:'2026-12', program: gunler(), nobetci(iso)->bool, tatil(iso)->{ad}|null, istisna:[{tarih,tur,saat}]}
   function hesapla(o) {
+    if (GOREV[o.gorev]) return hesaplaYonetici(o);
     var D = donem(o.ay), ilk = new Date(D.bas + 'T12:00:00'), son = new Date(D.bit + 'T12:00:00'), gunluk = {};
     var T = { ders: 0, nobet: 0, plan: 0, sosyal: 0, mesleki: 0 }, haftalar = [];
     var toplamDers = o.program.reduce(function (a, x) { return a + x.ders; }, 0), fazla = Math.max(0, toplamDers - 15), pay = [0, 0, 0, 0, 0];
@@ -74,6 +75,39 @@
     var toplam = T.ders + T.nobet + T.plan + T.sosyal + T.mesleki;
     return { kalem: T, haftalar: haftalar, toplam: toplam, kulup: kulup, gunluk: gunluk, donem: D };
   }
+  /* 29 Aralık 2026: yönetici ek dersi (2006/11350 sayılı Karar ve 8. Dönem Toplu Sözleşme). Haftada: Anadolu lisesi müdürü 25, müdür yardımcısı 20 saat
+     yönetim görevi (md. 10/1-c), çalışma günlerine eşit bölünür (2007/19 Genelge); nöbet yalnız müdür yardımcısına 3 saat (TS md. 19). Girdiği dersin
+     6 saate kadarı maaş karşılığı, üstü en çok 6 saat ek ders (md. 5, 6). Planlama ve kulüp ödenmez. İzinli, raporlu tam gün düşer, yarım gün düşmez (md. 25). */
+  var GOREV = { mudur: { ad: 'Müdür', saat: 25, nobet: 0 }, yrd: { ad: 'Müdür yardımcısı', saat: 20, nobet: 3 } };
+  function hesaplaYonetici(o) {
+    var G = GOREV[o.gorev], D = donem(o.ay), son = new Date(D.bit + 'T12:00:00'), gunluk = {}, haftalar = [];
+    var T = { yonetim: 0, ders: 0, nobet: 0, plan: 0, sosyal: 0, mesleki: 0 }, toplamDers = o.program.reduce(function (a, x) { return a + x.ders; }, 0);
+    var p = new Date(D.bas + 'T12:00:00'); p.setDate(p.getDate() - (p.getDay() + 6) % 7);
+    for (; p <= son; p.setDate(p.getDate() + 7)) {
+      var H = [0, 1, 2, 3, 4].map(function (i) {
+        var d = new Date(p); d.setDate(p.getDate() + i); var t = iso(d), tt = o.tatil(t), ad = (tt && tt.ad) || '';
+        var ex = (o.istisna || []).filter(function (x) { return x.tarih === t; }), izin = ex.filter(function (e) { return e.tur === 'rapor' || e.tur === 'izin'; });
+        return { t: t, i: i, ex: ex, tur: t < YIL_BAS || t > YIL_BIT || /ara tatil|yarıyıl/i.test(ad) ? 'is' : tt ? 'resmi' : 'okul',   // is: ders yok, idare çalışıyor
+          yok: izin.some(function (e) { return !e.saat; }), eksik: izin.reduce(function (a, e) { return a + (+e.saat || 0); }, 0) };
+      });
+      var eksik = H.reduce(function (a, x) { return a + (x.tur === 'is' ? 0 : x.eksik); }, 0), kal = Math.min(6, Math.max(0, toplamDers - eksik - 6)), pay = [0, 0, 0, 0, 0];
+      for (var tur = 0; kal > 0 && tur < 40; tur++) for (var j = 0; j < 5 && kal > 0; j++) if (pay[j] < o.program[j].ders) { pay[j]++; kal--; }
+      var hafta = 0, nobetHafta = 0, ilkAy = null, sonAy = null;
+      H.forEach(function (x) {
+        var v = { yonetim: 0, ders: 0, nobet: 0 };
+        if (!x.yok) {
+          v.yonetim = G.saat / 5; if (x.tur !== 'is') v.ders = pay[x.i];
+          if (x.tur === 'okul' && nobetHafta < G.nobet && o.nobetci(x.t)) { v.nobet = G.nobet - nobetHafta; nobetHafta = G.nobet; }
+        }
+        x.ex.forEach(function (e) { if (e.tur === 'fazla') v.ders += +e.saat || 0; });
+        if (x.t < D.bas || x.t > D.bit) return;
+        ilkAy = ilkAy || x.t; sonAy = x.t; gunluk[x.t] = { tur: x.tur, saat: v.yonetim + v.ders + v.nobet, ders: o.program[x.i].ders };
+        Object.keys(v).forEach(function (k) { T[k] += v[k]; hafta += v[k]; });
+      });
+      if (ilkAy) haftalar.push({ bas: ilkAy, bit: sonAy, saat: hafta });
+    }
+    return { kalem: T, haftalar: haftalar, toplam: T.yonetim + T.ders + T.nobet, kulup: false, gunluk: gunluk, donem: D, gorev: G };
+  }
   // Aylık katsayı (saat = 140 x katsayı) ve ücret vergi tarifesi. Yeni katsayı/tarife yayımlanınca yalnız buraya satır eklenir.
   var KATSAYI = [['2026-07-01', 1.575512]];
   var TARIFE = { 2026: [[190000, 15], [400000, 20], [1500000, 27], [5300000, 35], [Infinity, 40]] };   // GV Genel Tebliği 332 (RG 31.12.2025)
@@ -83,7 +117,7 @@
   // sec: {dilim} ya da {matrah: bu ödemeden önceki toplam vergi matrahı}
   function ucret(h, ay, sec, ogrenim) {
     var kat = (KATSAYI.filter(function (x) { return x[0] <= h.donem.bit; }).pop() || KATSAYI[0])[1], birim = 140 * kat;
-    var brut = kr(h.toplam * birim + h.kalem.ders * birim * (ogrenim === 'yl' ? 0.07 : ogrenim === 'dr' ? 0.20 : 0)), T = TARIFE[ay.slice(0, 4)], par = [];
+    var brut = kr(h.toplam * birim + (h.kalem.ders + (h.kalem.yonetim || 0)) * birim * (ogrenim === 'yl' ? 0.07 : ogrenim === 'dr' ? 0.20 : 0)), T = TARIFE[ay.slice(0, 4)], par = [];
     if (sec.matrah != null && T) { var m = sec.matrah, kal = brut; T.forEach(function (d) { var p = Math.min(kal, Math.max(0, d[0] - m)); if (p > 0) { par.push([kr(p), d[1]]); m += p; kal -= p; } }); }
     else par = [[brut, sec.dilim || varsayilanDilim(ay)]];
     var gv = kr(par.reduce(function (a, p) { return a + p[0] * p[1] / 100; }, 0)), dv = kr(brut * DAMGA);
@@ -143,7 +177,7 @@
   }
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', function () { if (document.hidden) bosalt(); });
 
-  // k: {el, sb, idare, esc, hocalar:[ad], ben, program(ad)->gunler, nobetci(ad, iso), tatil, bugun}
+  // k: {el, sb, idare, esc, hocalar:[ad], ben, program(ad)->gunler, nobetci(ad, iso), gorev(ad)->'mudur'|'yrd'|'', tatil, bugun}
   async function ciz(k, not_) {
     var el = k.el, esc = k.esc;
     DURUM.ay = DURUM.ay || k.bugun.slice(0, 7);
@@ -162,27 +196,27 @@
     if (kurulu) Object.keys(KAYIT).forEach(function (a) { var p = a.split('|'); if (p[0] === ad && p[1] >= D.bas && p[1] <= D.bit) delete KAYIT[a]; });
     if (!el.isConnected || DURUM.ay !== AY) return;
     ex.forEach(function (x) { if (x.tur !== 'fazla') KAYIT[ad + '|' + x.tarih] = x; });
-    var program = k.program(ad), KD = 'atlasEkdDilim:' + nk(ad) + ':' + AY, KM = 'atlasEkdMatrah:' + nk(ad) + ':' + AY, KO = 'atlasEkdOgrenim:' + nk(ad);
+    var program = k.program(ad), gorev = (k.gorev && k.gorev(ad)) || '', KD = 'atlasEkdDilim:' + nk(ad) + ':' + AY, KM = 'atlasEkdMatrah:' + nk(ad) + ':' + AY, KO = 'atlasEkdOgrenim:' + nk(ad);
     var dilim = +oku(KD) || 0, matrah = TARIFE[AY.slice(0, 4)] ? oku(KM) : '', ogr = oku(KO) || (ad === k.ben && oku('atlasEkdOgrenim')) || 'ls', mesaj = not_ || '';
     var h, u;
     var gunKaydi = function (t) { return ex.filter(function (x) { return x.tarih === t && x.tur !== 'fazla'; })[0]; };
     var sat = function (a, b, c) { return '<div class="ekd-r' + (c ? ' ekd-son' : '') + '"><span>' + a + '</span><span>' + b + '</span></div>'; };
     var dug = function (ad_, v, yazi, on, renk) { return '<button type="button" data-' + ad_ + '="' + v + '" class="' + (on ? 'on ' + (renk || '') : '') + '" aria-pressed="' + !!on + '">' + yazi + '</button>'; };
-    var hesapYap = function () { h = hesapla({ ay: AY, program: program, nobetci: function (t) { return k.nobetci(ad, t); }, tatil: k.tatil, istisna: ex }); u = ucret(h, AY, { dilim: dilim, matrah: sayi(matrah) }, ogr); };
+    var hesapYap = function () { h = hesapla({ ay: AY, program: program, gorev: gorev, nobetci: function (t) { return k.nobetci(ad, t); }, tatil: k.tatil, istisna: ex }); u = ucret(h, AY, { dilim: dilim, matrah: sayi(matrah) }, ogr); };
 
     function ozet() {
       return '<div class="ekd-b">' + tl(u.net) + '</div><p class="ekd-k">' + (sayi(matrah) == null ? 'Tahmini net' : 'Yazdığınız matraha göre net') + ' · <i>' + h.toplam + ' saat</i> · <i>brüt ' + tl(u.brut) + '</i></p>';
     }
     function takvim() {
-      var p = new Date(D.bas + 'T12:00:00'), son = new Date(D.bit + 'T12:00:00'), H = '<h2>' + (k.idare ? 'Gelmediği günler' : 'Gelmediğim günler') + '</h2><p class="ekd-k">Güne dokundukça değişir: Gelmedim, Görevli, boş.</p><div class="ekd-tk"><em>Pzt</em><em>Sal</em><em>Çar</em><em>Per</em><em>Cum</em>';
+      var p = new Date(D.bas + 'T12:00:00'), son = new Date(D.bit + 'T12:00:00'), H = '<h2>' + (k.idare ? 'Gelmediği günler' : 'Gelmediğim günler') + '</h2><p class="ekd-k">Güne dokundukça değişir: Gelmedim, Görevli, boş.' + (gorev ? ' Yarım gün izinde yönetim saati düşmez.' : '') + '</p><div class="ekd-tk"><em>Pzt</em><em>Sal</em><em>Çar</em><em>Per</em><em>Cum</em>';
       for (p.setDate(p.getDate() - (p.getDay() + 6) % 7); p <= son; p.setDate(p.getDate() + 7)) for (var i = 0; i < 5; i++) {
         var d = new Date(p); d.setDate(p.getDate() + i);
         var t = iso(d), g = h.gunluk[t], e = gunKaydi(t), c = '', y;
         if (!g) { H += '<span class="ekd-g dis"><b>' + d.getDate() + '</b><small>&nbsp;</small></span>'; continue; }
         y = g.saat ? g.saat + ' saat' : 'Yok';
-        if (g.tur === 'ara') { c = 'tat'; y = 'Seminer'; } else if (g.tur !== 'okul') { c = 'tat'; y = 'Tatil'; }
+        if (g.tur === 'ara') { c = 'tat'; y = 'Seminer'; } else if (g.tur !== 'okul' && g.tur !== 'is') { c = 'tat'; y = 'Tatil'; }
         if (e) { c = e.tur === 'gorevli' ? 'gor' : 'yok'; y = e.tur === 'gorevli' ? 'Görevli' : e.saat ? '−' + e.saat + ' ders' : 'Gelmedim'; }
-        H += '<button type="button" class="ekd-g ' + c + (t === DURUM.gun ? ' sec' : '') + '" data-gun="' + t + '" aria-label="' + gunYaz(t) + ', ' + y + '"' + (kurulu && (g.tur === 'okul' || g.tur === 'ara') ? '' : ' disabled') + '><b>' + d.getDate() + '</b><small>' + y + '</small></button>';
+        H += '<button type="button" class="ekd-g ' + c + (t === DURUM.gun ? ' sec' : '') + '" data-gun="' + t + '" aria-label="' + gunYaz(t) + ', ' + y + '"' + (kurulu && (g.tur !== 'resmi' && g.tur !== 'yok') ? '' : ' disabled') + '><b>' + d.getDate() + '</b><small>' + y + '</small></button>';
       }
       H += '</div>';
       var G = h.gunluk[DURUM.gun], E = gunKaydi(DURUM.gun);
@@ -204,6 +238,8 @@
     }
     function saatler() {
       var K = h.kalem;
+      if (h.gorev) return '<h2>Saatler</h2>' + sat('Yönetim görevi<small>' + h.gorev.ad + ', haftada ' + h.gorev.saat + ' saat</small>', K.yonetim + ' saat') + sat('Ders<small>Haftada 6 saati maaş karşılığı</small>', K.ders + ' saat') +
+        (h.gorev.nobet ? sat('Nöbet', K.nobet + ' saat') : '') + sat('Toplam', h.toplam + ' saat', 1);
       return '<h2>Saatler</h2>' + sat('Ders', K.ders + ' saat') + sat('Nöbet', K.nobet + ' saat') + sat('Hazırlık ve planlama', K.plan + ' saat') + sat('Sosyal ve kişilik (' + (h.kulup ? 'kulüp' : 'rehberlik') + ')', K.sosyal + ' saat') +
         (K.mesleki ? sat('Mesleki çalışma', K.mesleki + ' saat') : '') + sat('Toplam', h.toplam + ' saat', 1);
     }
