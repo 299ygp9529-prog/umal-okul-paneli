@@ -322,6 +322,18 @@
     };
     ciz();
   }
+  function zilKur() {   // 29 Aralık 2026: öğrencideki zil ile aynı simge ve kutu; kapalıyken üstü çizili
+    const y = document.getElementById('yenileDug'); if (!y || !window.UmalBildirim || document.getElementById('bldDug')) return;
+    const b = document.createElement('button'); b.id = 'bldDug'; b.className = 'bag'; b.type = 'button'; b.title = 'Bildirimler'; b.setAttribute('aria-label', 'Bildirimler');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/><path class="bld-cizgi" d="M4 4l16 16"/></svg><span class="bd-yazi">Bildirimler</span>';
+    y.before(b);
+    const ciz = () => UmalBildirim.personelDurum(String(D.eposta || '').toLowerCase()).then(d => { b.classList.toggle('kapali', d !== 'acik'); b.setAttribute('aria-label', d === 'acik' ? 'Bildirimler açık' : 'Bildirimler kapalı'); }, () => {});
+    document.addEventListener('umalBildirim', ciz); setTimeout(ciz, 1200);
+    b.onclick = async () => { b.disabled = true;
+      try { if (!window.UmalBildirimAyar) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'bildirim-ayar.js?v=202612292030'; sc.onload = ok; sc.onerror = () => { sc.remove(); red(new Error('yüklenemedi')); }; document.head.appendChild(sc); });
+        await window.UmalBildirimAyar.ac({ sb, D, pencereAc, onayla });
+      } catch (e) { uyar('Bildirim ayarı açılamadı. İnternet bağlantınızı kontrol edin.'); } b.disabled = false; };
+  }
   function asistanDugme() {
     if (!['bas', 'yonetici', 'rehberlik', 'ogretmen'].includes(D.rol) || document.getElementById('asFab')) return;
     const b = document.createElement('button'); b.id = 'asFab'; b.className = 'as-fab'; b.type = 'button';
@@ -1624,6 +1636,7 @@
     if (ALT_SEKME[rol]) ogtAltKur();   // K-741 · K-756: idare ve Kurucu da
     const bldSor = tamam => { if (window.UmalBildirim && ['bas', 'yonetici', 'rehberlik', 'ogretmen', 'baski'].includes(D.rol)) UmalBildirim.karsila({ sb, kim: 'personel', no: String(D.eposta || '').toLowerCase(), tamam }); };
     if (!kurulumSonrasi(() => bldSor(() => setTimeout(() => atlasOnay('Kurulum tamam', 'Atlas ana ekranda, bildirimler açık'), 1900)))) bldSor();   // K-850 · K-1155: karekodla kurulduysa sıra: şifre › ana ekran › bildirim › bitti
+    zilKur();   // 29 Aralık 2026: üst çubukta zil, bu cihazda bildirimleri aç / kapat (bütün roller)
     cihazBildir();   // K-856: ana ekran / bildirim durumu Kurucuya   // K-730: girişte bildirim izni   // K-720   // K-716ak: girişte Atlas karşılar (öğrenci panelindeki gibi)
     if (rol === 'rehberlik' || rol === 'bas') mektupZarfi();   // K-551: baş yönetici yalnız randevu hareketlerini görür (mektup içerikleri RLS ile yalnız rehberlikte)
     if (rol !== 'ogretmen' && rol !== 'baski') komutOnar();
@@ -2487,7 +2500,7 @@
     return D.ogrenciler;
   }
   async function gbAc(tur, on) {   // K-720: tebrik/uyarı, veli erişimi (ihtiyaç olunca yüklenir)
-    try { if (!window.UmalGB) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'veli-gb.js?v=202611220810'; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
+    try { if (!window.UmalGB) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'veli-gb.js?v=202612292030'; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
       window.UmalGB[tur]({ sb, esc, baslik, D, program: programYukle, bolumAc: id => { tumuKapat(); ac(id); }, ogrencileriYukle, fotolariYukle, dyDerslerim, pencereAc, uyar, onayla, hataYaz, raporYazdir, raporBant, rol: D.rol }, on);
     } catch (e) { uyar('Açılamadı: ' + hataYaz(e)); } }
   async function dpNobet() {   // K-700h: okulun nöbet çizelgesi (öğretmen → gün; dönemler arasında gün değişmez)
@@ -5723,7 +5736,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   const ZKB = { n: 0 };
   async function zkbYukle() { if (D.rol !== 'ogretmen') return; const { data } = await sb.rpc('umal_zk_benim'), n = data && data.ok ? (data.sinavlar || []).length : 0; if (n !== ZKB.n) { ZKB.n = n; menuYaz(); if (n && ILK_HASH === 'zumrekagit' && D.bolum !== 'zumrekagit') ac('zumrekagit'); else if (n && document.body.classList.contains('tm-acik') && !location.hash.startsWith('#bolumler-')) tumuAc(false); } }
   const betikAl = (ad, src) => window[ad] ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => red(new Error(src)); document.head.appendChild(sc); });
-  const SK_BETIK = 'sinav-kagidi.js?v=202612291900', KBC_BETIK = 'kelebek-cikti.js?v=202612291900', KKL_BETIK = 'kelebek-kilit.js?v=202612291910';
+  const SK_BETIK = 'sinav-kagidi.js?v=202612291900', KBC_BETIK = 'kelebek-cikti.js?v=202612291900', KKL_BETIK = 'kelebek-kilit.js?v=202612292030';
   const zilAraligi = (tarih, n) => { const g = (new Date(tarih + 'T12:00:00').getDay() + 6) % 7, z = (((D.program || {}).zil || {})[g === 4 ? 'cuma' : 'normal'] || []).find(x => parseInt(x.ders, 10) === +n); return z ? `${z.bas.replace(':', '.')}–${z.bit.replace(':', '.')}` : ''; };
   async function zumreKagitBolumu() {
     try { await Promise.all([betikAl('UmalSinavKagidi', SK_BETIK), betikAl('UmalKbCikti', KBC_BETIK), programYukle()]); }

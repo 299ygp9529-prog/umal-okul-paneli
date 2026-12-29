@@ -29,12 +29,25 @@
       const { data, error } = o.kim === 'personel' ? await o.sb.rpc('umal_push_kaydet_personel', { p_abone: s.toJSON(), p_cihaz: cihaz })
         : await o.sb.rpc('umal_push_kaydet', { p_kim: o.kim, p_no: o.no, p_kod: o.kod, p_abone: s.toJSON(), p_cihaz: cihaz });
       if (error || !data) throw new Error('kayit'); if (!data.ok) return { ok: false, hata: data.hata || 'Kaydedilemedi.' };
+      if (o.kim === 'personel') duyur();
       return { ok: true };
     } catch (e) { return { ok: false, hata: 'Bildirim açılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.', abone: asama === 'abone' }; }
   }
   // Oturum açıkken aboneliği sessizce tazele (izin verilmişse)
   async function tazele(o) { try { if (destek() && Notification.permission === 'granted') await ac(o); } catch (e) {} }
   async function kapat(o) { try { const r = await sw(), s = await r.pushManager.getSubscription(); if (s) await o.sb.rpc('umal_push_sil', { p_endpoint: s.endpoint, p_kim: o.kim, p_no: o.no }); } catch (e) {} }
+
+  // 29 Aralık 2026: personel bu cihazda kendi eliyle kapattıysa hatırlanır: sunucudaki kayıt silinir, tarayıcıdaki abonelik durur (yeniden açınca aynı adres, kurucu onayı düşmez), girişte yeniden sorulmaz
+  const pAn = no => 'umalBldKapali:' + no;
+  const duyur = () => document.dispatchEvent(new Event('umalBildirim'));
+  const pKapali = no => { try { return localStorage.getItem(pAn(no)) === '1'; } catch (e) { return false; } };
+  async function personelDurum(no) { const d = await durum(); return d === 'acik' && pKapali(no) ? 'kapali' : d; }
+  async function personelAc(sb, no) { const r = await ac({ sb, kim: 'personel' }); if (r.ok) { try { localStorage.removeItem(pAn(no)); } catch (e) {} duyur(); } return r; }
+  async function personelKapat(sb, no) {
+    try { const r = await sw(), s = await r.pushManager.getSubscription(); if (s) { const { error } = await sb.rpc('umal_push_sil', { p_endpoint: s.endpoint, p_kim: 'personel', p_no: no }); if (error) throw error; }
+      try { localStorage.setItem(pAn(no), '1'); } catch (e) {} duyur(); return { ok: true };
+    } catch (e) { return { ok: false, hata: 'Kapatılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.' }; }
+  }
 
   // K-730: girişte bir kez sorulur — tek dokunuşla izin (tarayıcı izni yalnız bir dokunuşla isteyebilir); iPhone Safari'de ana ekrana ekleme anlatılır
   const METIN = {
@@ -87,6 +100,7 @@
   async function karsila(o) {
     try {
       if (acikPencere || !o || !o.sb) return;
+      if (o.kim === 'personel' && pKapali(o.no)) return;   // kendi eliyle kapattı
       if (o.kim === 'personel' && destek() && Notification.permission === 'granted' && (await ac(o)).ok) return;   // 29 Aralık 2026: izin zaten varsa karşılama beklenmeden sessizce kaydolur
       // karşılama, şifre belirleme, acil duyuru gibi ekranlar kapanana kadar bekle
       const sifreAcik = () => { const x = document.getElementById('sifre'); return !!x && !x.closest('.gizli'); };   // 29 Aralık 2026: panelde #sifre, girişten sonra gizlenen giriş ekranının içindeki kutudur; gizli ekrandaki engel sayılmaz
@@ -157,5 +171,5 @@
       { const bs = el.querySelector('[data-ub="sonra"]'); if (bs) bs.onclick = () => { ertele(); kapat(); }; }
     } catch (e) { acikPencere = false; }
   }
-  window.UmalBildirim = { durum, ac, tazele, kapat, karsila, ios, ekranda };
+  window.UmalBildirim = { durum, ac, tazele, kapat, karsila, ios, ekranda, personelDurum, personelAc, personelKapat };
 })();

@@ -4508,3 +4508,22 @@ html body .dd-sinif-bas { display: none; }
 @media (max-width: 760px) { .an-ss, .an-yazi .satirlar { grid-template-columns: 1fr; } .an-sat { flex-direction: column; align-items: stretch; gap: 4px; } .an-sat b { width: auto; } .an-s .cubuk .ad { width: 130px; } }
 .an-dg { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .an-dg > button { margin: 0 !important; width: 100%; height: 46px; display: flex; align-items: center; justify-content: center; }
 @media (max-width: 700px) { .an-dg > button { font-size: 14px !important; padding: 0 6px !important; } }
+
+/* 29 Aralık 2026: üst çubukta zil (bu cihazda bildirimleri aç / kapat); telefonda öbür üç düğmeyle aynı kutu, bilgisayarda Yenile ile aynı satır. Kapalıyken üstü çizili. */
+#bldDug svg { flex: none; } #bldDug .bld-cizgi { display: none; } #bldDug.kapali .bld-cizgi { display: inline; }
+@media (min-width: 761px) {
+  .yan .ust-dug > #bldDug { display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; height: 44px; margin: 0; padding: 0 12px; box-sizing: border-box; border-radius: 14px; background: #0f2238; border: 1px solid #1f3a5c; color: #dde7f3; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+  .yan .ust-dug > #bldDug:hover { background: #142b47; border-color: #2c5480; } .yan .ust-dug > #bldDug svg { order: 2; margin-left: auto; width: 18px; height: 18px; }
+}
+@media (max-width: 760px) {
+  .ust-dug > #bldDug { flex: none; display: grid; place-items: center; width: 42px; height: 42px; margin: 0; padding: 0; border-radius: 13px; border: 1px solid rgba(92, 200, 255, .45); color: #e8f6ff; background: radial-gradient(circle at 50% 38%, #1c2f52, #0d1830); box-shadow: 0 0 10px rgba(34, 232, 255, .10); }
+  #bldDug .bd-yazi { display: none; }
+}
+.bld-ay h2 { margin: 0 44px 16px 0; } .bld-ay p { margin: 14px 0 0; color: var(--soluk); font-size: 14.5px; line-height: 1.5; } .bld-ay p.hata { color: #ff8a8a; } .bld-ay p.hata:empty { display: none; }
+.bld-sat { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--cizgi); } .bld-sat.acik { background: rgba(94,224,138,.07); border-color: rgba(94,224,138,.3); }
+.bld-sat > i { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #9fb3cf; background: rgba(159,179,207,.12); } .bld-sat.acik > i { color: #5ee08a; background: rgba(94,224,138,.12); } .bld-sat > i svg { width: 24px; height: 24px; }
+.bld-sat > span { flex: 1; min-width: 0; } .bld-sat b { display: block; font-size: 16px; } .bld-sat small { display: block; margin-top: 2px; font-size: 14px; color: #9fb3cf; } .bld-sat.acik small { color: #5ee08a; }
+.ob-anahtar[aria-checked="false"] { background: #3a4a63; } .ob-anahtar[aria-checked="false"] b { left: 3px; } .ob-anahtar:disabled { opacity: .55; cursor: default; }
+.bld-sat .ob-anahtar { width: 56px; height: 34px; border-radius: 17px; } .bld-sat .ob-anahtar b { width: 26px; height: 26px; top: 4px; left: 26px; } .bld-sat .ob-anahtar[aria-checked="false"] b { left: 4px; }
+.bld-adim { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: a; display: grid; gap: 10px; } .bld-adim li { counter-increment: a; display: block; position: relative; padding: 4px 0 4px 42px; min-height: 30px; box-sizing: border-box; line-height: 1.5; font-size: 14.5px; color: #dde7f3; }
+.bld-adim li::before { content: counter(a); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; color: var(--neon); background: rgba(34,232,255,.12); }

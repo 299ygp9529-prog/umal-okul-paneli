@@ -23,7 +23,7 @@ window.UmalKelebekKilit = (() => {
   // "Bu telefonu hazırla": izin, kayıt ve adresin özeti (sunucudaki "iz" ile aynı). Yalnız iPhone ve Android'de.
   const telefonMu = () => !!window.UmalBildirim && (window.UmalBildirim.ios || /Android/.test(navigator.userAgent));
   const izAl = async () => { const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription(); if (!s) return ''; return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s.endpoint)))].map(x => x.toString(16).padStart(2, '0')).join(''); };
-  async function kaydet(sb) { try { const r = await window.UmalBildirim.ac({ sb, kim: 'personel' }); if (!r.ok) return r; const iz = await izAl(); return iz ? { ok: true, iz } : { ok: false, hata: 'Telefon kaydedilemedi. Yeniden deneyin.' }; } catch (e) { return { ok: false, hata: 'Telefon kaydedilemedi. İnterneti kontrol edip yeniden deneyin.' }; } }
+  async function kaydet(sb, no) { try { const r = await window.UmalBildirim.personelAc(sb, String(no || '').toLowerCase()); if (!r.ok) return r; const iz = await izAl(); return iz ? { ok: true, iz } : { ok: false, hata: 'Telefon kaydedilemedi. Yeniden deneyin.' }; } catch (e) { return { ok: false, hata: 'Telefon kaydedilemedi. İnterneti kontrol edip yeniden deneyin.' }; } }
   // Deneme bildirimi bu telefona gerçekten ulaştı mı: bildirimi gösteren sw.js açık sayfaya da haber verir
   const gelsin = sn => { let dur; const s = new Promise(ok => { const f = e => { if (e.data && e.data.tur === 'anlik' && e.data.tag === 'ks-dene') dur(true); }, z = setTimeout(() => dur(false), sn * 1000); dur = v => { clearTimeout(z); navigator.serviceWorker.removeEventListener('message', f); ok(v); }; navigator.serviceWorker.addEventListener('message', f); }); return { s, dur }; };
 
@@ -40,7 +40,7 @@ window.UmalKelebekKilit = (() => {
       const g = yer.querySelector('.kkl-kod'), ac = yer.querySelector('[data-kkl="ac"]');
       g.oninput = () => { g.value = g.value.replace(/\D/g, '').slice(0, 8); ac.disabled = mesgul || ![6, 8].includes(g.value.length); };
       g.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!ac.disabled) dene(); } }; ac.onclick = dene;
-      const h = yer.querySelector('[data-kkl="hazirla"]'); if (h) h.onclick = async () => { h.disabled = true; bil('Telefon hazırlanıyor…'); const r = await kaydet(sb); if (!h.isConnected) return; if (!r.ok) { h.disabled = false; bil(r.hata, true); return; } bil('Telefonunuz kaydedildi. Kurucu onaylayınca kod bu telefona gelir.'); h.textContent = 'Kaydedildi'; };
+      const h = yer.querySelector('[data-kkl="hazirla"]'); if (h) h.onclick = async () => { h.disabled = true; bil('Telefon hazırlanıyor…'); const r = await kaydet(sb, X.eposta); if (!h.isConnected) return; if (!r.ok) { h.disabled = false; bil(r.hata, true); return; } bil('Telefonunuz kaydedildi. Kurucu onaylayınca kod bu telefona gelir.'); h.textContent = 'Kaydedildi'; };
       const y = yer.querySelector('[data-kkl="iste"]'); if (y) y.onclick = iste; setTimeout(() => g.isConnected && g.focus(), 30);
     }
     const bil = (m, hata) => { const b = yer.querySelector('.kkl-bil'); if (b) { b.textContent = m; b.classList.toggle('hata', !!hata); } };
@@ -111,7 +111,7 @@ window.UmalKelebekKilit = (() => {
         for (let i = 0; i < 2; i++) {
           de(i ? 'Bildirim gelmedi, kayıt yenileniyor…' : 'Telefon hazırlanıyor…');
           if (i) { await window.UmalBildirim.kapat({ sb, kim: 'personel', no: ben }); const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription(); if (s) await s.unsubscribe(); await new Promise(r => setTimeout(r, 4000)); }
-          const k = await kaydet(sb); if (!k.ok) return bitti(k.hata, 'hata');
+          const k = await kaydet(sb, X.eposta); if (!k.ok) return bitti(k.hata, 'hata');
           const o = await sb.rpc('umal_ks_telefon_yaz', { p_eposta: ben, p_iz: k.iz, p_onay: true, p_oturum: X.oturum() || yetki }); if (o.error) throw o.error;
           if (!o.data.ok) return bitti(o.data.neden === 'oturum' ? 'Telefon kaydedildi. Kodla giriş açık olduğu için aşağıda Onayla\'ya basıp gelen kodu yazın.' : o.data.hata || 'Telefon onaylanamadı.', 'hata');
           de('Deneme bildirimi bekleniyor…'); const g = gelsin(12), d = await sb.rpc('umal_ks_dene', { p_eposta: ben, p_iz: k.iz });
