@@ -246,7 +246,7 @@
   // ---- form listesi
   function listeCiz() {
     ustBilgi();
-    $('#formlar').innerHTML = S.formlar.length ? S.formlar.map((f, i) => `<button class="form-satir ${f.doldu ? 'doldu' : ''}" data-i="${i}"><div><b>${esc(f.ad)}</b><small><span class="etiket ${f.mahrem !== false ? 'mahrem' : 'anket'}">${f.mahrem !== false ? 'Özel' : 'Genel'}</span>${(f.sorular || []).length} soru${f.bitis && f.bitis < '9999' ? ' · son gün ' + esc(new Date(f.bitis + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' })) : ''}</small></div>${f.doldu ? '<span class="sag tamam" title="Doldurdun · dokunup düzeltebilirsin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#04210f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.3 4.3L18.5 8"/></svg></span>' : '<span class="sag">Doldur <ok-r class=t></ok-r></span>'}</button>`).join('')
+    $('#formlar').innerHTML = S.formlar.length ? S.formlar.map((f, i) => `<button class="form-satir ${f.doldu ? 'doldu' : ''}" data-i="${i}"><div><b>${esc(f.ad)}</b><small><span class="etiket ${f.mahrem !== false ? 'mahrem' : 'anket'}">${f.mahrem !== false ? 'Özel' : 'Genel'}</span>${f.anonim && f.doldu ? 'Adsız · gönderildi' : (f.sorular || []).length + ' soru'}${f.bitis && f.bitis < '9999' ? ' · son gün ' + esc(new Date(f.bitis + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' })) : ''}</small></div>${f.doldu ? '<span class="sag tamam" title="' + (f.anonim ? 'Doldurdun' : 'Doldurdun · dokunup düzeltebilirsin') + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#04210f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.3 4.3L18.5 8"/></svg></span>' : '<span class="sag">Doldur <ok-r class=t></ok-r></span>'}</button>`).join('')
       : '<div class="soluk">Şu an sana açık bir anket ya da form yok. Açılınca burada görünür.</div>';
     $('#formlar').onclick = ev => { const b = ev.target.closest('[data-i]'); if (b) formAc(S.formlar[+b.dataset.i]); };
     goster('s-anket'); window.scrollTo(0, 0);
@@ -254,11 +254,12 @@
 
   // ---- form doldurma (tahtadaki anketle aynı soru türleri ve cevap biçimi)
   const DIGER = 'Diğer';
-  const secenekler = q => q.tur === 'puan' ? ['1', '2', '3', '4', '5'] : q.tur === 'begeni' ? ['Beğendim', 'Beğenmedim'] : [...(q.secenekler || []), ...(q.diger && !(q.secenekler || []).includes(DIGER) ? [DIGER] : [])];
+  const secenekler = q => q.tur === 'puan' ? ['1', '2', '3', '4', '5'] : q.tur === 'begeni' ? ['Beğendim', 'Beğenmedim'] : [...(q.bilinen ? bildikleri(q) : q.secenekler || []), ...(q.diger && !(q.secenekler || []).includes(DIGER) ? [DIGER] : [])];
+  const bildikleri = q => (q.secenekler || []).filter((o, j) => j === q.secenekler.length - 1 || ![null, undefined, q.bilinen.haberYok].includes(S.c[q.bilinen.ilk - 1 + j]));   // son seçenek 'Hiçbiri'
   const dizi = v => v == null ? [] : Array.isArray(v) ? v : [v];
   const zorunlu = q => 'zorunlu' in q ? !!q.zorunlu : q.tur !== 'yazi';
   function gorunur(i) {
-    const k = (S.form.sorular[i] || {}).kosul; if (!k || !(k.soru >= 1)) return true;
+    const q_ = S.form.sorular[i] || {}, k = q_.kosul; if (q_.bilinen && bildikleri(q_).length < 2) return false; if (!k || !(k.soru >= 1)) return true;
     const v = S.c[k.soru - 1]; return dizi(v).some(x => String(x) === String(k.deger) || String(x).startsWith(String(k.deger) + ':'));
   }
   function bos(q, v) {
@@ -268,15 +269,17 @@
     return typeof v === 'string' && !v.trim();
   }
   function formAc(f) {
+    if (f.anonim && f.doldu) return uyar('Bu anketi doldurdun. Adsız olduğu için cevapların yeniden açılamaz.');
     S.form = f; S.c = (f.sorular || []).map(() => null);
     $('#formAd').textContent = f.ad || 'Form'; $('#formAciklama').innerHTML = (f.veli ? '<span class="veli-not">Veli formu · velinle birlikte doldur</span> ' : '') + esc(f.aciklama || (f.doldu ? 'Bu formu daha önce doldurdun. Yeniden gönderirsen yeni cevapların geçerli olur.' : ''));
     $('#formBilgi').textContent = ''; ciz(); goster('form'); window.scrollTo(0, 0);
   }
+  const soruNo = i => S.form.anonim ? S.form.sorular.slice(0, i + 1).filter((q, j) => gorunur(j)).length : i + 1;
   function ciz() {
     const f = S.form;
     $('#sorular').innerHTML = (f.sorular || []).map((q, i) => {
       if (!gorunur(i)) return '';
-      const v = S.c[i], n = `<div class="metin"><i>${i + 1}.</i>${esc(q.metin)}${zorunlu(q) ? '' : ' <span class="soluk kucuk">(isteğe bağlı)</span>'}</div>`, bb = q.bolum ? `<h3 class="soru-bolum">${esc(q.bolum)}</h3>` : '';   // K-555: MEB formu bölüm başlığı
+      const v = S.c[i], n = `<div class="metin"><i>${soruNo(i)}.</i>${esc(q.metin)}${zorunlu(q) ? '' : ' <span class="soluk kucuk">(isteğe bağlı)</span>'}</div>`, bb = q.bolum ? `<h3 class="soru-bolum">${esc(q.bolum)}</h3>` : '';   // K-555: MEB formu bölüm başlığı
       if (q.tur === 'yazi') return bb + `<div class="soru ${q.kompakt ? 'kompakt' : ''}" data-s="${i}">${n}<textarea rows="3" maxlength="${+q.uzunluk || 300}" data-yaz="${i}">${esc(v || '')}</textarea></div>`;
       if (q.tur === 'sayi') return bb + `<div class="soru ${q.kompakt ? 'kompakt' : ''}" data-s="${i}">${n}<input type="number" inputmode="decimal" data-sayi="${i}" ${q.enaz != null ? `min="${+q.enaz}"` : ''} ${q.encok != null ? `max="${+q.encok}"` : ''} value="${esc(v ?? '')}">${q.birim ? `<div class="soluk kucuk" style="margin-top:6px">${esc(q.birim)}</div>` : ''}</div>`;
       if (q.tur === 'sira') {
@@ -286,10 +289,10 @@
       const coklu = q.tur === 'secim' && q.coklu, sec = dizi(v).map(String);
       const ss = secenekler(q).map(o => {
         const secili = o === DIGER ? sec.some(x => x === DIGER || x.startsWith(DIGER + ':')) : sec.includes(o);
-        return `<button class="secenek ${coklu ? 'kare' : ''} ${secili ? 'secili' : ''}" data-sec="${i}" data-o="${esc(o)}"><span class="t">${secili ? '✓' : ''}</span>${q.numarali ? `<em class="no">${(q.secenekler || []).indexOf(o) + 1}</em>` : ''}${esc(o)}</button>`;
+        return `<button class="secenek ${coklu ? 'kare' : ''} ${secili ? 'secili' : ''}" data-sec="${i}" data-o="${esc(o)}"><span class="t">${secili ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.3 4.3L18.5 8"/></svg>' : ''}</span>${q.numarali ? `<em class="no">${(q.secenekler || []).indexOf(o) + 1}</em>` : ''}${esc(o)}</button>`;
       }).join('');
       const digerYazi = sec.find(x => x === DIGER || x.startsWith(DIGER + ':'));
-      return bb + `<div class="soru ${q.kompakt ? 'kompakt' : ''}" data-s="${i}">${n}${q.tur === 'puan' ? `<div class="puanlar">${ss}</div><div class="soluk kucuk" style="display:flex;justify-content:space-between;margin-top:4px"><span>1 · hiç</span><span>5 · çok</span></div>` : ss}${digerYazi != null ? `<input type="text" style="margin-top:8px" maxlength="200" placeholder="Yaz…" data-diger="${i}" value="${esc(digerYazi.slice(DIGER.length + 1).trim())}">` : ''}</div>`;
+      return bb + `<div class="soru ${q.kompakt ? 'kompakt' : ''} ${q.grup ? 'grup' : ''}" data-s="${i}">${n}${q.tur === 'puan' ? `<div class="puanlar">${ss}</div><div class="soluk kucuk" style="display:flex;justify-content:space-between;margin-top:4px"><span>1 · hiç</span><span>5 · çok</span></div>` : ss}${digerYazi != null ? `<input type="text" style="margin-top:8px" maxlength="200" placeholder="Yaz…" data-diger="${i}" value="${esc(digerYazi.slice(DIGER.length + 1).trim())}">` : ''}</div>`;
     }).join('');
   }
   $('#sorular').addEventListener('click', ev => {
@@ -330,14 +333,14 @@
       if (zorunlu(q) && bos(q, v)) eksik.push(i);
     });
     document.querySelectorAll('.soru').forEach(e => e.classList.toggle('eksik', eksik.includes(+e.dataset.s)));
-    if (eksik.length) { $('#formBilgi').textContent = 'Eksik ya da hatalı: ' + eksik.map(i => i + 1).join(', ') + '. soru'; $('#formBilgi').classList.add('hata'); const e = document.querySelector('.soru.eksik'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (eksik.length) { $('#formBilgi').textContent = 'Eksik ya da hatalı: ' + eksik.map(soruNo).join(', ') + '. soru'; $('#formBilgi').classList.add('hata'); const e = document.querySelector('.soru.eksik'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     $('#gonder').disabled = true; $('#formBilgi').classList.remove('hata'); $('#formBilgi').textContent = 'Gönderiliyor…';
     const { data, error } = await sb.rpc('umal_ogrenci_form_gonder', { p_no: S.no, p_kod: S.kod, p_anket: f.id, p_cevap: S.c });
     $('#gonder').disabled = false;
     if (error || !data) { $('#formBilgi').textContent = 'Gönderilemedi, internet bağlantını kontrol edip yeniden dene. Cevapların bu sayfada duruyor.'; $('#formBilgi').classList.add('hata'); return; }
     if (!data.ok) { $('#formBilgi').textContent = data.hata || 'Gönderilemedi.'; $('#formBilgi').classList.add('hata'); return; }
-    S.formlar = data.formlar || S.formlar; S.form = null; S.c = []; $('#sorular').innerHTML = '';
-    $('#bittiYazi').textContent = f.mahrem !== false ? 'Formun rehberlik servisine ulaştı.' : 'Cevabın kaydedildi.';
+    S.formlar = data.formlar || S.formlar; onbYaz(); S.form = null; S.c = []; $('#sorular').innerHTML = '';
+    $('#bittiYazi').textContent = f.anonim ? 'Cevapların adın olmadan kaydedildi.' : f.mahrem !== false ? 'Formun rehberlik servisine ulaştı.' : 'Cevabın kaydedildi.';
     goster('bitti'); window.scrollTo(0, 0);
   };
   // ---- K-548: ana sayfa (kutucuklar), Sınavlarım, Ders programım
@@ -505,6 +508,14 @@
     const nx = sinavlarim().filter(x => !bitti(x))[0]; S.bkAcik = !bb.hidden && nx ? nx.tarih + '|' + nx.ders : ''; });
   document.addEventListener('click', ev => { const b = ev.target.closest('#bugunKart [data-svgit]'); if (!b) return;   // 24 Aralık 2026: telefon sınav kutusu → Sınavlarım
     const g = document.createElement('button'); g.dataset.git = 's-sinav'; $('#kutular').appendChild(g); try { g.click(); } finally { g.remove(); } });
+  // 29 Aralık 2026 (Ahmet: "Atlas anketi ... öğrenci ekranında en üste al"): ust işaretli, doldurulmamış anketin kartı. Veri girişte gelen form listesinden; ek istek yok.
+  function anketUstCiz() {
+    const k = $('#anketUst'); if (!k) return;
+    const L = ozel() ? [] : S.formlar.filter(f => f.ust && !f.doldu && (f.sorular || []).length);
+    const h = L.map(f => `<button type="button" class="kart au-kart" data-au="${esc(f.id)}"><span class="au-ik">${svg('anket')}</span><span class="au-m"><b>${esc(f.ad)}</b><small>${f.anonim ? 'Adsız · ' : ''}${f.sorular.length} soru${f.bitis && f.bitis < '9999' ? ' · <span class="au-t">son gün ' + esc(new Date(f.bitis + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' })) + '</span>' : ''}</small></span><span class="au-ok"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>`).join('');
+    if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; }
+    k.onclick = ev => { const b = ev.target.closest('[data-au]'), f = b && S.formlar.find(x => x.id === b.dataset.au); if (f) formAc(f); };
+  }
   function anaCiz(sessiz) {
     ustBilgi();
     const s = simdi(), SV = sinavlarim(), kalan = SV.filter(x => !bitti(x)), nx = kalan[0];
@@ -526,10 +537,12 @@
         ${konuBul(nx) ? '<div class="soluk kucuk" style="margin-top:8px">Bu sınavın konuları yazıldı · Sınavlarım\'da gör</div>' : ''}`;
       bk.classList.remove('gizli'); }
     } else bk.classList.add('gizli');
+    anketUstCiz();
     const BD = bugunDersleri();
     $('#bugunDersler').innerHTML = BD.map(x => `<div class="${x.d === 'bit' ? 'bit' : x.d ? 'sr' : ''}">${x.n}. Ders${x.d === 'simdi' ? ' · şimdi' : x.d === 'sira' ? ' · sıradaki' : ''}<b>${esc(x.ders)}</b></div>`).join('');
     $('#dersKart').classList.add('gizli');   // K-716ay: ana ekranda bugünkü ders şeridi gösterilmiyor
     const acikForm = S.formlar.filter(f => !f.doldu).length;
+    const acikYeni = S.formlar.filter(f => !f.doldu && !f.ust).length;   // en üstte kartı olan anket kutuda ayrıca rozetlenmez
     const kutu = (id, ik, renk, ad, alt, ok = true, zarf = false, etiket = '') => `<button data-git="${id}" ${ok ? '' : 'disabled'}>${zarf ? ZARF : ''}${etiket && !(etiket === 'YENİ' && !yeniGoster(id)) ? `<span class="zarf etiket" data-yenietk>${esc(etiket)}</span>` : ''}<i class="ik" style="--c:${renk}">${svg(ik)}</i><b>${ad}</b><small>${alt}</small></button>`;
     const soK = soAktif() ? (() => { const [a, b] = soAralik('hafta', simdi()), st = SO.L ? soIstat(a, b) : null; return `<button data-git="soru"><i class="ik" style="--c:#22e8ff">${svg('soru')}</i><b>Soru takibi</b><small>${st ? (st.n ? `Bu hafta ${st.n.toLocaleString(tr)} soru · net ${sayi1(st.net)}` : 'Bugün çözdüğün soruları gir') : 'YKS soru ve net takibi'}</small></button>`; })() : '';
     if (ozel()) { if (sessiz === true) { if (!$('#s-plan').classList.contains('gizli') && PL.veri) plCiz(); return; } plAc(); return; }   // K-598: özel ders öğrencisi doğrudan çalışma planına
@@ -549,7 +562,7 @@
       + kutu('atlasdas', 'atlasdas', '#f5c542', 'Atlasdaş', 'Kitabını paylaş · arkadaşının kitabını oku', true, false, 'YENİ')   // 27 Kasım 2026: okulun ortak kitaplığı (atlasdas/atlasdas.js)
       + kutu('ilgi', 'ilgi', '#3ef08a', 'İlgi alanlarım', 'Aynı ilgiyi paylaşan arkadaşlarınla grup', true, false, 'YENİ')   // 17 Aralık 2026: ilgi alanı grupları (ilgi.js)
       + kutu('meslek', 'meslek', '#ffb454', 'Meslek Yolum', yeniGordu('meslek2') ? 'Sana uyan meslekleri ve bölümleri keşfet' : '<span class="etiket gel" data-gel>Geliştirildi</span>Meslekleri keşfet')   // 17 Aralık 2026: meslek ve bölüm rehberi (meslek.js); 25 Aralık 2026: anket geliştirildi, "Geliştirildi" etiketi alt yazının başında (köşedeki etiket uzun yazıda başlığın üstüne binerdi), öğrenci bir kez açana kadar durur (bu cihazda)
-      + kutu('s-anket', 'anket', '#ffd166', 'Anketler', acikForm ? acikForm + ' doldurulacak form' : (S.formlar.length ? 'Hepsini doldurdun' : 'Açık form yok'), true, false, acikForm ? (acikForm > 1 ? acikForm + ' yeni anket' : 'Yeni anket') : '')
+      + kutu('s-anket', 'anket', '#ffd166', 'Anketler', acikForm ? acikForm + ' doldurulacak form' : (S.formlar.length ? 'Hepsini doldurdun' : 'Açık form yok'), true, false, acikYeni ? (acikYeni > 1 ? acikYeni + ' yeni anket' : 'Yeni anket') : '')
       + (odA || yrAcik() ? '' : kutu('odev', 'odev', '#22e8ff', 'Ödevlerim', odOzet()))   // 19 Aralık 2026: ödev sistemi
       + kutu('plan', 'plan', '#ff6b8a', 'Çalışma planım', rpYeni() ? 'Rehberlikten yeni plan' : (b => b && b.n ? `Bugün ${b.ok}/${b.n} görev` : 'Haftanı planla')(plBugun()), true, rpYeni());
     { const tk = $('#tzAnaKart'), th = tzKutu(); if (tk && tk.dataset.h !== th) { tk.dataset.h = th; tk.innerHTML = th; } }   // K-808: gezi günü en üstte
@@ -2051,7 +2064,7 @@
     L.style.setProperty('--liste-min', Math.floor(H - ab - ust) + 'px'); L.classList.add('uzun');
   }
   try { const ro = new ResizeObserver(() => { cancelAnimationFrame(AD.r); AD.r = requestAnimationFrame(anaDuzen); });   // ana sayfada bir kart açılıp kapanınca (bildirim, duyuru, gezi) yerleşim yeniden hesaplanır
-    ['#kutular', '#tzAnaKart', '#bugunKart', '#rvAnaKart', '#duyAnaKart', '#bldKart', '#obilKart', '#gbAnaKart', '#selam', '#gununSozu', '#bugunSerit'].forEach(q => { const e = $(q); if (e) ro.observe(e); }); } catch (e) {}
+    ['#kutular', '#anketUst', '#tzAnaKart', '#bugunKart', '#rvAnaKart', '#duyAnaKart', '#bldKart', '#obilKart', '#gbAnaKart', '#selam', '#gununSozu', '#bugunSerit'].forEach(q => { const e = $(q); if (e) ro.observe(e); }); } catch (e) {}
   addEventListener('resize', () => { if (innerWidth === AD.w) return; AD.w = innerWidth; clearTimeout(AD.t); AD.t = setTimeout(anaDuzen, 250); });
   addEventListener('orientationchange', () => setTimeout(anaDuzen, 500));
   function seriCiz() { const k = $('#seriKart'); if (!k || ozel() && !PL.veri) { if (k) k.classList.add('gizli'); return; }

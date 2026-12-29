@@ -3344,8 +3344,28 @@
     if (d && d.durum === 'acik' && d.gun === b) return true;
     return (a.tanim.baslangic || '0000') <= b && b <= (a.tanim.bitis || '9999');
   }
+  // 29 Aralık 2026: adsız anket — sunucu yalnız soru × düzey × seçenek sayısı verir (umal_anket_anonim_ozet, birkaç KB); sonuç ekranı ve rapor için sayılardan satır kurulur
+  function anonimCevaplar(a, siniflar, i) {
+    const dz = new Set(siniflar.map(s => s.split('-')[0])), q = (a.tanim.sorular || [])[i] || {}, out = [];
+    ((D.anonim || {})[a.id] || []).filter(r => r.i === i && dz.has(String(r.d))).forEach(r => {
+      const L = Array.from({ length: r.n }, () => []); let k = 0;
+      (r.s || []).forEach(([o, n]) => { const sirayla = !q.coklu || String(o).startsWith('Diğer:'); for (let j = 0; j < n; j++) { const h = sirayla ? k++ % r.n : j; if (L[h]) L[h].push(String(o)); } });
+      L.forEach(sec => out.push({ sinif: r.d + '. sınıf', no: '', ad: '', sec, metin: sec.join(', ') })); });
+    return out;
+  }
+  async function anonimYukle(a, tazele) {
+    D.anonim = D.anonim || {}; const t = anonimYukle.t = anonimYukle.t || {};
+    if (D.anonim[a.id] && (!tazele || Date.now() - t[a.id] < 120000)) return false;   // açık ekranda en çok 2 dakikada bir
+    const { data, error } = await sb.rpc('umal_anket_anonim_ozet', { p_id: a.id }); if (error) throw error;
+    t[a.id] = Date.now(); D.anonim[a.id] = data || []; return true;
+  }
+  async function anonimExcel(a) {   // yalnız düğmeye basılınca, adsız satırlar
+    const qs = a.tanim.sorular || [], R = await hepsi('umal_anket_anonim', 'duzey,cevap', q => q.eq('anket', a.id).order('id'));
+    indir(UmalZip.xlsx([['Sınıf düzeyi', ...qs.map((q, i) => `${i + 1}. ${q.metin}`)], ...R.sort((x, y) => (+x.duzey) - (+y.duzey)).map(r => [r.duzey, ...qs.map((q, i) => secimler((r.cevap || [])[i]).join(', '))])], a.tanim.ad), `${a.tanim.ad} - adsız.xlsx`);
+  }
   function cevaplar(a, siniflar, i) {
     const out = [];
+    if (a.tanim.anonim) return anonimCevaplar(a, siniflar, i);
     for (const s of siniflar) for (const k of katilanlar(a, s)) {
       const c = cevap(a, s, String(k.no)); if (!c) continue;
       const v = (c.c || [])[i];
@@ -3362,7 +3382,7 @@
     if (q.tur === 'yazi') {
       const dolu = d.filter(x => x.metin);
       if (gizliMi(q)) return h + `<div class="soluk kucuk">${dolu.length} kişi yazdı · kişisel veri, burada gösterilmez (Excel'de var)</div>`;
-      return h + `<div class="soluk kucuk">${dolu.length} kişi yazdı</div><div class="satirlar">${dolu.slice(0, 50).map(x => `<div class="koyu kucuk">${esc(x.metin)} <span class="cok-soluk">· ${esc(x.sinif)}</span></div>`).join('')}</div>`;
+      return h + `<div class="soluk kucuk">${dolu.length} kişi yazdı</div><div class="satirlar">${dolu.slice(0, a.tanim.anonim ? 9999 : 50).map(x => `<div class="koyu kucuk">${esc(x.metin)} <span class="cok-soluk">· ${esc(x.sinif)}</span></div>`).join('')}</div>`;
     }
     if (q.tur === 'sayi') {
       if (!sayi.length) return h + '<div class="soluk kucuk">henüz cevap yok</div>';
@@ -3810,9 +3830,9 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     let tablo = '';
     if (ilkI >= 0 && ss.length > 1) {
       const q = qs[ilkI], sec = secenekleri(q);
-      const satir = ss.map(s => { const d = cevaplar(a, [s], ilkI); return [s, katilanlar(a, s).length, d.filter(x => x.sec.length).length, ...sec.map(o => d.filter(x => x.sec.some(v => secenekAdi(v) === o)).length)]; });
+      const satir = a.tanim.anonim ? ['9', '10', '11', '12'].map(g => [g, ss.filter(s => s.startsWith(g + '-'))]).filter(x => x[1].length).map(([g, G]) => { const d = cevaplar(a, G, ilkI); return [g + '. sınıflar', G.reduce((t, s) => t + katilanlar(a, s).length, 0), d.length, ...sec.map(o => d.filter(x => x.sec.some(v => secenekAdi(v) === o)).length)]; }) : ss.map(s => { const d = cevaplar(a, [s], ilkI); return [s, katilanlar(a, s).length, d.filter(x => x.sec.length).length, ...sec.map(o => d.filter(x => x.sec.some(v => secenekAdi(v) === o)).length)]; });
       const top = satir.reduce((t, r) => t.map((v, j) => j ? v + r[j] : v), ['Toplam', ...Array(sec.length + 2).fill(0)]);
-      tablo = `<h2>Şube şube · ${esc(q.metin)}</h2><table class="tablo"><thead><tr><th>Şube</th><th>Hedef</th><th>Cevapladı</th>${sec.map(o => `<th>${esc(o)}</th>`).join('')}</tr></thead><tbody>${satir.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}<tr class="top">${top.map(v => `<td>${esc(v)}</td>`).join('')}</tr></tbody></table>`;
+      tablo = `<h2>${a.tanim.anonim ? 'Sınıf düzeyine göre' : 'Şube şube'} · ${esc(q.metin)}</h2><table class="tablo"><thead><tr><th>${a.tanim.anonim ? 'Düzey' : 'Şube'}</th><th>Hedef</th><th>Cevapladı</th>${sec.map(o => `<th>${esc(o)}</th>`).join('')}</tr></thead><tbody>${satir.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}<tr class="top">${top.map(v => `<td>${esc(v)}</td>`).join('')}</tr></tbody></table>`;
     }
     const govde = raporBant(esc(a.tanim.ad), `Anket sonuç raporu · ${esc(tarihAraligi(a))} · ${filtreAdi ? esc(filtreAdi) + ' · ' : ''}${ss.length} şube`)
       + `<div class="kutular"><div class="kutu"><span>Hedef</span><b>${b}</b></div><div class="kutu"><span>Cevapladı</span><b>${c}</b></div><div class="kutu t"><span>Bekleyen</span><b>${b - c}</b></div>${dorduncu}</div>
@@ -3862,9 +3882,9 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     $('#pencere .pencere-ic').classList.add('genis');
     planiSigdir(); fotolariYukle(k.map(x => String(x.no)));
     // K-611: cevaplayan öğrenciye (tikine / fotoğrafına) basınca verdiği cevaplar açılır
-    $('#pencereIcerik').querySelectorAll('[data-ogr]').forEach(e => { if (cevap(a, sinif, e.dataset.ogr)) { e.style.cursor = 'pointer'; e.title = 'Cevaplarını göster'; } });
+    $('#pencereIcerik').querySelectorAll('[data-ogr]').forEach(e => { if (!a.tanim.anonim && cevap(a, sinif, e.dataset.ogr)) { e.style.cursor = 'pointer'; e.title = 'Cevaplarını göster'; } });
     $('#pencereIcerik').onclick = ev => {
-      if (!$('#pencereIcerik').querySelector('[data-akp]')) return;   // başka pencere açıldıysa karışma
+      if (a.tanim.anonim || !$('#pencereIcerik').querySelector('[data-akp]')) return;   // başka pencere açıldıysa karışma
       if (ev.target.closest('#akGeri')) { sinifKatilimPlani(a, sinif); return; }
       const e = ev.target.closest('[data-ogr]'); if (!e) return;
       const x = k.find(y => String(y.no) === e.dataset.ogr), c = x && cevap(a, sinif, String(x.no)); if (!c) return;
@@ -3889,6 +3909,35 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       if (a.tanim.baslangic > bugunISO()) return `<span class="durum-etiketi neon">${esc(new Date(a.tanim.baslangic + 'T12:00').toLocaleDateString(tr, { day: 'numeric', month: 'short' }))} açılır</span>`;
       return '<span class="durum-etiketi soluk">kapalı</span>';
     };
+    const anonimAyrinti = a => {
+      const tum = anketSiniflari(a), ss = filtre === 'okul' ? tum : tum.filter(s => s.startsWith(filtre + '-')), Q = a.tanim.sorular || [];
+      const b = ss.reduce((t, s) => t + katilanlar(a, s).length, 0), c = ss.reduce((t, s) => t + katilanlar(a, s).filter(k => cevap(a, s, String(k.no))).length, 0);
+      const bil = Q.map((q, i) => [q, i]).filter(([q]) => q.grup === 'bilinme'), R = ['#2fbf71', '#7fb2ff', '#ff9a3a'];
+      const bilT = () => { const T = bil.map(([q, i]) => { const d = cevaplar(a, ss, i).filter(x => x.sec.length), n = Math.max(1, d.length); return [q, q.secenekler.map(o => d.filter(x => x.sec[0] === o).length), n]; }).sort((x, y) => y[1][0] / y[2] - x[1][0] / x[2]);
+        return '<div class="an-lej">' + bil[0][0].secenekler.map((o, j) => '<span><i style="background:' + R[j] + '"></i>' + esc(o) + '</span>').join('') + '</div>' + T.map(([q, S_, n]) => '<div class="an-sat"><b>' + esc(q.kisa) + '</b><div class="an-yol">' + S_.map((v, j) => { const y = yuzde(v, n); return v ? '<i style="flex:' + v + ';background:' + R[j] + '" title="' + esc(q.secenekler[j]) + ': ' + v + ' kişi, %' + y + '">' + (y >= 10 ? '%' + y : '') + '</i>' : ''; }).join('') + '</div></div>').join(''); };
+      const G = []; Q.forEach((q, i) => { if (q.bolum) G.push([q.bolum, []]); G[G.length - 1][1].push([q, i]); });
+      $('#anketAyrinti').classList.add('an-kok');
+      $('#anketAyrinti').innerHTML = '<div class="kutular"><div><b class="neon">' + c + '</b><span>cevapladı</span></div><div><b>' + b + '</b><span>kişi</span></div><div><b class="turuncu">%' + yuzde(c, b) + '</b><span>katılım</span></div></div>'
+        + '<div class="soluk kucuk" style="margin:0 0 8px">Adsız anket: kimin ne cevap verdiği kaydedilmez. Sonuçlar yalnız sınıf düzeyine göre ayrılır.</div>'
+        + '<div class="cipler" id="filtre">' + [['okul', 'Bütün Okul'], ['9', 'Bütün 9. sınıflar'], ['10', 'Bütün 10. sınıflar'], ['11', 'Bütün 11. sınıflar'], ['12', 'Bütün 12. sınıflar']].map(([k, ad]) => '<button class="cip ' + (filtre === k ? 'secili' : '') + '" data-f="' + k + '">' + ad + '</button>').join('') + '</div>'
+        + '<div class="an-iz">' + G.map(([ad, L]) => '<section class="kart an-kart' + (L.some(([q]) => q.grup) ? ' an-genis' : '') + '"><h2 class="an-b">' + esc(ad) + '</h2>' + (L.some(([q]) => q.grup) ? bilT() : '') + '<div class="an-ss">' + L.filter(([q]) => !q.grup).map(([q, i]) => '<div class="an-s' + (q.tur === 'yazi' ? ' an-yazi' : '') + '">' + soruSonucu(a, ss, i, q) + (q.tur === 'yazi' && cevaplar(a, ss, i).filter(x => x.metin).length > 6 ? '<button class="ikincil" data-tumu style="margin-top:10px">Tümünü göster</button>' : '') + (q.kosul ? '<div class="soluk kucuk" style="margin-top:6px">Yalnız ' + q.kosul.soru + '. soruya “' + esc(q.kosul.deger) + '” diyenlere soruldu.</div>' : '') + '</div>').join('') + '</div></section>').join('') + '</div>'
+        + '<h2>Sınıf sınıf katılım</h2>' + sinifSatirlari(tum, x => { const kk = katilanlar(a, x); return [kk.filter(y => cevap(a, x, String(y.no))).length, kk.length]; })
+        + '<div class="dugmeler an-dg"><button class="birincil" id="aPdf">Sonuç Raporu (PDF)</button><button class="ikincil" id="aExcel">Excel (adsız)</button><button class="ikincil" id="aAc">Bugün aç</button><button class="ikincil" id="aKapat">Kapat</button>' + (silebilir(a) ? '<button class="tehlike" id="aSil">' + DG.cop + 'Anketi sil</button>' : '') + '</div><div class="cok-soluk kucuk" id="aBilgi"></div>';
+      const bilgi = m => { if ($('#aBilgi')) $('#aBilgi').textContent = m; };
+      $('#filtre').onclick = ev => { const f = ev.target.closest('[data-f]'); if (f) { filtre = f.dataset.f; ayrinti(a); } };
+      $('#anketAyrinti').querySelectorAll('[data-tumu]').forEach(x => x.onclick = () => { x.closest('.an-yazi').classList.add('ac'); x.remove(); });
+      $('#anketAyrinti').querySelectorAll('[data-ss]').forEach(x => x.onclick = () => sinifKatilimPlani(a, x.dataset.ss));
+      $('#aPdf').onclick = () => sonucRaporu(a, ss, filtre === 'okul' ? '' : `Bütün ${filtre}. sınıflar`);
+      $('#aExcel').onclick = () => { bilgi('Hazırlanıyor…'); anonimExcel(a).then(() => bilgi(''), e => bilgi('Olmadı: ' + hataYaz(e))); };
+      if ($('#aSil')) $('#aSil').onclick = () => anketSil(a, () => { acikId = null; ciz(); });
+      $('#aAc').onclick = () => durumYaz(a, true); $('#aKapat').onclick = () => durumYaz(a, false);
+      if (!(D.anonim || {})[a.id]) anonimYukle(a).then(() => { if (acikId === a.id && $('#anketAyrinti')) ayrinti(a); }, e => bilgi('Sonuçlar gelmedi: ' + hataYaz(e)));
+    };
+    const durumYaz = async (a, acik) => {
+      const z = Date.now() / 1000, { error } = await israrla(() => sb.from('umal_anket_durum').upsert({ anket: a.id, durum: acik ? 'acik' : 'kapali', gun: bugunISO(), zaman: z }));
+      if (!error) { D.durumlar[a.id] = { anket: a.id, durum: acik ? 'acik' : 'kapali', gun: bugunISO(), zaman: z }; ciz(); if ($('#acikSay')) $('#acikSay').textContent = `${D.anketler.filter(x => x.durum !== 'taslak' && x.bolum !== 'rehberlik' && acikMi(x)).length} açık anket`; }
+      if ($('#aBilgi')) $('#aBilgi').textContent = error ? 'Olmadı: ' + hataYaz(error) : (acik ? 'Bugün için açıldı.' : 'Kapatıldı.');
+    };
     const ciz = () => {
       $('#anketFiltre').innerHTML = [['hepsi', 'Hepsi'], ['benim', 'Benim hazırladıklarım'], ['taslak', 'Taslaklar']].map(([k, ad]) => `<button class="cip ${listeFiltre === k ? 'secili' : ''}" data-lf="${k}">${ad}</button>`).join('');
       $('#anketIc').innerHTML = liste().map(a => {
@@ -3901,6 +3950,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       if (acikId) ayrinti(D.anketler.find(a => a.id === acikId));
     };
     const ayrinti = a => {
+      if (a.tanim.anonim) return anonimAyrinti(a);
       const tum = anketSiniflari(a);
       const ss = filtre === 'okul' ? tum : ['9', '10', '11', '12'].includes(filtre) ? tum.filter(s => s.startsWith(filtre + '-')) : tum.filter(s => s === filtre);
       const b = ss.reduce((t, s) => t + katilanlar(a, s).length, 0);
@@ -3941,7 +3991,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       const b = ev.target.closest('[data-a]'); if (b) { acikId = acikId === b.dataset.a ? null : b.dataset.a; filtre = 'okul'; ciz(); }
     };
     ciz();
-    yenile(async () => { if (!acikId) return; await anketVerisi(); ayrinti(D.anketler.find(a => a.id === acikId)); }, 30);
+    yenile(async () => { if (!acikId) return; await anketVerisi(); const a_ = D.anketler.find(a => a.id === acikId); if (a_ && a_.tanim.anonim) { if (!$('.an-yazi.ac') && await anonimYukle(a_, true)) ayrinti(a_); return; } ayrinti(a_); }, 30);
   }
 
   // ------------------------------------------------------------------ Anket hazırlama (K-335)
