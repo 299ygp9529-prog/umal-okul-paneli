@@ -3019,6 +3019,22 @@ button.gz-sofor:active { background: rgba(34,232,255,.12); }
 .tk-gun { padding: 16px 0; gap: 16px; } .tk-sinavlar { gap: 12px; }
 .tk-sinav { padding: 14px 16px; gap: 16px; border-radius: 14px; }
 .tk-dersler { gap: 8px 8px; } .tk-cip { padding: 4px 11px 4px 4px; font-size: 13px; gap: 7px; } .tk-cip b { padding: 1px 6px; }
+/* 29 Aralık 2026 (Ahmet: "Neden bazıları böyle bazıları böyle alt alta") — ders kutuları adın uzunluğuna göre dizilmez: her sınıf kendi satırında, kutular ve rozetler
+   eşit genişlikte; çok geniş ekranda iki eşit sütun. Kelebek ekranındaki ders listesi de aynı düzende. Yalnız yerleşim; mazeret (telafi) bölümü zaten kendi ızgarasında. */
+.tk-sinavlar .tk-dersler { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 761px) {   /* geri sayım ders saatinin altında durur, o günün kutularını daraltmaz; sağda düğme yoksa kutular kartın iç kenarına kadar */
+  .tk-sinavlar .tk-dersler:last-child { grid-column: 2 / -1; }
+  .tk-gun.olacak .tk-sinavlar .tk-sinav { grid-template-columns: 92px 1fr auto; }
+  .tk-sinavlar .tk-sinav:has(> .tk-gel.neon) { row-gap: 4px; }
+  .tk-sinavlar .tk-sinav:has(> .tk-gel.neon) > .tk-saat { align-self: end; }
+  .tk-sinavlar .tk-sinav:has(> .tk-gel.neon) > .tk-dersler { grid-column: 2 / -1; grid-row: 1 / span 2; }
+  .tk-sinavlar .tk-sinav:has(> .tk-gel.neon) > .tk-gel.neon { grid-column: 1; grid-row: 2; align-self: start; }
+}
+@media (min-width: 1860px) { .tk-sinavlar .tk-dersler { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kb-dersler { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+.tk-sinavlar .tk-cip, .kb-dersler .tk-cip { display: flex; min-width: 0; }
+.tk-sinavlar .tk-cip b, .kb-dersler .tk-cip b { flex: none; min-width: 28px; text-align: center; } .kb-dersler .tk-cip b { min-width: 36px; }
+.tk-sinavlar .tk-cip i { flex: none; margin-left: auto; }
 .tk-sag { gap: 8px; } .tk-gel { padding: 6px 12px; }
 .tk-gun > div:last-child { display: flex; flex-direction: column; gap: 14px; }
 .tk-tf .tk-sinav { row-gap: 14px; padding: 16px 18px; } .tk-tf .tk-dersler { gap: 12px 18px; } .tk-tf .tk-tf-d small { margin-top: 2px; }
