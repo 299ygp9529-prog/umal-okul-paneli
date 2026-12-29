@@ -148,7 +148,7 @@ body.okul-site .giris-marka { display: none; }
       <div class="sifre-kutu"><input id="sifre" name="pin" type="text" class="pin-gizli" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="6 haneli şifreniz"><button type="button" id="sifreGoz" class="sifre-goz" aria-label="Şifreyi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <button id="sifreGiris" type="submit" class="birincil">Giriş</button>
       <button id="kodGonder" type="button" class="ikincil kod-link">İlk Giriş ya da Şifremi Unuttum: E-postama Kod Gönder</button>
-    </form><div id="kurKodKutu" class="kur-kodkutu"><button type="button" class="ikincil kod-link" id="kurKodAc">Kurucudan Kurulum Kodu Aldım</button><div class="kur-kodform"><label for="kurKod">Kurulum kodu (6 haneli)</label><input id="kurKod" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" placeholder="000 000"><button type="button" class="birincil" id="kurKodGir">Atlas'a Gir</button></div></div>
+    </form><div id="kurKodKutu" class="kur-kodkutu"><button type="button" class="ikincil kod-link" id="kurKodAc">Kurulum Kodu Aldım</button><div class="kur-kodform"><label for="kurKod">Kurulum kodu (6 haneli)</label><input id="kurKod" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" placeholder="000 000"><button type="button" class="birincil" id="kurKodGir">Atlas'a Gir</button></div></div>
     <div id="adim2" class="gizli">
       <label for="kod">E-postanıza gelen kod</label>
       <input id="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Kod">
@@ -214,7 +214,7 @@ body.okul-site .giris-marka { display: none; }
 (function () {
   var B = ['zip.js?v=202611161840', 'qr.js?v=202611122300', 'meb-formlar.js?v=202611141300', 'bicim.js?v=202612231500',
     'senaryo/senaryo.js?v=202612250550', 'bildirim.js?v=202612211045', 'sohbet-klavye.js?v=202612171740', 'telsiz.js?v=202611240400',
-    'odev-kart.js?v=202612070615', 'atlas-tanit.js?v=202612242130', 'ekders.js?v=202612291215', 'uygulama.js?v=202612291800', 'atlas-secim.js?v=202612221210'];
+    'odev-kart.js?v=202612070615', 'atlas-tanit.js?v=202612242130', 'ekders.js?v=202612291215', 'uygulama.js?v=202612291815', 'atlas-secim.js?v=202612221210'];
   var hemen = true;
   try { var k = 'sb-ceqdghykweubeaokwadt-auth-token'; hemen = !!(localStorage.getItem(k) || sessionStorage.getItem(k) || location.hash || location.search || window.__atlasYenile || (/iP(hone|ad|od)/.test(navigator.userAgent) && navigator.standalone)); } catch (e) { hemen = true; }
   if (hemen) { document.write(B.map(function (s) { return '<script src="' + s + '"><\/script>'; }).join('')); return; }
