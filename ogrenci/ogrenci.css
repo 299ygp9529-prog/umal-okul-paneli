@@ -524,6 +524,7 @@ body.ozel #s-plan > .ust2 { display: none; } body.ozel #rplan .rp-kart { margin-
 .ust { position: relative; isolation: isolate; }
 .ust .dag { position: absolute; right: 40px; bottom: -14px; width: 230px; height: 70px; z-index: -1; opacity: .55; pointer-events: none; }
 #zilUst { position: relative; margin-left: auto; } #zilUst + #yenileUst { margin-left: 8px !important; }
+@media (min-width: 761px) { #sesUst:not(.gizli) + #zilUst { margin-left: 8px; } }   /* 29 Aralık 2026: bilgisayarda Ses ortada tek başına kalmasın, sağdaki düğmelerle yan yana dursun */
 .zil-nokta { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: #ff3b47; box-shadow: 0 0 0 2px #0f1a2d; }
 @media (max-width: 760px) { body.ogr-alt #zilUst + #yenileUst { margin-left: 8px !important; } }
 /* gezi kartında anıt */

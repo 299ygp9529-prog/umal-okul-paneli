@@ -4527,3 +4527,16 @@ html body .dd-sinif-bas { display: none; }
 .bld-sat .ob-anahtar { width: 56px; height: 34px; border-radius: 17px; } .bld-sat .ob-anahtar b { width: 26px; height: 26px; top: 4px; left: 26px; } .bld-sat .ob-anahtar[aria-checked="false"] b { left: 4px; }
 .bld-adim { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: a; display: grid; gap: 10px; } .bld-adim li { counter-increment: a; display: block; position: relative; padding: 4px 0 4px 42px; min-height: 30px; box-sizing: border-box; line-height: 1.5; font-size: 14.5px; color: #dde7f3; }
 .bld-adim li::before { content: counter(a); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; color: var(--neon); background: rgba(34,232,255,.12); }
+/* 29 Aralık 2026 (Ahmet: "Çok dağınık asla istemiyorum"): telefon menüsü — rehberlikte uzun başlık kutudan taşmasın, Kurucu'da tanıtım kutusu üstündeki kutulara yapışmasın */
+@media (max-width: 760px) {
+  .tumu-menu.tm-dolu .tm-gruplar:has(> [data-tb="yonlendirme"]) > .tm-gk:not(.tm-genis) { grid-template-columns: 40px minmax(0, 1fr); column-gap: 9px; padding: 14px 10px; }
+  .tumu-menu.tm-dolu .tm-gruplar:has(> [data-tb="yonlendirme"]) > .tm-gk:not(.tm-genis) > .mi { width: 40px; height: 40px; }
+  .tumu-menu.tm-dolu .tm-gruplar:has(> [data-tb="yonlendirme"]) > .tm-gk:not(.tm-genis) > .tm-gad { font-size: 14px; padding-right: 0; }
+  .tumu-menu > .kk-sira + .atn-kart { margin-top: 10px; }
+}
+@media (max-width: 380px) {
+  .tumu-menu.tm-dolu .tm-gruplar:has(> [data-tb="yonlendirme"]) > .tm-gk:not(.tm-genis) { grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px; padding: 14px 9px; }
+  .tumu-menu.tm-dolu .tm-gruplar:has(> [data-tb="yonlendirme"]) > .tm-gk:not(.tm-genis) > .mi { width: 34px; height: 34px; }
+  .tumu-menu.tm-dolu .tm-gruplar:has(> [data-tb="yonlendirme"]) > .tm-gk:not(.tm-genis) > .tm-gad { font-size: 13px; }
+}
+@media (max-width: 380px) { body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk .tm-gad { font-size: 13px; } body.kurucu .tumu-menu.tm-dolu .tm-gk:not(.tm-genis) > .tm-gad { font-size: 15px; } }
