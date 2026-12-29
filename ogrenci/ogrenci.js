@@ -582,7 +582,7 @@
   // 24 Aralık 2026: "YENİ" etiketi kutu ekranda bir kez görülünce kalkar (açılmasa da). Görüldüğü açılış boyunca durur, sonraki açılışta çıkmaz. Yalnız bu cihazın hafızası; sunucuya istek yok.
   function yeniBu() { return yeniBu.S || (yeniBu.S = new Set()); }   // bu açılışta görülen etiketler (açılış boyunca durur)
   function yeniGoster(id) { return !yeniGordu(id) || yeniBu().has(id); }
-  function yeniGorulDu(e) { const b = e.closest('[data-git],[data-ozgit]'); if (!b) return; const id = b.dataset.git || b.dataset.ozgit; yeniBu().add(id); yeniGorduYaz(id); }
+  function yeniGorulDu(e) { const b = e.closest('[data-git],[data-ozgit]'), id = e.dataset.yenietk || (b && (b.dataset.git || b.dataset.ozgit)); if (!id) return; yeniBu().add(id); yeniGorduYaz(id); }   // 28 Aralık 2026: data-yenietk="anahtar" olan etiket kendi anahtarıyla (ör. yorum kartı)
   function yeniIzle(kok) { if (!kok) return; if (yeniIzle.io === undefined) yeniIzle.io = 'IntersectionObserver' in window ? new IntersectionObserver(L => L.forEach(g => { if (g.isIntersecting) { yeniIzle.io.unobserve(g.target); yeniGorulDu(g.target); } }), { threshold: 0.6 }) : null;
     kok.querySelectorAll('[data-yenietk]').forEach(e => { if (e.textContent !== 'YENİ') return; if (yeniIzle.io) yeniIzle.io.observe(e); else yeniGorulDu(e); }); }
   function kutuSirala() { const k = $('#kutular'); if (!k) return; const t = kSon(), sl = [...k.children].filter(e => !e.classList.contains('genis') && kAnahtar(e));
@@ -1343,13 +1343,13 @@
   function yrAnaCiz() { try { yrAnaCiz_(); } catch (e) {} }   // anaCiz bu bölüm yüklenmeden çağrılırsa ana sayfa bozulmasın
   function yrAnaCiz_() {
     const k = $('#yorumAnaKart'); if (!k) return;
-    const h = yrAcik() ? `<div class="yr-sira"><button type="button" class="kart yr-ana yr-k" data-yr><span class="yr-yeni">YENİ</span><b>Atlas'a yorum yaz</b><small>Tahtalarda görünür</small></button><button type="button" class="kart yr-k yr-od" data-yrodev><i class="ik" style="--c:#22e8ff">${svg('odev')}</i><b>Ödevlerim</b><small>${esc(odOzet())}</small></button></div>` : '';
-    if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; }
+    const h = yrAcik() ? `<div class="yr-sira"><button type="button" class="kart yr-ana yr-k" data-yr>${yeniGoster('yorum') ? '<span class="yr-yeni" data-yenietk="yorum">YENİ</span>' : '<span class="yr-yeni" style="visibility:hidden" aria-hidden="true">YENİ</span>'}<b>Atlas'a yorum yaz</b><small>Tahtalarda görünür</small></button><button type="button" class="kart yr-k yr-od" data-yrodev><i class="ik" style="--c:#22e8ff">${svg('odev')}</i><b>Ödevlerim</b><small>${esc(odOzet())}</small></button></div>` : '';
+    if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; yeniIzle(k); }   // 28 Aralık 2026: YENİ etiketi görülünce sonraki açılışta çıkmaz (ana sayfa kutularıyla aynı yol)
   }
   // 28 Aralık 2026 (Ahmet): Uygulamayı eleştir — var olan Öneri bildir ekranı, tür 'Öneri' seçili açılır (yalnız kurucu okur)
   const EL_IK = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9.5L4 20z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg>';
   $('#ofisAnaKart').addEventListener('click', ev => { if (ev.target.closest('[data-elestir]')) { BD.tur = 'oneri'; BD.bolum = 'Genel'; bdAc('yeni'); } });
-  $('#yorumAnaKart').onclick = ev => { if (ev.target.closest('[data-yr]')) yrAc(); else if (ev.target.closest('[data-yrodev]')) odAc(); };
+  $('#yorumAnaKart').onclick = ev => { if (ev.target.closest('[data-yr]')) { yeniGorduYaz('yorum'); yeniBu().delete('yorum'); const ye = ev.currentTarget.querySelector('[data-yenietk="yorum"]'); if (ye) { ye.style.visibility = 'hidden'; ye.removeAttribute('data-yenietk'); } yrAc(); } else if (ev.target.closest('[data-yrodev]')) odAc(); };
   const yrCiz = () => {
     $('#yrAd').innerHTML = yrAdlar().map(([b, ad, alt]) => `<button type="button" class="yr-sec${YR.bicim === b ? ' secili' : ''}" data-b="${b}"><i></i><b>${esc(ad)}</b><span>${esc(alt)}</span></button>`).join('');
     $('#yrKitap').classList.toggle('secili', YR.kitap);
