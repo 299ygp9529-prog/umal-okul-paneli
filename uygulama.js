@@ -21,7 +21,7 @@
   const baslik = s => UmalZip.baslik(s);
   // K-89x: Düğme/hap yazılarında Türkçe doğru büyük harf (CSS capitalize "ile"→"Ile", "ya da"→"Ya Da" yapıyordu)
   const TC_KUCUK = new Set(['ve', 'ile', 'ya', 'da', 'de', 'veya', 'ki', 'ama', 'için', 'mi', 'mı', 'mu', 'mü', 'yada']);
-  const TC_SEC = '.cip, .birincil, .ikincil, .tehlike, .menu-oge, .t-neon, .tm-oge, .k-tahta b, .tahta > b, .salon .s-ust b, .pj-ust b, .kb-ust b, .sk-kutu b';
+  const TC_SEC = '.cip, .birincil, .ikincil, .tehlike, .dz-sessiz, .menu-oge, .t-neon, .tm-oge, .k-tahta b, .tahta > b, .salon .s-ust b, .pj-ust b, .kb-ust b, .sk-kutu b';
   const tcKelime = (w, ilk) => { const m = /^([^A-Za-zÇĞİÖŞÜçğıöşü]*)([A-Za-zÇĞİÖŞÜçğıöşü])(.*)$/.exec(w); if (!m) return w;
     if (/[A-ZÇĞİÖŞÜ]/.test(m[3]) || /\d/.test(w)) return w;   // PDF, e-Okul, 9-A gibi: dokunma
     if (!ilk && !m[1] && TC_KUCUK.has((m[2] + m[3]).toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü]/g, ''))) return w;
@@ -4663,20 +4663,18 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     const bugun = bugunISO(), yayinda = d => !d.arsiv && d.bitis >= bugun && d.baslangic <= bugun, bekliyor = d => !d.arsiv && d.baslangic > bugun;
     const hedefOgr = d => (D.ogrenciler || []).filter(x => d.hedef && (d.hedef.tum || (d.hedef.siniflar || []).includes(x.sinif) || (d.hedef.seviyeler || []).includes(String(x.sinif).split('-')[0])));
     const hedefYazi = h => h.tum ? 'Tüm okul' : [...(h.seviyeler || []).map(v => v + '. sınıflar'), ...(h.siniflar || [])].join(', ') || '—';
-    const SEK = { yayin: ['Yayında', yayinda], bekle: ['İleri tarihli', bekliyor], gecmis: ['Geçmiş / kaldırılan', d => !yayinda(d) && !bekliyor(d)] };
+    const SEK = { yayin: ['Yayında', yayinda], bekle: ['İleri tarihli', bekliyor], gecmis: ['Geçmiş', d => !yayinda(d) && !bekliyor(d)] };
     const ogrtD = D.rol === 'ogretmen';   // K-616: öğretmen duyuru yapar; yalnız kendi duyurusunu düzenler / kaldırır, okunma dökümünü yalnız kendi duyurusunda görür
     const kart = d => { const salt = ogrtD && String(d.yazan || '').toLowerCase() !== String(D.eposta || '').toLowerCase(); const H = hedefOgr(d), ok = new Set(DU.O.filter(x => x.duyuru === d.id).map(x => x.no)), n = H.filter(x => ok.has(String(x.no))).length;
       return `<div class="du-kart ${d.onemli ? 'onemli' : ''} ${yayinda(d) ? '' : 'pasif'}"><div class="du-ust">${d.onemli ? '<span class="du-etk">ÖNEMLİ</span>' : ''}<b>${esc(d.baslik)}</b></div>
         <div class="soluk kucuk">${esc(hedefYazi(d.hedef || {}))} · ${esc(gunAdi(d.baslangic))} – ${esc(gunAdi(d.bitis))} · ${esc(d.yazan_ad || d.yazan)}</div>
         ${d.metin ? `<div class="du-metin">${esc(d.metin)}</div>` : ''}
-        ${salt ? '' : `<div class="du-alt"><button class="du-okuma" data-dok="${d.id}"><span class="du-bar"><i style="width:${H.length ? Math.round(n * 100 / H.length) : 0}%"></i></span>${n}/${H.length} öğrenci okudu <ok-r class=t></ok-r></button>
-          <span class="dugmeler" style="margin:0">${d.arsiv ? `<button class="ikincil" data-dgeri="${d.id}">Yeniden yayınla</button><button class="bag" style="color:var(--kirmizi)" data-dsil="${d.id}">Sil</button>` : `<button class="ikincil" data-dduz="${d.id}">Düzenle</button><button class="tehlike" data-dkaldir="${d.id}">Yayından kaldır</button>`}</span></div>`}</div>`; };
+        ${salt ? '' : `<div class="du-alt"><button class="du-okuma" data-dok="${d.id}"><span class="du-bar"><i style="width:${H.length ? Math.round(n * 100 / H.length) : 0}%"></i></span>${n}/${H.length} öğrenci okudu <ok-r class=t></ok-r></button></div><div class="dz-kdug">${d.arsiv ? `<button class="ikincil" data-dgeri="${d.id}">Yeniden yayınla</button><button class="tehlike" data-dsil="${d.id}">Sil</button>` : `<button class="ikincil" data-dduz="${d.id}">Düzenle</button><button class="tehlike" data-dkaldir="${d.id}">Yayından kaldır</button>`}</div>`}</div>`; };
     const ciz = () => {
       const G = DU.L.filter(SEK[DU.sek][1]);
-      $('#icerik').innerHTML = `<div class="rv-bas"><div><h1 style="margin:0">Öğrenci Duyuruları</h1><div class="soluk kucuk">Öğrenci panelinde (umalatlas.com.tr/ogrenci) görünür; okunmamış duyuru öğrencinin ekranında yanıp sönen mektupla işaretlenir. Önemli duyurular ana sayfanın üstünde çıkar.</div></div>
-          <div class="dugmeler" style="margin:0"><button class="birincil" data-dyeni="1">+ Yeni duyuru</button></div></div>
-        <div class="mk-sekme" style="margin-top:12px">${Object.entries(SEK).map(([k, [a, f]]) => `<button class="cip ${DU.sek === k ? 'secili' : ''}" data-dsek="${k}">${a} · ${DU.L.filter(f).length}</button>`).join('')}</div>
-        <div class="du-liste">${G.length ? G.map(kart).join('') : '<div class="kart soluk" style="text-align:center;padding:26px">Bu bölümde duyuru yok.</div>'}</div>`;
+      $('#icerik').innerHTML = `${dzUst('Öğrenci Duyuruları', '<button class="birincil" data-dyeni="1">Yeni duyuru</button>')}
+        ${dzSekme(Object.entries(SEK).map(([k, [a, f]]) => [k, a, DU.L.filter(f).length]), DU.sek, 'dsek')}
+        <div class="du-liste">${G.length ? G.map(kart).join('') : dzBos('Bu bölümde duyuru yok.')}</div>`;
     };
     const form = d => {
       const T = d ? { baslik: d.baslik, metin: d.metin, hedef: JSON.parse(JSON.stringify(d.hedef || { tum: true })), onemli: d.onemli, baslangic: d.baslangic, bitis: d.bitis }
@@ -4799,21 +4797,22 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     const h_ = JSON.stringify(r.data); if (sessiz && h_ === YNR.h) return; YNR.h = h_; YNR.L = r.data || [];
     await ogrencileriYukle().catch(() => []);
     const yeniler = YNR.L.filter(y => !y.reh_gordu).map(y => y.id);
-    const SUZ = { acik: ['Açık', y => y.durum !== 'kapandi'], acil: ['Acil / öncelikli', y => y.durum !== 'kapandi' && y.aciliyet !== 'normal'], kapandi: ['Kapananlar', y => y.durum === 'kapandi'], hepsi: ['Tümü', () => true] };
+    const SUZ = { acik: ['Açık', y => y.durum !== 'kapandi'], acil: ['Öncelikli', y => y.durum !== 'kapandi' && y.aciliyet !== 'normal'], kapandi: ['Kapananlar', y => y.durum === 'kapandi'], hepsi: ['Tümü', () => true] };
     const kart = y => { const [aa, as] = YN_ACIL[y.aciliyet] || ['', '']; const once = YNR.L.filter(z => z.no === y.no && z.id !== y.id).length;
       return `<div class="rv-kart yn-rk ${yeniler.includes(y.id) ? 'yeni' : ''} a-${y.aciliyet}" style="--sv:${y.sinif ? seviyeRenk(y.sinif) : '#2a4468'}">${foto(y.no, y.ad)}<div class="rv-ana">
-        <div class="rv-ust"><b>${esc(baslik(y.ad || ''))}</b><span class="soluk kucuk">${esc(y.sinif || '')} · No ${esc(y.no)}</span>${y.aciliyet !== 'normal' ? `<span class="rv-d ${as}">${aa}</span>` : ''}${yeniler.includes(y.id) ? '<span class="rv-d yeni">YENİ</span>' : ''}</div>
-        <small>${esc(new Date(y.olusturma).toLocaleString(tr, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))} · Yönlendiren: <b>${esc(y.yonlendiren_ad || y.yonlendiren)}</b>${once ? ` · bu öğrenci için ${once} yönlendirme daha` : ''}</small>
+        <div class="rv-ust"><b>${esc(baslik(y.ad || ''))}</b>${y.aciliyet !== 'normal' ? `<span class="rv-d ${as}">${aa}</span>` : ''}${yeniler.includes(y.id) ? '<span class="rv-d yeni">YENİ</span>' : ''}</div>
+        <small>${esc(y.sinif || '')} · No ${esc(y.no)}</small><br><small>${esc(new Date(y.olusturma).toLocaleString(tr, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))} · Yönlendiren: <b>${esc(y.yonlendiren_ad || y.yonlendiren)}</b>${once ? ` · bu öğrenci için ${once} yönlendirme daha` : ''}</small>
         <div class="yn-neden">${(y.nedenler || []).map(n => `<span class="${/istismar/.test(n) ? 'kritik' : ''}">${esc(n)}</span>`).join('')}</div>
         ${y.aciklama ? `<div class="rv-not"><b>Gözlem:</b> ${esc(y.aciklama)}</div>` : ''}${(y.yapilan || []).length ? `<div class="soluk kucuk" style="margin-top:4px">Yapılanlar: ${esc(y.yapilan.join(', '))}</div>` : ''}
         ${y.ogretmene_not ? `<div class="rv-not soluk">Öğretmene geri bildirim: ${esc(y.ogretmene_not)}</div>` : ''}
-        <div class="dugmeler"><span class="yn-durum">${Object.entries(YN_DURUM).map(([k, [a]]) => `<button class="cip ${y.durum === k ? 'secili' : ''}" data-ydu="${k}" data-id="${y.id}">${a}</button>`).join('')}</span>
-          <button class="birincil" data-ydavet="${y.id}">Randevuya davet et</button><button class="bag" data-ygeri="${y.id}">Öğretmene geri bildirim</button><button class="bag" data-ynot="${y.id}">Gizli not${y.reh_not ? ' ●' : ''}</button></div></div></div>`; };
+        <div class="dz-sekme dz-kucuk" style="--n:${Object.keys(YN_DURUM).length}">${Object.entries(YN_DURUM).map(([k, [a]]) => `<button type="button" class="${y.durum === k ? 'secili' : ''}" data-ydu="${k}" data-id="${y.id}"><span>${k === 'gorusuldu' ? 'Görüşüldü' : a}</span></button>`).join('')}</div>
+        <div class="dz-kdug"><button class="birincil dz-tam" data-ydavet="${y.id}">Randevuya davet et</button><button class="dz-sessiz" data-ygeri="${y.id}">Geri bildirim</button><button class="dz-sessiz" data-ynot="${y.id}">Gizli not${y.reh_not ? '<i class="dz-nok"></i>' : ''}</button></div></div></div>`; };
     const ciz = () => {
       const G = YNR.L.filter(SUZ[YNR.suz][1]);
-      $('#icerik').innerHTML = `${rehSekme('yonlendirme')}<div class="rv-bas"><div><h1 style="margin:0">Yönlendirmeler</h1><div class="soluk kucuk">Öğretmenlerin "Rehberliğe Yönlendir" ile gönderdiği öğrenciler. Öğretmen yalnız durumu ve sizin geri bildiriminizi görür; gizli not yalnız rehberlikte kalır.</div></div></div>
-        <div class="mk-sekme" style="margin-top:12px">${Object.entries(SUZ).map(([k, [a, f]]) => `<button class="cip ${YNR.suz === k ? 'secili' : ''}" data-ysuz="${k}">${a} · ${YNR.L.filter(f).length}</button>`).join('')}</div>
-        <div class="rv-liste" style="margin-top:10px">${G.length ? G.map(kart).join('') : '<div class="kart soluk" style="text-align:center;padding:26px">Bu bölümde yönlendirme yok.</div>'}</div>`;
+      $('#icerik').innerHTML = `${rehSekme('yonlendirme')}${dzUst('Yönlendirmeler')}
+        ${dzSekme(Object.entries(SUZ).map(([k, [a, f]]) => [k, a, YNR.L.filter(f).length]), YNR.suz, 'ysuz')}
+        <div class="rv-liste">${G.length ? G.map(kart).join('') : dzBos('Bu bölümde yönlendirme yok.')}</div>
+        ${dzNot('Öğretmen yalnız durumu ve geri bildiriminizi görür.')}`;
       fotolariYukle(G.map(y => y.no));
     };
     const yaz = async (id, alan) => { const { error } = await israrla(() => sb.from('umal_rehberlik_yonlendirme').update(Object.assign({ guncel: new Date().toISOString() }, alan)).eq('id', id)); if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return false; } Object.assign(YNR.L.find(x => x.id === id) || {}, alan); return true; };
@@ -8228,7 +8227,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const I = $('#icerik'); I.innerHTML = '<h1>Öğrenci Yorumları</h1><div class="soluk" style="margin-top:10px">Yükleniyor…</div>';
     try { await yrpYukle(); } catch (e) { I.innerHTML = '<h1>Öğrenci Yorumları</h1><div class="kart" style="margin-top:12px">Yorumlar yüklenemedi: ' + esc(hataYaz(e)) + '</div>'; return; }
     const zaman = t => { const d = new Date(t), b = new Date(); const g = d.toDateString() === b.toDateString() ? 'bugün' : (new Date(b - 864e5).toDateString() === d.toDateString() ? 'dün' : d.toLocaleDateString(tr, { day: 'numeric', month: 'long' })); return g + ' ' + d.toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' }); };
-    const SUZ = { bekliyor: 'Onay bekleyen', yayinda: 'Yayında', gizli: 'Gizlenen', kitap: 'Kitaba izin veren', hepsi: 'Hepsi' };
+    const SUZ = { bekliyor: 'Bekleyen', yayinda: 'Yayında', kitap: 'Kitap', gizli: 'Gizli', hepsi: 'Tümü' };
     const ciz = () => {
       if (D.bolum !== 'yorum') return;
       const say = d => YRP.L.filter(y => y.durum === d).length, G = YRP.L.filter(y => YRP.suz === 'hepsi' || (YRP.suz === 'kitap' ? y.kitap : y.durum === YRP.suz)), K = yrKitapL(), yay = say('yayinda');
@@ -8239,11 +8238,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           <div class="yr-k-alt"><span class="yr-e ${y.kitap ? 'kt' : ''}">${y.kitap ? 'Kitaba izin var' : 'Yalnız Atlas'}</span>${y.duzeltildi ? '<span class="yr-e">Düzeltildi</span>' : ''}
             ${y.durum === 'yayinda' && y.kitap ? `<label class="yr-kal"><input type="checkbox" data-yrkal="${y.id}" ${YRP.haric.has(y.id) ? '' : 'checked'}> Kitaba al</label>` : ''}
             <span class="yr-dg">${y.durum === 'bekliyor' ? `<button class="birincil yr-dg-tam" data-yry="${y.id}">Yayınla</button>` : ''}<button class="ikincil" data-yrcv="${y.id}">${y.cevap ? 'Cevabı düzenle' : 'Cevapla'}</button><button class="ikincil" data-yrd="${y.id}">Düzelt</button>${y.durum !== 'gizli' ? `<button class="ikincil" data-yrg="${y.id}">Gizle</button>` : `<button class="birincil" data-yry="${y.id}">Yayınla</button>`}<button class="ikincil" data-yrc="${y.id}">Kopyala</button>${(YRP.E || []).some(e => e.no === y.no) ? '<span class="yr-e">Engelli</span>' : `<button class="ikincil" data-yre="${y.id}">Engelle</button>`}<button class="tehlike" data-yrsil="${y.id}">Sil</button></span></div></div>`;
-      I.innerHTML = `<h1>Öğrenci Yorumları</h1><div class="soluk kucuk" style="margin-top:4px">Öğrencilerin Atlas'tan yazdığı yorumlar. Yayınladığınız yorumlar teneffüste sınıf tahtalarında görünür; öğrencinin tam adını yalnız yöneticiler görür.</div>
-        <div class="yr-say"><div data-yrt="bekliyor" class="${YRP.suz === 'bekliyor' ? 'sec' : ''}"><b>${say('bekliyor')}</b><span>Onay bekleyen</span></div><div data-yrt="yayinda" class="${YRP.suz === 'yayinda' ? 'sec' : ''}"><b>${yay}</b><span>Yayında</span></div><div data-yrt="kitap" class="${YRP.suz === 'kitap' ? 'sec' : ''}"><b>${YRP.L.filter(y => y.kitap).length}</b><span>Kitaba izin veren</span></div><div data-yrt="gizli" class="${YRP.suz === 'gizli' ? 'sec' : ''}"><b>${say('gizli')}</b><span>Gizlenen</span></div></div>
+      I.innerHTML = `${dzUst('Öğrenci Yorumları')}
+        ${dzSekme(Object.entries(SUZ).map(([k, a]) => [k, a, k === 'hepsi' ? YRP.L.length : k === 'kitap' ? YRP.L.filter(y => y.kitap).length : say(k)]), YRP.suz, 'yrs')}
         <div class="yr-izgara"><section>
-          <div class="dugmeler">${Object.entries(SUZ).map(([k, a]) => `<button class="cip ${YRP.suz === k ? 'secili' : ''}" data-yrs="${k}">${a} · ${k === 'hepsi' ? YRP.L.length : k === 'kitap' ? YRP.L.filter(y => y.kitap).length : say(k)}</button>`).join('')}</div>
-          ${G.length ? G.map(kart).join('') : '<div class="kart soluk" style="text-align:center;padding:26px">Bu bölümde yorum yok.</div>'}
+          ${G.length ? G.map(kart).join('') : dzBos('Bu bölümde yorum yok.')}
         </section><aside>
           ${(YRP.E || []).length ? `<div class="kart yr-yan"><h3>Yorum yazması engellenenler · ${YRP.E.length}</h3>${YRP.E.map(e => `<div class="yr-eng"><div><b>${esc(e.ad || 'Öğrenci')}</b><small>${esc(e.sinif || '')} · ${esc(e.no)} · ${zaman(e.zaman)}</small></div><button class="ikincil" data-yrek="${esc(e.no)}">Engeli kaldır</button></div>`).join('')}</div>` : ''}
           <div class="kart yr-yan"><h3>Tahtada gösterim</h3>
@@ -8257,7 +8255,8 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
             <div class="yr-sat"><span>Seçilen yorum</span><b>${yrKitapSec().length} / ${K.length}</b></div>
             <button class="birincil" id="yrPdf" style="width:100%;margin-top:10px" ${yrKitapSec().length ? '' : 'disabled'}>Sayfa olarak indir</button>
             <button class="ikincil" id="yrMetin" style="width:100%;margin-top:8px" ${yrKitapSec().length ? '' : 'disabled'}>Metni kopyala</button></div>
-        </aside></div>`;
+        </aside></div>
+        ${dzNot('Öğrencinin tam adını yalnız yöneticiler görür.')}`;
     };
     const durum = async (id, d) => { const { error } = await israrla(() => sb.rpc('umal_yorum_durum', { p_id: id, p_durum: d })); if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return; } const y = YRP.L.find(x => x.id === id); if (y) y.durum = d; yrRozetYaz(); ciz(); };
     I.onclick = async ev => {
@@ -8357,7 +8356,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const h_ = JSON.stringify(r.data || []); if (sessiz && h_ === MK.h) return; MK.h = h_;
     MK.L = r.data || [];
     const zaman = t => { const d = new Date(t), b = new Date(); const g = d.toDateString() === b.toDateString() ? 'bugün' : (new Date(b - 864e5).toDateString() === d.toDateString() ? 'dün' : d.toLocaleDateString(tr, { day: 'numeric', month: 'long' })); return g + ' ' + d.toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' }); };
-    const SUZ = { yeni: ['Okunmamış', m => !m.okundu && !m.arsiv], hepsi: ['Tümü', m => !m.arsiv], gorus: ['Görüşülecek', m => m.gorusme && !m.cagrildi && !m.arsiv], arsiv: ['Arşiv', m => m.arsiv] };
+    const SUZ = { yeni: ['Yeni', m => !m.okundu && !m.arsiv], hepsi: ['Tümü', m => !m.arsiv], gorus: ['Görüşülecek', m => m.gorusme && !m.cagrildi && !m.arsiv], arsiv: ['Arşiv', m => m.arsiv] };
     const guncelle = async (m, alan) => {
       const { error } = await israrla(() => sb.from('umal_rehberlik_mektup').update(alan).eq('id', m.id));
       if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return false; }
@@ -8369,17 +8368,19 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
       const m = MK.L.find(x => x.id === MK.sec);
       const etiket = x => `${x.acil ? '<span class="mk-e acil">ACİL</span>' : ''}${x.gorusme ? '<span class="mk-e gor">Görüşmek istiyor</span>' : ''}${(x.konular || []).map(k => `<span class="mk-e k">${esc(k)}</span>`).join('')}`;
       const onceki = m ? MK.L.filter(x => x.no === m.no) : [];
-      $('#icerik').innerHTML = `<h1>Mektuplar</h1><div class="soluk kucuk">Öğrencilerin rehberlik servisine yazdığı mektuplar. Yalnız rehberlik rolü görür; mektuplar ders yılı sonunda silinir.</div>
-        <div class="mk-izgara"><section><div class="mk-sekme">${Object.entries(SUZ).map(([k, [a, f]]) => `<button class="cip ${MK.suz === k ? 'secili' : ''}" data-msuz="${k}">${a} · ${MK.L.filter(f).length}</button>`).join('')}</div>
+      $('#icerik').innerHTML = `${dzUst('Mektuplar')}
+        ${dzSekme(Object.entries(SUZ).map(([k, [a, f]]) => [k, a, MK.L.filter(f).length]), MK.suz, 'msuz')}
+        <div class="mk-izgara dz-izgara"><section>
           ${G.length ? G.map(x => `<button class="mk-kart ${x.acil ? 'acil' : ''} ${!x.okundu ? 'yeni' : ''} ${x.id === MK.sec ? 'secili' : ''}" style="--sv:${seviyeRenk(x.sinif || '')}" data-mk="${x.id}">${foto(x.no, x.ad)}
             <div><b>${esc(baslik(x.ad || ''))}</b><small>${esc(x.sinif || '')} · No ${esc(x.no)} · ${zaman(x.zaman)}</small><div>${etiket(x)}</div></div>
-            <div class="mk-sag">${!x.okundu ? '<span class="mk-e yeni">YENİ</span>' : 'okundu'}${x.cagrildi ? '<br>çağrıldı' : ''}</div></button>`).join('') : '<div class="kart soluk" style="text-align:center;padding:26px">Bu bölümde mektup yok.</div>'}</section>
-        <section class="kart mk-ayr">${m ? `<div class="mk-ayr-ust"><div><b style="font-size:18px">${esc(baslik(m.ad || ''))} · ${esc(m.sinif || '')}</b><div class="soluk kucuk">No ${esc(m.no)} · ${zaman(m.zaman)} · bu öğrencinin ${onceki.length}. mektubu${onceki.length > 1 ? '' : ''}</div></div><div>${etiket(m)}</div></div>
+            <div class="mk-sag">${!x.okundu ? '<span class="mk-e yeni">YENİ</span>' : 'okundu'}${x.cagrildi ? '<br>çağrıldı' : ''}</div></button>`).join('') : dzBos('Bu bölümde mektup yok.')}</section>
+        <section class="kart mk-ayr${m ? '' : ' gizli'}">${m ? `<div class="mk-ayr-ust"><div><b style="font-size:18px">${esc(baslik(m.ad || ''))} · ${esc(m.sinif || '')}</b><div class="soluk kucuk">No ${esc(m.no)} · ${zaman(m.zaman)} · bu öğrencinin ${onceki.length}. mektubu${onceki.length > 1 ? '' : ''}</div></div><div>${etiket(m)}</div></div>
           <div class="mk-metin">${esc(m.metin)}</div>
-          <div class="dugmeler"><button class="${m.okundu ? 'ikincil' : 'birincil'}" data-mis="okundu">${m.okundu ? '↺ Okunmadı yap' : '✓ Okundu'}</button><button class="ikincil" data-mis="cagir">Görüşmeye çağır · pusula</button>${onceki.length > 1 ? `<button class="ikincil" data-mis="onceki">Önceki mektupları (${onceki.length - 1})</button>` : ''}<button class="ikincil" data-mis="arsiv">${m.arsiv ? 'Arşivden çıkar' : 'Arşivle'}</button></div>
+          <div class="dz-kdug"><button class="${m.okundu ? 'ikincil' : 'birincil'}" data-mis="okundu">${m.okundu ? 'Okunmadı yap' : 'Okundu'}</button><button class="ikincil" data-mis="cagir">Görüşmeye çağır</button>${onceki.length > 1 ? `<button class="ikincil" data-mis="onceki">Öncekiler (${onceki.length - 1})</button>` : ''}<button class="ikincil" data-mis="arsiv">${m.arsiv ? 'Arşivden çıkar' : 'Arşivle'}</button></div>
           ${m.cagrildi ? `<div class="kucuk soluk" style="margin-top:8px">Görüşmeye çağrıldı: ${zaman(m.cagrildi)}</div>` : ''}${m.okundu ? `<div class="kucuk soluk" style="margin-top:4px">Okundu: ${zaman(m.okundu)}${m.okuyan ? ' · ' + esc(kisiAd(m.okuyan)) : ''}</div>` : ''}
           <label class="kucuk soluk" style="display:block;margin:12px 0 4px">Gizli not (yalnız rehberlik görür)</label><textarea id="mkNot" rows="3" style="width:100%" maxlength="2000">${esc(m.gizli_not || '')}</textarea>
-          ${m.acil ? '<div class="mk-acil-not">Bu mektupta acil olabilecek ifadeler var. Öğrenciyle bugün görüşmeniz önerilir.</div>' : ''}` : '<div class="soluk">Mektup seçin.</div>'}</section></div>`;
+          ${m.acil ? '<div class="mk-acil-not">Bu mektupta acil olabilecek ifadeler var. Öğrenciyle bugün görüşmeniz önerilir.</div>' : ''}` : ''}</section></div>
+        ${dzNot('Mektupları yalnız rehberlik görür. Ders yılı sonunda silinir.')}`;
       fotolariYukle(G.map(x => x.no));
       const n = $('#mkNot'); if (n) n.onblur = async () => { if ((m.gizli_not || '') !== n.value) await guncelle(m, { gizli_not: n.value }); };
     };
@@ -8420,6 +8421,12 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   // K-554: Rehberlik bölümünün üst sekmeleri (Formlar ve anketler / Randevular)
   const rehSekme = aktif => aktif === 'ozelders' ? '' : `<div class="reh-sekme"><button class="${aktif === 'rehberlik' ? 'secili' : ''}" data-rs="rehberlik">Formlar ve anketler</button><button class="${aktif === 'randevu' ? 'secili' : ''}" data-rs="randevu">Randevular${MK.nr ? ` <span class="mk-sayi">${MK.nr}</span>` : ''}</button><button class="${aktif === 'yonlendirme' ? 'secili' : ''}" data-rs="yonlendirme">Yönlendirmeler${MK.ny ? ` <span class="mk-sayi">${MK.ny}</span>` : ''}</button><button class="${aktif === 'sorutakip' ? 'secili' : ''}" data-rs="sorutakip">Soru takibi</button><button class="${aktif === 'calismaplan' ? 'secili' : ''}" data-rs="calismaplan">Çalışma planları</button></div>`;
   document.addEventListener('click', ev => { const b = ev.target.closest('.reh-sekme [data-rs]'); if (b && (D.bolum !== b.dataset.rs || D.altG)) { D.altG = false; ac(b.dataset.rs); } });
+  // 29 Aralık 2026 (Ahmet: "Çok dağınık asla istemiyorum"): ortak ekran üstü (başlık + eşit düğmeler) ve tek sıra eşit sekme
+  const dzUst = (ad, dug) => `<div class="dz-ust"><h1>${ad}</h1>${dug ? `<div class="dz-dug">${dug}</div>` : ''}</div>`;
+  const dzSekme = (L, secili, nit) => { const say = L.some(x => x[2]);   // L: [anahtar, ad, sayı]; hepsi 0 ise sayı yazılmaz
+    return `<div class="dz-sekme" style="--n:${L.length}">${L.map(([k, ad, n]) => `<button type="button" class="${k === secili ? 'secili' : ''} ${n ? '' : 'bos'}" data-${nit}="${k}"><span>${ad}</span>${say ? `<b>${n}</b>` : ''}</button>`).join('')}</div>`; };
+  const dzBos = t => `<div class="kart soluk dz-bos">${t}</div>`;
+  const dzNot = t => `<div class="soluk kucuk dz-not">${t}</div>`;
   const isoGun = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   function takvimSec() {   // K-552: büyük ay takvimi (tarayıcının küçük tarih kutusu yerine); seçim gizli input'a yazılır
     document.querySelectorAll('.tk-sec').forEach(k => {
@@ -8452,36 +8459,36 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const simdi = Date.now(), gelecek = x => x.zaman && new Date(x.zaman).getTime() + (x.sure_dk || 20) * 6e4 > simdi;
     const SUZ = {
       yakin: ['Yaklaşan', x => ['davet', 'onay'].includes(x.durum) && gelecek(x)],
-      istek: ['İstekler ve cevaplar', x => x.durum === 'talep' || (['gelemem', 'iptal'].includes(x.durum) && !x.reh_gordu) || (['gelemem'].includes(x.durum) && gelecek(x))],
-      bos: ['Boş saatlerim', x => x.durum === 'bos' && gelecek(x)],
+      istek: ['İstekler', x => x.durum === 'talep' || (['gelemem', 'iptal'].includes(x.durum) && !x.reh_gordu) || (['gelemem'].includes(x.durum) && gelecek(x))],
+      bos: ['Boş saatler', x => x.durum === 'bos' && gelecek(x)],
       gecmis: ['Geçmiş', x => !gelecek(x) && x.durum !== 'talep' && x.durum !== 'bos' || ['gorusuldu', 'gelmedi', 'iptal'].includes(x.durum)],
     };
     const bekleyen = RV.L.filter(x => ['davet', 'onay'].includes(x.durum) && x.zaman && !gelecek(x));   // saati geçti, sonucu girilmedi
     const kart = x => {
       const [dad, dsn] = RV_DURUM[x.durum] || [x.durum, ''], ders = rvDers(x), yeni = yeniler.includes(x.id);
       const once = x.no ? RV.L.filter(y => y.no === x.no && y.id !== x.id && ['gorusuldu'].includes(y.durum)).length : 0;
+      if (x.durum === 'bos') return `<div class="rv-kart dz-bosk"><div><b>${rvSaat(x.zaman)}</b> · ${x.sure_dk} dk · ${esc(x.yer)}<small>${esc(kisiAd(x.ogretmen_eposta, x.ogretmen_ad))}</small></div><button class="dz-sessiz kir" data-rv="sil" data-id="${x.id}">Kaldır</button></div>`;
       return `<div class="rv-kart ${yeni ? 'yeni' : ''}" style="--sv:${x.sinif ? seviyeRenk(x.sinif) : '#2a4468'}">
         ${x.no ? foto(x.no, x.ad) : '<div class="foto rv-bos">＋</div>'}
         <div class="rv-ana"><div class="rv-ust"><b>${x.no ? esc(baslik(x.ad || '')) : 'Boş saat'}</b><span class="rv-d ${dsn}">${esc(dad)}</span>${yeni ? '<span class="rv-d yeni">YENİ</span>' : ''}</div>
           <small>${x.no ? `${esc(x.sinif || '')} · No ${esc(x.no)}${once ? ` · daha önce ${once} görüşme` : ''}` : esc(x.yer)}</small>
-          ${x.zaman ? `<div class="rv-z">${esc(rvGun(x.zaman))} · ${rvSaat(x.zaman)} (${x.sure_dk} dk) · ${esc(x.yer)}${x.ogretmen_ad || x.ogretmen_eposta ? ' · ' + esc(kisiAd(x.ogretmen_eposta, x.ogretmen_ad)) : ''}</div>` : `<div class="rv-z">Tercihi: ${esc(x.tercih || 'belirtmedi')}</div>`}
-          ${x.no && x.zaman && ['davet', 'onay'].includes(x.durum) && ders ? `<div class="rv-ders">O saatte ${esc(ders)}</div>` : ''}
+          ${x.zaman ? `<div class="rv-z"><b>${rvSaat(x.zaman)}</b> · ${x.sure_dk} dk · ${esc(x.yer)}${x.ogretmen_ad || x.ogretmen_eposta ? ' · ' + esc(kisiAd(x.ogretmen_eposta, x.ogretmen_ad)) : ''}</div>` : `<div class="rv-z">Tercihi: ${esc(x.tercih || 'belirtmedi')}</div>`}
+          ${x.no && x.zaman && ['davet', 'onay'].includes(x.durum) && ders ? `<div class="rv-ders">${/dışında/.test(ders) ? 'Ders saati dışında' : esc(ders)}</div>` : ''}
           ${/Kendimi iyi hissetmiyorum/.test(x.ogrenci_not || '') ? '<div class="rv-iyi">Öğrenci kendini iyi hissetmediğini belirtti — öncelik verin</div>' : ''}${x.ogrenci_not ? `<div class="rv-not"><b>Öğrencinin notu:</b> ${esc(x.ogrenci_not)}</div>` : ''}${x.mesaj ? `<div class="rv-not soluk">Öğrenciye mesajınız: ${esc(x.mesaj)}</div>` : ''}
-          <div class="dugmeler">${x.durum === 'talep' || x.durum === 'gelemem' ? `<button class="birincil" data-rv="davet" data-id="${x.id}">Saat ver · davet et</button>` : ''}
+          <div class="dz-kdug">${x.durum === 'talep' || x.durum === 'gelemem' ? `<button class="birincil" data-rv="davet" data-id="${x.id}">Saat ver</button>` : ''}
             ${['davet', 'onay'].includes(x.durum) && x.zaman && !gelecek(x) ? `<button class="birincil" data-rv="gorusuldu" data-id="${x.id}">Görüşüldü</button><button class="ikincil" data-rv="gelmedi" data-id="${x.id}">Gelmedi</button>` : ''}
             ${['davet', 'onay'].includes(x.durum) && gelecek(x) ? `<button class="ikincil" data-rv="davet" data-id="${x.id}">Saati değiştir</button><button class="ikincil" data-rv="gorusuldu" data-id="${x.id}">Görüşüldü</button>` : ''}
-            ${['talep', 'davet', 'onay', 'gelemem'].includes(x.durum) ? `<button class="bag" style="color:var(--kirmizi)" data-rv="iptal" data-id="${x.id}">İptal</button>` : ''}
-            ${x.durum === 'bos' ? `<button class="bag" style="color:var(--kirmizi)" data-rv="sil" data-id="${x.id}">Saati kaldır</button>` : ''}
-            ${x.no ? `<button class="bag" data-rv="not" data-id="${x.id}">Gizli not${x.gizli_not ? ' ●' : ''}</button>` : ''}</div></div></div>`;
+            ${['talep', 'davet', 'onay', 'gelemem'].includes(x.durum) ? `<button class="dz-sessiz kir" data-rv="iptal" data-id="${x.id}">İptal</button>` : ''}
+            ${x.durum === 'bos' ? `<button class="dz-sessiz kir" data-rv="sil" data-id="${x.id}">Saati kaldır</button>` : ''}
+            ${x.no ? `<button class="dz-sessiz" data-rv="not" data-id="${x.id}">Gizli not${x.gizli_not ? '<i class="dz-nok"></i>' : ''}</button>` : ''}</div></div></div>`;
     };
     const ciz = () => {
       const G = RV.L.filter(SUZ[RV.suz][1]).sort((a, b) => RV.suz === 'gecmis' ? String(b.zaman || b.olusturma).localeCompare(String(a.zaman || a.olusturma)) : String(a.zaman || '0').localeCompare(String(b.zaman || '0')));
       let gun = '';
-      $('#icerik').innerHTML = `${rehSekme('randevu')}<div class="rv-bas"><div><h1 style="margin:0">Randevular</h1><div class="soluk kucuk">Öğrenciler boş saatlerinizden doğrudan randevu alır ya da istek bırakır; siz de öğrenciyi davet edebilirsiniz. Rehberlik ve baş yönetici görür.</div></div>
-          <div class="dugmeler" style="margin:0"><button class="ikincil" data-rv="bosac">+ Boş saat aç</button><button class="birincil" data-rv="davet">+ Öğrenci davet et</button></div></div>
-        ${bekleyen.length ? `<div class="rv-uyari">Saati geçmiş ${bekleyen.length} randevunun sonucu girilmedi: aşağıda “Görüşüldü / Gelmedi” ile kapatın.</div>` : ''}
-        <div class="mk-sekme" style="margin-top:12px">${Object.entries(SUZ).map(([k, [a, f]]) => `<button class="cip ${RV.suz === k ? 'secili' : ''}" data-rsuz="${k}">${a} · ${RV.L.filter(f).length}</button>`).join('')}</div>
-        <div class="rv-liste">${G.length ? G.map(x => { const g = x.zaman ? rvGun(x.zaman) : 'Saat bekleyen istekler'; const h = g !== gun ? `<div class="rv-gun">${esc(g)}</div>` : ''; gun = g; return h + kart(x); }).join('') : '<div class="kart soluk" style="text-align:center;padding:26px">Bu bölümde kayıt yok.</div>'}</div>`;
+      $('#icerik').innerHTML = `${rehSekme('randevu')}${dzUst('Randevular', '<button class="ikincil" data-rv="bosac">Boş saat aç</button><button class="birincil" data-rv="davet">Öğrenci davet et</button>')}
+        ${dzSekme(Object.entries(SUZ).map(([k, [a, f]]) => [k, a, RV.L.filter(f).length]), RV.suz, 'rsuz')}
+        ${bekleyen.length ? `<div class="rv-uyari">${bekleyen.length} görüşmenin sonucu bekliyor. Geçmiş'ten girin.</div>` : ''}
+        <div class="rv-liste">${G.length ? G.map(x => { const g = x.zaman ? rvGun(x.zaman) : 'Saat bekleyen istekler'; const h = g !== gun ? `<div class="rv-gun">${esc(g)}</div>` : ''; gun = g; return h + kart(x); }).join('') : dzBos({ yakin: 'Yaklaşan randevu yok.', istek: 'Bekleyen istek yok.', bos: 'Açık boş saat yok.', gecmis: 'Geçmiş randevu yok.' }[RV.suz])}</div>`;
       fotolariYukle(G.filter(x => x.no).map(x => x.no));
     };
     const yaz = async (id, alan) => { const { error } = await israrla(() => sb.from('umal_rehberlik_randevu').update(Object.assign({ guncel: new Date().toISOString() }, alan)).eq('id', id)); if (error) { uyar('Kaydedilemedi: ' + hataYaz(error)); return false; } Object.assign(RV.L.find(x => x.id === id) || {}, alan); return true; };
