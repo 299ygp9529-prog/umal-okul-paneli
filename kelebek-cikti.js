@@ -346,7 +346,7 @@ window.UmalKbCikti = (() => {
         const satir = t => { const k = B[t.tur], ad = `${baslik(t.ders)} · ${t.sv}. sınıf`;
           let im = 'kbc-im', alt = `${t.n} kâğıt`, dug = `<label class="ikincil" style="cursor:pointer">PDF yükle<input type="file" accept="application/pdf,.pdf" data-yukle="${esc(o.anahtar)}|${esc(t.tur)}" hidden></label>`;
           if (k) {
-            const notlar = [`${k.sayfa} sayfa`];
+            const notlar = [`${k.sayfa} sayfa${k.sayfa % 2 ? (cift ? ' · arkalı önlüde 1 boş sayfa eklenir' : ' · arkalı önlü basılacaksa aşağıdaki "Arkalı önlü" kutusunu işaretleyin') : ''}`];   // videodaki gibi: tek sayıda sayfa uyarısı
             if (k.uyari) notlar.push(k.uyari);
             if (!k.alanlar.ad) notlar.push('ad yeri bulunamadı, bilgiler yalnız ince satıra yazılacak');
             else if (!k.alanlar.sinifno && !(k.alanlar.sinif && k.alanlar.no)) notlar.push(`${!k.alanlar.sinif && !k.alanlar.no ? 'sınıf ve numara' : !k.alanlar.sinif ? 'sınıf' : 'numara'} yeri bulunamadı; bunlar ince satıra yazılacak`);
@@ -373,7 +373,7 @@ window.UmalKbCikti = (() => {
               const dg = d.zarf && !deg ? `<button class="ikincil" data-zarfac="${esc(o.anahtar)}|${esc(s)}">Zarf işaretini kaldır</button>`
                 : `<button class="${d.basim && !deg ? 'ikincil' : 'birincil'}" data-bas="${esc(o.anahtar)}|${esc(s)}" ${h ? '' : 'disabled'}>${d.basim ? 'Yeniden bas' : 'Bu salonu bas'}</button>${d.basim && !deg ? `<button class="ikincil" data-eksik="${esc(o.anahtar)}|${esc(s)}">Eksik var</button><button class="ikincil" data-zarf="${esc(o.anahtar)}|${esc(s)}">Zarflandı</button>` : ''}`;
               return `<div class="kart kbc-salon ${cls}"><b>${esc(s)}</b><span class="soluk kucuk">${n} kâğıt · kapak dahil</span>${drm}<div class="kbc-dug">${dg}</div></div>`; }).join('')}</div>
-            ${zarf === salonlar.length ? `<div class="kart" style="margin-top:10px">Bütün salonlar zarflandı. Oturumun yerleşimini Kelebek Sistemi ekranındaki "Zarflandı" kilidiyle kilitleyin. <button class="ikincil" data-kelebek>Kelebek Sistemi'ni aç</button></div>` : ''}`;
+            ${zarf === salonlar.length ? (X.rol === 'baski' ? `<div class="kart" style="margin-top:10px">Bütün salonlar zarflandı. Oturumun yerleşim kilidini idare Kelebek Sistemi'nden koyar; idareye haber verin.</div>` : `<div class="kart" style="margin-top:10px">Bütün salonlar zarflandı. Oturumun yerleşimini Kelebek Sistemi ekranındaki "Zarflandı" kilidiyle kilitleyin. <button class="ikincil" data-kelebek>Kelebek Sistemi'ni aç</button></div>`) : ''}`;
         } else {
           alt = `<table class="kbc-tablo"><tr><th>Kâğıt</th><th>Öğrenci</th><th>Yedek</th><th>Toplam kopya</th><th></th></tr>${T.map(t => { const k = B[t.tur], y = (B._yedek || {})[t.tur] ?? Math.max(3, Math.round(t.n * 0.03));
             return `<tr><td><b>${esc(baslik(t.ders))} · ${t.sv}. sınıf</b></td><td>${t.n}</td><td><input type="number" min="0" max="99" value="${y}" data-iyedek="${esc(o.anahtar)}|${esc(t.tur)}"></td><td><b class="neon">${t.n + y}</b></td><td>${k ? `<button class="ikincil" data-ibas="${esc(o.anahtar)}|${esc(t.tur)}">Bas</button>` : '<span class="soluk kucuk">PDF yüklenmedi</span>'}</td></tr>`; }).join('')}</table>
@@ -514,7 +514,7 @@ window.UmalKbCikti = (() => {
       const t = e.target, ds = t.dataset;
       if (ds.yukle) { const [a, b] = ayir(ds.yukle); yukle(a, b, t.files && t.files[0]); return; }
       if (ds.yedek !== undefined) { yedek = Math.max(0, Math.min(5, +t.value || 0)); return; }
-      if (ds.cift !== undefined) { cift = t.checked; return; }
+      if (ds.cift !== undefined) { cift = t.checked; ciz(); return; }   // tek sayıda sayfalı kâğıtların notu güncellensin
       if (ds.iyedek) { const [a, b] = ayir(ds.iyedek), B = bellek(a); (B._yedek = B._yedek || {})[b] = Math.max(0, +t.value || 0); ciz(); }
     };
     try { await kutuphane(taban); await gunYukle(); } catch (e) { console.warn('kbcikti:', e); kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }

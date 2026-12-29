@@ -5719,7 +5719,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
     catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
     await programYukle();
     const zil = (tarih, n) => { const g = (new Date(tarih + 'T12:00:00').getDay() + 6) % 7, z = (((D.program || {}).zil || {})[g === 4 ? 'cuma' : 'normal'] || []).find(x => parseInt(x.ders, 10) === +n); return z ? `${z.bas.replace(':', '.')}–${z.bit.replace(':', '.')}` : ''; };
-    window.UmalKbCikti.ac({ sb, esc, uyar, onayla, kutu: $('#icerik'), bolum: () => D.bolum, baslik, seviye, sinifSira, kbKod, kisaDers, bugunISO, zil, eposta: D.eposta, okul: 'Ümraniye Merkez Anadolu Lisesi',
+    window.UmalKbCikti.ac({ sb, esc, uyar, onayla, kutu: $('#icerik'), bolum: () => D.bolum, baslik, seviye, sinifSira, kbKod, kisaDers, bugunISO, zil, eposta: D.eposta, rol: D.rol, okul: 'Ümraniye Merkez Anadolu Lisesi',
       pencereAc: html => { pencereAc(html); $('#pencere .pencere-ic').classList.add('genis'); }, pencereKapat: () => $('#pencere').classList.add('gizli'), kelebekAc: () => ac('kelebek') });
   }
   async function oturmaBolumu() {
