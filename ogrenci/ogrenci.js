@@ -63,7 +63,7 @@
   const goster = id => { const o = aktifEkran();
     if (id === 'liste' || id === 'giris') YIGIN.length = 0;
     else if (!geriDonus && o && o !== id && o !== 'giris') { const k = YIGIN.indexOf(id); if (k >= 0) YIGIN.length = k; else if (YIGIN[YIGIN.length - 1] !== o) YIGIN.push(o); }
-    EKRANLAR.forEach(x => $('#' + x).classList.toggle('gizli', x !== id)); if ($('#sekme')) $('#sekme').classList.toggle('gizli', id !== 'giris'); const u = document.querySelector('main > .ust'); if (u) u.classList.toggle('gizli', (id.startsWith('s-') && !(id === 's-plan' && S.sinif === 'ÖZEL')) || id === 'form'); };   // K-598: özel ders öğrencisinde plan ekranında üst başlık (adı) görünür
+    EKRANLAR.forEach(x => $('#' + x).classList.toggle('gizli', x !== id)); if ($('#sekme')) $('#sekme').classList.toggle('gizli', id !== 'giris'); const u = document.querySelector('main > .ust'); if (u) u.classList.toggle('gizli', (id.startsWith('s-') && !(id === 's-plan' && S.sinif === 'ÖZEL')) || id === 'form'); document.dispatchEvent(new Event('umal-ekran')); };   // K-598: özel ders öğrencisinde plan ekranında üst başlık (adı) görünür
 
   // ---- giriş
   $('#kod').addEventListener('input', () => {
@@ -322,7 +322,7 @@
     }
     t.closest('.soru') && t.closest('.soru').classList.remove('eksik');
   });
-  $('#geri').onclick = listeCiz;
+  $('#geri').onclick = () => { if (YIGIN[YIGIN.length - 1] === 'liste') geriGit(); else listeCiz(); };   // 29 Aralık 2026 (Ahmet: "Geri tuşunu tara"): ana sayfadaki karttan açılan formda Geri ana sayfaya döner (önce Anketler'e gidiyor, oradan forma geri dönüp duruyordu)
   $('#bittiGeri').onclick = () => { anaCiz(); };
   $('#gonder').onclick = async () => {
     const f = S.form, eksik = [];
@@ -653,9 +653,9 @@
       return window.UmalBilgiOyun.ac({ sb, kok: k, no: () => S.no, kod: () => S.kod, uyar, onayla, disUst: a => { if (h1) h1.textContent = a || 'Bilgi Yarışması'; }, prep: () => { window.UmalBilgiOyun.kapat(); EG.ici = true; ppAc(); }, geri: () => { window.UmalBilgiOyun.kapat(); egCiz(); } });
     }
     if (id === 'karar' || id === 'mentor') {   // 19 Aralık 2026: Karar Anı ve Mentor (oyun/liderlik.js, veri ilk açılışta bir kez iner)
-      if (!window.UmalLiderlik) { try { await egYukle('../oyun/liderlik.js?v=202612191800'); } catch (e) { return uyar(`${ad} yüklenemedi; bağlantını kontrol et.`); } }
+      if (!window.UmalLiderlik) { try { await egYukle('../oyun/liderlik.js?v=202612292200'); } catch (e) { return uyar(`${ad} yüklenemedi; bağlantını kontrol et.`); } }
       if (h1) h1.textContent = ad; window.scrollTo(0, 0);
-      return window.UmalLiderlik.ac({ kok: k, oyun: id });
+      return window.UmalLiderlik.ac({ kok: k, oyun: id, dis: true });
     }
     if (id === 'labirent') {   // 19 Aralık 2026: Atlas'la Ben (oyun/labirent.js)
       if (!window.UmalLabirent) { try { await egYukle('../oyun/labirent.js?v=202612191700'); } catch (e) { return uyar("Atlas'la Ben yüklenemedi; bağlantını kontrol et."); } }
@@ -693,7 +693,7 @@
     window.UmalPrep.ac({ sb, kok: $('#ppKok'), no: () => S.no, kod: () => S.kod, uyar, dis: true }, u);
   }
   async function oyunAc(tur) {
-    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612241700'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = '../oyun/oyun.js?v=202612292200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Oyunlar yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-oyun'); window.scrollTo(0, 0);
     const g = $('#s-oyun [data-ana]'); if (g && !g.dataset.oy) { g.dataset.oy = '1'; g.addEventListener('click', ev => { if (icGeri(ev, '#oyunKok')) return; window.UmalOyun && window.UmalOyun.kapat(); egDon(ev); }, true); }
     window.UmalOyun.ac({ sb, kok: $('#oyunKok'), no: () => S.no, kod: () => S.kod, uyar, onayla, dis: true, tur: typeof tur === 'string' ? tur : null });
@@ -720,17 +720,49 @@
   // 17 Aralık 2026: İlgi alanı grupları — tam ekran katman, kod ilk açılışta yüklenir
   async function meslekAc() {   // 17 Aralık 2026: Meslek Yolum (meslek.js)
     yeniGorduYaz('meslek2'); const ge = document.querySelector('[data-git="meslek"] [data-gel]'); if (ge) ge.parentNode.textContent = 'Sana uyan meslekleri ve bölümleri keşfet';   // 25 Aralık 2026
-    if (!window.UmalMeslek) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'meslek.js?v=202612250600'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Meslek Yolum yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalMeslek) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'meslek.js?v=202612292200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('Meslek Yolum yüklenemedi; bağlantını kontrol et.'); return; } }
     window.UmalMeslek.ac({ sb, no: () => S.no, kod: () => S.kod, uyar, onayla });
   }
   async function ilgiAc() {
-    if (!window.UmalIlgi) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'ilgi.js?v=202612171400'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('İlgi alanları yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalIlgi) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'ilgi.js?v=202612292200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { uyar('İlgi alanları yüklenemedi; bağlantını kontrol et.'); return; } }
     window.UmalIlgi.ac({ sb, no: () => S.no, kod: () => S.kod, uyar, onayla });
   }
   function geriGit() { const p = YIGIN.pop(); if (!p || p === 'liste' || !$('#' + p)) { YIGIN.length = 0; anaCiz(); return; }
     geriDonus = true; try { goster(p); } finally { geriDonus = false; } window.scrollTo(0, 0); if (p === 's-msj') msAc(); }
   document.querySelectorAll('[data-ana]').forEach(b => b.onclick = geriGit);
   $('#s-msj [data-ana]').onclick = async () => { if (!MS.acik) { geriGit(); return; } MS.acik = null; await msYukle(); msListeCiz(); anaCiz(true); goster('s-msj'); window.scrollTo(0, 0); };   // sohbetteyken Geri → sohbet listesi
+
+  // 29 Aralık 2026 (Ahmet: "Geri tuşunu tara"): telefonun kendi geri hareketi (Android geri tuşu, iPhone'da kenardan kaydırma) uygulamadan çıkarmaz ya da
+  // giriş sayfasına atmaz; ekrandaki Geri düğmesinin yaptığını yapar. Ana sayfadan uzaklaştıkça tarayıcı geçmişine boş adım eklenir, dönünce silinir.
+  // Adres değişmez, sunucuya istek yok. Ana sayfada geri basılırsa telefon eskisi gibi uygulamadan çıkar.
+  const GH = { n: (history.state && history.state.gh) || 0, yut: 0 };
+  // üstte duran pencereler (üstteki önce): [seçici, kapatan düğme]; düğme yoksa geri bir şey yapmaz (okunması gereken duyuru, süreli soru, ilk şifre)
+  const GH_KAT = [['.sor-kutu:not(.kapan)', k => k.querySelector('[data-s="0"]') || k.querySelector('[data-s="1"]')], ['.as-ort', k => k.querySelector('.as-kapat')], ['.ub-ort', k => k.querySelector('[data-ub="sonra"]')],
+    ['#gzMsjEkran', null], ['#acilEkran', null], ['#sifreEkran', k => (b => b && b.textContent === 'Vazgeç' ? b : null)(k.querySelector('#sfCik'))], ['#duyEkran', null], ['#karsila:not(.kapan)', k => k.querySelector('.ksl-git')], ['#tkOrt:not(.kalk)', k => k.querySelector('.tk-btn')],
+    ['#atlasPdf', k => k.querySelector('button')], ['#soRapor', k => k.querySelector('[data-srk]')], ['.atn-ekran', k => k.querySelector('[data-atn-geri]')], ['#kdOrt', k => k.querySelector('[data-kapat]')],
+    ['.bly', k => [...k.querySelectorAll('.bly-bt')].find(b => b.textContent === 'Kapat')], ['.mly', k => k.querySelector('[data-g]')], ['.ilg', k => k.querySelector('[data-g]')]];
+  const ghKatman = () => { for (const [q, f] of GH_KAT) { const k = document.querySelector(q); if (k) return [k, f]; } return null; };
+  const ghEv = a => !a || a === 'giris' || a === 'liste' || (a === 's-plan' && ozel());
+  const ghIc = a => { const k = document.getElementById(a); return k && k.querySelector('[data-geri][data-dis]') ? 1 : 0; };
+  function ghDerin() {   // ana sayfadan kaç adım içeride
+    const a = aktifEkran(), k = ghKatman(); let d = ghEv(a) ? 0 : Math.max(1, YIGIN.length) + ghIc(a) + (a === 's-msj' && MS.acik ? 1 : 0) + (a === 's-msj' && MS.acik && MS.sik ? 1 : 0) + (a === 's-dd' && DD.sec && !DD.dis ? 1 : 0) + (a === 's-reh' && RV.gorunum && !RV.dis ? 1 : 0);
+    if (k) { const e = k[0].classList; d += Math.max(1, (e.contains('mly') && window.UmalMeslek && UmalMeslek.derinlik ? UmalMeslek.derinlik() : 0) || (e.contains('ilg') && window.UmalIlgi && UmalIlgi.derinlik ? UmalIlgi.derinlik() : 0)); }
+    return Math.min(d, 12); }
+  function ghEsle() { if (GH.yut) return; const d = ghDerin(), h = d ? d + 1 : 0;   // bir yedek adım: art arda basınca da uygulamadan çıkmasın
+    try { if (h > GH.n) while (GH.n < h) history.pushState({ gh: ++GH.n }, ''); else if (h < GH.n) { GH.yut = Date.now(); clearTimeout(GH.z); GH.z = setTimeout(() => { GH.yut = 0; }, 1500); history.go(h - GH.n); } } catch (e) {} }
+  function telefonGeri() {
+    const k = ghKatman(); if (k) { const b = k[1] && k[1](k[0]); if (b) b.click(); return; }
+    const a = aktifEkran(); if (ghEv(a)) return;
+    if (a === 's-msj' && MS.acik && MS.sik) { MS.sik = null; msCiz(); return; }
+    if (a === 's-gist') { ($('#gistBek').classList.contains('gizli') ? $('#gistGeri') : $('#gistDon')).click(); return; }
+    const b = a === 'bitti' ? $('#bittiGeri') : a === 'form' ? $('#geri') : document.querySelector('#' + a + ' > .ust2 .geri-hap'); if (b) b.click(); else geriGit(); }
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  window.addEventListener('popstate', ev => {
+    if (/(^|[#&])(git|bt)=/.test(location.hash)) { GH.n++; history.replaceState({ gh: GH.n }, ''); return; }   // bildirime dokunuldu: hashGit bölümü açar
+    const n = (ev.state && ev.state.gh) || 0, ileri = n > GH.n, bizim = GH.yut; GH.n = n; GH.yut = 0; clearTimeout(GH.z);
+    if (!bizim && !ileri) telefonGeri(); setTimeout(ghEsle, 60); setTimeout(ghEsle, 700); });
+  document.addEventListener('umal-ekran', () => setTimeout(ghEsle, 0));
+  document.addEventListener('click', () => { setTimeout(ghEsle, 60); setTimeout(ghEsle, 700); }, true);
 
   // K-808: Gezi Telsizi — Kurucu açınca geziye katılan öğrenci uygulamayı açtığında telsize girer (oturum başına bir kez); ana sayfada üstte canlı kart.
   // Şifre bir kez doğrulanır, sonra bilet ile okunur/yazılır (her 4 sn'de şifre denetimi yok). Ekran ../telsiz.js'te (öğretmen paneliyle ortak).
@@ -2622,15 +2654,16 @@
   }
   // bildirime dokunulunca telefon bu adresi açar (#git=…): giriş yapılmışsa ilgili bölüme geçilir, adres temizlenir
   function hashGit() { if (!S.kod) return false; const h = location.hash.slice(1); if (!/(^|&)(git|bt)=/.test(h)) return false;
-    history.replaceState(null, '', location.pathname + location.search); return hedefAc(new URLSearchParams(h)); }
+    history.replaceState(GH.n ? { gh: GH.n } : null, '', location.pathname + location.search); return hedefAc(new URLSearchParams(h)); }
   window.addEventListener('hashchange', () => { hashGit(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.kod) blYukle(); });
   async function ddAc(id) {
+    DD.dis = !!id && aktifEkran() !== 's-dd';   // 29 Aralık 2026 (Ahmet: "Geri tuşunu tara"): dosya başka ekrandan (Sınavlarım, Çalışma planım, bildirim) açıldıysa Geri o ekrana döner
     if (id) { DD.sec = id; const d = DD.L.find(x => x.id === id); ddGordum(id); if (d && !(d.ben && d.ben.acti)) { d.ben = Object.assign({}, d.ben, { acti: new Date().toISOString() }); ddIsle(id, 'acti'); } ddDetayCiz(); }
     else { DD.sec = null; TK.sinir = 12; tkYeniOku(); ddListeCiz(); odYukle().then(() => { tkYenile(); }); ddYukle().then(c => { if (c && !$('#s-dd').classList.contains('gizli') && !DD.sec) ddListeCiz(); }); }
     goster('s-dd'); window.scrollTo(0, 0);
   }
-  $('#ddGeri').onclick = () => { if (DD.sec) { DD.sec = null; ddListeCiz(); window.scrollTo(0, 0); } else geriGit(); };
+  $('#ddGeri').onclick = () => { if (DD.sec && DD.dis) { DD.sec = null; DD.dis = false; geriGit(); } else if (DD.sec) { DD.sec = null; ddListeCiz(); window.scrollTo(0, 0); } else geriGit(); };
   $('#s-dd').addEventListener('change', async ev => { const t = ev.target;
     if (t.id === 'ddGun') { DD.gun = t.value; ddListeCiz(); return; }
     if (t.id === 'ddCal') { const d = DD.L.find(x => x.id === DD.sec); const r = await ddIsle(d.id, 'calistim', t.checked ? 1 : 0); if (r.ok) d.ben = Object.assign({}, d.ben, { calistim: t.checked ? new Date().toISOString() : null }); else t.checked = !t.checked; } });
