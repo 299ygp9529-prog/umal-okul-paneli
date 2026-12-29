@@ -3022,7 +3022,15 @@ button.gz-sofor:active { background: rgba(34,232,255,.12); }
 /* 29 Aralık 2026 (Ahmet: "Neden bazıları böyle bazıları böyle alt alta") — ders kutuları adın uzunluğuna göre dizilmez: her sınıf kendi satırında, kutular ve rozetler
    eşit genişlikte; çok geniş ekranda iki eşit sütun. Kelebek ekranındaki ders listesi de aynı düzende. Yalnız yerleşim; mazeret (telafi) bölümü zaten kendi ızgarasında. */
 .tk-sinavlar .tk-dersler { display: grid; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 761px) { .tk-sinavlar .tk-dersler:last-child { grid-column: 2 / -1; } }   /* sağda geri sayım ya da düğme yoksa kutular kartın iç kenarına kadar */
+@media (min-width: 761px) {   /* geri sayım ders saatinin, Gelmeyen / Mazeret düğmeleri kutuların altında: hiçbir günde kutuların genişliğinden yemez */
+  .tk-sinavlar .tk-sinav { grid-template-columns: 92px 1fr auto; }
+  .tk-sinavlar .tk-dersler { grid-column: 2 / -1; }
+  .tk-sinavlar .tk-sinav:has(> .tk-gel) { row-gap: 4px; }
+  .tk-sinavlar .tk-sinav:has(> .tk-gel) > .tk-dersler { grid-row: 1 / span 2; }
+  .tk-sinavlar .tk-sinav:has(> .tk-gel) > .tk-saat { align-self: end; }
+  .tk-sinavlar .tk-sinav > .tk-gel { grid-column: 1; grid-row: 2; align-self: start; }
+  .tk-sinavlar .tk-sinav > .tk-sag { grid-column: 2 / -1; flex-flow: row wrap; }
+}
 @media (min-width: 1860px) { .tk-sinavlar .tk-dersler { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .kb-dersler { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
 .tk-sinavlar .tk-cip, .kb-dersler .tk-cip { display: flex; min-width: 0; }
