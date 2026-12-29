@@ -1880,6 +1880,7 @@
     { id: 'odev', ad: 'Ödev Ver', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: odevBolumu },   // 19 Aralık 2026: ödev sistemi
     { id: 'kus', ad: 'Kuşa Gönder', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: pdfHavuzBolumu },   // 8 Aralık: PDF Havuzu sayfasını açar (gönder · havuz · Gönderdiklerim)   // K-1111: PDF tahtadaki kuşa (PDF Havuzu)
     { id: 'ogretmenler', ad: 'Öğretmenler', roller: ['bas', 'yonetici'], ciz: ogretmenlerBolumu },
+    { id: 'uyesiz', ad: 'Üye olmayan öğretmenler', roller: ['bas'], ciz: uyesizBolumu },   // 29 Aralık 2026
     { id: 'telkur', ad: 'Telefona Atlas Kur', roller: ['bas'], ciz: telKurBolumu },   // K-855   // K-716y: idareye tam yetki   // K-498: yalnız Soru Hazırla'yı gören öğretmenler
     { id: 'cikti', ad: 'Çıktı Al', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen', 'baski'], ciz: ciktiBolumu },   // K-716bn: okul yazıcısına doğrudan çıktı
     { id: 'print', ad: 'Print', roller: ['bas', 'baski'], ciz: printSayfa },   // K-469
@@ -1927,6 +1928,7 @@
     ogretmenler: '<circle cx="9" cy="8.500" r="3.200"/><path d="M3 19.500c.5-3.300 2.800-5.300 6-5.300s5.500 2 6 5.300"/><path d="M15.500 5.600a3.200 3.200 0 0 1 0 5.800M17.500 14.600c2 .7 3.200 2.400 3.500 4.900"/>',
     artieksi: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9.500h4M10 7.500v4M13 15.500h4"/>',
     cikti: '<path d="M7 9V4h10v5"/><rect x="3.500" y="9" width="17" height="8" rx="2"/><path d="M7 14.500h10V20H7v-5.500Z"/><path d="M17 12h.01"/>',
+    uyesiz: '<circle cx="9.500" cy="8" r="3.300" fill="currentColor" fill-opacity=".2"/><path d="M3.500 19.500c.6-3.200 2.900-5 6-5s5.400 1.800 6 5"/><path d="M18.500 7.500v6M15.500 10.500h6"/>',
     telkur: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path d="M10.500 18.500h3"/><path d="M9.500 10.500l2 2 3.500-4"/>',
     print: '<path d="M7 9V4h10v5"/><rect x="3.500" y="9" width="17" height="8" rx="2"/><path d="M7 14.500h10V20H7v-5.500Z"/>',
     dosyalar: '<path d="M3.500 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><path d="M12 10.500v5M9.500 13L12 10.500 14.500 13"/>',
@@ -1958,7 +1960,7 @@
   MENU_IK.sinavyok = MENU_IK.sinavyok || MENU_IK.dersyoklama;   // K-1134
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
-  const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'kbcikti', 'konu']],
+  const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'uyesiz', 'telkur', 'print']], ['Sınav', '#ffb867', ['sinav', 'takvim', 'kelebek', 'kbcikti', 'konu']],
     ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['ekders', 'dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'odev', 'kus', 'yonlendir', 'sinifform', 'oturma', 'dpistek', 'atlasdas', 'arena', 'artieksi']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'sinifduzen', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
@@ -2036,6 +2038,7 @@
     $('#telGeri').classList.toggle('gizli', !G);
     const h = G ? '#bolumler-' + grup : '#bolumler'; if (gecmis !== false && location.hash !== h) history.pushState(null, '', h);
     if (!G && D.gercekRol === 'bas') d.insertAdjacentHTML('afterbegin', `<div class="mod-sat">${modSecHtml()}</div>`);   // K-776
+    if (!G && D.rol === 'bas') uyesizKutu(d);   // 29 Aralık 2026
     if (!G && D.rol === 'bas') kulturKutu(d);   // 28 Aralık 2026: kurucuya en kültürlü öğrenci ve sınıf
     if (!G && D.rol === 'ogretmen') odAktif().then(L => { const sm = d.querySelector('[data-odsay] small'); if (!sm) return;   // 19 Aralık 2026: Verdiğim ödevler kutusunda ödev ve sınıf sayısı
       sm.textContent = L.length ? `${L.length} ödev · ${new Set(L.map(o => o.sinif)).size} sınıf` : 'Henüz ödev yok'; });   // 19 Aralık 2026: Gezi Telsizi'nin yerinde Ödev Ver (dersi yokken de)
@@ -2196,7 +2199,7 @@
     ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'kbcikti', 'konu', 'sinavhaz', 'testler', 'notlar']],
     ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'oturma', 'gezikayit', 'telsiz', 'arena']],
     ['rehberlik', 'Rehberlik', ['rehberlik', 'mektup', 'mesajsikayet']],
-    ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve İdare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'telkur', 'print', 'ozelders', 'acil']]]; }
+    ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve İdare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'uyesiz', 'telkur', 'print', 'ozelders', 'acil']]]; }
   function menuGrupAnahtar() { return 'atlasMenuGrup:' + (D.eposta || '') + ':' + (D.rol || ''); }
   function menuGrupAcik() { try { const a = JSON.parse(localStorage.getItem(menuGrupAnahtar()) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } }
   function menuSonYaz() { const m_ = $('#menu'), k = m_ && m_.querySelector('.mn-son'); if (!k || telefon()) return;
@@ -11228,6 +11231,47 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
 
   // ------------------------------------------------------------------ Pencere ve yazdırma
   // Tam ekrandayken pencere tam ekran öğesinin içinde açılır (yoksa görünmez)
+  // 29 Aralık 2026 (Ahmet): Atlas'a üye olmayan öğretmenler — yalnız Kurucu (üye bilgisi umal_kurulum_ozet'ten, sunucu yalnız Kurucuya verir)
+  const UY = { t: 0, v: null };
+  async function uyesizVeri(taze) {
+    if (UY.v && !taze && Date.now() - UY.t < 600000) return UY.v;
+    const [P, r] = await Promise.all([programYukle(), sb.rpc('umal_kurulum_ozet')]);
+    if (r.error || !r.data || !r.data.ok) throw r.error || new Error('Üye listesi alınamadı');
+    const M = new Map();   // ders programındaki her öğretmen: en çok girdiği ders ve sınıfları
+    Object.entries(P.siniflar || {}).forEach(([s, G]) => Object.values(G || {}).forEach(c => (c && c.ogretmen || []).forEach(o => { if (!o) return;
+      const x = M.get(o) || { ad: o, ders: {}, sinif: new Set() }; M.set(o, x); x.sinif.add(s);
+      const d = /peygamber|kur'an|dini bilgi|din kült/i.test(c.ders || '') ? 'Din Kültürü' : String(c.ders || '').replace(/^S\. (HTDE )?/, ''); if (d && d !== 'Rehberlik') x.ders[d] = (x.ders[d] || 0) + 1; })));
+    const adlar = [...M.keys()], uye = new Set(), disi = [];
+    r.data.liste.forEach(k => { const p = programAdBul(k.ad, adlar); if (p) uye.add(p); else disi.push(k.ad || k.eposta); });
+    const yok = adlar.filter(a => !uye.has(a)).map(a => { const x = M.get(a); return { ad: a, brans: (Object.entries(x.ders).sort((p, q) => q[1] - p[1])[0] || ['Rehberlik'])[0], n: x.sinif.size }; })
+      .sort((p, q) => baslik(p.ad).localeCompare(baslik(q.ad), tr));
+    UY.v = { yok, top: adlar.length, disi: disi.map(baslik).sort((p, q) => p.localeCompare(q, tr)) }; UY.t = Date.now();
+    return UY.v;
+  }
+  const UY_OK = '<span class="uy-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>';
+  async function uyesizKutu(d) {   // telefonda Kurucu ana ekranındaki kutu
+    let v; try { v = await uyesizVeri(); } catch (e) { return; }
+    if (!d.isConnected || d.querySelector('.uy-kutu')) return;
+    const h = `<button type="button" class="kk-kutu uy-kutu"><span class="uy-say">${v.yok.length}</span><span class="uy-yazi"><small>Atlas'a üye olmayan öğretmenler</small><span>${v.top} öğretmenin ${v.top - v.yok.length} tanesi üye</span></span>${UY_OK}</button>`;
+    const m = d.querySelector('.kk-sira') || d.querySelector('.mod-sat'); if (m) m.insertAdjacentHTML('afterend', h); else d.insertAdjacentHTML('afterbegin', h);
+    d.querySelector('.uy-kutu').onclick = ev => { ev.stopPropagation(); tumuKapat(); D._gridden = true; ac('uyesiz'); };
+  }
+  async function uyesizBolumu() {
+    const I = $('#icerik'); I.innerHTML = '<h1>Üye olmayan öğretmenler</h1><div class="kart soluk">Yükleniyor…</div>';
+    const ciz = v => { if (D.bolum !== 'uyesiz') return; const ara0 = ($('#uyAra') || {}).value || '', uye = v.top - v.yok.length;
+      I.innerHTML = `<h1>Üye olmayan öğretmenler</h1>
+        <div class="uy-ust"><div class="uy-oz"><b>${v.top}</b><span>Toplam öğretmen</span></div><div class="uy-oz uye"><b>${uye}</b><span>Atlas'a üye</span></div><div class="uy-oz yok"><b>${v.yok.length}</b><span>Üye değil</span></div></div>
+        <div class="kart uy-kart"><p class="uy-acik">Öğretmen yanınızdayken adına dokunun, çıkan karekodu telefonuyla okutsun. Üye olan listeden kendiliğinden çıkar.</p>
+        <input id="uyAra" placeholder="Öğretmen adı ya da ders" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(ara0)}">
+        <div class="uy-liste"></div></div>${v.disi.length ? `<div class="kart uy-disi"><b>Üye olup ders programında adı geçmeyenler</b><span>${v.disi.map(esc).join(', ')}</span></div>` : ''}`;
+      const L = I.querySelector('.uy-liste'), ara = $('#uyAra'), sade = s => String(s).toLocaleLowerCase(tr).replace(/[çğıöşü]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[c]));
+      const liste = () => { const q = sade(ara.value.trim()), S = v.yok.filter(x => !q || sade(x.ad + ' ' + x.brans).includes(q));
+        L.innerHTML = S.map(x => `<button type="button" class="uy-kisi" data-uy="${esc(x.ad)}"><span><b>${esc(baslik(x.ad))}</b><small>${esc(x.brans)}&nbsp;· ${x.n}&nbsp;sınıf</small></span><i>Ekle</i></button>`).join('') || `<div class="soluk">${v.yok.length ? 'Bu adla üye olmayan öğretmen yok.' : 'Bütün öğretmenler üye.'}</div>`;
+        L.querySelectorAll('[data-uy]').forEach(b => b.onclick = async () => { await kurQR(null, b.dataset.uy);
+          const z = setInterval(() => { if ($('#kurQR') && !$('#pencere').classList.contains('gizli')) return; clearInterval(z); if (D.bolum === 'uyesiz') uyesizVeri(true).then(ciz).catch(() => {}); }, 800); }); };
+      ara.oninput = liste; liste(); };
+    try { ciz(await uyesizVeri(true)); } catch (e) { I.innerHTML = `<h1>Üye olmayan öğretmenler</h1><div class="kart">Liste alınamadı: ${esc(hataYaz(e))}</div>`; }
+  }
   // K-855: Okul › Telefona Atlas Kur (Kurucu) — öğretmenin telefonuna anında kurulum
   async function telKurBolumu() {
     $('#icerik').innerHTML = '<h1>Telefona Atlas Kur</h1><div class="kart soluk">Yükleniyor…</div>';

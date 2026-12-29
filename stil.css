@@ -4444,3 +4444,25 @@ body.rol-baski .atn-kart { display: none !important; }   /* fotokopi sorumlusu: 
 .yr-dg > * { box-sizing: border-box; min-width: 0; min-height: 34px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
 .yr-dg button { padding: 6px; } .yr-dg .yr-dg-tam { grid-column: 1 / -1; }
 .yr-dg .yr-e { border-radius: 11px; font-size: inherit; padding: 6px; }
+
+/* 29 Aralık 2026: Atlas'a üye olmayan öğretmenler (yalnız Kurucu) */
+.uy-ust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 14px; }
+.uy-oz { display: flex; flex-direction: column; gap: 4px; padding: 14px 12px; border-radius: 16px; border: 1px solid rgba(34, 232, 255, .28); background: rgba(20, 40, 68, .55); min-width: 0; }
+.uy-oz b { font-size: 26px; line-height: 1.1; color: #fff; } .uy-oz span { font-size: 13px; line-height: 1.3; color: #cfdcec; }
+.uy-oz.uye b { color: #6ff5a6; } .uy-oz.yok b { color: #ffc94d; }
+.uy-acik { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: #cfdcec; }
+#uyAra { width: 100%; box-sizing: border-box; margin-bottom: 12px; }
+.uy-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
+.uy-kisi { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(34, 232, 255, .22); background: rgba(20, 40, 68, .55); color: #fff; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.uy-kisi > span { min-width: 0; } .uy-kisi b { display: block; font-size: 15px; line-height: 1.3; } .uy-kisi small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.35; color: #9fb3cc; }
+.uy-kisi i { flex: none; font-style: normal; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 10px; border: 1px solid rgba(34, 232, 255, .55); color: #7ff6ff; background: rgba(34, 232, 255, .08); }
+.uy-kisi:hover { border-color: rgba(34, 232, 255, .6); }
+.uy-disi { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; } .uy-disi b { font-size: 14px; } .uy-disi span { font-size: 13.5px; color: #cfdcec; }
+@media (max-width: 760px) {
+  .uy-liste { grid-template-columns: minmax(0, 1fr); } .uy-ust { margin-top: 0; }
+  .uy-oz { padding: 12px 10px; } .uy-oz span { font-size: 12px; }
+  html body .uy-oz, html body .uy-kisi { background: var(--hs); }
+  .tumu-menu .uy-kutu { flex-direction: row; align-items: center; gap: 14px; width: 100%; margin: 10px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .uy-kutu .uy-say { font-size: 30px; font-weight: 800; line-height: 1; color: #ffc94d; } .uy-kutu .uy-yazi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .uy-kutu .uy-ok { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: rgba(127, 178, 255, .14); color: #dce8f8; } .uy-kutu .uy-ok svg { width: 20px; height: 20px; }
+}
