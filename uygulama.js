@@ -8005,7 +8005,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           return;
         }
         PH.s = sec.s; await yukle(); ciz();
-        uyar(`“${ad}” gönderildi. Öğretmenler odası tahtası birkaç dakika içinde ${sec.s}. Sınıflar${sec.k ? ' › ' + sec.k : ''} klasörüne koyacak.`);
+        uyar(`“${ad}” gönderildi. Birkaç dakika içinde ${sec.s}. sınıf tahtalarında Kuş'ta görünür${sec.k ? ' (' + sec.k + ' klasöründe)' : ''}.`);
       } catch (e) { uyar('Gönderilemedi: ' + hataYaz(e)); ciz(); }
     };
     $('#icerik').onclick = ev => {

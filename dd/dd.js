@@ -58,10 +58,10 @@
     return (/umal_dd_tahtaya/.test(son) ? 'Paylaşım yapıldı; tahtaya göndermek için Supabase\'de 20261203100000_umal_dd_tahta.sql çalıştırılmalı.' : `Paylaşım yapıldı, ancak ${hata} PDF sınıf tahtasına gönderilemedi: ${son}`);
   }
   // 29 Aralık 2026 (Ahmet): paylaşımdaki PDF, Kuşa Gönder ile aynı yoldan Kuş'a konur: umal-testler/havuz + umal_havuz_yukle; Drive'daki PDF Havuzu'na
-  // Öğretmenler odası tahtası koyar, 3 MB'a kadar olanı sınıf tahtaları beklemeden indirir. Kuş sınıf seviyesine göre ortaktır; seviyenin bütün
+  // Öğretmenler odası tahtası koyar; sınıf tahtaları boyutu ne olursa olsun beklemeden indirir (5-mega101). Kuş sınıf seviyesine göre ortaktır; seviyenin bütün
   // sınıfları seçilmediyse dosya adının sonuna sınıflar yazılır. Konanlar ayar.kus içinde durur ({i: ek sırası, s: seviye, id}); aynı ek ikinci kez konmaz.
   const BELGE_SERIDI = true;   // tahtadaki "Belge" şeridi; Kuş'a iniş gerçek tahtada görülünce kapanacak
-  const KUS_HIZLI = 3 * 1048576, kimlik = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+  const kimlik = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
   const pdfMi = f => /pdf/i.test(f.mime || f.type || '') || /\.pdf$/i.test(f.ad || f.name || '');
   const kusSeviye = d => [...new Set((d.siniflar || []).map(x => String(x).split('-')[0]))].filter(x => ['9', '10', '11', '12'].includes(x));
   const kusKonan = d => (d.ayar && Array.isArray(d.ayar.kus) ? d.ayar.kus : []);
@@ -77,7 +77,7 @@
   // bloblar: {ek sırası: Blob} (yeni yüklenen); yoksa Drive'dan okunur. Sonuç: kullanıcıya gösterilecek uyarı ('' = sorun yok)
   async function kusaKoy(d, bloblar) {
     const E = kusEksik(d); if (!E.length) return '';
-    const buyuk = [], olmadi = [], K = []; let son = '';
+    const olmadi = [], K = []; let son = '';
     try {
       const V = [...new Set(E.map(e => e.s))], dolu = Object.fromEntries(V.map(s => [s, new Set()])), ekle = (s, y) => dolu[s].add(String(y).replace(/\.pdf$/i, '').toLocaleLowerCase(tr));
       const [a, b] = await Promise.all([C.sb.from('umal_havuz_liste').select('veri').eq('id', 1).maybeSingle(),
@@ -96,7 +96,6 @@
             const id = kimlik(), { error } = await C.sb.from('umal_havuz_yukle').insert({ id, ad: kusAd(d, i, s, dolu[s]), sinif: s, klasor: '', hazirlayan: C.eposta, boyut: blob.size, yol }); if (error) throw error;
             K.push({ i, s, id }); kondu++;
           }
-          if (blob.size > KUS_HIZLI) buyuk.push(f.ad);
         } catch (e) { son = C.hataYaz(e); olmadi.push(f.ad); if (yuklendi && !kondu) { try { await C.sb.storage.from('umal-testler').remove([yol]); } catch (e2) {} } }
       }
     } catch (e) { son = C.hataYaz(e); olmadi.push(...new Set(E.map(e_ => d.dosyalar[e_.i].ad))); }
@@ -104,8 +103,7 @@
       d.ayar = Object.assign({}, d.ayar, { kus: [...kusKonan(d), ...K] });
       try { const r = await C.sb.from('umal_dd').update({ ayar: d.ayar }).eq('id', d.id); if (r.error) await C.sb.from('umal_dd').update({ ayar: d.ayar }).eq('id', d.id); } catch (e) {}
     }
-    return [olmadi.length ? `Kuş'a konamadı: ${olmadi.join(', ')} (${son}). Paylaşımı açıp "Kuş'a koy" ile yeniden deneyin.` : '',
-      buyuk.length ? `3 MB'tan büyük: ${buyuk.join(', ')}. Tahtalara, Öğretmenler odası tahtası açıkken iner.` : ''].filter(Boolean).join(' ');
+    return olmadi.length ? `Kuş'a konamadı: ${olmadi.join(', ')} (${son}). Paylaşımı açıp "Kuş'a koy" ile yeniden deneyin.` : '';
   }
   async function kustanSil(L) {   // L: silinen paylaşımın ayar.kus kayıtları; yalnız gönderen silebilir (umal_havuz_sil)
     let hata = 0; for (const k of L) { try { const { error } = await C.sb.rpc('umal_havuz_sil', { p_id: k.id }); if (error) hata++; } catch (e) { hata++; } } return hata;
