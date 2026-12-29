@@ -4466,3 +4466,17 @@ body.rol-baski .atn-kart { display: none !important; }   /* fotokopi sorumlusu: 
   .uy-kutu .uy-say { font-size: 30px; font-weight: 800; line-height: 1; color: #ffc94d; } .uy-kutu .uy-yazi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .uy-kutu .uy-ok { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: rgba(127, 178, 255, .14); color: #dce8f8; } .uy-kutu .uy-ok svg { width: 20px; height: 20px; }
 }
+
+/* 29 Aralık 2026: Atlas Sınıf üst bölümü sade — üç eşit kutu (ikon üstte), tek parça tür seçici, eşit sınıf düğmeleri */
+html body .dd-arac, html body .dd-arac.uc { gap: 8px; margin: 12px 0; }
+html body .dd-arac .dd-kare, html body .dd-arac.uc .dd-kare { flex-direction: column !important; justify-content: center !important; text-align: center; gap: 7px !important; min-height: 84px !important; padding: 10px 4px; }
+html body .dd-arac .dd-kare > span, html body .dd-arac.uc .dd-kare > span { font-size: 13px; gap: 0; }
+html body .dd-arac .dd-kare > span small { display: none; }
+html body .dd-suzgec:not(.dd-sinifs) { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 4px; margin: 0 0 12px; padding: 4px; border: 1px solid rgba(255,255,255,.14); border-radius: 14px; overflow: visible; }
+html body .dd-suzgec:not(.dd-sinifs) .dd-sz { border-color: transparent; border-radius: 10px; padding: 9px 2px; font-size: 13px; min-width: 0; }
+html body .dd-suzgec:not(.dd-sinifs) .dd-sz:not(.secili) { background: transparent; }
+html body .dd-suzgec.dd-sinifs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; padding: 0; }
+html body .dd-sinifs .dd-sz { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 12px; min-width: 0; }
+html body .dd-suzgec .dd-sz small::before, html body .dd-suzgec .dd-sz small::after { content: none; }
+html body .dd-sinifs .dd-sz small { margin: 0; font-size: 11px; }
+html body .dd-sinif-bas { display: none; }
