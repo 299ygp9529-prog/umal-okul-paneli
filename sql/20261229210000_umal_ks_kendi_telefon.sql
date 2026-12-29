@@ -1,5 +1,5 @@
 -- 29 Aralık 2026: Kurucunun onaylı telefonu artık çalışmayan eski kayıtsa yeni telefonunu onaylayabilsin (kilit başlamadan, yalnız kendi telefonu)
--- ÇALIŞTIRILMADI: Ahmet'in yayın sözü bekleniyor. Geri alma: 20261229210000_umal_ks_kendi_telefon_GERIAL.sql
+-- UYGULANDI: 29 Aralık 2026 18.43 TSİ (Ahmet: "Yayınla"). Geri alma: 20261229210000_umal_ks_kendi_telefon_GERIAL.sql
 create or replace function public.umal_ks_telefon_yaz(p_eposta text, p_iz text, p_onay boolean, p_oturum text default null) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare e text := lower(coalesce(auth.jwt() ->> 'email', '')); h text := lower(coalesce(p_eposta, '')); ilk boolean;
 begin
