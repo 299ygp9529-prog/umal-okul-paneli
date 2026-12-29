@@ -135,7 +135,7 @@
 .yh-tablo{border-collapse:collapse;margin:1.5mm 0;max-width:100%;clear:both}
 .yh-tablo td,.yh-tablo th{border:.3mm solid #333;padding:1mm 2mm;min-width:12mm;vertical-align:top;text-align:left}
 .yh-tablo th{background:#efefef;font-weight:700}
-.yh-kesir{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;font-size:.92em;line-height:1.12;text-indent:0}
+.yh-kesir{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;margin:0 .12em;font-size:.92em;line-height:1.12;text-indent:0}
 .yh-kesir .p{border-bottom:.28mm solid currentColor;padding:0 .22em .04em;text-align:center}
 .yh-kesir .d{padding:.04em .22em 0;text-align:center}
 .yh-tam{display:inline-block;vertical-align:middle;margin-right:.05em}
@@ -417,8 +417,9 @@ body.yh-acik #pencere{z-index:70}
 
   // ------------------------------------------------------------------ matematik parçaları
   function kesirHTML(pay, payda, tam) {
-    return `${tam ? `<span class="yh-tam">${esc(tam)}</span>` : ''}<span class="yh-kesir" contenteditable="false" data-pay="${esc(pay)}" data-payda="${esc(payda)}" data-tam="${esc(tam || '')}"><span class="p">${esc(pay)}</span><span class="d">${esc(payda)}</span></span>`;
+    return `${tam ? `<span class="yh-tam">${esc(tam)}</span>` : ''}<span class="yh-kesir" contenteditable="false" data-pay="${esc(pay)}" data-payda="${esc(payda)}" data-tam="${esc(tam || '')}"><span class="p">${kesirMetin(pay)}</span><span class="d">${kesirMetin(payda)}</span></span>`;
   }
+  const kesirMetin = t => esc(t).replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0');   // 29 Aralık 2026: 500 000 gibi sayı grubu satır sonunda bölünmez
   const KOK_SVG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M0.4 12.6 L2.8 11 L6 19.3 L10 0.35" fill="none" stroke="#111" stroke-width="1.3" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>');
   let kokPngV = '';
   function kokPng() {   // PDF (html2canvas) SVG resmi çizemediği için aynı kök işaretinin PNG'si

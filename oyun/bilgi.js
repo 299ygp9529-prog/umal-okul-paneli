@@ -130,7 +130,7 @@
 .bq-kok{white-space:nowrap;display:inline-block}
 .bq-kok-a{position:relative;display:inline-block;line-height:.9;border-top:2px solid currentColor;padding:.1em .07em 0 .05em;margin-left:.62em}
 .bq-kok-s{position:absolute;left:-.62em;top:-1px;width:.62em;height:calc(100% + 1px);overflow:visible}
-.bq-kes{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.82em;line-height:1.1;margin:0 .12em}
+.bq-kes{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;font-size:.82em;line-height:1.1;margin:0 .12em}
 .bq-kes>span:first-child{border-bottom:.1em solid currentColor;padding:0 .2em .06em}.bq-kes>span:last-child{padding:.06em .2em 0}
 .bq-sik sup,.bq-soru sup{font-size:.62em;line-height:0}
 .bq-sik .bq-kes{font-size:1.12em}.bq-sik .bq-kok{font-size:1.08em}
