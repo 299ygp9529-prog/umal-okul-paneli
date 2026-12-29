@@ -90,5 +90,5 @@
     };
     return liste();
   }
-  window.UmalIlgi = { ac, kapat };
+  window.UmalIlgi = { ac, kapat, derinlik: () => (O ? (G ? 2 : 1) : 0) };   // 29 Aralık 2026: derinlik, telefonun geri tuşu için (ogrenci.js ghDerin)
 })();

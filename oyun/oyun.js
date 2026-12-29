@@ -283,13 +283,13 @@
   // ---------------------------------------------------------------- rakip bul / kod
   async function rakipBul() {
     ekran = 'arama'; let bitis = Date.now() + 30000, id = null;
-    kok.innerHTML = `<div class="oy"><div class="oy-kart oy-bekle"><div class="don"></div><b style="font-size:17px">Rakip aranıyor…</b><div class="soluk kucuk" style="margin:6px 0 16px">${AD[tur]} · en çok 30 saniye</div><button class="oy-kucuk-btn oy-hayir" data-x="aramaiptal">Vazgeç</button></div></div>`;
+    kok.innerHTML = `<div class="oy">${C.dis ? GB('aramaiptal', 'oy-geri') : ''}<div class="oy-kart oy-bekle"><div class="don"></div><b style="font-size:17px">Rakip aranıyor…</b><div class="soluk kucuk" style="margin:6px 0 16px">${AD[tur]} · en çok 30 saniye</div><button class="oy-kucuk-btn oy-hayir" data-x="aramaiptal">Vazgeç</button></div></div>`;
     const dene = async () => { if (ekran !== 'arama') return; const r = await rpc('umal_oyun_rakip_bul', { p_tur: tur });
       if (ekran !== 'arama') { if (r.ok && r.bekliyor && r.id) rpc('umal_oyun_iptal', { p_id: r.id }); return; }
       if (!r.ok) { clearInterval(aramaZ); aramaZ = 0; uyar(r.hata); lobiYukle().then(lobiCiz); return; }
       if (r.oyun) { clearInterval(aramaZ); aramaZ = 0; durt(r.oyun.rakip && r.oyun.rakip.no); return oyunAc(r.oyun); }
       id = r.id; if (Date.now() > bitis) { clearInterval(aramaZ); aramaZ = 0; if (id) rpc('umal_oyun_iptal', { p_id: id });
-        kok.innerHTML = `<div class="oy"><div class="oy-kart oy-bekle"><b style="font-size:17px">Şu an rakip yok</b><div class="soluk kucuk" style="margin:6px 0 16px">Biraz sonra yeniden dene ya da bir arkadaşını davet et.</div><button class="oy-kucuk-btn oy-evet" data-x="lobi">Oyunlara dön</button></div></div>`; ekran = 'bos'; } };
+        kok.innerHTML = `<div class="oy">${C.dis ? GB('lobi', 'oy-geri') : ''}<div class="oy-kart oy-bekle"><b style="font-size:17px">Şu an rakip yok</b><div class="soluk kucuk" style="margin:6px 0 16px">Biraz sonra yeniden dene ya da bir arkadaşını davet et.</div><button class="oy-kucuk-btn oy-evet" data-x="lobi">Oyunlara dön</button></div></div>`; ekran = 'bos'; } };
     clearInterval(aramaZ); aramaZ = setInterval(dene, 2000); dene();
     rakipBul.id = () => id;
   }

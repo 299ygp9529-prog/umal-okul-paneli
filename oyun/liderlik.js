@@ -9,7 +9,9 @@
   let V = null, yuk = null; const K = { kok: null, oyun: '', baslik: null, sira: [], ix: 0, secim: null, dizi: [0, 1, 2], hi: 0, adim: 0, puan: 0, sec: [], ek: 'menu' };
   const yukle = () => V ? Promise.resolve(V) : (yuk || (yuk = fetch(BASE + 'liderlik.json?v=20261219').then(r => r.json()).then(d => (V = d))));
   const rekor = { oku() { try { return JSON.parse(localStorage.getItem('umalMentor') || '{}'); } catch (e) { return {}; } }, yaz(o) { try { localStorage.setItem('umalMentor', JSON.stringify(o)); } catch (e) {} } };
-  const ust = alt => `<div class="ld-ust"><span class="ld-etk">LİDERLİK LABORATUVARI</span>${alt ? `<span class="ld-ilerle">${alt}</span>` : ''}</div>`;
+  // 29 Aralık 2026: tek Geri — öğrenci uygulamasında (dis) hikâyenin içindeyken üstteki Geri bu gizli düğmeye basar, hikâye listesine döner
+  const GZ = () => K.dis && K.oyun === 'mentor' && K.ek !== 'menu' ? '<button data-ld="mmenu" data-geri data-dis style="display:none" aria-hidden="true" tabindex="-1"></button>' : '';
+  const ust = alt => GZ() + `<div class="ld-ust"><span class="ld-etk">LİDERLİK LABORATUVARI</span>${alt ? `<span class="ld-ilerle">${alt}</span>` : ''}</div>`;
   // ---- Karar Anı: [kategori, durum, [[seçenek, sonuç] ×3], tartışma sorusu]
   function kararCiz() {
     const d = V.karar[K.sira[K.ix]], [kat, durum, sec, soru] = d;
@@ -65,7 +67,7 @@
 @media (min-width:1101px){.ld{max-width:760px}}`;
   window.UmalLiderlik = {
     async ac(o) {
-      K.kok = o.kok; K.oyun = o.oyun; if (!document.getElementById('ldStil')) { const s = document.createElement('style'); s.id = 'ldStil'; s.textContent = CSS; document.head.appendChild(s); }
+      K.kok = o.kok; K.oyun = o.oyun; K.dis = !!o.dis; K.ek = ''; if (!document.getElementById('ldStil')) { const s = document.createElement('style'); s.id = 'ldStil'; s.textContent = CSS; document.head.appendChild(s); }
       K.kok.innerHTML = '<div class="ld"><div class="ld-not">Yükleniyor…</div></div>';
       try { await yukle(); } catch (e) { K.kok.innerHTML = '<div class="ld"><div class="ld-not">Yüklenemedi; bağlantını kontrol et.</div></div>'; return; }
       K.kok.onclick = tik;

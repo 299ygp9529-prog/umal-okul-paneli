@@ -213,6 +213,7 @@
   const yukari = () => { try { O.scrollTop = 0; } catch (e) {} };
   // Ekran yığını: her ekran bir fonksiyon; Geri bir öncekine döner (anket soruları kendi sırasıyla geri gider)
   function git(f) { YIGIN.push(f); f(); yukari(); }
+  const derinlik = () => (O ? Math.max(1, YIGIN.length + (O.querySelector('.mly-sec') ? 1 + SIRA : 0)) : 0);   // 29 Aralık 2026: telefonun geri tuşu (ogrenci.js ghDerin)
   function geriGit() { YIGIN.pop(); const f = YIGIN[YIGIN.length - 1]; if (!f) return kapat(); f(); yukari(); }
   async function rpc(ad, p) {
     const { data, error } = await A.sb.rpc(ad, Object.assign({ p_no: A.no(), p_kod: A.kod() }, p || {}));
@@ -473,5 +474,5 @@
     }
     git(giris);
   }
-  window.UmalMeslek = { ac, kapat };
+  window.UmalMeslek = { ac, kapat, derinlik };
 })();
