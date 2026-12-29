@@ -1786,7 +1786,7 @@
     if (yeni.size) rhYukle(true);
   }
   // 19 Aralık 2026: Ödevlerim — öğretmenin verdiği ödevlerin günlük görevleri; öğrenci çek listeden işaretler (yapılmayan gün sonraki günlerde "gecikti" olarak kalır).
-  const OD = { L: null, bugun: '', yuk: null, acik: new Set() };   // acik: Sonraki günlerde açılmış günler
+  const OD = { L: null, bugun: '', yuk: null, acik: new Set(), gunAc: new Set(), tut: new Map(), bek: new Set() };   // acik: Sonraki günlerde açılmış günler
   const OD_KAY = { umal: 'UMAL Kitabı', meb: 'MEB Kitabı', kitap: 'Kitap', pdf: 'Atlas PDF', etkinlik: 'Etkinlik', link: 'Video' }, odKayAd = o => o.kaynak === 'link' ? 'Video' : (o.kaynak_ad || OD_KAY[o.kaynak] || ''), odVid = o => o.kaynak === 'link' && /^https:\/\/[^\s<>"]+$/i.test(o.kaynak_ad || ''), OD_GA = ['Paz', 'Pzt', 'Sal', 'Çrş', 'Prş', 'Cum', 'Cmt'];
   // 23 Aralık 2026: öğretmenin ödeve yüklediği PDF (gunler[].dosya)
   const odPdf = o => { const y = ((o.gunler || []).find(g => g && /^odev\/[\w-]+\.pdf$/.test(g.dosya || '')) || {}).dosya; return y ? sb.storage.from('umal-testler').getPublicUrl(y).data.publicUrl : ''; };
@@ -1796,40 +1796,55 @@
   const odRenk = ders => OD_RENK[[...String(ders || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % OD_RENK.length];
   async function odYukle() { if (!S.no || !S.kod) return null; if (OD.yuk) return OD.yuk;
     OD.yuk = (async () => { try { const { data } = await sb.rpc('umal_ogrenci_odevler', { p_no: S.no, p_kod: S.kod }); if (data && data.ok) { OD.L = data.odevler || []; OD.bugun = data.bugun; } } catch (e) {} OD.yuk = null; return OD.L; })(); return OD.yuk; }
-  // Bugünün görevleri: bugünkü plan günleri + geçmişte işaretlenmemiş (teslimi geçmemiş) günler
-  function odGorevler() { const b = OD.bugun || new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), G = [];
-    (OD.L || []).forEach(o => (o.gunler || []).forEach(g => { const ok = (o.yapilan || []).includes(g.t); if (g.t === b || (g.t < b && !ok && o.teslim >= b)) G.push({ o, g, ok, gec: g.t < b }); }));
-    return G.sort((a, c) => (c.gec - a.gec) || (c.o.id - a.o.id)); }   // 23 Aralık 2026: en son verilen üstte
   // 19 Aralık 2026: Sonraki günlerde dokunulan günün görevleri (bugünün kartlarıyla aynı görünüm; öğrenci önceden de işaretleyebilir)
   const odGunGorev = t => { const G = []; (OD.L || []).forEach(o => (o.gunler || []).forEach(g => { if (g.t === t) G.push({ o, g, ok: (o.yapilan || []).includes(g.t), gec: false, ileri: true }); })); return G.sort((a, c) => c.o.id - a.o.id); };
-  const odOzet = () => { if (!OD.L) return 'Öğretmenlerinin verdiği ödevler'; const G = odGorevler(); return G.length ? `Bugün ${G.filter(x => x.ok).length}/${G.length} görev` : (OD.L.length ? 'Bugün görevin yok' : 'Şu an ödevin yok'); };
+  const odOzet = () => { if (!OD.L) return 'Öğretmenlerinin verdiği ödevler'; const G = odBugunKart(); return G.length ? `Bugün ${G.filter(x => x.ok).length}/${G.length} ödev` : (OD.L.length ? 'Bugün görevin yok' : 'Şu an ödevin yok'); };
+  const odEk = o => `${odVid(o) ? `<a class="od-vid" href="${esc(o.kaynak_ad)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 6l10 6-10 6z" fill="currentColor"/></svg>Videoyu aç</a>` : ''}${odPdfBag(o)}`;
   const odSat = x => `<button type="button" class="od-g ${x.ok ? 'ok' : ''}${x.ileri ? ' ileri' : ''}" data-odi="${x.o.id}" data-odt="${esc(x.g.t)}"><span class="od-tik" aria-hidden="true">${x.ok ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span>
-      <span class="od-gi"><small><i style="background:${odRenk(x.o.ders)}"></i>${esc(x.o.ders ? baslik(x.o.ders) : 'Ödev')}${x.gec ? ` · <em>${esc(odGun(x.g.t))} günün görevi</em>` : ''}</small><b>${esc(odKayAd(x.o))}${odKayAd(x.o) ? ' · ' : ''}${esc(x.g.m)}</b><span>${esc(x.o.metin)}${odVid(x.o) ? (x.ok ? ' · İzledim' : ' · İzleyince dokun, İzledim olsun') : ''}</span>${!x.ok && x.o.hatirlat && Date.now() - new Date(x.o.hatirlat) < 3 * 864e5 ? '<em class="od-hat">Öğretmenin hatırlattı</em>' : ''}</span><span class="od-tes">Teslim ${esc(odGun(x.o.teslim))}</span></button>${odVid(x.o) ? `<a class="od-vid" href="${esc(x.o.kaynak_ad)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 6l10 6-10 6z" fill="currentColor"/></svg>Videoyu aç</a>` : ''}${odPdfBag(x.o)}`;   // 20 Aralık 2026: Link ödevinde video ayrı sekmede açılır; satıra dokunmak İzledim işaretidir   // 19 Aralık 2026: Ödevlerim ve ana sayfadaki Bugün yapman gerekenler kartı aynı satırı kullanır
+      <span class="od-gi"><small><i style="background:${odRenk(x.o.ders)}"></i>${esc(x.o.ders ? baslik(x.o.ders) : 'Ödev')}${x.gec ? ` · <em>${esc(odGun(x.g.t))} günün görevi</em>` : ''}</small><b>${esc(odKayAd(x.o))}${odKayAd(x.o) ? ' · ' : ''}${esc(x.g.m)}</b><span>${esc(x.o.metin)}${odVid(x.o) ? (x.ok ? ' · İzledim' : ' · İzleyince dokun, İzledim olsun') : ''}</span>${!x.ok && x.o.hatirlat && Date.now() - new Date(x.o.hatirlat) < 3 * 864e5 ? '<em class="od-hat">Öğretmenin hatırlattı</em>' : ''}</span><span class="od-tes">Teslim ${esc(odGun(x.o.teslim))}</span></button>${odEk(x.o)}`;   // 20 Aralık 2026: Link ödevinde video ayrı sekmede açılır; satıra dokunmak İzledim işaretidir   // 19 Aralık 2026: Ödevlerim ve ana sayfadaki Bugün yapman gerekenler kartı aynı satırı kullanır
   // 24 Aralık 2026: ödevler derslere göre; veriliş ve teslim tarihiyle
   // 26 Aralık 2026: ödev kartında kaynak adı ödevin adıyla aynıysa ikinci kez yazılmaz; öğretmen adı okul simgeli, yeşil, tek satır (uzunsa üç nokta)
   const odSade = t => String(t || '').toLocaleLowerCase('tr').replace(/\.pdf$/i, '').replace(/[\s_]+/g, ' ').trim();
   const odKayFarkli = o => { const k = odKayAd(o); return !!k && odSade(k) !== odSade(o.metin); };
   const odOgrSatir = ad => ad ? `<div class="od-ogr" title="${esc(ad)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 21h19"/><path d="M5 21V10.5l7-4.3 7 4.3V21" fill="currentColor" fill-opacity=".2"/><path d="M12 6.2V2.5l3.6 1.3L12 5.1"/><path d="M10 21v-4.5a2 2 0 0 1 4 0V21"/><circle cx="12" cy="11.3" r="1.6"/><path d="M7.3 14h1.6M15.1 14h1.6M7.3 17.2h1.6M15.1 17.2h1.6"/></svg><b class="od-ogr-ad">${esc(ad)}</b></div>` : '';
   const odUzun = t => { const d = new Date(String(t).slice(0, 10) + 'T12:00'); return d.getDate() + ' ' + AY[d.getMonth()]; };
-  function odDersHtml() {
+  function odDersHtml(ustte = new Set()) {   // ustte: yukarıda kartı olan ödevler; düğmeleri orada
     const G = {}; [...OD.L].sort((a, c) => c.id - a.id).forEach(o => { const k = o.ders ? baslik(o.ders) : 'Ödev'; (G[k] || (G[k] = [])).push(o); });
-    return Object.keys(G).sort((a, b) => a.localeCompare(b, tr)).map(k => `<div class="od-ders"><i style="background:${odRenk(G[k][0].ders)}"></i>${esc(k)}</div>${G[k].map(o => { const n = (o.gunler || []).length, y = (o.yapilan || []).length; return `<div class="kart od-o"><div><b>${esc(o.metin)}</b>${odKayFarkli(o) ? `<span>${esc(odKayAd(o))}</span>` : ''}${odOgrSatir(o.ogretmen)}<span>${o.verilis ? 'Verildi ' + esc(odUzun(o.verilis)) + ' · ' : ''}Teslim ${esc(odUzun(o.teslim))}</span></div><em class="${y >= n ? 'tam' : ''}">${Math.min(y, n)}/${n}</em></div>${odPdfBag(o)}`; }).join('')}`).join('');
+    return Object.keys(G).sort((a, b) => a.localeCompare(b, tr)).map(k => `<div class="od-ders"><i style="background:${odRenk(G[k][0].ders)}"></i>${esc(k)}</div>${G[k].map(o => { const n = (o.gunler || []).length, y = (o.yapilan || []).length; const alt = ustte.has(o.id) || (odHep(o) && !Array.isArray(odGeriOku()[o.id])) ? '' : odDug(o, n === 1); return `<div class="kart ok-l${alt ? ' dg' : ''}"><div class="od-o"><div><b>${esc(o.metin)}</b>${odKayFarkli(o) ? `<span>${esc(odKayAd(o))}</span>` : ''}${odOgrSatir(o.ogretmen)}<span>${o.verilis ? 'Verildi ' + esc(odUzun(o.verilis)) + ' · ' : ''}Teslim ${esc(odUzun(o.teslim))}</span></div><em class="${y >= n ? 'tam' : ''}">${Math.min(y, n)}/${n}</em></div>${alt}</div>${odPdfBag(o)}`; }).join('')}`).join('');
   }
+  // 29 Aralık 2026 (Ahmet: "İkisini de kodla"): ödev başına tek kart, "Hepsini bitirdim" (bütün günler tek istekte) ve "Geri al" (basmadan önceki işaretler)
+  const OD_TIK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const odGunler = o => (o.gunler || []).filter(g => g && g.t), odKalan = o => odGunler(o).filter(g => !(o.yapilan || []).includes(g.t)), odHep = o => odGunler(o).length > 0 && !odKalan(o).length;
+  const odGeriOku = () => { try { return JSON.parse(localStorage.getItem('umalOdGeri:' + S.no) || '{}') || {}; } catch (e) { return {}; } };
+  const odGeriYaz = (id, L) => { const G = odGeriOku(), V = new Set((OD.L || []).map(o => String(o.id))); Object.keys(G).forEach(k => { if (!V.has(k)) delete G[k]; }); if (L) G[id] = L; else delete G[id]; try { localStorage.setItem('umalOdGeri:' + S.no, JSON.stringify(G)); } catch (e) {} };
+  // Kart yerinde dursun: işaretlenen ödev, ekran yeniden açılana kadar listede ve aynı sırada kalır (tut: id → basılmadan önce günü kalmış mıydı)
+  const odTut = o => { if (!OD.tut.has(o.id)) { const b = OD.bugun || iso(simdi()); OD.tut.set(o.id, odKalan(o).some(g => g.t < b)); } };
+  function odBugunKart() { const b = OD.bugun || iso(simdi()), K = [];
+    (OD.L || []).forEach(o => { if (o.teslim < b) return; const g = odGunler(o).find(x => x.t === b) || null, gec = odKalan(o).filter(x => x.t < b); if (!g && !gec.length && !OD.tut.get(o.id)) return;
+      K.push({ o, g, gec, ok: !gec.length && (!g || (o.yapilan || []).includes(g.t)), once: OD.tut.has(o.id) ? OD.tut.get(o.id) : gec.length > 0 }); });
+    return K.sort((a, c) => (c.once - a.once) || (c.o.id - a.o.id)); }
+  const odDug = (o, gunsuz) => { const hep = odHep(o), geri = hep && Array.isArray(odGeriOku()[o.id]), ac = OD.gunAc.has(o.id), bek = OD.bek.has(o.id) ? ' disabled' : '';
+    const D = [hep ? (geri ? `<button type="button" class="ok-b" data-odgeri="${o.id}"${bek}>Geri al</button>` : '') : `<button type="button" class="ok-b ana" data-odhep="${o.id}"${bek}>Hepsini bitirdim</button>`, gunsuz ? '' : `<button type="button" class="ok-b" data-odgs="${o.id}" aria-expanded="${ac}">${ac ? 'Günleri gizle' : 'Günleri göster'}</button>`].filter(Boolean);
+    return (ac && !gunsuz ? `<div class="ok-gs">${odGunler(o).map(g => { const y = (o.yapilan || []).includes(g.t); return `<button type="button" class="ok-g${y ? ' ok' : ''}" data-odi="${o.id}" data-odt="${esc(g.t)}" aria-pressed="${y}"><span class="od-tik" aria-hidden="true">${y ? OD_TIK : ''}</span><b>${esc(odGun(g.t))}</b><span>${esc(g.m || '')}</span></button>`; }).join('')}</div>` : '') + (D.length ? `<div class="ok-d">${D.join('')}</div>` : ''); };
+  // x: { o, g: bugünün görevi (yoksa null), gec: işaretlenmemiş geçmiş günler, kisa: takvim yaprağındaki dar kart }
+  const odKart = x => { const o = x.o, n = odGunler(o).length, hep = odHep(o), ok = x.g ? (o.yapilan || []).includes(x.g.t) : hep, bas = x.g ? `button type="button" data-odi="${o.id}" data-odt="${esc(x.g.t)}" aria-pressed="${ok}"` : 'div', kay = odKayFarkli(o) ? odKayAd(o) : '', tek = n === 1 && x.g;
+    const alt = hep && n > 1 ? `<span class="ye">Hepsi işaretlendi · ${n} / ${n}</span>` : x.gec.length ? `<span class="sa">${x.g ? (x.gec.length === 1 ? 'Önceki gün işaretlenmedi' : `Önceki ${x.gec.length} gün işaretlenmedi`) : x.gec.length + ' gün işaretlenmedi'}</span>` : hep ? '<span class="ye">İşaretlendi</span>' : '';
+    return `<div class="ok-k${hep ? ' bit' : ''}"><${bas} class="ok-u">${x.g || hep ? `<span class="od-tik${ok ? ' dolu' : ''}" aria-hidden="true">${ok ? OD_TIK : ''}</span>` : ''}<span class="ok-y"><span class="ok-bs"><small><i style="background:${odRenk(o.ders)}"></i>${esc(o.ders ? baslik(o.ders) : 'Ödev')}</small><span class="od-tes">Teslim ${esc(odGun(o.teslim))}</span></span><b>${esc(o.metin)}</b>${kay ? `<span>${esc(kay)}</span>` : ''}${x.g ? `<span>Bugün: ${esc(x.g.m || '')}${odVid(o) ? (ok ? ' · İzledim' : ' · İzleyince dokun, İzledim olsun') : ''}</span>` : ''}${tek && !x.gec.length ? '' : alt}${!ok && o.hatirlat && Date.now() - new Date(o.hatirlat) < 3 * 864e5 ? '<em class="od-hat">Öğretmenin hatırlattı</em>' : ''}</span></${x.g ? 'button' : 'div'}>${odEk(o)}${tek ? '' : odDug(o, n === 1 || (x.kisa && !x.gec.length && !OD.tut.get(o.id)))}</div>`; };
   function odCiz() {
     const E = $('#odIc'); if (!E) return;
     if (!OD.L) { E.innerHTML = '<div class="kart soluk">Yükleniyor…</div>'; return; }
-    const b = OD.bugun, G = odGorevler(), ok = G.filter(x => x.ok).length;
+    const b = OD.bugun, G = odBugunKart(), ok = G.filter(x => x.ok).length, ustte = new Set(G.map(x => x.o.id));
     const sat = odSat;
     const ileri = []; for (let i = 1; i <= 3; i++) { const d = new Date(b); d.setDate(d.getDate() + i); const t = d.toISOString().slice(0, 10), n = (OD.L || []).reduce((a, o) => a + (o.gunler || []).filter(g => g.t === t).length, 0); if (n) ileri.push([t, n]); }
-    E.innerHTML = `<div class="kart od-ust"><b>Bugün · ${esc(odGun(b))}</b><div class="od-bar"><i style="width:${G.length ? Math.round(ok / G.length * 100) : 0}%"></i></div><small>${G.length ? `${ok} / ${G.length} görev` : 'Bugün için görev yok'}</small></div>
-      ${G.map(sat).join('')}
+    E.innerHTML = `<div class="kart od-ust"><b>Bugün · ${esc(odGun(b))}</b><div class="od-bar"><i style="width:${G.length ? Math.round(ok / G.length * 100) : 0}%"></i></div><small>${G.length ? `${ok} / ${G.length} ödev` : 'Bugün için görev yok'}</small></div>
+      ${G.map(odKart).join('')}
       ${ileri.length ? `<div class="od-bas">Sonraki günler</div>${ileri.map(([t, n]) => { const ac = OD.acik.has(t); return `<button type="button" class="kart od-ileri${ac ? ' acik' : ''}" data-odgun="${esc(t)}" aria-expanded="${ac}"><b>${esc(odGun(t))}</b><span>${n} görev<ok-r class="t"></ok-r></span></button>${ac ? odGunGorev(t).map(sat).join('') : ''}`; }).join('')}` : ''}
-      ${(OD.L || []).length ? `<div class="od-bas">Derslere göre ödevlerim</div>${odDersHtml()}` : '<div class="kart soluk">Şu an ödevin yok.</div>'}`;
+      ${(OD.L || []).length ? `<div class="od-bas">Derslere göre ödevlerim</div>${odDersHtml(ustte)}` : '<div class="kart soluk">Şu an ödevin yok.</div>'}`;
   }
   // 19 Aralık 2026: ana sayfada en üstte "Bugün yapman gerekenler" (bugünkü ve önceki günlerden kalan görevler; dokununca işaretlenir)
-  function odAnaHtml() { if (!OD.L || !OD.L.length) return ''; const G = odGorevler(); if (!G.length) return '';
-    const ok = G.filter(x => x.ok).length, gec = G.filter(x => x.gec && !x.ok).length;
-    return `<div class="od-ana${ok === G.length ? ' tamam' : ''}${odAnaKucuk() ? ' kucuk' : ''}" id="odAna"><div class="od-a-bas" role="button" tabindex="0" aria-expanded="${!odAnaKucuk()}"><i class="ik" style="--c:#ff9a3a">${svg('odev')}</i><span><b>Bugün yapman gerekenler</b><small>${ok === G.length ? 'Bugünkü görevlerin bitti' : G.length + ' görev' + (gec ? ' · ' + gec + ' tanesi önceki günlerden kaldı' : '')}</small></span><em>${ok} / ${G.length}</em></div>${G.slice(0, 3).map(odSat).join('')}${G.length > 3 ? `<div class="od-a-fazla">+${G.length - 3} görev daha</div>` : ''}<button type="button" class="od-a-git" data-git="odev">Ödevlerime git<ok-r class="t"></ok-r></button></div>`; }
+  function odAnaHtml() { if (!OD.L || !OD.L.length) return ''; const G = odBugunKart(); if (!G.length) return '';
+    const ok = G.filter(x => x.ok).length;
+    return `<div class="od-ana${ok === G.length ? ' tamam' : ''}${odAnaKucuk() ? ' kucuk' : ''}" id="odAna"><div class="od-a-bas" role="button" tabindex="0" aria-expanded="${!odAnaKucuk()}"><i class="ik" style="--c:#ff9a3a">${svg('odev')}</i><span><b>Bugün yapman gerekenler</b><small>${ok === G.length ? 'Bugünkü görevlerin bitti' : G.length + ' ödev'}</small></span><em>${ok} / ${G.length}</em></div>${G.slice(0, 3).map(odKart).join('')}${G.length > 3 ? `<div class="od-a-fazla">+${G.length - 3} ödev daha</div>` : ''}<button type="button" class="od-a-git" data-git="odev">Ödevlerime git<ok-r class="t"></ok-r></button></div>`; }
   // 19 Aralık 2026: başlık satırına dokununca kart küçülür / açılır; o gün için bu cihazda hatırlanır, ertesi gün açık başlar
   const odAnaGun = () => OD.bugun || iso(simdi());
   const odAnaKucuk = () => { try { return localStorage.getItem('umalOdAnaKucuk') === odAnaGun(); } catch (e) { return false; } };
@@ -1837,14 +1852,23 @@
     try { k ? localStorage.setItem('umalOdAnaKucuk', odAnaGun()) : localStorage.removeItem('umalOdAnaKucuk'); } catch (e) {}
     const e = $('#odAna'); if (e) { e.classList.toggle('kucuk', k); b.setAttribute('aria-expanded', String(!k)); } });
   function odAnaYenile() { const e = $('#odAna'); if (!e) return; const h = odAnaHtml(); if (h) e.outerHTML = h; else e.remove(); }
-  async function odAc() { goster('s-odev'); window.scrollTo(0, 0); odCiz(); OD.yuk = null; await odYukle(); odCiz(); }
+  async function odAc() { OD.tut.clear(); goster('s-odev'); window.scrollTo(0, 0); odCiz(); OD.yuk = null; await odYukle(); odCiz(); }
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#odIc [data-odgun]'); if (!b) return; const t = b.dataset.odgun; OD.acik.has(t) ? OD.acik.delete(t) : OD.acik.add(t); odCiz(); });
   document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('#odIc [data-odi], #odAna [data-odi], #plGunler [data-odi], #ddIc [data-odi]'); if (!b || b.disabled) return;
-    const o = (OD.L || []).find(x => x.id === +b.dataset.odi), t = b.dataset.odt; if (!o) return; const yap = !(o.yapilan || []).includes(t);
+    const o = (OD.L || []).find(x => x.id === +b.dataset.odi), t = b.dataset.odt; if (!o) return; const yap = !(o.yapilan || []).includes(t); odTut(o); odGeriYaz(o.id, null);
     o.yapilan = yap ? [...(o.yapilan || []), t] : (o.yapilan || []).filter(x => x !== t); odCiz(); odAnaYenile(); rpCiz(); tkYenile();   // hemen görünsün; sunucu reddederse geri alınır
     try { const { data } = await sb.rpc('umal_ogrenci_odev_isaretle', { p_no: S.no, p_kod: S.kod, p_id: o.id, p_tarih: t, p_yapildi: yap }); if (!data || !data.ok) throw new Error((data && data.hata) || '');
       o.yapilan = data.yapilan || o.yapilan; odAnaYenile(); } catch (e) { o.yapilan = yap ? o.yapilan.filter(x => x !== t) : [...o.yapilan, t]; odCiz(); odAnaYenile(); rpCiz(); tkYenile(); uyar(e.message || 'İşaret kaydedilemedi. İnterneti kontrol edip tekrar dene.'); }
     odCiz(); });
+  document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('[data-odhep], [data-odgeri], [data-odgs]'); if (!b || b.disabled) return;
+    const id = +(b.dataset.odhep || b.dataset.odgeri || b.dataset.odgs), o = (OD.L || []).find(x => x.id === id), ciz = () => { odCiz(); odAnaYenile(); rpCiz(); tkYenile(); }; if (!o) return;
+    if (b.dataset.odgs) { OD.gunAc.has(id) ? OD.gunAc.delete(id) : OD.gunAc.add(id); ciz(); return; }
+    if (OD.bek.has(id)) return; const geri = !!b.dataset.odgeri, once = [...(o.yapilan || [])], hedef = geri ? odGeriOku()[id] || [] : null;
+    odTut(o); OD.bek.add(id); o.yapilan = geri ? [...hedef] : odGunler(o).map(g => g.t); odGeriYaz(id, geri ? null : once); ciz();   // hemen görünsün; sunucu reddederse geri alınır
+    const al = () => (OD.L || []).find(x => x.id === id) || o;
+    try { const { data } = await sb.rpc('umal_ogrenci_odev_toplu', { p_no: S.no, p_kod: S.kod, p_id: id, p_gunler: hedef }); if (!data || !data.ok) throw new Error((data && data.hata) || ''); al().yapilan = data.yapilan || []; }
+    catch (e) { al().yapilan = once; odGeriYaz(id, geri ? hedef : null); uyar(e.message || 'İşaret kaydedilemedi. İnterneti kontrol edip tekrar dene.'); }
+    OD.bek.delete(id); ciz(); });
   async function plAc() {
     goster('s-plan'); window.scrollTo(0, 0);
     ddPlanCiz();   // K-716
@@ -2411,7 +2435,7 @@
     try { localStorage.setItem('umalOdGorulen:' + S.no, JSON.stringify((OD.L || []).map(o => o.id))); } catch (e) {}
   }
   const tkSatir = (renk, ik, ust, baslikm, alt, nit = '') => `<${nit ? 'button type="button" ' + nit : 'div'} class="tk-s" style="--c:${renk}"><i>${svg(ik)}</i><span><small>${ust}</small><b>${esc(baslikm)}</b>${alt ? `<span>${alt}</span>` : ''}</span></${nit ? 'button' : 'div'}>`;
-  const tkGorev = x => (TK.yeni.has(x.o.id) && !TK.basildi.has(x.o.id) && TK.basildi.add(x.o.id) ? '<em class="tk-yeni">Yeni ödev</em>' : '') + odSat(x);
+  const tkGorev = (x, ciz = odSat) => (TK.yeni.has(x.o.id) && !TK.basildi.has(x.o.id) && TK.basildi.add(x.o.id) ? '<em class="tk-yeni">Yeni ödev</em>' : '') + ciz(x);
   const tkOdev = (o, ust) => tkSatir(odRenk(o.ders), 'odev', (TK.yeni.has(o.id) ? '<em class="tk-yeni">Yeni</em> ' : '') + ust + (o.ders ? ' · ' + esc(baslik(o.ders)) : ''), o.metin, `${esc(odKayAd(o))}${odKayAd(o) ? ' · ' : ''}teslim ${esc(odGun(o.teslim))}`, 'data-tkgit="s-odev"');
   function tkSinavSatir(x, b) {
     const n = tkFark(x.tarih, b), adlar = String(x.ad || '').split(/\s*\/\s*/).map(knDA);
@@ -2428,12 +2452,12 @@
     const b = OD.bugun || iso(simdi()), ileri = {}, gecmis = {}, ek = (H, t, h) => { if (t) (H[t] || (H[t] = [])).push(h); };
     const gunu = z => iso(new Date(z));
     for (const x of sinavlarim()) if (!bitti(x) && x.tarih >= b) ek(ileri, x.tarih, tkSinavSatir(x, b));
-    const bugunG = odGorevler();
-    bugunG.forEach(x => ek(ileri, b, tkGorev(x)));
-    const gec = [];
+    const bugunG = odBugunKart();
+    bugunG.forEach(x => ek(ileri, b, tkGorev(Object.assign({ kisa: true }, x), odKart)));
+    const gec = []; let gecN = 0;
     for (const o of OD.L || []) {
       const G = (o.gunler || []).filter(g => g && g.t), yap = o.yapilan || [];
-      if (o.teslim < b) { G.filter(g => !yap.includes(g.t)).forEach(g => gec.push(odSat({ o, g, ok: false, gec: true }))); }
+      if (o.teslim < b) { const K = G.filter(g => !yap.includes(g.t)); if (K.length) gecN++; if (K.length || OD.tut.has(o.id)) gec.push(odKart({ o, g: null, gec: K })); }
       else {
         G.filter(g => g.t > b && g.t <= tkGun(b, 21)).forEach(g => ek(ileri, g.t, tkGorev({ o, g, ok: yap.includes(g.t), gec: false, ileri: true })));
         if (!G.some(g => g.t === o.teslim) && !(o.teslim === b && bugunG.some(x => x.o.id === o.id))) ek(ileri, o.teslim, tkOdev(o, 'Teslim günü'));
@@ -2446,7 +2470,7 @@
     for (const d of DY.L) { if (!d.zaman) continue; const t = gunu(d.zaman); ek(t >= b ? ileri : gecmis, t >= b ? b : t, tkSatir(d.onemli ? '#ff6b8a' : '#ff9a3a', 'duy', d.onemli ? 'Önemli duyuru' : 'Duyuru', d.baslik, '', 'data-tkgit="duy"')); }
     if (DD.gun) { const S_ = (gecmis[DD.gun] || []).concat(DD.gun >= b ? ileri[DD.gun] || [] : []); return S_.length ? tkYaprak(DD.gun, S_, b) : '<div class="kart soluk" style="text-align:center">O gün için kayıt yok.</div>'; }
     const P = Object.keys(gecmis).sort().reverse();
-    return (gec.length ? `<div class="tk-gec"><b>Geciken görevler · ${gec.length}</b>${gec.join('')}</div>` : '')
+    return (gec.length ? `<div class="ok-gec${gecN ? '' : ' bit'}"><b>${gecN ? `İşaretlemediklerin · ${gecN} ödev` : 'Hepsi işaretlendi'}</b>${gec.join('')}</div>` : '')
       + tkYaprak(b, ileri[b] || [], b)
       + Object.keys(ileri).filter(t => t > b).sort().map(t => tkYaprak(t, ileri[t], b)).join('')
       + (P.length ? `<div class="tk-ayr"><span>Daha önce verilenler</span></div>${P.slice(0, TK.sinir).map(t => tkYaprak(t, gecmis[t], b)).join('')}${P.length > TK.sinir ? '<button type="button" class="ikincil tk-daha" data-tkdaha>Daha eski günleri göster</button>' : ''}` : '');
@@ -2498,9 +2522,9 @@
       const ders = L => [...new Set(L.map(o => o.ders ? baslik(o.ders) : 'Ödev'))].slice(0, 3).join(', ');
       const D = OTATIL && OTATIL.tatil ? [] : bugunDersleri();
       if (D.length) B.push(['#22e8ff', 'ders', `Bugün ${D.length} dersin var`, `İlk ders ${baslik(D[0].ders)} · ${D[0].a.replace(':', '.')}`]);
-      const G = odGorevler().filter(x => !x.ok); if (G.length) B.push(['#22e8ff', 'odev', `${G.length} ödev görevin var`, ders(G.map(x => x.o))]);
-      const gec = []; for (const o of OD.L || []) if (o.teslim < b) for (const g of o.gunler || []) if (g && g.t && !(o.yapilan || []).includes(g.t)) gec.push(o);
-      if (gec.length) B.push(['#ff6b8a', 'saat', `${gec.length} geciken görev`, ders(gec)]);
+      const G = odBugunKart().filter(x => !x.ok); if (G.length) B.push(['#22e8ff', 'odev', `${G.length} ödevin var`, ders(G.map(x => x.o))]);
+      const gec = []; for (const o of OD.L || []) if (o.teslim < b && odKalan(o).length) gec.push(o);
+      if (gec.length) B.push(['#ffb867', 'saat', `İşaretlemediğin ${gec.length} ödev var`, ders(gec)]);
       const pl = plBugun(); if (pl && pl.n > pl.ok) B.push(['#3ef08a', 'ders', `Çalışma planında ${pl.n - pl.ok} görev`]);
       const T = (OD.L || []).filter(o => o.teslim === yarin && (o.gunler || []).length !== (o.yapilan || []).length); if (T.length) Y.push(['#22e8ff', 'saat', 'Yarın teslim', `${ders(T)} ödevi`]);
       const son7 = tkGun(b, 7);
@@ -2627,7 +2651,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.kod) blYukle(); });
   async function ddAc(id) {
     if (id) { DD.sec = id; const d = DD.L.find(x => x.id === id); ddGordum(id); if (d && !(d.ben && d.ben.acti)) { d.ben = Object.assign({}, d.ben, { acti: new Date().toISOString() }); ddIsle(id, 'acti'); } ddDetayCiz(); }
-    else { DD.sec = null; TK.sinir = 12; tkYeniOku(); ddListeCiz(); odYukle().then(() => { tkYenile(); }); ddYukle().then(c => { if (c && !$('#s-dd').classList.contains('gizli') && !DD.sec) ddListeCiz(); }); }
+    else { DD.sec = null; TK.sinir = 12; OD.tut.clear(); tkYeniOku(); ddListeCiz(); odYukle().then(() => { tkYenile(); }); ddYukle().then(c => { if (c && !$('#s-dd').classList.contains('gizli') && !DD.sec) ddListeCiz(); }); }
     goster('s-dd'); window.scrollTo(0, 0);
   }
   $('#ddGeri').onclick = () => { if (DD.sec) { DD.sec = null; ddListeCiz(); window.scrollTo(0, 0); } else geriGit(); };
