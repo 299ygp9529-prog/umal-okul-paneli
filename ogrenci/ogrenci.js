@@ -405,6 +405,8 @@
       const y = new Map(data.filter(k => k.konular).map(k => [k.anahtar, k.konular])), e = JSON.stringify([...(S.konular || new Map())].sort()), d = JSON.stringify([...y].sort()); S.konular = y; return e !== d;
     } catch (e) { S.konular = S.konular || new Map(); return false; }
   }
+  // 30 Aralık 2026 (Özgür Can): panelde Kelebek'e girmeyen tek sınav (uygulama.js KB_SINIFTA ile aynı): 4 Ocak 2027 4. ders 9. sınıf Seçmeli Proje ve Tasarım Uygulamaları kendi sınıfında
+  const KB_SINIFTA = [['2027-01-04', 4, '9', /proje/]];
   function sinavlarim(tk = S.takvim) {   // bu sınıfın kelebek sınavları: [{tarih, ders(n. Ders), ad, bas, bit, yer}]
     if (!tk || !S.sinif) return [];
     const sv = S.sinif.split('-')[0], L = [];
@@ -416,7 +418,8 @@
       if (yer && (d - new Date(iso(simdi()) + 'T12:00:00')) / 864e5 > 3) yer = { ...yer, gozcu: '' };   // 24 Aralık 2026: gözcü adı sınavdan 3 gün önce görünür
       const SEN = window.UmalSenaryo, h_ = SEN && S.ulke && S.ulke.size ? SEN.hedef(d) : null;
       const ulke = !!(h_ && String(ad).split(' / ').some(a => S.ulke.has([h_.yil, h_.donem, h_.no, sv, SEN.dersAnahtar(a.replace(/^(s\.|seçmeli)\s+/i, '').trim())].join('|'))));   // 25 Aralık 2026: ülke geneli ortak sınav kendi sınıfında
-      const sinifta = ((x.yer || {})[sv]) === 'sinif' || ulke;   // K-624: sınıfta yapılan sınav (kelebek yok)
+      const kbSinifta = KB_SINIFTA.some(([t, n_, v, re]) => t === x.tarih && n_ === n && v === sv && re.test(String(ad).toLocaleLowerCase('tr-TR')));   // 30 Aralık 2026: panelle aynı istisna
+      const sinifta = ((x.yer || {})[sv]) === 'sinif' || ulke || kbSinifta;   // K-624: sınıfta yapılan sınav (kelebek yok)
       L.push({ tarih: x.tarih, d, n, ders: x.ders, ad, bas, bit, yer: sinifta ? null : yer, sinifta, ulke, senaryo: (x.senaryo || {})[sv] || '', tkAd: tk.ad || '' });
     }
     return L.sort((a, b) => (a.tarih + a.bas).localeCompare(b.tarih + b.bas));
