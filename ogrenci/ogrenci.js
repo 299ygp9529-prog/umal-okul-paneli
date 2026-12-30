@@ -658,7 +658,7 @@
     if (['satranc', 'mangala', 'xox', 'dama', 'tavla', 'ikili', 'hikaye'].includes(id)) { EG.ici = true; return oyunAc(id); }
     if (id === 'kitap') { EG.ici = true; return ppAc(); }
     if (id === 'bilgi') {
-      if (!window.UmalBilgiOyun) { try { await egYukle('../oyun/bilgi.js?v=202612201200'); } catch (e) { return uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); } }
+      if (!window.UmalBilgiOyun) { try { await egYukle('../oyun/bilgi.js?v=202612300720'); } catch (e) { return uyar('Bilgi yarışması yüklenemedi; bağlantını kontrol et.'); } }
       window.scrollTo(0, 0);
       return window.UmalBilgiOyun.ac({ sb, kok: k, no: () => S.no, kod: () => S.kod, uyar, onayla, disUst: a => { if (h1) h1.textContent = a || 'Bilgi Yarışması'; }, prep: () => { window.UmalBilgiOyun.kapat(); EG.ici = true; ppAc(); }, geri: () => { window.UmalBilgiOyun.kapat(); egBas(); } });
     }
@@ -711,7 +711,7 @@
   // K-1098: Atlas Arena — canlı bilgi yarışması (kod ve müzik yalnız ilk açılışta yüklenir)
   async function arenaAc() {
     const yukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
-    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612300530')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612300720')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-arena'); window.scrollTo(0, 0);
     // 19 Aralık 2026: Bilgi Yarışması tam ekran — başlık ve tek Geri bu üst satırda; Geri önce yarışmanın kendi geri adımını yapar, Arena ana ekranında ana sayfaya döner
     const h1 = $('#s-arena .ust2 h1'), kk = $('#arenaKok');
