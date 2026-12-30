@@ -130,8 +130,8 @@
   function listeCiz() {
     zamanSil(); ekran = 'liste';
     const t = simdi(), L = liste.slice().sort((a, b) => new Date(a.plan) - new Date(b.plan));
-    if (!L.length) { kok.innerHTML = `<div class="ar">${ust()}${bilgiKart()}${dunyaKart()}<div class="ar-bos">Şu an planlanmış bir yarışma yok.<br>Öğretmenin yarışma planlayınca burada görünür; yarışma günü bildirim de gelir.</div>${nasil()}</div>`; bagla(); return; }
-    kok.innerHTML = `<div class="ar">${ust()}${bilgiKart()}${dunyaKart()}${L.map(a => kart(a, t)).join('')}${nasil()}</div>`;
+    if (!L.length) { kok.innerHTML = `<div class="ar">${ust()}${C.bilgiYok ? '' : bilgiKart()}${dunyaKart()}<div class="ar-bos">Şu an planlanmış bir yarışma yok.<br>Öğretmenin yarışma planlayınca burada görünür; yarışma günü bildirim de gelir.</div>${nasil()}</div>`; bagla(); return; }
+    kok.innerHTML = `<div class="ar">${ust()}${C.bilgiYok ? '' : bilgiKart()}${dunyaKart()}${L.map(a => kart(a, t)).join('')}${nasil()}</div>`;
     bagla(); sayZ = setInterval(sayacGuncelle, 1000); sayacGuncelle();
     z = setTimeout(listeYukle, 30000);
   }
