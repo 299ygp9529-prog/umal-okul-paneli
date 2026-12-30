@@ -9395,7 +9395,10 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   const TK_ULKE = new Set(); let tkUlkeSoz = null;
   const tkUlkeYukle = () => tkUlkeSoz || (tkUlkeSoz = (async () => { try { const SEN = window.UmalSenaryo; if (!SEN) { tkUlkeSoz = null; return; } const v = await SEN.veri(sb, SEN.hedef()); for (const [k, t] of v.tablo) if (t && t.ulke) TK_ULKE.add('*|' + k); } catch (e) { tkUlkeSoz = null; } })());
   const tkUlke = (tarih, sv, ad) => { const SEN = window.UmalSenaryo; return !!(ad && SEN && String(ad).split(' / ').some(a => TK_ULKE.has('*|' + sv + '|' + SEN.dersAnahtar(a.replace(/^(s\.|seçmeli)\s+/i, '').trim())))); };   // 25 Aralık 2026: tarihe bakmaz
-  const tkYer = (tk, tarih, ders, sv, ad) => { if (tkUlke(tarih, sv, ad)) return 'sinif'; const x = ((tk && tk.sinavlar) || []).find(s => s.tarih === tarih && s.ders === ders); return (x && x.yer && x.yer[sv]) || 'kelebek'; };
+  // 30 Aralık 2026 (Özgür Can): 4 Ocak 2027 Pazartesi 4. ders 9. sınıf Seçmeli Proje ve Tasarım Uygulamaları kelebeğe girmez, öğrenciler kendi sınıfında girer
+  // (Kelebek dağılımı ve kâğıt yükleme); takvimde aynı saatte, kelebek işaretiyle görünmeye devam eder (takvim kaydı değişmez)
+  const KB_SINIFTA = [['2027-01-04', 4, '9', /proje/]];
+  const tkYer = (tk, tarih, ders, sv, ad) => { if (KB_SINIFTA.some(([t, n, v, re]) => t === tarih && parseInt(ders, 10) === n && v === String(sv) && re.test(dersAnahtar(ad)))) return 'sinif'; if (tkUlke(tarih, sv, ad)) return 'sinif'; const x = ((tk && tk.sinavlar) || []).find(s => s.tarih === tarih && s.ders === ders); return (x && x.yer && x.yer[sv]) || 'kelebek'; };
   // K-760: sınav takvimi tablosu → [{tarih, n, sv: {'9': 'Matematik', ...}}]. Başlıkta "Tarih" ve seviye sütunları (9. Sınıf, 10, 11. sınıflar…) aranır; ders saati sütunu ya da saat (10.20) olabilir.
   function takvimSatirCoz(R, SV) {
     const AYL = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'], kucuk = x => String(x || '').toLocaleLowerCase(tr).trim();
