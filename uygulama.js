@@ -3,6 +3,13 @@
 // Kullanım ve Liste yok. Anket hazırlama K-335. Giriş: e-postaya gelen kod (şifre yok).
 (function () {
   'use strict';
+  // 30 Aralık 2026: sonradan açılan bölümlerin dosyası inerken bağlantı bir an koparsa hemen hata verme; iki kez daha dene.
+  // Üçüncü deneme damgaya "~" ekler: sw.js o adrese karışmaz, dosya doğrudan siteden gelir. Bağlantı hiç yoksa beklemeden hata verir.
+  window.betikYukle = (src, hata) => new Promise((ok, red) => { let n = 0;
+    const dene = () => { const s = document.createElement('script'); s.src = n < 2 ? src : src.replace(/([?&]v=[\w.-]+)/, '$1~'); s.onload = ok;
+      s.onerror = () => { s.remove(); n++; if (n > 2 || navigator.onLine === false) return red(new Error(hata || src + ' yüklenemedi')); setTimeout(dene, n * 600); };
+      document.head.appendChild(s); };
+    dene(); });
   const URL_ = 'https://ceqdghykweubeaokwadt.supabase.co';
   const ANAHTAR = 'sb_publishable_YCctPAToPYgrvfeieRumPw_4SNsfaEZ';   // açık istemci anahtarı; yetkiyi RLS belirler
   // Beni hatırla: işaretliyse oturum bu cihazda kalır (localStorage); değilse tarayıcı kapanınca biter (sessionStorage).
@@ -330,7 +337,7 @@
     const ciz = () => UmalBildirim.personelDurum(String(D.eposta || '').toLowerCase()).then(d => { b.classList.toggle('kapali', d !== 'acik'); b.setAttribute('aria-label', d === 'acik' ? 'Bildirimler açık' : 'Bildirimler kapalı'); }, () => {});
     document.addEventListener('umalBildirim', ciz); setTimeout(ciz, 1200);
     b.onclick = async () => { b.disabled = true;
-      try { if (!window.UmalBildirimAyar) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'bildirim-ayar.js?v=202612292030'; sc.onload = ok; sc.onerror = () => { sc.remove(); red(new Error('yüklenemedi')); }; document.head.appendChild(sc); });
+      try { if (!window.UmalBildirimAyar) await window.betikYukle('bildirim-ayar.js?v=202612292030', 'yüklenemedi');
         await window.UmalBildirimAyar.ac({ sb, D, pencereAc, onayla });
       } catch (e) { uyar('Bildirim ayarı açılamadı. İnternet bağlantınızı kontrol edin.'); } b.disabled = false; };
   }
@@ -339,7 +346,7 @@
     const b = document.createElement('button'); b.id = 'asFab'; b.className = 'as-fab'; b.type = 'button';
     b.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" fill-opacity=".25"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></i><span>Atlas\'a sor</span>';
     const ac = async () => {
-      try { if (!window.UmalAsistan) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'asistan.js?v=202612201400'; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
+      try { if (!window.UmalAsistan) await window.betikYukle('asistan.js?v=202612201400', 'yüklenemedi');
         await ogrencileriYukle().catch(() => []);
         window.UmalAsistan.ac({ sb, rol: D.rol, ogrenciler: () => D.ogrenciler || [], esc, baslik, pencereAc, uyar, hataYaz, raporYazdir, raporBant });
       } catch (e) { uyar('Atlas asistanı açılamadı: ' + hataYaz(e)); } };
@@ -1123,7 +1130,7 @@
     const hesap = sb.auth.getUser().then(r => (((r.data || {}).user || {}).user_metadata || {}).artieksi, () => null);   // başka cihazdaki güncel kayıt
     await Promise.all([programYukle(), ogrencileriYukle(), kisiAdlariYukle().catch(() => {})]);
     const kayit = (await hesap) || (D.kullanici || {}).artieksi;
-    if (!window.UmalArtiEksi) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'arti-eksi.js?v=202612231530'; sc.onload = ok; sc.onerror = () => red(new Error('modül yüklenemedi')); document.head.appendChild(sc); });
+    if (!window.UmalArtiEksi) await window.betikYukle('arti-eksi.js?v=202612231530', 'modül yüklenemedi');
     if (D.bolum !== 'artieksi') return;
     const nk = x => String(x || '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü]/g, ''), S_ = (D.program || {}).siniflar || {};
     let ben = (await ogtEsle()) || KISI.get(String(D.eposta).toLowerCase()) || ''; const adlar = new Set();
@@ -2498,7 +2505,7 @@
     return D.ogrenciler;
   }
   async function gbAc(tur, on) {   // K-720: tebrik/uyarı, veli erişimi (ihtiyaç olunca yüklenir)
-    try { if (!window.UmalGB) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'veli-gb.js?v=202612292030'; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
+    try { if (!window.UmalGB) await window.betikYukle('veli-gb.js?v=202612292030', 'yüklenemedi');
       window.UmalGB[tur]({ sb, esc, baslik, D, program: programYukle, bolumAc: id => { tumuKapat(); ac(id); }, ogrencileriYukle, fotolariYukle, dyDerslerim, pencereAc, uyar, onayla, hataYaz, raporYazdir, raporBant, rol: D.rol }, on);
     } catch (e) { uyar('Açılamadı: ' + hataYaz(e)); } }
   async function dpNobet() {   // K-700h: okulun nöbet çizelgesi (öğretmen → gün; dönemler arasında gün değişmez)
@@ -2507,7 +2514,7 @@
   async function dpAc(tur) {   // K-700: ders programı hazırlama modülü (ihtiyaç olunca yüklenir)
     try { await programYukle(); const NR = await dpNobet();
       const nobetGunleri = () => { const M = {}; (NR.gunler || []).forEach((G, g) => Object.values(G || {}).forEach(v => (Array.isArray(v) ? v : [v]).forEach(a => { if (a) M[a] = g; }))); return M; };
-      for (const f of ['dersprog.js?v=202611271000']) if (!window.UmalDP) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = f; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
+      for (const f of ['dersprog.js?v=202611271000']) if (!window.UmalDP) await window.betikYukle(f, 'yüklenemedi');
       window.UmalDP[tur]({ sb, esc, baslik, program: () => D.program, programYenile: () => { D.program = null; YK.p = null; programYukle(); }, pencereAc, uyar, onayla, girdiAl, hataYaz, raporYazdir, raporBant, nobetGunleri, rol: D.rol, eposta: D.eposta, xlsxSatirlar, xlsSatirlar });   // 27 Kasım 2026: dışarıdan program (dp-ice.js)
     } catch (e) { uyar('Ders programı açılamadı: ' + hataYaz(e)); } }
   async function programYukle() {
@@ -5059,7 +5066,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
         ev.target.value = ''; };
     };
     // K-900: karekodlu soru puan kâğıdı (yazili.js) — basma ve fotoğraftan okuma
-    const yz = async () => { if (!window.UmalYazili) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'yazili.js?v=202612201400'; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); }); return window.UmalYazili; };
+    const yz = async () => { if (!window.UmalYazili) await window.betikYukle('yazili.js?v=202612201400', 'yüklenemedi'); return window.UmalYazili; };
     const yzDersler = async kapsam => {
       await Promise.all([programYukle(), kisiAdlariYukle().catch(() => {})]);
       const nk = x => String(x || '').replace(/\s+\d+$/, '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü]/g, '');
@@ -5520,7 +5527,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   // K-1098: Atlas Arena — öğretmen yarışma planlar, başlatır, canlı izler (kod yalnız açılınca yüklenir)
   async function arenaBolumu() {
     D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
-    if (!window.UmalArenaOgretmen) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/arena-ogretmen.js?v=202612300720'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlas Arena yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
+    if (!window.UmalArenaOgretmen) { try { await window.betikYukle('oyun/arena-ogretmen.js?v=202612300720'); } catch (e) { I.innerHTML = '<div class="kart">Atlas Arena yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
     await programYukle().catch(() => {});
     const sin = Object.keys((D.program || {}).siniflar || {}).sort((a, b) => a.localeCompare(b, tr, { numeric: true }));
     I.innerHTML = '<div id="arenaKok"></div>';
@@ -5528,7 +5535,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   }
   async function atlasdasBolumu() {
     D.altG = false; const I = $('#icerik'); I.innerHTML = '<div class="kart soluk">Yükleniyor…</div>';
-    if (!window.UmalAtlasdas) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'atlasdas/atlasdas.js?v=202611281107'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { I.innerHTML = '<div class="kart">Atlasdaş yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
+    if (!window.UmalAtlasdas) { try { await window.betikYukle('atlasdas/atlasdas.js?v=202611281107'); } catch (e) { I.innerHTML = '<div class="kart">Atlasdaş yüklenemedi; bağlantınızı kontrol edin.</div>'; return; } }
     I.innerHTML = '<div class="ust"><h1>Atlasdaş</h1></div><div id="kdKok"></div>';
     window.UmalAtlasdas.ac({ sb, kok: $('#kdKok'), ogretmen: true, uyar, onayla });
   }
@@ -5721,7 +5728,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
   // ------------------------------------------------------------------ K-951: Sınıf öğretmeni — kendi sınıfının Öğrenci Bilgi, Aile Bilgi ve Yaşam Pencerem formları (yalnız okur)
   // 25 Aralık 2026: 11-I oturma planı; 26 Aralık 2026: her sınıf (oturma.js yalnız bölüm açılınca yüklenir)
   async function sinifDuzenBolumu() {   // 26 Aralık 2026: Sınıf Düzenleri (yalnız idare/kurucu). Bölüm açılınca yüklenir.
-    try { if (!window.UmalSinifDuzen) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'sinif-duzen.js?v=202612261100'; sc.onload = ok; sc.onerror = () => red(new Error('sinif-duzen')); document.head.appendChild(sc); }); }
+    try { if (!window.UmalSinifDuzen) await window.betikYukle('sinif-duzen.js?v=202612261100', 'sinif-duzen'); }
     catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
     await Promise.all([programYukle(), ogrencileriYukle()]);
     window.UmalSinifDuzen.ac({ sb, esc, uyar, onayla, kutu: $('#icerik'), bolum: () => D.bolum, salonDuzeni, sinifSira,
@@ -5755,7 +5762,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
       geriAc: () => { const o = D.onceki; ac(o && o !== 'kbcikti' && BOLUMLER.some(x => x.id === o && bolIzin(x)) ? o : 'kelebek'); } });
   }
   async function oturmaBolumu() {
-    try { if (!window.UmalOturma) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oturma.js?v=202612261100'; sc.onload = ok; sc.onerror = () => red(new Error('oturma')); document.head.appendChild(sc); }); }
+    try { if (!window.UmalOturma) await window.betikYukle('oturma.js?v=202612261100', 'oturma'); }
     catch (e) { $('#icerik').innerHTML = '<div class="kart soluk">Bölüm yüklenemedi. İnterneti kontrol edip yeniden deneyin.</div>'; return; }
     const sira = s => { const m = String(s).match(/^(\d+)\s*[-\/]?\s*(.*)$/); return m ? [+m[1], m[2]] : [99, String(s)]; };
     const sirala = L => [...new Set(L.filter(Boolean))].sort((a, b) => { const x = sira(a), y = sira(b); return x[0] - y[0] || x[1].localeCompare(y[1], 'tr'); });
@@ -5844,7 +5851,7 @@ table.liste { width: calc(100% - 28mm); margin: 0 14mm; border-collapse: collaps
               const { data, error } = await sb.rpc('umal_ogrenci_kod_uret', { p_nolar: nolar }); if (error) { uyar('Üretilemedi: ' + hataYaz(error)); ciz(); return; }
               L_ = (data || []).slice(); D.sonFisler = D.sonFisler || {}; D.sonFisler['@' + dz] = L_; (data || []).forEach(r => { K[String(r.no)] = { no: r.no, uretildi: new Date().toISOString(), son_giris: null }; }); }
             const dg = ak || as_; dg.disabled = true; dg.textContent = 'PDF hazırlanıyor…';
-            try { if (!window.UmalAtlasKart) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'atlas-kart.js?v=202612231240'; sc.onload = ok; sc.onerror = () => red(new Error('kart modülü yüklenemedi')); document.head.appendChild(sc); });
+            try { if (!window.UmalAtlasKart) await window.betikYukle('atlas-kart.js?v=202612231240', 'kart modülü yüklenemedi');
               const bl = await window.UmalAtlasKart.pdf(L_, { ilerle: (i, n) => { dg.textContent = `PDF hazırlanıyor ${i}/${n}`; } });
               const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = `Atlas kartları ${dz}. sınıflar (${L_.length}).pdf`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
               atlasOnay('Atlas kartları indi', `${dz}. sınıflar · ${L_.length} öğrenci`);
@@ -6261,7 +6268,7 @@ ${OTO.length ? `<div class="kart er-liste"><b class="neon">Kendi kaydolanlar · 
     }
     return L;
   }
-  async function gzBetik(src) { if ([...document.scripts].some(s => s.src === src)) return; await new Promise((ok, red) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => red(new Error(src + ' yüklenemedi')); document.head.appendChild(s); }); }
+  async function gzBetik(src) { if ([...document.scripts].some(s => s.src === src)) return; await window.betikYukle(src, src + ' yüklenemedi'); }
   // K-716bc: Excel/CSV katılımcı listesi her biçimde okunur. Başlık adları esnek: No / Okul No / Öğrenci No · Ad Soyad / Adı Soyadı / İsim + Soyisim · T.C. · doğum · telefon · cinsiyet · sınıf / şube;
   // belediye biçimi (ISIM, SOYISIM, TC/YABANCI_KIMLIK_NO, PASAPORT_NO = telefon) ve çok sayfalı dosyalar dahil. Numara sütunu yoksa ya da sıra numarasıysa öğrenci okul listesinden adıyla bulunur;
   // başlık satırı hiç yoksa her satır okul listesindeki ad soyadla tanınır, kalan bilgiler hücrenin içeriğinden alınır.
@@ -7717,7 +7724,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     table { width: 100%; border-collapse: collapse; font-size: 10.5px; } th, td { border: 1px solid #c4cedb; padding: 3.5px 6px; text-align: left; } th { background: #eef2f7; } td:first-child { font-weight: 700; width: 40px; text-align: center; } td:last-child { width: 90px; }`;
   // ------------------------------------------------------------------ K-498: Soru Hazırla (ayrı dosya; ilk açılışta yüklenir)
   async function soruYukle() {
-    if (!window.UmalSoru) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'soru/soru.js?v=202612160630'; sc.onload = ok; sc.onerror = () => red(new Error('Test Hazırla yüklenemedi')); document.head.appendChild(sc); });
+    if (!window.UmalSoru) await window.betikYukle('soru/soru.js?v=202612160630', 'Test Hazırla yüklenemedi');
     window.UmalSoru.ayarla({ taban: new URL('soru/', location.href).href });
   }
   // ------------------------------------------------------------------ K-510: Testler (havuzdaki testler)
@@ -8616,12 +8623,12 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   const idariBaglam = () => ({ sb, eposta: D.eposta, rol: D.rol, foto, fotolariYukle, ogrencileriYukle, belgeOnizle, baslik, seviyeRenk, hataYaz, israrla, pencereAc,
     pencereKapat: () => $('#pencere').classList.add('gizli'), logo: new URL('okul-logo.png', location.href).href, programYukle, takvimAl, raporYazdir, raporBant, fotolar: () => D.fotolar, ogrenciler: () => D.ogrenciler, xlsxSatirlar, xlsSatirlar });
   async function idariAc(id, geri) {
-    if (!window.UmalIdari) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/idari.js?v=202612221150'; sc.onload = ok; sc.onerror = () => red(new Error('yüklenemedi')); document.head.appendChild(sc); });
+    if (!window.UmalIdari) await window.betikYukle('disiplin/idari.js?v=202612221150', 'yüklenemedi');
     await ogrencileriYukle().catch(() => []); window.UmalIdari.ac(id, $('#icerik'), idariBaglam(), geri);
   }
   async function dersDosyalariBolumu() {   // K-716
     // K-1078: dd.js ve kişi adları arka planda yüklenirken iPhone'dan gelen dosyanın sorusu hemen çıkar (beklemeden)
-    const ddY = window.UmalDD ? Promise.resolve() : new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'dd/dd.js?v=202612291635'; sc.onload = ok; sc.onerror = () => red(new Error('Ders Dosyaları yüklenemedi')); document.head.appendChild(sc); });
+    const ddY = window.UmalDD ? Promise.resolve() : window.betikYukle('dd/dd.js?v=202612291635', 'Ders Dosyaları yüklenemedi');
     const kaY = kisiAdlariYukle(); ddY.catch(() => {}); kaY.catch(() => {});
     let gelen = null; try { gelen = JSON.parse(sessionStorage.getItem('atlasGelen') || 'null'); sessionStorage.removeItem('atlasGelen'); } catch (e) {}
     // K-716br: "Atlas'a gönder" kısayoluyla PDF geldiyse önce sor: okulda yazdır mı, Atlas Sınıf'ta paylaş mı
@@ -8650,7 +8657,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     window.UmalDD.ac($('#icerik'), { gelen, sb, eposta: D.eposta, rol: D.rol, URL_, ogrencileriYukle, ogrenciler: () => D.ogrenciler, programYukle, takvimAl, baslik, hataYaz, onayla, uyar, girdiAl, dersAnahtar, kisiAd, odevPdf: odevPdfPencere, odevListem, odevVer: odevPencere });
   }
   async function disiplinBolumu() {
-    const yukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => red(new Error('Disiplin paneli yüklenemedi')); document.head.appendChild(sc); });
+    const yukle = src => window.betikYukle(src, 'Disiplin paneli yüklenemedi');
     if (!window.UMAL_DISIPLIN_MADDE) await yukle('disiplin/maddeler.js?v=202612121600');
     if (!window.UmalDisiplin) await yukle('disiplin/disiplin.js?v=202612161700');
     if (!window.UmalIdari) await yukle('disiplin/idari.js?v=202612221150');   // K-625: idari işlemler
@@ -8660,7 +8667,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
   }
   // K-988: Yazılı Hazırla (ayrı dosya; ilk açılışta yüklenir). Yazılılar öğretmenin cihazında saklanır.
   async function yaziliYukle() {
-    if (!window.UmalYaziliHazirla) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'yazili-hazirla/yh.js?v=202612160630'; sc.onload = ok; sc.onerror = () => red(new Error('Yazılı Hazırla yüklenemedi')); document.head.appendChild(sc); });
+    if (!window.UmalYaziliHazirla) await window.betikYukle('yazili-hazirla/yh.js?v=202612160630', 'Yazılı Hazırla yüklenemedi');
   }
   function yaziliCtx(gomulu) {
     const dersler = async () => {
@@ -9411,7 +9418,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     $('#oyGeri').onclick = async () => { if (!await onayla('OYSS ekranından çıkılsın mı? Kaydetmediğiniz değişiklikler kaybolur.')) return; if (window.UmalOyss) window.UmalOyss.kapat(); takvim(); };
     try {
       for (const [id, href] of [['oyssStil', 'disiplin/oyss.css?v=202612231500'], ['oyssAtlasStil', 'disiplin/oyss-atlas.css?v=202612231500']]) if (!document.getElementById(id)) { const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
-      if (!window.UmalOyss) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/oyss.js?v=202612231500'; sc.onload = ok; sc.onerror = () => red(new Error('OYSS ekranı yüklenemedi')); document.head.appendChild(sc); });
+      if (!window.UmalOyss) await window.betikYukle('disiplin/oyss.js?v=202612231500', 'OYSS ekranı yüklenemedi');
       await window.UmalOyss.ac($('#oyssKok'), { sb, eposta: D.eposta, israrla, programYukle, ogrenciler: async () => { await ogrencileriYukle(); return D.ogrenciler || []; }, xlsxSatirlar, xlsSatirlar,
         git: h => { if (/ders-programi/.test(h)) { if (window.UmalOyss) window.UmalOyss.kapat(); ac('dersprog'); } }, egitimYili: egitimYili(), mudur: 'Erdoğan AKKAYA' });
     } catch (e) { $('#oyssKok').innerHTML = `<div class="kart"><b>OYSS ekranı açılamadı.</b><div class="soluk">${esc(e.message || String(e))}</div></div>`; }
@@ -9693,7 +9700,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
           let eklenen = 0; L.forEach(r => { const sv = {}; Object.entries(r.sv).forEach(([v, ad]) => { sv[v] = { ad, yer: 'kelebek', fark: {}, dahil: new Set(sinifSv(v)), senaryo: '' }; });
             if (E.sinavlar.some(x => x.tarih === r.tarih && x.n === r.n)) { const x = E.sinavlar.find(x => x.tarih === r.tarih && x.n === r.n); Object.assign(x.sv, sv); } else E.sinavlar.push({ id: nid++, tarih: r.tarih, n: r.n, sv }); eklenen++; });
           degisti = true; ciz(); const tb = $('#tdBilgi'); if (tb) tb.innerHTML = `<span class="yeşil">${eklenen} sınav aktarıldı — kontrol edip Kaydet deyin</span>`; };
-        try { if (!window.UmalIdari) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/idari.js?v=202612221150'; sc.onload = ok; sc.onerror = () => red(new Error('okuyucu yüklenemedi')); document.head.appendChild(sc); }); } catch (e) { uyar(e.message); return; }
+        try { if (!window.UmalIdari) await window.betikYukle('disiplin/idari.js?v=202612221150', 'okuyucu yüklenemedi'); } catch (e) { uyar(e.message); return; }
         if (b.id === 'tdYapistir') { pencereAc(`<h2 style="margin-top:0">Takvimi yapıştır</h2><div class="soluk kucuk" style="margin-bottom:8px">Excel'de takvim tablosunu başlık satırıyla birlikte seçip kopyalayın, buraya yapıştırın.</div><textarea id="tdYap" rows="10" style="width:100%;box-sizing:border-box" data-bicim="yok"></textarea><div class="dugmeler"><button class="birincil" id="tdYapOk">Aktar</button></div>`);
           $('#tdYapOk').onclick = () => { const t = $('#tdYap').value; $('#pencere').classList.add('gizli'); isle(window.UmalIdari.tabloOku(t)); }; return; }
         const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xls,.docx,.pdf,.csv,.txt';
