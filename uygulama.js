@@ -9423,7 +9423,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     $('#oyGeri').onclick = async () => { if (!await onayla('OYSS ekranından çıkılsın mı? Kaydetmediğiniz değişiklikler kaybolur.')) return; if (window.UmalOyss) window.UmalOyss.kapat(); takvim(); };
     try {
       for (const [id, href] of [['oyssStil', 'disiplin/oyss.css?v=202612231500'], ['oyssAtlasStil', 'disiplin/oyss-atlas.css?v=202612231500']]) if (!document.getElementById(id)) { const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
-      if (!window.UmalOyss) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/oyss.js?v=202612231500'; sc.onload = ok; sc.onerror = () => red(new Error('OYSS ekranı yüklenemedi')); document.head.appendChild(sc); });
+      if (!window.UmalOyss) await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'disiplin/oyss.js?v=202612301930'; sc.onload = ok; sc.onerror = () => red(new Error('OYSS ekranı yüklenemedi')); document.head.appendChild(sc); });
       await window.UmalOyss.ac($('#oyssKok'), { sb, eposta: D.eposta, israrla, programYukle, ogrenciler: async () => { await ogrencileriYukle(); return D.ogrenciler || []; }, xlsxSatirlar, xlsSatirlar,
         git: h => { if (/ders-programi/.test(h)) { if (window.UmalOyss) window.UmalOyss.kapat(); ac('dersprog'); } }, egitimYili: egitimYili(), mudur: 'Erdoğan AKKAYA' });
     } catch (e) { $('#oyssKok').innerHTML = `<div class="kart"><b>OYSS ekranı açılamadı.</b><div class="soluk">${esc(e.message || String(e))}</div></div>`; }
