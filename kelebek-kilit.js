@@ -1,5 +1,5 @@
 // 29 Aralık 2026: Kelebek sınav çıktıları ekranı, telefondaki Atlas'a bildirimle gelen 6 haneli kodla açılır.
-// Kod bu bilgisayara hiç gönderilmez; sunucu yalnız doğru mu diye bakar ve doğruysa bu sekmeye bir oturum anahtarı verir. Anahtar yalnız
+// Kod bilgisayara yalnız kişi kodla açtığı ekranda "Bu bilgisayarı hazırla" dediyse gelir. Sunucu kodun doğru olduğuna bakar ve bu sekmeye bir oturum anahtarı verir. Anahtar yalnız
 // bellekte durur. Zümre başkanlarının kâğıtları bu anahtar olmadan sunucudan alınamaz.
 // 2 dakika dokunulmayınca, "Kilitle"ye basılınca ya da başka bölüme geçilince ekran kilitlenir; yüklenmiş PDF'ler silinmez.
 // Kurucu kilidi başlatmadıysa ekran eskisi gibi doğrudan açılır.
@@ -12,12 +12,19 @@ window.UmalKelebekKilit = (() => {
 .kkl-bil{min-height:22px;margin:12px 0;font-weight:700;color:var(--soluk)}.kkl-bil.hata{color:var(--kirmizi)}
 .kkl-dug{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.kkl-dug button{flex:1 1 150px;padding:11px 14px}.kkl-alt{margin-top:18px;padding-top:14px;border-top:1px solid var(--cizgi);color:var(--soluk);font-size:13px;line-height:1.5}
 .kkl-hazir{margin:14px 0 16px;padding:16px;border:1px solid var(--neon);border-radius:12px;background:rgba(34,232,255,.06);text-align:center}.kkl-hazir button{width:100%;min-height:46px}.kkl-hazir .kkl-bil{margin:12px 0 0}.kkl-hazir .kkl-bil:empty{display:none}.kkl-bil.ok{color:var(--yesil)}
+.kkl-bag{background:none;border:0;padding:4px;color:var(--neon);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .kkl ol{margin:0 0 16px;padding-left:22px;text-align:left;color:var(--soluk);line-height:1.6}
 .kkl-kisi{padding:12px 0;border-top:1px solid var(--cizgi)}.kkl-sat{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}.kkl-sat+.kkl-sat{margin-top:10px}.kkl-sat>div:first-child{flex:1 1 190px;min-width:0}.kkl-sat small{display:block;color:var(--soluk)}.kkl-sat small.ok{color:var(--yesil)}.kkl-sat small.bek{color:var(--turuncu)}
 .kkl-sag{display:flex;gap:8px;flex-wrap:wrap}.kkl-sag button{min-width:104px;padding:8px 12px}.kkl-yedek{margin:14px 0;padding:16px 10px;border:1px solid var(--neon);border-radius:12px;background:rgba(34,232,255,.08);text-align:center;font-size:30px;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums;user-select:all}`;
   const KILIT = b => `<svg viewBox="0 0 24 24" width="${b}" height="${b}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.500"/><path d="M8 10.5V7.500a4 4 0 0 1 8 0v3"/><path d="M12 14.500v2.500"/></svg>`;
   const TEL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></svg>';
+  const PC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.500V20"/></svg>';
   let acik = null;   // aynı anda tek ekran
+
+  // "Bu bilgisayarı hazırla": bu tarayıcıda, bu hesap için rastgele bir anahtar durur; sunucuda yalnız özeti vardır. Tarayıcı bildirimi gerekmez.
+  const pcMi = () => !telefonMu() && !/iPhone|iPad|Android/.test(navigator.userAgent), pcAd = e => 'umalKsBil:' + String(e || '').toLowerCase();
+  const pcAl = e => { try { return pcMi() && localStorage.getItem(pcAd(e)) || ''; } catch (x) { return ''; } }, pcSil = e => { try { localStorage.removeItem(pcAd(e)); } catch (x) {} };
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), pcIz = async a => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(a)));
 
   // "Bu telefonu hazırla": izin, kayıt ve adresin özeti (sunucudaki "iz" ile aynı). Yalnız iPhone ve Android'de.
   const telefonMu = () => !!window.UmalBildirim && (window.UmalBildirim.ios || /Android/.test(navigator.userAgent));
@@ -55,9 +62,12 @@ window.UmalKelebekKilit = (() => {
     function say() { dur(); const y = () => yer.querySelector('[data-kkl="iste"]'); if (y()) y().disabled = true; zam = setTimeout(() => { if (y()) y().disabled = false; }, Math.max(0, tekrar - Date.now())); }
     async function iste() {
       if (mesgul) return; mesgul = true; const y = yer.querySelector('[data-kkl="iste"]'); if (y) { y.disabled = true; y.textContent = 'Gönderiliyor…'; }
-      const d = await cagir('umal_ks_iste', undefined, 8000, 2); mesgul = false; if (!yer.isConnected) return; const DUG = '<button class="ikincil" data-kkl="iste">Yeniden gönder</button>';
+      const pc = pcAl(X.eposta), d = await cagir('umal_ks_iste', pc ? { p_bilgisayar: pc } : undefined, 8000, 2); mesgul = false; if (pc && d.bilgisayar === false) pcSil(X.eposta); if (!yer.isConnected) return; const DUG = '<button class="ikincil" data-kkl="iste">Yeniden gönder</button>';
       if (d.ok) { tekrar = Date.now() + Math.max(0, d.bekle) * 1000;
-        ciz(`<p>${esc(telAd(d.telefon))} Atlas'a <b>6 haneli kod</b> gönderildi. Gelen kodu yazın.</p>`, DUG, YEDEK); say(); return; }
+        if (d.kod && window.UmalAnlik) window.UmalAnlik.goster({ tur: 'Bildirim', baslik: `Kelebek sınav kodunuz: ${d.kod.slice(0, 3)} ${d.kod.slice(3)}`, metin: 'Bir kez kullanılır. Siz istemediyseniz kimseye söylemeyin.', acil: true, kod: true });
+        ciz(d.kod ? `<p><b>6 haneli kod</b> bu bilgisayara${d.telefon ? ' ve telefonunuza' : ''} gönderildi. Gelen kodu yazın.</p>` : `<p>${esc(telAd(d.telefon))} Atlas'a <b>6 haneli kod</b> gönderildi. Gelen kodu yazın.</p>`, DUG, d.kod ? 'Bu bilgisayar kod almaya hazır. <button type="button" class="kkl-bag" data-kkl="cikar">Artık gelmesin</button>' : YEDEK);
+        const ck = yer.querySelector('[data-kkl="cikar"]'); if (ck) ck.onclick = async () => { ck.disabled = true; const iz = await pcIz(pcAl(X.eposta)), r = await cagir('umal_ks_bilgisayar_sil', { p_eposta: X.eposta, p_iz: iz }); if (!r.ok) { ck.disabled = false; bil('Çıkarılamadı. İnterneti kontrol edip yeniden deneyin.', true); return; } pcSil(X.eposta); const al = yer.querySelector('.kkl-alt'); if (al) al.textContent = 'Kod bundan sonra bu bilgisayara gelmeyecek.'; };
+        say(); return; }
       dur(); tekrar = 0;
       if (d.neden === 'telefon') { const bek = d.telefon === 'onaybekliyor' || d.telefon === 'kaldirildi';
         if (!bek && telefonMu()) { ciz('<p>Kod almak için önce bu telefonu hazırlayın.</p>', '<button class="birincil" data-kkl="hazirla">Bu telefonu hazırla</button>', 'Beklemeden girmek için kurucudan 8 haneli yedek kod isteyip yukarıya yazın.'); return; }
@@ -92,7 +102,7 @@ window.UmalKelebekKilit = (() => {
       y.innerHTML = `${telefonMu() ? `<div class="kkl-hazir"><button class="${bu ? 'ikincil' : 'birincil'}" data-hazirla ${hz && hz.sur ? 'disabled' : ''}>${bu ? 'Bu telefonu yeniden dene' : 'Bu telefonu hazırla'}</button><div class="kkl-bil ${hz ? hz.c : bu ? 'ok' : ''}" role="status">${hz ? esc(hz.m) : bu ? 'Bu telefon hazır' : ''}</div></div>` : ''}<div class="soluk">${V.zorunlu ? 'Kodla giriş açık. Kelebek sınav çıktıları ekranı yalnız telefona gelen kodla açılıyor.' : 'Kodla giriş henüz başlamadı.'} İdare ve baskı görevlisi telefonunu kendisi hazırlar, onayınız gerekmez.</div>
         <div style="margin-top:14px">${V.kisiler.map(k => `<div class="kkl-kisi"><div class="kkl-sat"><div><b>${esc(ad(k))}</b><small>${ROL[k.rol] || ''}</small></div><div class="kkl-sag"><button class="ikincil" data-yedek="${esc(k.eposta)}">Yedek kod</button></div></div>
           ${k.telefonlar.length ? k.telefonlar.map(t => { const g = new Date(t.son); return `<div class="kkl-sat"><div>${esc(t.cihaz)}<small class="${t.onayli ? 'ok' : 'bek'}">${t.kaldirildi ? 'Kaldırıldı' : !t.onayli ? 'Onay bekliyor' : k.rol === 'bas' ? 'Onaylı' : 'Hazır'} · son görülme ${g.getDate()}.${String(g.getMonth() + 1).padStart(2, '0')}</small></div><div class="kkl-sag"><button class="ikincil" data-dene="${esc(k.eposta)}|${esc(t.iz)}">Dene</button>${t.onayli ? `<button class="ikincil" data-kaldir="${esc(k.eposta)}|${esc(t.iz)}">Kaldır</button>` : `<button class="birincil" data-onay="${esc(k.eposta)}|${esc(t.iz)}">${t.kaldirildi ? 'Geri ekle' : 'Onayla'}</button>`}</div></div>`; }).join('')
-            : '<div class="kkl-sat"><div><small class="bek">Telefonunda Atlas bildirimi açık değil</small></div></div>'}</div>`).join('')}</div>
+            : '<div class="kkl-sat"><div><small class="bek">Telefonunda Atlas bildirimi açık değil</small></div></div>'}${(k.bilgisayarlar || []).map(t => { const g = new Date(t.son); return `<div class="kkl-sat"><div>${t.ad === 'Bilgisayar' ? 'Bilgisayar' : esc(t.ad) + ' bilgisayar'}<small class="ok">Hazır · son görülme ${g.getDate()}.${String(g.getMonth() + 1).padStart(2, '0')}</small></div><div class="kkl-sag"><button class="ikincil" data-pcsil="${esc(k.eposta)}|${esc(t.iz)}">Kaldır</button></div></div>`; }).join('')}</div>`).join('')}</div>
         <div class="kkl-dug" style="margin-top:16px;justify-content:space-between"><button class="ikincil" data-yenile>Listeyi yenile</button><button class="${V.zorunlu ? 'ikincil' : 'birincil'}" data-zor="${V.zorunlu ? 0 : 1}">${V.zorunlu ? 'Kodla girişi durdur' : 'Kodla girişi başlat'}</button></div>`;
       y.onclick = async e => {
         const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, bol = v => { const i = v.indexOf('|'); return { p_eposta: v.slice(0, i), p_iz: v.slice(i + 1) }; };
@@ -101,6 +111,7 @@ window.UmalKelebekKilit = (() => {
         if (d.dene) { b.disabled = true; const r = (await cagri(sb, 'umal_ks_dene', bol(d.dene))).data; b.textContent = r && r.ok ? 'Gönderildi' : 'Dene'; if (!r || !r.ok) { b.disabled = false; uyar((r && r.hata) || 'Gönderilemedi.'); } return; }
         if (d.onay) { if (!await onayla(`Bu telefon ${ad(V.kisiler.find(k => k.eposta === bol(d.onay).p_eposta))} için eklensin mi? Sınav kodları bu telefona gelecek.`)) return; return yap(o => cagri(sb, 'umal_ks_telefon_yaz', Object.assign(bol(d.onay), { p_onay: true, p_oturum: o }))); }
         if (d.kaldir) { if (!await onayla('Bu telefon listeden çıkarılsın mı? Kod artık bu telefona gitmez.')) return; return yap(o => cagri(sb, 'umal_ks_telefon_yaz', Object.assign(bol(d.kaldir), { p_onay: false, p_oturum: o }))); }
+        if (d.pcsil) { if (!await onayla('Bu bilgisayar listeden çıkarılsın mı? Kod artık bu bilgisayara gelmez.')) return; return yap(o => cagri(sb, 'umal_ks_bilgisayar_sil', Object.assign(bol(d.pcsil), { p_oturum: o }))); }
         if (d.yedek) return yap(o => cagri(sb, 'umal_ks_yedek', { p_eposta: d.yedek, p_oturum: o }), r => yedekGoster(V.kisiler.find(k => k.eposta === d.yedek), r.kod));
         if (d.zor) { const bas = d.zor === '1';
           if (!await onayla(bas ? (eksik.length ? `Telefonu hazır olmayanlar: ${eksik.map(ad).join(', ')}. Bu kişiler yalnız sizin vereceğiniz yedek kodla girebilir. Yine de başlatılsın mı?` : 'Kelebek sınav çıktıları ekranı bundan sonra telefona gelen kodla açılsın mı?') : 'Kodla giriş durdurulsun mu? Ekran yeniden kodsuz açılır.')) return;
@@ -142,16 +153,23 @@ window.UmalKelebekKilit = (() => {
     if (!document.getElementById('kklStil')) { const st = document.createElement('style'); st.id = 'kklStil'; st.textContent = STIL; document.head.appendChild(st); }
     const kap = document.createElement('div'), ust = document.createElement('div'), ic = document.createElement('div'), kapi = document.createElement('div'); ust.className = 'kkl-ust'; kap.append(ust);
     kutu.onclick = kutu.onchange = kutu.oninput = kutu.onkeydown = null; kutu.replaceChildren(kap);
-    let oturum = null, zorunlu = false, basladi = false, kilitli = true, sonDok = Date.now(), sonNabiz = Date.now(), kodDur = null, zam = 0;
+    let oturum = null, zorunlu = false, basladi = false, kilitli = true, sonDok = Date.now(), sonNabiz = Date.now(), kodDur = null, zam = 0, pcVar = false;
     const X2 = Object.assign({}, X, { kutu: ic, oturum: () => oturum, kilitle: () => kilitle() }), mesgul = () => !!(X2.mesgulMu && X2.mesgulMu());
     const dok = () => { sonDok = Date.now(); }, OLAY = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'];
     const birak = o => { if (o) cagri(sb, 'umal_ks_kilitle', { p_oturum: o }).then(() => {}, () => {}); };
     const ben = { bitir() { clearInterval(zam); if (kodDur) kodDur(); OLAY.forEach(o => document.removeEventListener(o, dok, true)); birak(oturum); oturum = null; if (acik === ben) acik = null; } }; acik = ben;
     function ustCiz() {
       const bas = X.rol === 'bas'; ust.style.display = bas || (zorunlu && !kilitli) ? '' : 'none';
-      ust.innerHTML = (bas ? `<button class="kbc-sol ikincil" data-tel>${TEL}<span>Kodla giriş</span></button>` : '') + (zorunlu && !kilitli ? `<button class="kbc-sol ikincil" data-kilitle>${KILIT(18)}<span>Kilitle</span></button>` : '');
+      ust.innerHTML = (bas ? `<button class="kbc-sol ikincil" data-tel>${TEL}<span>Kodla giriş</span></button>` : '') + (zorunlu && !kilitli && oturum && pcVar && pcMi() && !pcAl(X.eposta) ? `<button class="kbc-sol ikincil" data-pc>${PC}<span>Bu bilgisayarı hazırla</span></button>` : '') + (zorunlu && !kilitli ? `<button class="kbc-sol ikincil" data-kilitle>${KILIT(18)}<span>Kilitle</span></button>` : '');
     }
-    ust.onclick = e => { if (e.target.closest('[data-kilitle]')) kilitle(); else if (e.target.closest('[data-tel]')) telefonlar(X2, z => { zorunlu = z; if (z) kilitle(); else if (kilitli) ac_(null); else ustCiz(); }); };
+    async function pcHazirla(b) {
+      b.disabled = true; const a = hex(crypto.getRandomValues(new Uint8Array(32)).buffer), u = navigator.userAgent;
+      const r = await cagri(sb, 'umal_ks_bilgisayar_yaz', { p_anahtar: a, p_ad: /Windows/.test(u) ? 'Windows' : /Macintosh/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Pardus' : '', p_oturum: oturum });
+      if (r.error || !r.data || !r.data.ok) { b.disabled = false; if (r.data && r.data.neden === 'oturum') { kilitle(); return; } X.uyar((r.data && r.data.hata) || 'Bilgisayar hazırlanamadı. İnterneti kontrol edip yeniden deneyin.'); return; }
+      try { localStorage.setItem(pcAd(X.eposta), a); } catch (e) { b.disabled = false; X.uyar('Bu tarayıcı kaydı saklamıyor. Gizli pencerede açıksa Atlas\'ı olağan pencerede açın.'); return; }
+      ustCiz(); X.uyar('Bu bilgisayar hazır. Kod bundan sonra telefonunuzla birlikte bu bilgisayara da gelecek.');
+    }
+    ust.onclick = e => { const pb = e.target.closest('[data-pc]'); if (pb) pcHazirla(pb); else if (e.target.closest('[data-kilitle]')) kilitle(); else if (e.target.closest('[data-tel]')) telefonlar(X2, z => { zorunlu = z; if (z) kilitle(); else if (kilitli) ac_(null); else ustCiz(); }); };
     function kapat() { X.pencereAc(''); X.pencereKapat(); const v = document.querySelector('.sor-kutu:not(.kapan) [data-s="0"]'); if (v) v.click(); }   // açık önizleme ya da soru penceresi ekranda kalmasın
     function kilitle(ilk) {
       if (kilitli && !ilk) return; kilitli = true; const o = oturum; oturum = null; birak(o); if (!ilk) kapat(); ic.remove(); kap.append(kapi); ustCiz();
@@ -174,7 +192,7 @@ window.UmalKelebekKilit = (() => {
     if (acik !== ben || !kap.isConnected) return;
     if (yok) { ac_(null); return; }   // sunucuda bu özellik yoksa ekran eskisi gibi
     if (!d || !d.ok) { kapi.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Ekran açılamadı. İnterneti kontrol edip yeniden deneyin.</div><div class="kkl-dug" style="justify-content:flex-start;margin-top:12px"><button class="birincil" style="flex:0 0 auto" data-yeniden>Yeniden dene</button></div>'; kapi.querySelector('[data-yeniden]').onclick = () => ac(X); return; }
-    zorunlu = d.zorunlu; if (zorunlu) kilitle(true); else ac_(null);
+    zorunlu = d.zorunlu; pcVar = d.bilgisayar === true; if (zorunlu) kilitle(true); else ac_(null);
   }
   return { ac };
 })();
