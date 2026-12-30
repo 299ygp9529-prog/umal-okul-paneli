@@ -9774,7 +9774,7 @@ small.e{display:block;font:600 5.8pt Inter;letter-spacing:.24em;color:#999}
     const otoKapali = () => sec ? tumSalon.filter(s => !((sec.subeler || {})[s] && tkYer(tk, sec.tarih, sec.ders, seviye(s), sec.subeler[s]) === 'kelebek')) : [];
     // K-1154: Ahmet (13 Ara): bu öğrencinin sınavını öğretmenleri ayrıca yapıyor; o söyleyene kadar hiçbir salona eklenmez
     const KB_HARIC = ['944'];
-    const yukleTaslak = () => { plan = sec ? ayar(anahtar(sec)) : null; kapali = new Set(plan && plan.kapali && plan.kural === 2 ? plan.kapali : otoKapali());
+    const yukleTaslak = () => { plan = sec ? ayar(anahtar(sec)) : null; kapali = new Set(plan && plan.kapali && plan.kural === 2 ? [...plan.kapali, ...otoSinavda()] : otoKapali());   // 30 Aralık 2026: eski planda seçili kalsa da o saatte kendi sınıfında sınava giren sınıfın odası salon gelmez
       cikar = new Set([...(plan && plan.cikar ? plan.cikar : []), ...KB_HARIC]); ekleL = Object.assign({}, (plan && plan.ekle) || {}); KB_HARIC.forEach(n => { delete ekleL[n]; }); taban = plan ? (plan.kayit || 0) : 0; };
     // 26 Aralık 2026: listede olmayan nakil öğrenci (umal_ayarlar 'kelebek_nakil'); yalnız Kelebek kullanır, öğrenci listesine yazılmaz
     let nakil = ayar('kelebek_nakil') || [];
