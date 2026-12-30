@@ -623,7 +623,7 @@
     ['Macera', '#c084fc', '#20163a', [["Atlas'la Ben", 'labirent', 0], ['İkili Macera', 'ikili', 1]]],
     ['Liderlik Laboratuvarı', '#fbbf24', '#2a1f0c', [['Karar Anı', 'karar', 0], ['Mentor', 'mentor', 0]]],
     ['Yaratıcılık Laboratuvarı', '#f472b6', '#2a1222', [['Hikâye Zinciri', 'hikaye', 1]]],
-    ['Dijital Öğrenme', '#2dd4bf', '#0d2624', [['Bilgi Yarışması', 'bilgi', 1], ['Kitap oyunları', 'kitap', 0]]]];
+    ['Dijital Öğrenme', '#2dd4bf', '#0d2624', [['Kitap oyunları', 'kitap', 0]]]];
   const EG_KILIC = '<svg class="eg-kl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Arkadaşınla düello"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>';
   // 20 Aralık 2026: tek Geri — oyunun içindeki gizli geri düğmesi varsa üstteki Geri ona basar (bir üst ekran), yoksa bölümden çıkar
   function icGeri(ev, kok) { const ic = document.querySelector(kok + ' [data-geri][data-dis]'); if (!ic) return false; ev.preventDefault(); ev.stopImmediatePropagation(); ic.click(); window.scrollTo(0, 0); return true; }
@@ -703,14 +703,14 @@
   // K-1098: Atlas Arena — canlı bilgi yarışması (kod ve müzik yalnız ilk açılışta yüklenir)
   async function arenaAc() {
     const yukle = src => new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); });
-    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612241240')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
+    if (!window.UmalArena) { try { await Promise.all([window.ArenaSes ? 0 : yukle('../oyun/arena-ses.js?v=202612022130'), yukle('../oyun/arena.js?v=202612300530')]); } catch (e) { uyar('Atlas Arena yüklenemedi; bağlantını kontrol et.'); return; } }
     goster('s-arena'); window.scrollTo(0, 0);
     // 19 Aralık 2026: Bilgi Yarışması tam ekran — başlık ve tek Geri bu üst satırda; Geri önce yarışmanın kendi geri adımını yapar, Arena ana ekranında ana sayfaya döner
     const h1 = $('#s-arena .ust2 h1'), kk = $('#arenaKok');
     const g = $('#s-arena [data-ana]'); if (g && !g.dataset.ar) { g.dataset.ar = '1';
       g.addEventListener('click', ev => { const ic = kk.querySelector('[data-geri][data-dis]'); if (ic) { ev.preventDefault(); ev.stopImmediatePropagation(); ic.click(); window.scrollTo(0, 0); return; } window.UmalArena && window.UmalArena.kapat(); }, true);
       try { new MutationObserver(() => { if (!kk.querySelector('.bq') && h1) h1.textContent = 'Atlas Arena'; }).observe(kk, { childList: true }); } catch (e) {} }
-    window.UmalArena.ac({ sb, kok: kk, no: () => S.no, kod: () => S.kod, uyar, onayla, disUst: ad => { if (h1) h1.textContent = ad || 'Atlas Arena'; }, prep: () => { window.UmalArena.kapat(); ppAc(); } });
+    window.UmalArena.ac({ sb, kok: kk, no: () => S.no, kod: () => S.kod, uyar, onayla, disUst: ad => { if (h1) h1.textContent = ad || 'Atlas Arena'; }, prep: () => { window.UmalArena.kapat(); ppAc(); }, bilgiYok: !ozel() });   // Bilgi yarışması ana sayfadaki kutuda; ana sayfası olmayan özel ders öğrencisinde burada kalır
   }
   // 27 Kasım 2026: Atlasdaş — öğrencilerin kendi kitaplarından oluşan ortak kitaplık (kod ilk açılışta yüklenir)
   async function kdAc() {
@@ -733,9 +733,9 @@
     geriDonus = true; try { goster(p); } finally { geriDonus = false; } window.scrollTo(0, 0); if (p === 's-msj') msAc(); if (p === 's-grup') grCiz(); }
   document.querySelectorAll('[data-ana]').forEach(b => b.onclick = geriGit);
   // 29 Aralık 2026 (Ahmet: "Bu yorumları dikkate al ve bana olabilecek en iyi çözümü ver", "Kodla, öğretmeni de"): sade ana sayfa.
-  // Bugün kartı (ödev, ders, sınav) + yeri değişmeyen üç kutu + üç başlık (30 Aralık 2026, Ahmet: "Kodla"). Eski kutular #kutular içinde aynen çizilir (gezi ve uyarı kartları görünür,
+  // Bugün kartı (ödev, ders, sınav) + yeri değişmeyen dört kutu + üç başlık (30 Aralık 2026, Ahmet: "Kodla"). Eski kutular #kutular içinde aynen çizilir (gezi ve uyarı kartları görünür,
   // öbürleri gizli); yeni düğmeler onların açılış yolunu kullanır, yani hiçbir bölümün açılışı değişmedi. Sunucuya ek istek yok.
-  const AIK = { bilgi: '<path d="M9.2 17.5h5.6M10 20.5h4"/><path d="M12 3.5a6.3 6.3 0 0 0-3.6 11.4c.5.4.8 1 .8 1.6v1h5.6v-1c0-.6.3-1.2.8-1.6A6.3 6.3 0 0 0 12 3.5Z"/>', yorum: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="m14.5 6.5 3 3"/>' };
+  const AIK = { kep: '<path d="M12 5 2.8 9.4 12 13.8l9.2-4.4z"/><path d="M6.8 11.5v4.3c1.4 1.4 3.2 2.1 5.2 2.1s3.8-.7 5.2-2.1v-4.3M21.2 9.4v4.8"/>', bilgi: '<path d="M9.2 17.5h5.6M10 20.5h4"/><path d="M12 3.5a6.3 6.3 0 0 0-3.6 11.4c.5.4.8 1 .8 1.6v1h5.6v-1c0-.6.3-1.2.8-1.6A6.3 6.3 0 0 0 12 3.5Z"/>', yorum: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="m14.5 6.5 3 3"/>' };
   const aSvg = p => `<svg class="ik-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const A_OK = '<svg class="k-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
   const aIk = (modul, sinif) => { try { return (modul.match(new RegExp('<span class="' + sinif + '">([\\s\\S]*?)</span>')) || [])[1] || ''; } catch (e) { return ''; } };   // Atlas Ofisi ve tanıtım videosu kendi simgesiyle
@@ -743,13 +743,11 @@
   // kutu: [kimlik, simge, renk, ad, alt yazı, köşe işareti]
   const aKutu = ([id, ik, renk, ad, alt, ek]) => `<button type="button" data-ag="${id}" style="--c:${renk}">${ek === true ? ZARF : ek || ''}<i class="ik" style="--c:${renk}">${ik}</i><b>${ad}</b><small>${alt}</small>${A_OK}</button>`;
   function aGrup(g) {
-    if (g === 'ders') { const od = OD.L ? odBugunKart() : [], y = noYeni(), pb = plBugun(), dy = ddYeni().length;
+    if (g === 'ders') { const od = OD.L ? odBugunKart() : [], y = noYeni(), dy = ddYeni().length;
       const L = [['odev', svg('odev'), '#22e8ff', 'Ödevlerim', od.length ? `Bugün ${od.filter(x => x.ok).length} / ${od.length}` : 'Bugün ödev yok'],
-                ['plan', svg('plan'), '#ff6b8a', 'Çalışma planım', rpYeni() ? 'Yeni plan geldi' : pb && pb.n ? `Bugün ${pb.ok} / ${pb.n}` : 'Haftanı planla', rpYeni()]];
+                ['notlar', svg('not'), '#3ef08a', 'Notlarım', y.length ? 'Yeni: ' + esc(y[0].ders) : 'Yazılı notların', !!y.length]];   // 30 Aralık 2026 (Ahmet): Notlarım burada, Çalışma planım ana sayfada; ana sayfada ya da alt çubukta olan içeride tekrar etmez
       if (soAktif()) L.push(['soru', svg('soru'), '#22e8ff', 'Soru takibi', 'Soru ve net']);
-      L.push(['dd', svg('dosya'), '#7fb2ff', 'Atlas Sınıf', dy ? dy + ' yeni paylaşım' : 'Ders dosyaları', !!dy], ['s-program', svg('ders'), '#3ef08a', 'Ders programım', 'Haftalık'], ['atlasdas', svg('atlasdas'), '#f5c542', 'Atlasdaş', 'Kitap paylaş', aYeni('atlasdas')]);
-      if (!TEL() && MS.L.length) L.push(['msj', MS_IK, '#22e8ff', 'Mesajlar', msYeni() ? msYeni() + ' yeni mesaj' : 'Sınıf grubun', !!msYeni()]);   // bilgisayarda alt çubuk yok
-      if (L.length % 2) L.push(['s-sinav', svg('sinav'), '#22e8ff', 'Sınavlarım', 'Tarih ve salon']);   // satır yarım kalmasın
+      if (!TEL()) L.push(['dd', svg('dosya'), '#7fb2ff', 'Atlas Sınıf', dy ? dy + ' yeni paylaşım' : 'Ders dosyaları', !!dy], ['s-program', svg('ders'), '#3ef08a', 'Ders programım', 'Haftalık']);   // 30 Aralık 2026 (Ahmet: "zaten Atlas Sınıfa özel aşağıda sekme var"): telefonda ikisi de alt çubukta; bilgisayarda alt çubuk yok
       return L; }
     if (g === 'reh') { const ac = S.formlar.filter(f => !f.doldu).length, yk = rvYakin();
       return [['mektup', svg('zarf'), '#b06bff', 'Rehberliğe mektup', 'Rehber okur'],
@@ -757,12 +755,11 @@
         ['s-reh', svg('reh'), '#b06bff', 'Rehberlik mesajları', rhMesajYeni() ? 'Yeni mesajın var' : 'Yazışmaların', rhMesajYeni()],
         ['s-anket', svg('anket'), '#ffd166', 'Anketler', ac ? ac + ' anket açık' : S.formlar.length ? 'Hepsi doldu' : 'Açık anket yok', !!ac],
         ['meslek', svg('meslek'), '#ffb454', 'Meslek Yolum', yeniGordu('meslek2') ? 'Bölüm rehberi' : '<span class="etiket gel" data-gel>Geliştirildi</span>'], ['ilgi', svg('ilgi'), '#3ef08a', 'İlgi alanlarım', 'İlgi grupları', aYeni('ilgi')]]; }
-    return [['a-bilgi', aSvg(AIK.bilgi), '#ffd43b', 'Bilgi yarışması', 'Tek başına ya da arkadaşına meydan oku, 10 soru'],
-      ['arena', svg('arena'), '#22e8ff', 'Atlas Arena', 'Öğretmeninin açtığı canlı yarışma, herkes aynı anda', aYeni('arena')],
+    return [['arena', svg('arena'), '#22e8ff', 'Atlas Arena', 'Öğretmeninin açtığı canlı yarışma, herkes aynı anda', aYeni('arena')],
       ['eglence', svg('oyun'), '#a78bfa', 'Oyunlar', 'Satranç, Mangala, Dünya Turu ve ötekiler', aYeni('eglence')]]; }
-  const A_GRUP = { ders: 'Derslerim', reh: 'Rehberlik', eg: 'Yarışma ve Oyunlar' };
+  const A_GRUP = { ders: 'Derslerim', reh: 'Rehberlik', eg: 'Arena ve Oyunlar' };
   let grAcik = 'ders';
-  function grCiz() { const k = $('#grIc'); if (!k) return; $('#grBaslik').textContent = A_GRUP[grAcik]; k.classList.toggle('tek', grAcik === 'eg'); const h = aGrup(grAcik).map(aKutu).join(''); if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; yeniIzle(k); } }
+  function grCiz() { const k = $('#grIc'); if (!k) return; $('#grBaslik').textContent = A_GRUP[grAcik]; const L = aGrup(grAcik), h = L.map(aKutu).join(''); k.classList.toggle('tek', L.length < 4 || L.length % 2 === 1); if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; yeniIzle(k); } }
   function grAc(g) { grAcik = g; grCiz(); goster('s-grup'); window.scrollTo(0, 0); }
   function aGit(id) {   // eski kutunun açılış yolu
     if (A_GRUP[id]) return grAc(id);
@@ -782,16 +779,18 @@
     { const g = sira.filter(e => !e.classList.contains('gizli')); sira.forEach(e => e.classList.toggle('son', e === g[g.length - 1])); B.classList.toggle('iki', g.length > 1 && g.includes(sv)); B.classList.toggle('uc', g.length === 3); }   // bilgisayarda sınav bileti sağ sütunda
     B.classList.toggle('gizli', ilk); const tg = `${s.getDate()} ${AY[s.getMonth()]} ${GUN[gunIdx(s)]}`; if ($('#bgTarih').textContent !== tg) $('#bgTarih').textContent = tg;
     K.classList.toggle('bos', !K.querySelector(':scope > .gz-ana, :scope > .il-ana, :scope > .gb-uyari'));   // yalnız gezi ve uyarı kartları burada görünür
-    const kalan = sinavlarim().filter(x => !bitti(x)).length, svVar = sinavlarim().length;
+    const kalan = sinavlarim().filter(x => !bitti(x)).length, svVar = sinavlarim().length, pb = plBugun();
     const h4 = [['s-sinav', svg('sinav'), '#22e8ff', 'Sınavlarım', svVar ? (kalan ? kalan + ' sınav kaldı' : 'Sınavlar bitti') : 'Takvim yok'],
-      ['notlar', svg('not'), '#3ef08a', 'Notlarım', noYeni().length ? 'Yeni: ' + esc(noYeni()[0].ders) : 'Notlar', !!noYeni().length],
-      ['a-bilgi', aSvg(AIK.bilgi), '#ffd43b', 'Bilgi yarışması', '10 soru']].map(aKutu).join('');
+      ['plan', svg('plan'), '#ff6b8a', 'Çalışma planım', rpYeni() ? 'Yeni plan geldi' : pb && pb.n ? `Bugün ${pb.ok} / ${pb.n}` : 'Haftanı planla', rpYeni()],
+      ['a-bilgi', aSvg(AIK.bilgi), '#ffd43b', 'Bilgi yarışması', '10 soru'],   // 30 Aralık 2026 (Ahmet): yalnız burada; Arena, Oyunlar ve başlıklardan kalktı
+      ['atlasdas', svg('atlasdas'), '#f5a742', 'Atlasdaş', 'Kitap paylaş', aYeni('atlasdas')]].map(aKutu).join('');
     const d4 = $('#anaDort'); if (d4.dataset.h !== h4) { d4.dataset.h = h4; d4.innerHTML = h4; }
-    const n1 = (rpYeni() ? 1 : 0) + (TEL() ? 0 : ddYeni().length + msYeni()), n2 = (rhMesajYeni() ? 1 : 0) + (rvYeni() ? 1 : 0) + S.formlar.filter(f => !f.doldu && !f.ust).length;
-    const sat = (g, ik, renk, alt, n) => `<button type="button" class="ab-s" data-ag="${g}"><i class="ik" style="--c:${renk}">${ik}</i><span><b>${A_GRUP[g]}</b><small>${alt}</small></span>${n ? `<em>${n} yeni</em>` : ''}${A_OK}</button>`;
-    const hb = `<div class="ab-g">${sat('ders', svg('atlasdas'), '#3ef08a', soAktif() ? 'Ödev, plan, soru takibi' : 'Ödev, plan, ders programı', n1)}</div>
-      <div class="ab-g">${sat('reh', svg('reh'), '#b06bff', TEL() ? 'Mektup, randevu, anket, meslek' : 'Mektup, randevu, anket, meslek, ilgi', n2)}</div>
-      <div class="ab-g">${sat('eg', svg('oyun'), '#ffd43b', TEL() ? 'Yarışma, Arena, oyunlar' : 'Bilgi yarışması, Arena, oyunlar')}</div>`;
+    const n1 = noYeni().length + (TEL() ? 0 : ddYeni().length), n2 = (rhMesajYeni() ? 1 : 0) + (rvYeni() ? 1 : 0) + S.formlar.filter(f => !f.doldu && !f.ust).length;
+    const sat = (g, ik, renk, alt, n, ad) => `<button type="button" class="ab-s" data-ag="${g}"><i class="ik" style="--c:${renk}">${ik}</i><span><b>${ad || A_GRUP[g]}</b><small>${alt}</small></span>${n ? `<em>${n} yeni</em>` : ''}${A_OK}</button>`;
+    const hb = `<div class="ab-g">${sat('ders', aSvg(AIK.kep), '#3ef08a', TEL() ? (soAktif() ? 'Ödev, not, soru takibi' : 'Ödev, not') : 'Ödev, not, Atlas Sınıf', n1)}</div>
+      <div class="ab-g">${sat('reh', svg('reh'), '#b06bff', TEL() ? 'Mektup, randevu, anket, meslek' : 'Mektup, randevu, anket', n2)}</div>
+      <div class="ab-g">${sat('eg', svg('oyun'), '#ffd43b', TEL() ? 'Arena, satranç, Dünya Turu' : 'Canlı yarışma, satranç')}</div>`
+      + (TEL() ? '' : `<div class="ab-g">${MS.L.length ? sat('msj', MS_IK, '#22e8ff', 'Sınıf grubun', msYeni(), 'Mesajlar') : sat('s-program', svg('ders'), '#22e8ff', 'Haftalık', 0, 'Ders programım')}</div>`);   // bilgisayarda alt çubuk yok
     const kb = $('#anaBas'); if (kb.dataset.h !== hb) { kb.dataset.h = hb; kb.innerHTML = hb; }
     if (!$('#s-grup').classList.contains('gizli')) grCiz();
   }

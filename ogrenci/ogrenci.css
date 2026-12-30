@@ -789,7 +789,7 @@ html.hafif #anaDort > button, html.hafif #grIc > button { box-shadow: none; }
 .ab-s > .ik { flex: none; width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); } .ab-s > .ik svg { width: 25px; height: 25px; }
 .ab-s > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ab-s b { font-size: 15.5px; } .ab-s small { font-size: 12.5px; line-height: 1.35; color: var(--soluk); }
 .ab-s > em { flex: none; font-style: normal; font-size: 12px; font-weight: 700; color: #ffd2a1; border: 1px solid rgba(255,154,58,.7); border-radius: 999px; padding: 3px 9px; } .ab-s > .k-ok { flex: none; width: 18px; height: 18px; color: var(--soluk); }
-@media (min-width: 1000px) {   /* bilgisayar: üç kutu ve üç başlık aynı sütunlarda, eşit boyda; sınav bileti sağ sütunda */
+@media (min-width: 1000px) {   /* bilgisayar: dört kutu ve dört başlık aynı sütunlarda, eşit boyda; sınav bileti sağ sütunda */
   #grIc { grid-template-columns: repeat(2, minmax(0, 1fr)); } #grIc > button { padding: 10px 14px 10px 16px; } #grIc > button > b { font-size: 15px; } #grIc > button > small { font-size: 12.5px; }
   #anaDort > button { height: 86px; padding: 4px 16px; grid-template-columns: 52px minmax(0, 1fr) 18px; column-gap: 12px; } #anaDort > button > .ik { width: 52px; height: 52px; border-radius: 13px; } #anaDort > button > .ik svg { width: 25px; height: 25px; }
   #anaDort > button > b { font-size: 15.5px; } #anaDort > button > small { font-size: 12.5px; } #anaDort > button > .k-ok { width: 18px; height: 18px; color: var(--soluk); opacity: .8; }
@@ -798,17 +798,13 @@ html.hafif #anaDort > button, html.hafif #grIc > button { box-shadow: none; }
   #anaBugun.iki .bg-p { grid-column: 1; } #anaBugun.iki #bgOdev { padding-top: 0; border-top: 0; } #anaBugun.iki #bgOdev.gizli + #bgDers, #anaBugun.iki #bgSinav + #bgOdev.gizli + #bgDers { padding-top: 0; border-top: 0; }
   #anaBugun.iki #bgSinav { grid-column: 2; grid-row: 1 / span 2; padding: 0; border-top: 0; }
   #anaBugun.uc #bgOdev { grid-row: 1 / span 2; } #anaBugun.uc #bgSinav { grid-row: 1; padding-bottom: 12px; } #anaBugun.uc #bgDers { grid-column: 2; grid-row: 2; padding: 12px 0 0; border-top: 1px solid var(--cizgi); }   /* üçü birden varsa ders, biletin altında */
-  html body .kart.ana-bas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0; border: 0; background: none !important; box-shadow: none; }
-  .ab-g, .ab-g + .ab-g { border: 1px solid #22385a; border-radius: 18px; background: linear-gradient(180deg, #172944, #111e34); padding: 4px 16px; }
+  html body .kart.ana-bas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0; border: 0; background: none !important; box-shadow: none; }
+  .ab-g, .ab-g + .ab-g { border: 1px solid #22385a; border-radius: 18px; background: linear-gradient(180deg, #172944, #111e34); padding: 4px 16px; } .ab-s { height: 100%; }
 }
-#anaDort { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#anaDort { grid-template-columns: repeat(2, minmax(0, 1fr)); } #anaDort > button { height: 84px; } @media (min-width: 1000px) { #anaDort { grid-template-columns: repeat(4, minmax(0, 1fr)); } #anaDort > button { height: 86px; } }
 #grIc.tek { grid-template-columns: minmax(0, 1fr); } #grIc.tek > button { height: 88px; grid-template-columns: 52px minmax(0, 1fr) 18px; column-gap: 12px; padding: 12px 14px; }   /* Yarışma ve Oyunlar: farkı yazan tam satırlar */
 #grIc.tek > button > .ik { width: 52px; height: 52px; border-radius: 13px; } #grIc.tek > button > .ik svg { width: 25px; height: 25px; } #grIc.tek > button > b { font-size: 15.5px; } #grIc.tek > button > small { font-size: 12.5px; line-height: 1.35; } #grIc.tek > button > .k-ok { width: 18px; height: 18px; }
-@media (max-width: 999px) {
-  #anaDort > button { height: 112px; grid-template-columns: minmax(0, 1fr); grid-template-rows: 44px auto auto; row-gap: 4px; justify-items: center; text-align: center; padding: 8px 4px; }
-  #anaDort > button > .ik { grid-row: 1; width: 44px; height: 44px; } #anaDort > button > b { grid-column: 1; grid-row: 2; align-self: center; font-size: 13.5px; white-space: nowrap; } #anaDort > button > small { grid-column: 1; grid-row: 3; } #anaDort > button > .k-ok { display: none; }
-}
-@media (max-width: 380px) { .ab-s { min-height: 84px; } #anaDort > button > b { font-size: 12.5px; } #grIc:not(.tek) > button > b { font-size: 13px; } }   /* dar telefonda satırlar yine eşit boy */
+@media (max-width: 380px) { .ab-s { min-height: 84px; } #anaDort > button > b, #grIc:not(.tek) > button > b { font-size: 13px; } }   /* dar telefonda satırlar yine eşit boy */
 @media (max-width: 760px) {
   #liste.uzun > #gununSozu { margin-top: auto; }
   html:not(.hafif) body.ogr-alt #anaDort > button, html:not(.hafif) body.ogr-alt #grIc > button { background: var(--hs); }
