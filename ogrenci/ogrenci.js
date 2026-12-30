@@ -509,12 +509,20 @@
   document.addEventListener('click', ev => { const b = ev.target.closest('#bugunKart [data-svgit]'); if (!b) return;   // 24 Aralık 2026: telefon sınav kutusu → Sınavlarım
     const g = document.createElement('button'); g.dataset.git = 's-sinav'; $('#kutular').appendChild(g); try { g.click(); } finally { g.remove(); } });
   // 29 Aralık 2026 (Ahmet: "Atlas anketi ... öğrenci ekranında en üste al"): ust işaretli, doldurulmamış anketin kartı. Veri girişte gelen form listesinden; ek istek yok.
+  const notKapandi = () => { try { return !!S.notSade || localStorage.getItem('umalNotSade') === '1'; } catch (e) { return !!S.notSade; } };
+  const ilkSinavGun = () => { const g = ((S.takvim && S.takvim.sinavlar) || []).map(x => x.tarih).filter(t => t > '2026-12-30' && t < '2027-02-01').sort()[0]; return g || '2027-01-04'; };   // Ocak sınavlarının ilk günü takvimden; takvim inmediyse 4 Ocak
   function anketUstCiz() {
     const k = $('#anketUst'); if (!k) return;
     const L = ozel() ? [] : S.formlar.filter(f => f.ust && !f.doldu && (f.sorular || []).length);
-    const h = L.map(f => `<button type="button" class="kart au-kart" data-au="${esc(f.id)}"><span class="au-ik">${svg('anket')}</span><span class="au-m"><b>${esc(f.ad)}</b><small>${f.anonim ? 'Adsız · ' : ''}${f.sorular.length} soru${f.bitis && f.bitis < '9999' ? ' · <span class="au-t">son gün ' + esc(new Date(f.bitis + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' })) + '</span>' : ''}</small></span><span class="au-ok"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>`).join('');
+    // 30 Aralık 2026 (Ahmet: "Hepsini kabul ediyorum"): teşekkür notu (kapatınca bir daha gelmez) ve yorum satırı anketle aynı kutuda; ikisi de ilk sınav günü kendiliğinden kalkar
+    const once = !ozel() && !!S.kod && iso(simdi()) < ilkSinavGun(), nt = once && !notKapandi(), yo = once && yrAcik(), n = L.length + (yo ? 1 : 0);
+    const r = L.map(f => `<button type="button" class="uk-s" data-au="${esc(f.id)}"><span class="au-ik">${svg('anket')}</span><span class="au-m"><b>${esc(f.ad)}</b><small>${f.anonim ? 'Adsız · ' : ''}${f.sorular.length} soru${f.bitis && f.bitis < '9999' ? ' · <span class="au-t">son gün ' + esc(new Date(f.bitis + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' })) + '</span>' : ''}</small></span><span class="au-ok"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>`).join('')
+      + (yo ? `<button type="button" class="uk-s" data-auyorum><span class="au-ik ye">${aSvg(AIK.yorum)}</span><span class="au-m"><b>Atlas'a yorum yaz</b><small>Onaylanınca tahtada çıkar</small></span><span class="au-ok"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>` : '');
+    const h = n || nt ? `<div class="kart uk${n % 2 ? ' tek' : ''}">${nt ? `<div class="uk-s uk-n1"><span class="au-ik al">${aSvg('<path d="M5 12.5l4.2 4.2L19 7"/>')}</span><span class="uk-n">Yorumlarınızı okuduk, ana sayfayı bu yüzden sadeleştirdik. Yazmaya devam edin.</span><button type="button" class="au-ok uk-kapat" data-aukapat aria-label="Notu kapat">${aSvg('<path d="M7 7l10 10M17 7L7 17"/>')}</button></div>` : ''}${r}</div>` : '';
     if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; }
-    k.onclick = ev => { const b = ev.target.closest('[data-au]'), f = b && S.formlar.find(x => x.id === b.dataset.au); if (f) formAc(f); };
+    k.onclick = ev => { if (ev.target.closest('[data-aukapat]')) { try { localStorage.setItem('umalNotSade', '1'); } catch (e) {} S.notSade = 1; anketUstCiz(); return; }
+      if (ev.target.closest('[data-auyorum]')) { yeniGorduYaz('yorum'); yrAc(); return; }
+      const b = ev.target.closest('[data-au]'), f = b && S.formlar.find(x => x.id === b.dataset.au); if (f) formAc(f); };
   }
   function anaCiz(sessiz) {
     ustBilgi();
@@ -749,11 +757,11 @@
       if (soAktif()) L.push(['soru', svg('soru'), '#22e8ff', 'Soru takibi', 'Soru ve net']);
       if (!TEL()) L.push(['dd', svg('dosya'), '#7fb2ff', 'Atlas Sınıf', dy ? dy + ' yeni paylaşım' : 'Ders dosyaları', !!dy], ['s-program', svg('ders'), '#3ef08a', 'Ders programım', 'Haftalık']);   // 30 Aralık 2026 (Ahmet: "zaten Atlas Sınıfa özel aşağıda sekme var"): telefonda ikisi de alt çubukta; bilgisayarda alt çubuk yok
       return L; }
-    if (g === 'reh') { const ac = S.formlar.filter(f => !f.doldu).length, yk = rvYakin();
+    if (g === 'reh') { const ac = S.formlar.filter(f => !f.doldu && !f.ust).length, yk = rvYakin();   // en üstte duran anket burada sayılmaz
       return [['mektup', svg('zarf'), '#b06bff', 'Rehberliğe mektup', 'Rehber okur'],
         ['randevu', svg('saat'), '#22e8ff', 'Rehberlik randevusu', yk ? rvKisa(yk.zaman) : 'Randevu iste', rvYeni()],
         ['s-reh', svg('reh'), '#b06bff', 'Rehberlik mesajları', rhMesajYeni() ? 'Yeni mesajın var' : 'Yazışmaların', rhMesajYeni()],
-        ['s-anket', svg('anket'), '#ffd166', 'Anketler', ac ? ac + ' anket açık' : S.formlar.length ? 'Hepsi doldu' : 'Açık anket yok', !!ac],
+        ['s-anket', svg('anket'), '#ffd166', 'Anketler', ac ? ac + ' anket açık' : S.formlar.some(f => !f.doldu) ? 'Anket listesi' : S.formlar.length ? 'Hepsi doldu' : 'Açık anket yok', !!ac],
         ['meslek', svg('meslek'), '#ffb454', 'Meslek Yolum', yeniGordu('meslek2') ? 'Bölüm rehberi' : '<span class="etiket gel" data-gel>Geliştirildi</span>'], ['ilgi', svg('ilgi'), '#3ef08a', 'İlgi alanlarım', 'İlgi grupları', aYeni('ilgi')]]; }
     return [['arena', svg('arena'), '#22e8ff', 'Atlas Arena', 'Öğretmeninin açtığı canlı yarışma, herkes aynı anda', aYeni('arena')],
       ['eglence', svg('oyun'), '#a78bfa', 'Oyunlar', 'Satranç, Mangala, Dünya Turu ve ötekiler', aYeni('eglence')]]; }
@@ -767,7 +775,7 @@
     if (id === 'a-yorum') { const b = $('#yorumAnaKart [data-yr]'); if (b) b.click(); return; }
     if (id === 'a-ofis') return window.UmalOfis && UmalOfis.ac();
     const b = document.createElement('button'); b.dataset.git = id; $('#kutular').appendChild(b); try { b.click(); } finally { b.remove(); } }
-  function sadeDuzen() { try { sadeDuzen_(); } catch (e) {} }   // betik tam yüklenmeden çağrılırsa ana sayfa bozulmasın
+  function sadeDuzen() { try { sadeDuzen_(); } catch (e) {} try { klipCiz(); yilCiz(); } catch (e) {} }   // betik tam yüklenmeden çağrılırsa ana sayfa bozulmasın
   function sadeDuzen_() {
     const B = $('#anaBugun'); if (!B || ozel()) return;
     const s = simdi(), K = $('#kutular'), od = $('#bgOdev'), sv = $('#bgSinav'), dr = $('#bgDers'), oa = $('#odAna');
@@ -794,6 +802,24 @@
     const kb = $('#anaBas'); if (kb.dataset.h !== hb) { kb.dataset.h = hb; kb.innerHTML = hb; }
     if (!$('#s-grup').classList.contains('gizli')) grCiz();
   }
+  // 30 Aralık 2026 (Ahmet: "atlas kliplerimiz ... uygulamanın bu yeni sayfa düzenine mi alsak"): her gün başka klip, tek satır. Video yalnız dokununca iner (okulun sitesinden, küçültülmüş kopya); sunucuya istek yok.
+  const KLIP = [['Atlas Gel!', '3 dk 50 sn', 'atlas-gel'], ['Okulun Hafızası', '2 dk 1 sn', 'atlas-klip']], KL_OY = '<i><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></i>';
+  const klSat = (i, ust) => { const [ad, sure, f] = KLIP[i]; return `<button type="button" class="kart kl" data-kl="${i}"><span class="kl-r"><img src="../okul/haber/kucuk-${f}.jpg" width="96" height="54" alt="" loading="lazy" decoding="async">${KL_OY}</span><span class="au-m"><b>${ust || ad}</b><small>${ust ? ad + ' · ' : ''}${sure}</small></span>${A_OK}</button>`; };
+  function klipCiz() { const k = $('#klipKart'); if (!k) return; const s = simdi(), i = Math.round(Date.UTC(s.getFullYear(), s.getMonth(), s.getDate()) / 864e5) % KLIP.length, h = ozel() || !S.kod ? '' : klSat(i, 'Atlas klipleri'); if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } }
+  function klipKapat() { const e = document.querySelector('.kl-ekran'); if (!e) return; const v = e.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } e.remove(); document.documentElement.classList.remove('kl-acik'); }
+  function klipAc(i) { klipKapat(); const [ad, sure, f] = KLIP[i], e = document.createElement('div'); e.className = 'atn-ekran kl-ekran'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Atlas klipleri');
+    e.innerHTML = `<div class="kl-ic"><div class="ust2"><button type="button" class="ikincil geri geri-hap" data-atn-geri>${$('#s-sinav .geri-hap').innerHTML}</button><h1>Atlas klipleri</h1></div><video controls autoplay playsinline preload="auto" poster="../okul/haber/kucuk-${f}.jpg" src="../okul/haber/${f}-480.mp4?v=1"></video><div class="kl-ad"><b>${ad}</b><small>${sure}</small></div>${KLIP.map((x, j) => (j === i ? '' : klSat(j))).join('')}</div>`;
+    e.addEventListener('click', ev => { if (ev.target.closest('[data-atn-geri]')) return klipKapat(); const b = ev.target.closest('[data-kl]'); if (b) klipAc(+b.dataset.kl); });
+    document.body.appendChild(e); document.documentElement.classList.add('kl-acik'); }
+  { const e = $('#klipKart'); if (e) e.addEventListener('click', ev => { const b = ev.target.closest('[data-kl]'); if (b) klipAc(+b.dataset.kl); }); }
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') klipKapat(); });
+  // Yeni yıl (Ahmet: "çok minik dokunuşla"): dağın üstünde birkaç kar tanesi, 1 Ocak'ta altın tarih; 3 Ocak 20.00'de kendiliğinden kalkar. Yalnız konum ve saydamlık oynar, üç turda durur; zayıf telefonda ve hareket azaltmada durağan.
+  function yilCiz() { const u = $('.ust'), s = simdi(), var_ = !ozel() && !!S.kod && s < new Date('2027-01-03T20:00:00+03:00'); let y = u && u.querySelector('.yy');
+    if ($('#bgTarih')) $('#bgTarih').classList.toggle('altin', iso(s) === '2027-01-01');
+    if (!var_) { if (y) y.remove(); return; } if (y || !u) return;
+    y = document.createElement('span'); y.className = 'yy'; y.setAttribute('aria-hidden', 'true');   // [soldan, durağan yükseklik, boy, saydamlık, süre, gecikme]
+    y.innerHTML = [[34, 22, 3, .7, 17, -3], [54, 8, 2, .5, 21, -12], [76, 30, 3.5, .75, 15, -7], [98, 12, 2.5, .6, 19, -15], [120, 24, 3, .75, 18, -2], [142, 5, 2, .5, 23, -9], [162, 18, 3, .65, 16, -11]].map(([x, d, b, o, t, g]) => `<i style="left:${x}px;width:${b}px;height:${b}px;--d:${d}px;--o:${o};animation-duration:${t}s;animation-delay:${g}s"></i>`).join('');
+    u.appendChild(y); }
   ['anaDort', 'anaBas', 'grIc'].forEach(i => { const e = document.getElementById(i); if (e) e.addEventListener('click', ev => { const b = ev.target.closest('[data-ag]'); if (b) { yeniGorduYaz(b.dataset.ag === 'a-yorum' ? 'yorum' : b.dataset.ag); aGit(b.dataset.ag); } }); });
   { const e = $('#anaBugun'); if (e) e.addEventListener('click', ev => { const b = ev.target.closest('.od-a-git[data-git]'); if (b) aGit(b.dataset.git); }); }   // "Ödevlerime git"
   $('#s-msj [data-ana]').onclick = async () => { if (!MS.acik) { geriGit(); return; } MS.acik = null; await msYukle(); msListeCiz(); anaCiz(true); goster('s-msj'); window.scrollTo(0, 0); };   // sohbetteyken Geri → sohbet listesi
@@ -2194,7 +2220,7 @@
     L.style.setProperty('--liste-min', Math.floor(H - ab - ust) + 'px'); L.classList.add('uzun');
   }
   try { const ro = new ResizeObserver(() => { cancelAnimationFrame(AD.r); AD.r = requestAnimationFrame(anaDuzen); });   // ana sayfada bir kart açılıp kapanınca (bildirim, duyuru, gezi) yerleşim yeniden hesaplanır
-    ['#kutular', '#anaBugun', '#anaDort', '#anaBas', '#anketUst', '#tzAnaKart', '#bugunKart', '#rvAnaKart', '#duyAnaKart', '#bldKart', '#obilKart', '#gbAnaKart', '#selam', '#gununSozu', '#bugunSerit'].forEach(q => { const e = $(q); if (e) ro.observe(e); }); } catch (e) {}
+    ['#kutular', '#anaBugun', '#anaDort', '#anaBas', '#anketUst', '#tzAnaKart', '#bugunKart', '#rvAnaKart', '#duyAnaKart', '#bldKart', '#obilKart', '#gbAnaKart', '#selam', '#klipKart', '#gununSozu', '#bugunSerit'].forEach(q => { const e = $(q); if (e) ro.observe(e); }); } catch (e) {}
   addEventListener('resize', () => { if (innerWidth === AD.w) return; AD.w = innerWidth; clearTimeout(AD.t); AD.t = setTimeout(anaDuzen, 250); });
   addEventListener('orientationchange', () => setTimeout(anaDuzen, 500));
   function seriCiz() { const k = $('#seriKart'); if (!k || ozel() && !PL.veri) { if (k) k.classList.add('gizli'); return; }

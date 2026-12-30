@@ -1309,3 +1309,18 @@ html body .au-kart { border-color: rgba(34,232,255,.6); }
 #rhRandevu .rv-ek label:first-child { margin-top: 4px; }
 #rhRandevu #rvTalepBtn { display: block; width: 100%; max-width: none; margin: 10px 0 0; }
 #rhRandevu #rvBilgi:empty { display: none; } #rhRandevu #rvBilgi { margin: 0 0 14px; }
+/* 30 Aralık 2026 (Ahmet: "Hepsini kabul ediyorum"): üst kutu (not, anket, yorum), Atlas klipleri, yeni yıl */
+.uk { padding: 0 12px; } html body .kart.uk { border-color: rgba(34,232,255,.6); }
+.uk-s { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 12px 0; margin: 0; border: 0; background: none; color: #fff; font: inherit; text-align: left; } button.uk-s { cursor: pointer; -webkit-tap-highlight-color: transparent; } .uk-s + .uk-s { border-top: 1px solid var(--cizgi); }
+.au-ik.al { background: rgba(233,207,134,.12); color: #e9cf86; } .au-ik.ye { background: rgba(62,240,138,.12); color: #3ef08a; }
+.uk-n { flex: 1; min-width: 0; font-size: 14px; line-height: 1.4; color: #e8eef8; } .uk-kapat { border: 0; padding: 0; font: inherit; cursor: pointer; } .uk-kapat svg { width: 16px; height: 16px; }
+@media (min-width: 1000px) { .uk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } .uk-s + .uk-s { border-top: 0; } .uk > .uk-n1 { grid-column: 1 / -1; } .uk > .uk-n1:not(:last-child) { border-bottom: 1px solid var(--cizgi); } .uk.tek > .uk-s:last-child { grid-column: 1 / -1; } }
+.kl { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 12px 14px 12px 12px; color: #fff; font: inherit; text-align: left; cursor: pointer; } .kl > .k-ok { flex: none; width: 18px; height: 18px; color: var(--soluk); opacity: .8; }
+.kl-r { position: relative; flex: none; width: 96px; height: 54px; border-radius: 10px; overflow: hidden; background: #0f1c2e; } .kl-r img { width: 100%; height: 100%; object-fit: cover; display: block; } .kl-r i { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: rgba(13,23,38,.78); display: grid; place-items: center; }
+.kl .au-m b { font-size: 15.5px; } .kl .au-m small { font-size: 12.5px; color: var(--soluk); }
+.kl-ekran { position: fixed; inset: 0; z-index: 9995; background: #0d1726; color: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch; } html.kl-acik, html.kl-acik body { overflow: hidden; }
+.kl-ekran::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: url('../okul-logo.webp') center 50% / min(86vw, 420px) no-repeat; opacity: .07; } .kl-ic { position: relative; max-width: 900px; margin: 0 auto; padding: calc(22px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); } .kl-ic video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #000; border: 1px solid var(--cizgi); box-sizing: border-box; }
+.kl-ad { margin: 12px 2px 18px; } .kl-ad b { display: block; font-size: 17px; } .kl-ad small { color: var(--soluk); font-size: 13px; }
+.yy { position: absolute; right: 40px; bottom: 0; width: 230px; height: 56px; z-index: -1; pointer-events: none; } .yy i { position: absolute; top: 0; border-radius: 50%; background: #eaf4ff; opacity: 0; animation: yyKar 18s linear 3; } @keyframes yyKar { 0% { transform: translateY(-14px); opacity: 0; } 15%, 80% { opacity: var(--o); } 100% { transform: translateY(40px); opacity: 0; } }
+html.hafif .yy i { animation: none; transform: translateY(var(--d)); opacity: var(--o); } @media (prefers-reduced-motion: reduce) { .yy i { animation: none; transform: translateY(var(--d)); opacity: var(--o); } }
+#bgTarih.altin { color: #f4dc9a; font-weight: 700; }
