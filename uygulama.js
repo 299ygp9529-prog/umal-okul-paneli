@@ -2310,7 +2310,7 @@
     const cubuk = p.querySelector('.an-s i'), SURE = kod ? 120000 : 3000; let gecen = 0, onceki = performance.now(), dur = false, bitti = false;
     const kutu = () => { const g = kod && document.querySelector('.kkl-kod'); if (g) g.focus(); return !!g; };   // kod ekranı duruyorsa imleç kutusunda bekler
     const kapat = () => { if (bitti) return; bitti = true; p.remove(); if (kod) { if (AN.kod === kapat) AN.kod = null; } else AN.acik = false; kutu(); if (AN.kuyruk.length) { clearTimeout(AN.zam); AN.zam = setTimeout(anIsle, 400); } };
-    if (kod) AN.kod = kapat;
+    if (kod) { AN.kod = kapat; AN.kodAd = (L.find(x => x.kod) || {}).baslik; }
     const adim = t => { if (bitti) return; if (!dur) gecen += t - onceki; onceki = t; cubuk.style.width = Math.min(100, gecen / SURE * 100) + '%'; if (gecen >= SURE) kapat(); else requestAnimationFrame(adim); };
     requestAnimationFrame(adim);
     p.addEventListener('mouseenter', () => { dur = true; }); p.addEventListener('mouseleave', () => { dur = false; });
@@ -2331,9 +2331,17 @@
     if (ilk && data.length > 1) { anEkle({ ozet: true, dilek: true, baslik: `${data.length} yeni mesaj geldi`, metin: 'Okul sitesinden gelen dilek, öneri ve şikâyetler', anahtar: 'dilek-ozet-' + data[data.length - 1].id }); return; }
     data.forEach(x => anEkle({ dilek: true, tur: (AN_TUR[x.tur] || 'Yeni mesaj') + ' · Okul sitesi', baslik: x.konu, metin: `${AN_KIM[x.kim] || ''}${x.ad ? ' · ' + x.ad : ''}\n"${String(x.metin || '').slice(0, 110)}${String(x.metin || '').length > 110 ? '…' : ''}"`, anahtar: 'dilek-' + x.id }));
   }
+  // Atlas kapalıyken ya da arkadayken gelen Kelebek kodu: sw.js saklar, sayfa açılınca / öne gelince kartla gösterilir ve silinir (5 dakikadan eskisi gösterilmez)
+  async function anKodBak() {
+    if (document.hidden || !('caches' in window)) return;
+    try { if (!await caches.has('atlas-kod')) return; const c = await caches.open('atlas-kod'), r = await c.match('/__ks-kod'); if (!r) return; const k = await r.json(); await c.delete('/__ks-kod');
+      if (Date.now() - k.z < 300000 && !(AN.kod && AN.kodAd === k.baslik) && !AN.kuyruk.some(x => x.kod && x.baslik === k.baslik)) anEkle({ tur: 'Bildirim', baslik: k.baslik, metin: k.metin, acil: true, kod: true }); } catch (e) {}
+  }
   function anlikBaslat() {
     if (AN.kuruldu) return; AN.kuruldu = true;
-    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => { const m = ev.data || {}; if (m.tur !== 'anlik') return;
+    if (['bas', 'yonetici', 'baski'].includes(D.gercekRol || D.rol)) { anKodBak(); document.addEventListener('visibilitychange', anKodBak); }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => { const m = ev.data || {}; if (m.tur === 'ks-kod-bak') { anKodBak(); return; } if (m.tur !== 'anlik') return;
+      if (m.tag === 'ks-kod' && 'caches' in window) { if (document.hidden) return; caches.delete('atlas-kod').catch(() => {}); }   // sayfa arkadaysa öne gelince anKodBak gösterir
       anEkle({ tur: 'Bildirim', baslik: m.baslik || 'Atlas', metin: m.metin || '', url: m.url || '', acil: !!m.acil, kod: m.tag === 'ks-kod', anahtar: 'push-' + (m.tag || '') + '-' + Math.floor(Date.now() / 10000) + '-' + String(m.baslik || '').slice(0, 30) }); });
     if (D.gercekRol === 'bas' || D.rol === 'yonetici' || D.rol === 'bas') {
       anDilekBak(true).catch(() => {});
