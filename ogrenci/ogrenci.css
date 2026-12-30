@@ -1324,3 +1324,8 @@ html body .au-kart { border-color: rgba(34,232,255,.6); }
 .yy { position: absolute; right: 40px; bottom: 0; width: 230px; height: 56px; z-index: -1; pointer-events: none; } .yy i { position: absolute; top: 0; border-radius: 50%; background: #eaf4ff; opacity: 0; animation: yyKar 18s linear 3; } @keyframes yyKar { 0% { transform: translateY(-14px); opacity: 0; } 15%, 80% { opacity: var(--o); } 100% { transform: translateY(40px); opacity: 0; } }
 html.hafif .yy i { animation: none; transform: translateY(var(--d)); opacity: var(--o); } @media (prefers-reduced-motion: reduce) { .yy i { animation: none; transform: translateY(var(--d)); opacity: var(--o); } }
 #bgTarih.altin { color: #f4dc9a; font-weight: 700; }
+
+/* DÜĞME DÜZENİ · 30 Aralık 2026 (Ahmet: "Böyle dağınıklık asla uygumamda görmek istemiyorum"): Bildirimlerim, çalışma planı görevi ve giriş isteği düğmeleri eşit en ve boyda. Yalnız görünüm. */
+.bl-arac > .ikincil { box-sizing: border-box; flex: 1 1 28%; min-width: 0; min-height: 44px; margin: 0; padding: 6px; line-height: 1.2; }
+.pl-alt { gap: 8px; } .pl-alt > button { box-sizing: border-box; flex: 1 1 40%; min-width: 0; min-height: 40px; margin: 0 !important; padding: 6px 8px; border-radius: 11px; line-height: 1.2; }
+.gi-dug > button { box-sizing: border-box; flex: 1 1 0; width: auto !important; min-width: 0 !important; max-width: 320px; min-height: 50px; margin: 0 !important; padding: 8px !important; border-radius: 13px; font-size: 15px; line-height: 1.2; }
