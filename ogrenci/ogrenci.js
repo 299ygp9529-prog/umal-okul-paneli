@@ -24,13 +24,13 @@
   // 20 Aralık 2026 (sunucu yükü ve hız): bölüm imzaları. umal_ogrenci_nabiz2 tek istekte her bölümün md5 imzasını verir;
   // imzası telefonda saklananla aynı olan bölüm sunucuya sorulmaz, saklanan gösterilir. İmza alınamazsa (SQL yoksa, ağ yoksa) eskisi gibi her şey indirilir.
   // Yalnız okuyan işlevler; acil durum, duyuru ve randevu 20 sn'lik nabızla canlı kalır. Telefonda bölüm başına en çok 120 KB.
-  const OB = { im: {}, bekle: null, ad: 'umalOb:' };
+  const OB = { im: {}, bekle: null, ad: 'umalOb:', yaz: 0 };
   const OB_FN = { umal_ogrenci_acil: 'acil', umal_ogrenci_obil: 'obil', umal_ogrenci_randevu: 'randevu', umal_ogrenci_duyurular: 'duyurular', umal_ogrenci_odevler: 'odevler', umal_ogrenci_gezi: 'gezi', umal_ogrenci_mektuplarim: 'mektuplarim', umal_ogrenci_ozet: 'ozet', umal_ogrenci_notlar: 'notlar', umal_ogrenci_dd: 'dd', umal_ogrenci_rehber: 'rehber', umal_ogrenci_plan_al: 'plan_al', umal_ogrenci_sinavlar: 'sinavlar', umal_ogr_sohbetler: 'sohbetler', umal_ogrenci_gb: 'gb', umal_ogrenci_kod_gecici: 'kod_gecici', umal_sinav_takvimi_al: 'takvim' };
   const obDepo = () => (S.hatirla ? localStorage : sessionStorage);
-  function obImzaKoy(d, anahtarlar) { if (!d || !d.ok) return; const t = Date.now(); for (const k of anahtarlar || Object.keys(d)) if (k !== 'ok' && typeof d[k] === 'string') OB.im[k] = { h: d[k], t }; }
+  function obImzaKoy(d, t0) { if (!d || !d.ok || t0 < OB.yaz) return; const t = Date.now(); for (const k of Object.keys(d)) if (k !== 'ok' && typeof d[k] === 'string') OB.im[k] = { h: d[k], t }; }
   function obNabiz2(no = S.no, kod = S.kod, acilis = false) {   // açılışta (bütün bölümler) ve iki dakikada bir (o turda indirilenler); aynı anda tek istek
     if (!no || !kod) return Promise.resolve(null); if (OB.bekle) return OB.bekle;
-    OB.bekle = (async () => { try { const { data } = await sbRpc('umal_ogrenci_nabiz2', { p_no: no, p_kod: kod, p_acilis: acilis }); if (data && data.ok) { obImzaKoy(data); return data; } } catch (e) {} return null; })();
+    OB.bekle = (async () => { try { const t0 = Date.now(), { data } = await sbRpc('umal_ogrenci_nabiz2', { p_no: no, p_kod: kod, p_acilis: acilis }); if (data && data.ok) { obImzaKoy(data, t0); return data; } } catch (e) {} return null; })();
     OB.bekle.finally(() => { OB.bekle = null; }); return OB.bekle;
   }
   function obArgUygun(f, a) { if (f === 'umal_sinav_takvimi_al') return !a || !Object.keys(a).length; if (!a || a.p_no !== S.no || a.p_kod !== S.kod) return false;
@@ -45,7 +45,13 @@
   }
   function obSil() { for (const st of [localStorage, sessionStorage]) { try { for (let i = st.length - 1; i >= 0; i--) { const k = st.key(i); if (k && k.startsWith(OB.ad)) st.removeItem(k); } } catch (e) {} } OB.im = {}; }
   const sbRpc = sb.rpc.bind(sb);
-  sb.rpc = (f, a, o) => (OB_FN[f] && !o && obArgUygun(f, a) ? obAl(OB_FN[f], () => sbRpc(f, a)) : sbRpc(f, a));
+  // 30 Aralık 2026: öğrenci bir şey kaydedince (mesaj, randevu, ödev, "Okudum") eski imzalar düşer; sonraki okuma telefondaki eski kopyayı değil sunucudakini getirir.
+  // Kayıttan önce sorulmuş imza sonradan gelirse yok sayılır. Yalnız okuyan işlevler (OB_OKU) imzaları düşürmez.
+  const OB_OKU = /_(nabiz2?|giris|durum|kutusu|bildirimlerim|telsiz|ilanlar|baskan_veri|kaydet_personel|performans|siralama|ozet|liste|rplan_hafta|fotolar)$|^umal_(push_kaydet|ogrenci_soru_al|bilgi_|oyun_|arena_)/;
+  const OB_TEK = { ...OB_FN, umal_ogr_sohbet_oku: 'sohbetler' };   // açık sohbet 8 sn'de bir okunur; yalnız kendi bölümünü düşürür
+  const obYazildi = k => { OB.yaz = Date.now(); if (k) delete OB.im[k]; else OB.im = {}; };
+  sb.rpc = (f, a, o) => { if (OB_FN[f] && !o && obArgUygun(f, a)) return obAl(OB_FN[f], () => sbRpc(f, a)); const r = sbRpc(f, a);
+    return OB_TEK[f] || !OB_OKU.test(f) ? Promise.resolve(r).finally(() => obYazildi(OB_TEK[f])) : r; };
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tr = 'tr-TR';
@@ -2834,8 +2840,8 @@
   setInterval(async () => {
     if (!S.kod || document.hidden) return;
     // 28 Kasım 2026 (hız ve trafik): önce tek istekte küçük imzalar sorulur; yalnız değişen indirilir. İmza alınamazsa (SQL yoksa) eskisi gibi hepsi.
-    let nb = null; try { const { data } = await sb.rpc('umal_ogrenci_nabiz', { p_no: S.no, p_kod: S.kod }); if (data && data.ok) nb = data; } catch (e) {}
-    if (nb) obImzaKoy({ ok: true, acil: nb.acil, obil: nb.obil, randevu: nb.randevu, duyurular: nb.duyuru });   // 20 Aralık 2026: değişmeyen bölüm telefondan
+    let nb = null; const nbT = Date.now(); try { const { data } = await sb.rpc('umal_ogrenci_nabiz', { p_no: S.no, p_kod: S.kod }); if (data && data.ok) nb = data; } catch (e) {}
+    if (nb) obImzaKoy({ ok: true, acil: nb.acil, obil: nb.obil, randevu: nb.randevu, duyurular: nb.duyuru }, nbT);   // 20 Aralık 2026: değişmeyen bölüm telefondan
     const NB = S.nabiz || (S.nabiz = {}), degisti = k => { if (!nb) return true; if (NB[k] === nb[k]) return false; NB[k] = nb[k]; return true; };
     if (degisti('acil')) acilYukle(); if (degisti('obil')) obYukle(); if (nb && nb.duyuru !== undefined && degisti('duyuru') && NB.duyuruIlk) dyYukle(); if (nb) NB.duyuruIlk = true;   // yeni duyuru 20 sn içinde tam ekran   // K-905: acil durum ve idare mesajı yazarken de gelsin
     if (yaziyor()) return;
