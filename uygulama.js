@@ -11060,7 +11060,8 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     // Kart, tahta kararı uygulayana dek "… tahta uyguluyor" yazar; bu sürede panel 5 sn'de bir yenilenir (en çok 90 sn). Tahta tarafı değişmedi.
     const KILIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const ACIK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></svg>';
-    const surumNo = v => { v = String(v || ''); const m = v.match(/^(\d+)-[a-z]+\s*(\d+)/i); return m ? (+m[1]) * 100000 + (+m[2]) : (/ultra\s*(\d+)/i.test(v) ? 400000 + +v.match(/ultra\s*(\d+)/i)[1] : 0); };
+    const surumNo = v => { v = String(v || ''); const y_ = v.match(/^(\d{4})\.(\d+)$/); if (y_) return (+y_[1]) * 10000 + (+y_[2]);   // 30 Aralık 2026: 5-mega'dan sonra Atlas 2027.1, 2027.2 … (hepsi 5-megaN'den büyük)
+      const m = v.match(/^(\d+)-[a-z]+\s*(\d+)/i); return m ? (+m[1]) * 100000 + (+m[2]) : (/ultra\s*(\d+)/i.test(v) ? 400000 + +v.match(/ultra\s*(\d+)/i)[1] : 0); };
     const enYeniSurum = () => Object.values(tahtalar).reduce((a, t) => { const v = ((t.durum || {}).surum) || ''; return surumNo(v) > surumNo(a) ? v : a; }, '');
     const eskiMi = s => { const v = ((tahtalar[s] || {}).durum || {}).surum || '', y = enYeniSurum(); return !!(v && y && surumNo(v) && surumNo(v) < surumNo(y)); };
     D._kBekle = D._kBekle || {};
@@ -11105,7 +11106,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     };
     // K-545: tahtanın sınıfı yalnız buradan değiştirilir (tahtada ilk seçimden sonra kilitli). Komut yalnız o cihaza gider; kapalıysa açılınca uygulanır.
     const SUBELER = { 9: 'ABCD', 10: 'ABCDEFGH', 11: 'ABCDEFGHI', 12: 'ABCDEFGHI' };
-    const sinifKomutu = s => { const v = String(((tahtalar[s] || {}).durum || {}).surum || ''), m = v.match(/ultra\s*(\d+)/i); return !!(m && +m[1] >= 3) || /mega\s*\d+/i.test(v) || +(v.match(/^(\d+)-/) || [])[1] >= 5; };   // 9 Aralık 2026: ultra'dan sonraki 5-megaN sürümleri de tanır   // tahtadaki Atlas Ultra 3 ve sonrası bu komutu tanır
+    const sinifKomutu = s => { const v = String(((tahtalar[s] || {}).durum || {}).surum || ''), m = v.match(/ultra\s*(\d+)/i); return !!(m && +m[1] >= 3) || /mega\s*\d+/i.test(v) || /^\d{4}\.\d+$/.test(v) || +(v.match(/^(\d+)-/) || [])[1] >= 5; };   // 9 Aralık 2026: ultra'dan sonraki 5-megaN sürümleri de tanır   // tahtadaki Atlas Ultra 3 ve sonrası bu komutu tanır
     const sinifDegistir = s => {
       const t = tahtalar[s];
       if (!t || !t.cihaz) { pencereAc(`<h2 style="margin-top:0">${esc(s)}</h2><div class="soluk">Bu tahta panele hiç bağlanmamış; sınıfı tahtanın ilk açılışında seçilir.</div>`); return; }
