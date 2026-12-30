@@ -2234,7 +2234,8 @@
   // Kaynaklar: (1) okul sitesinden gelen dilek/öneri/şikâyet (yalnız bas/yonetici; 30 sn'de bir bakılır), (2) panel açıkken gelen her Atlas bildirimi (sw.js iletir).
   // Kurallar: aynı anda birden çok → tek özet kart; 10 dk'da 5'ten fazla → 10 dk köşe sayacı; panel kapalıyken birikenler → tek "siz yokken" kartı;
   // yazı yazılırken / önizleme açıkken araya girmez; aynı mesaj iki kez gösterilmez; çok sekmede yalnız biri gösterir; "1 saat sessiz"; acil her zaman kartla.
-  const AN = { kuyruk: [], acik: false, gosterilen: [], yogunBitis: 0, sayac: 0, sayacDilek: false, zam: null, kuruldu: false };
+  // Kelebek sınav kodu (tag ks-kod) 2 dk açık kalır (30 Aralık 2026, Ahmet: "Bunun süresi çok kısa"); o sırada acil olan üstünde görünür, ötekiler bekler; yeni kod gelirse eski kodun kartı kalkar.
+  const AN = { kuyruk: [], acik: false, kod: null, gosterilen: [], yogunBitis: 0, sayac: 0, sayacDilek: false, zam: null, kuruldu: false };
   const anDepo = { al: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, yaz: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
   const AN_TUR = { dilek: 'Yeni dilek', oneri: 'Yeni öneri', sikayet: 'Yeni şikâyet', tesekkur: 'Yeni teşekkür' };
   const AN_KIM = { veli: 'Veli', ogrenci: 'Öğrenci', mezun: 'Mezun', vatandas: 'Vatandaş', diger: 'Ziyaretçi' };
@@ -2283,9 +2284,10 @@
     if (!AN.kuyruk.length) return;
     if (AN.acik) { AN.zam = setTimeout(anIsle, 800); return; }
     const acilVar = AN.kuyruk.some(x => x.acil);
-    if (!acilVar && anMesgul()) { AN.zam = setTimeout(anIsle, 2000); return; }   // yazı yazılırken araya girmez
+    if (!acilVar && (AN.kod || anMesgul())) { AN.zam = setTimeout(anIsle, 2000); return; }   // yazı yazılırken araya girmez
     const L = AN.kuyruk.splice(0), simdi = Date.now();
     AN.gosterilen = AN.gosterilen.filter(t => simdi - t < 600000);
+    if (AN.kod && L.some(x => x.kod)) AN.kod();   // yalnız son kod geçerli
     const acil = L.filter(x => x.acil), normal = L.filter(x => !x.acil);
     if (normal.length && !acil.length) {
       if (anSessiz() || simdi < AN.yogunBitis) { anSayac(normal.length, normal.some(x => x.dilek)); return; }
@@ -2295,7 +2297,7 @@
     anKart(acil.length ? acil.concat(normal) : normal, !!acil.length);
   }
   function anKart(L, acil) {
-    anStil(); AN.acik = true;
+    const kod = L.some(x => x.kod); anStil(); if (!kod) AN.acik = true;
     const tek = L.length === 1 ? L[0] : null, ozet = L.find(x => x.ozet);
     const ikon = '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (L.every(x => x.dilek) ? 'M4 5.5h16v11H9l-5 4zM8 9.5h8M8 12.5h5' : 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0') + '"/></svg>';
     let ic;
@@ -2305,18 +2307,20 @@
     const p = document.createElement('div'); p.className = 'an-perde'; p.setAttribute('role', 'alertdialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', tek ? (tek.tur || 'Bildirim') + ': ' + (tek.baslik || '') : L.length + ' yeni bildirim');
     p.innerHTML = `<div class="an-k${acil ? ' acil' : ''}"><div class="an-i">${ikon}</div>${ic}<div class="an-d"><button type="button" class="a1" data-an="ac">Aç</button><button type="button" class="a2" data-an="kapat">Kapat</button><button type="button" class="a3" data-an="sessiz">1 saat sessiz</button></div><div class="an-s"><i></i></div></div>`;
     (document.fullscreenElement || document.body).appendChild(p);
-    const cubuk = p.querySelector('.an-s i'), SURE = 3000; let gecen = 0, onceki = performance.now(), dur = false, bitti = false;
-    const kapat = () => { if (bitti) return; bitti = true; p.remove(); AN.acik = false; if (AN.kuyruk.length) AN.zam = setTimeout(anIsle, 400); };
+    const cubuk = p.querySelector('.an-s i'), SURE = kod ? 120000 : 3000; let gecen = 0, onceki = performance.now(), dur = false, bitti = false;
+    const kutu = () => { const g = kod && document.querySelector('.kkl-kod'); if (g) g.focus(); return !!g; };   // kod ekranı duruyorsa imleç kutusunda bekler
+    const kapat = () => { if (bitti) return; bitti = true; p.remove(); if (kod) { if (AN.kod === kapat) AN.kod = null; } else AN.acik = false; kutu(); if (AN.kuyruk.length) { clearTimeout(AN.zam); AN.zam = setTimeout(anIsle, 400); } };
+    if (kod) AN.kod = kapat;
     const adim = t => { if (bitti) return; if (!dur) gecen += t - onceki; onceki = t; cubuk.style.width = Math.min(100, gecen / SURE * 100) + '%'; if (gecen >= SURE) kapat(); else requestAnimationFrame(adim); };
     requestAnimationFrame(adim);
     p.addEventListener('mouseenter', () => { dur = true; }); p.addEventListener('mouseleave', () => { dur = false; });
     p.addEventListener('click', ev => { const b = ev.target.closest('[data-an]'); if (!b) { if (ev.target === p) kapat(); return; }
       const k = b.dataset.an; kapat();
       if (k === 'sessiz') anDepo.yaz('atlas-anlik-sessiz', String(Date.now() + 3600000));
-      if (k === 'ac') { if (L.some(x => x.dilek)) anDilegeGit(); else { const u = (L.find(x => x.url) || {}).url; if (u) { try { const h = new URL(u, location.origin); if (h.origin === location.origin) location.href = h.href; } catch (e) {} } } }
+      if (k === 'ac' && !kutu()) { if (L.some(x => x.dilek)) anDilegeGit(); else { const u = (L.find(x => x.url) || {}).url; if (u) { try { const h = new URL(u, location.origin); if (h.origin === location.origin) location.href = h.href; } catch (e) {} } } }
     });
-    document.addEventListener('keydown', function es(ev) { if (ev.key === 'Escape') { document.removeEventListener('keydown', es); kapat(); } });
-    setTimeout(() => { const b = p.querySelector('.a1'); if (b) b.focus({ preventScroll: true }); }, 30);
+    document.addEventListener('keydown', function es(ev) { if (ev.key === 'Escape' && !(p.nextElementSibling && p.nextElementSibling.classList.contains('an-perde'))) { document.removeEventListener('keydown', es); kapat(); } });
+    setTimeout(() => { const b = p.querySelector(kod ? '.a2' : '.a1'); if (b && !bitti) b.focus({ preventScroll: true }); }, 30);
   }
   async function anDilekBak(ilk) {
     const k = 'atlas-anlik-dilek:' + String(D.eposta || '').toLowerCase(), son = anDepo.al(k);
@@ -2330,7 +2334,7 @@
   function anlikBaslat() {
     if (AN.kuruldu) return; AN.kuruldu = true;
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => { const m = ev.data || {}; if (m.tur !== 'anlik') return;
-      anEkle({ tur: 'Bildirim', baslik: m.baslik || 'Atlas', metin: m.metin || '', url: m.url || '', acil: !!m.acil, anahtar: 'push-' + (m.tag || '') + '-' + Math.floor(Date.now() / 10000) + '-' + String(m.baslik || '').slice(0, 30) }); });
+      anEkle({ tur: 'Bildirim', baslik: m.baslik || 'Atlas', metin: m.metin || '', url: m.url || '', acil: !!m.acil, kod: m.tag === 'ks-kod', anahtar: 'push-' + (m.tag || '') + '-' + Math.floor(Date.now() / 10000) + '-' + String(m.baslik || '').slice(0, 30) }); });
     if (D.gercekRol === 'bas' || D.rol === 'yonetici' || D.rol === 'bas') {
       anDilekBak(true).catch(() => {});
       setInterval(() => { if (!document.hidden) anDilekBak(false).catch(() => {}); }, 60000);   // 15 Aralık 2026 (hız): 30 sn → 60 sn
