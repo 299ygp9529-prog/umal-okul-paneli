@@ -1,5 +1,5 @@
 -- 30 Aralık 2026: Kelebek kodu, hazırlanmış bilgisayardaki Atlas'a da gelir (Ahmet: "Telefon değil bilgisayara da kod gelsin")
--- UYGULANMADI. Geri alma: 20261230130000_umal_ks_bilgisayar_GERIAL.sql
+-- UYGULANDI (canlı, 30 Aralık 2026 13.2x TSİ). Geri alma: 20261230130000_umal_ks_bilgisayar_GERIAL.sql
 -- Bilgisayar yalnız kodla açılmış ekranda hazırlanır (geçerli oturum ister): açık kalmış hesabı bulan kişi başka bir bilgisayarı kendisi kaydedemez.
 -- Bilgisayara tarayıcı bildirimi gerekmez: kod, isteği yapan kayıtlı bilgisayara isteğin cevabında verilir. Kod yine hiçbir tabloda açık durmaz.
 begin;
