@@ -26,16 +26,16 @@ window.UmalKbCikti = (() => {
       const s = it.str || ''; if (!s.trim()) continue;
       const x = it.transform[4], y = it.transform[5], fs = Math.abs(it.transform[3]) || it.height || 10, w = it.width || 0;
       let r = L.find(l => Math.abs(l.y - y) < 2); if (!r) { r = { y, fs, p: [] }; L.push(r); }
-      r.p.push({ x, w, s });
+      r.p.push({ x, w, s, fs });
     }
     for (const r of L) {
-      r.p.sort((a, b) => a.x - b.x); let t = '', xs = [];
+      r.p.sort((a, b) => a.x - b.x); let t = '', xs = [], fss = [];
       for (const p of r.p) {
-        if (t && xs.length && p.x - xs[xs.length - 1] > 1) { t += ' '; xs.push(p.x); }
+        if (t && xs.length && p.x - xs[xs.length - 1] > 1) { t += ' '; xs.push(p.x); fss.push(p.fs); }
         const top = [...p.s].reduce((a, c) => a + HG(c), 0) || 1; let b = 0;
-        for (let i = 0; i < p.s.length; i++) { t += p.s[i]; b += HG(p.s[i]); xs.push(p.x + p.w * b / top); }
+        for (let i = 0; i < p.s.length; i++) { t += p.s[i]; b += HG(p.s[i]); xs.push(p.x + p.w * b / top); fss.push(p.fs); }
       }
-      r.t = t; r.xs = xs;   // xs[i]: i. harfin bittiği x
+      r.t = t; r.xs = xs; r.fss = fss;   // xs[i]: i. harfin bittiği x; fss[i]: o harfin boyu (aynı satırda büyük başlık olsa da etiketin kendi boyu kullanılır)
       r.x0 = r.p.length ? r.p[0].x : 0;
     }
     return L.sort((a, b) => b.y - a.y);
@@ -69,8 +69,9 @@ window.UmalKbCikti = (() => {
           let bas = m.index; while (/\s/.test(t[bas]) && bas < m.index + m[0].length - 1) bas++; let son = m.index + m[0].length - 1; while (son > bas && /\s/.test(t[son])) son--;   // sondaki boşluk etikete sayılmaz
           if (uygun && sonuc.ad && Math.abs(l.y - sonuc.ad.y) >= 2 && !(sonuc.soyad && Math.abs(l.y - sonuc.soyad.y) < 2) && bas > 0) continue;   // ad satırında değilse ancak satır başındaki etiket olur (alt alta yazılmış başlık); cümle içi "numarası:" sayılmaz
           if (bulundu.some(b => b.l === l && bas <= b.son && son >= b.bas)) continue;   // başka etiketin parçası (ör. "Sınıf-No")
+          if (/(öğretmen|ogretmen|veli|gözetmen|gozetmen|denetmen|müdür|mudur|yetkili|sorumlu|hazırlayan|hazirlayan|onaylayan|komisyon|üye|uye|kontrol\s+eden)\S*\s*$/i.test(t.slice(Math.max(0, bas - 30), bas))) continue;   // 30 Aralık 2026: "Öğretmenin Adı Soyadı:", "Gözetmen No:" öğrencinin yeri değil
           const xBas = bas > 0 ? l.xs[bas - 1] : l.x0, xSon = l.xs[son];
-          bulundu.push({ l, bas, son }); sonuc[k] = { x: xSon + 3, y: l.y, fs: l.fs, xBas, satir: l }; return;
+          bulundu.push({ l, bas, son }); sonuc[k] = { x: xSon + 3, y: l.y, fs: (l.fss && l.fss[son]) || l.fs, xBas, iki: t[son] === ':', satir: l }; return;
         }
       }
     };
@@ -105,6 +106,19 @@ window.UmalKbCikti = (() => {
       // etiket çizginin altındaysa (altyazı biçimi) ve sağında yazı çizgisi yoksa değer çizginin üstüne yazılır
       // etiketin hemen altında ya da üstünde, etiketle aynı yerden başlayan bir yazı çizgisi varsa ve etiketin sağında çizgi yoksa değer o çizginin üstüne yazılır
       // (çizgi etiketin başından sola taşıyorsa bir kutunun kenarıdır, sayılmaz)
+      // 29 Aralık 2026: etiket bir kutunun sol üst köşesinde küçük yazılmışsa (solunda kutu kenarı, üstünde kutu çizgisi) değer etiketin altına, kutunun içine yazılır
+      if (!kutu && a.xBas != null && !a.iki && a.fs <= 8.5) {   // iki noktalı etiketin değeri sağına yazılır; bu yalnız küçük, iki noktasız kutu başlığı içindir
+        const solKenar = (() => { for (let x = a.xBas - 1; x > a.xBas - 9; x -= 0.5) if (dik(x)) return x; return null; })();
+        let ustC = null; for (let y = a.y + a.fs * 0.8; y < a.y + a.fs * 2.2 && ustC == null; y += 0.5) if (kapli(a.xBas, a.xBas + 40, y) > 0.9) ustC = y;
+        if (solKenar != null && ustC != null) {
+          let altC = null; for (let y = a.y - 2; y > a.y - 60 && altC == null; y -= 0.5) if (kapli(a.xBas, a.xBas + 40, y) > 0.9) altC = y;
+          if (altC != null && a.y - altC >= 14) {
+            const yy = altC + 4; let sag = a.xBas + 40; while (sag < a.maxX + 200 && !karanlik(sag, yy + 4) && !karanlik(sag + 0.5, yy + 4)) sag += 0.5;
+            if (kapli(a.xBas + 2, Math.min(sag - 2, a.xBas + 120), yy + 5) < 0.05) { a.x = a.xBas + 1; a.y = yy; a.maxX = sag - 3; kutu = true; }
+            else { delete alanlar[ad]; continue; }   // kutunun içi boş değil: emin değil
+          }
+        }
+      }
       // 29 Aralık 2026: etiket bir çizelgenin üst (başlık) satırındaysa (hemen altındaki çizgi etiketin solundan da geçiyor) değer alttaki boş hücreye yazılır
       if (!kutu && a.xBas != null) {
         const tam = y => kapli(a.xBas - 3, a.xBas + 60, y) > 0.9;
@@ -119,7 +133,9 @@ window.UmalKbCikti = (() => {
         }
       }
       if (!kutu && a.xBas != null && Math.max(kapli(a.x, a.x + 50, a.y - 1.5), kapli(a.x, a.x + 50, a.y - 3)) < 0.3) {
-        const cizgi = y => kapli(a.xBas, a.xBas + 60, y) > 0.9 && !karanlik(a.xBas - 2, y) && !karanlik(a.xBas - 3, y) && !karanlik(a.xBas - 5, y);
+        // 29 Aralık 2026: etiketin hemen solunda bir kutu kenarı varsa etiket bir kutunun içindedir; üstteki çizgi o kutunun kenarıdır, yazı yeri değil
+        const kutuIci = [a.y + a.fs * 0.35, a.y + 1].some(yy => { for (let x = a.xBas - 14; x < a.xBas - 1; x += 0.5) if (karanlik(x, yy)) return true; return false; });
+        const cizgi = y => !kutuIci && kapli(a.xBas, a.xBas + 60, y) > 0.9 && !karanlik(a.xBas - 2, y) && !karanlik(a.xBas - 3, y) && !karanlik(a.xBas - 5, y);
         const yer = y => { let son = a.xBas + 60; while (son < a.maxX + 200 && (karanlik(son + 1, y) || karanlik(son + 2, y))) son += 1; a.x = a.xBas + 1; a.y = y + 2.5; a.maxX = son - 2; kutu = true; };
         let bulundu = false;
         for (let y = a.y + a.fs * 0.9; y < a.y + a.fs * 3 && !bulundu; y += 0.5) if (cizgi(y)) { yer(y); bulundu = true; }   // çizgi üstte, etiket altında
