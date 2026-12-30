@@ -107,13 +107,13 @@
   }
   async function dunyaAc() {
     clearInterval(izZ); izZ = 0;
-    if (!window.UmalDunya) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/dunya.js?v=202612241240'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Dünya Turu yüklenemedi; bağlantınızı kontrol edin.'); return; } }
+    if (!window.UmalDunya) { try { await window.betikYukle('oyun/dunya.js?v=202612241240'); } catch (e) { (C.uyar || alert)('Dünya Turu yüklenemedi; bağlantınızı kontrol edin.'); return; } }
     if (!kok.isConnected) return;
     window.UmalDunya.ac({ kok, geri: () => liste() });
   }
   async function bilgiAc() {
     clearInterval(izZ); izZ = 0;
-    if (!window.UmalBilgiOyun) { try { await new Promise((ok, red) => { const sc = document.createElement('script'); sc.src = 'oyun/bilgi.js?v=202612201200'; sc.onload = ok; sc.onerror = red; document.head.appendChild(sc); }); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
+    if (!window.UmalBilgiOyun) { try { await window.betikYukle('oyun/bilgi.js?v=202612201200'); } catch (e) { (C.uyar || alert)('Bilgi yarışması yüklenemedi; bağlantınızı kontrol edin.'); return; } }
     if (!kok.isConnected) return;
     window.UmalBilgiOyun.ac({ sb: C.sb, kok, no: () => '', kod: () => '', uyar: C.uyar, onayla: C.onayla, ogretmen: true, panel: true, kokYol: 'oyun/', geri: () => liste() });
   }
