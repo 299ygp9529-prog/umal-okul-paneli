@@ -275,7 +275,7 @@ window.UmalKbCikti = (() => {
     return doc.save();
   }
   // 31 Aralık 2026 (Özgür Can): salon künyesi ayrı PDF — kâğıtlarla aynı dosyada olunca yazıcının sırası bozuluyordu. Üst kısım eski kapakla aynı;
-  // dizilim tek sütun ve her öğrencinin yanında sınava giriş imzası. Sığmayan satırlar başlığı tekrarlanarak sonraki sayfaya geçer.
+  // dizilim tek sütun ve her öğrencinin yanında sınava giriş imzası. Her salon tek sayfa.
   async function kunyeUret(PDFLib, liste, F, A) {
     const { PDFDocument, rgb } = PDFLib, doc = await PDFDocument.create(), SIYAH = rgb(0, 0, 0), BEYAZ = rgb(1, 1, 1), GRI = rgb(0.92, 0.92, 0.92), CIZGI = rgb(0.6, 0.6, 0.6);
     doc.registerFontkit(F.fontkit); const fN = await doc.embedFont(F.normal, { subset: true }), fB = await doc.embedFont(F.kalin, { subset: true });
@@ -286,35 +286,36 @@ window.UmalKbCikti = (() => {
     SUT[2][1] = gen - SUT.reduce((t, c) => t + c[1], 0);
     const salonSay = {}; liste.forEach(r => { (salonSay[r.salon] = salonSay[r.salon] || []).push(r); });
     for (const [salon, L] of Object.entries(salonSay)) {
-      let p = doc.addPage([W, H]); const T = (t, xx, yy, pt, f, c) => p.drawText(t, { x: xx, y: yy, size: pt, font: f, color: c || SIYAH });
-      p.drawRectangle({ x, y: H - 62 * MM, width: gen, height: 47 * MM, color: SIYAH });
-      T(`${salon} salonu`, x + 7 * MM, H - 36 * MM, 40, fB, BEYAZ); T(`${L.length} kâğıt  ·  ${tarihM}`, x + 7 * MM, H - 48 * MM, 16, fB, BEYAZ);
-      T(sigdir(`${(A.gozcu || {})[salon] ? 'Gözcü: ' + A.gozcu[salon] + '  ·  ' : ''}Plan kodu ${A.kod}`, fN, 11, gen - 14 * MM), x + 7 * MM, H - 57 * MM, 11, fN, BEYAZ);
-      const say = {}; L.forEach(r => { const a = `${r.dersAd} · ${r.sv}. sınıf`; say[a] = (say[a] || 0) + 1; });
-      let y = H - 72 * MM; T('Bu zarftaki kâğıtlar', x, y, 13, fB); y -= 2.5 * MM;
+      const p = doc.addPage([W, H]), T = (t, xx, yy, pt, f, c) => p.drawText(t, { x: xx, y: yy, size: pt, font: f, color: c || SIYAH });
+      const say = {}; L.forEach(r => { const a = `${r.dersAd} · ${r.sv}. sınıf`; say[a] = (say[a] || 0) + 1; }); const nd = Object.keys(say).length;
+      // 31 Aralık 2026: her salonun künyesi tek sayfa — sığmazsa önce üst kısım sıkışır, sonra satırlar küçülür
+      const sik = 62 + 2.5 + 7.5 * nd + 8 + 19.5 + 6 * L.length + 8 > 285;
+      const G = sik ? { bu: 10, bh: 24, s1: 26, y1: 20, s2: 13, y2: 27, s3: 9.5, y3: 32, zy: 40, zh: 5.6, zf: 10, ust: 7, ac: 4.2, bs: 4.8 }
+                    : { bu: 15, bh: 47, s1: 40, y1: 36, s2: 16, y2: 48, s3: 11, y3: 57, zy: 72, zh: 7.5, zf: 11.5, ust: 9, ac: 5, bs: 5.5 };
+      p.drawRectangle({ x, y: H - (G.bu + G.bh) * MM, width: gen, height: G.bh * MM, color: SIYAH });
+      T(`${salon} salonu`, x + 7 * MM, H - G.y1 * MM, G.s1, fB, BEYAZ); T(`${L.length} kâğıt  ·  ${tarihM}`, x + 7 * MM, H - G.y2 * MM, G.s2, fB, BEYAZ);
+      T(sigdir(`${(A.gozcu || {})[salon] ? 'Gözcü: ' + A.gozcu[salon] + '  ·  ' : ''}Plan kodu ${A.kod}`, fN, G.s3, gen - 14 * MM), x + 7 * MM, H - G.y3 * MM, G.s3, fN, BEYAZ);
+      let y = H - G.zy * MM; T('Bu zarftaki kâğıtlar', x, y, sik ? 11 : 13, fB); y -= 2 * MM;
       for (const [a, n] of Object.entries(say).sort((p_, q) => q[1] - p_[1])) {
-        y -= 7.5 * MM; p.drawRectangle({ x, y, width: gen, height: 7.5 * MM, borderColor: SIYAH, borderWidth: 1 }); T(a, x + 3 * MM, y + 2.3 * MM, 11.5, fN);
-        const t = `${n} kâğıt`; T(t, x + gen - 3 * MM - fB.widthOfTextAtSize(t, 11.5), y + 2.3 * MM, 11.5, fB);
+        y -= G.zh * MM; p.drawRectangle({ x, y, width: gen, height: G.zh * MM, borderColor: SIYAH, borderWidth: 1 }); T(a, x + 3 * MM, y + G.zh * 0.3 * MM, G.zf, fN);
+        const t = `${n} kâğıt`; T(t, x + gen - 3 * MM - fB.widthOfTextAtSize(t, G.zf), y + G.zh * 0.3 * MM, G.zf, fB);
       }
-      y -= 8 * MM; p.drawRectangle({ x, y, width: gen, height: 8 * MM, color: SIYAH }); T('Toplam', x + 3 * MM, y + 2.5 * MM, 12, fB, BEYAZ);
-      const tt = `${L.length} kâğıt`; T(tt, x + gen - 3 * MM - fB.widthOfTextAtSize(tt, 12), y + 2.5 * MM, 12, fB, BEYAZ);
-      y -= 9 * MM; T('Dizilim ve sınava giriş imzası', x, y, 13, fB);
-      y -= 5 * MM; T(sigdir('Kâğıtlar sıra numarasına göre dizildi (en üstte en küçük sıra). Öğrenci sınava girdiğini adının yanına imzalar.', fN, 8.5, gen), x, y, 8.5, fN);
-      const rh = 6 * MM, baslikSat = () => { y -= 5.5 * MM; let xx = x; for (const [ad, w] of SUT) { T(ad, xx + 1.5 * MM, y + 1.6 * MM, 8, fB); xx += w; }
-        p.drawLine({ start: { x, y }, end: { x: x + gen, y }, thickness: 1.2, color: SIYAH }); };
-      baslikSat();
+      y -= (G.zh + 0.5) * MM; p.drawRectangle({ x, y, width: gen, height: (G.zh + 0.5) * MM, color: SIYAH }); T('Toplam', x + 3 * MM, y + G.zh * 0.32 * MM, G.zf + 0.5, fB, BEYAZ);
+      const tt = `${L.length} kâğıt`; T(tt, x + gen - 3 * MM - fB.widthOfTextAtSize(tt, G.zf + 0.5), y + G.zh * 0.32 * MM, G.zf + 0.5, fB, BEYAZ);
+      y -= G.ust * MM; T('Dizilim ve sınava giriş imzası', x, y, sik ? 11 : 13, fB);
+      y -= G.ac * MM; T(sigdir('Kâğıtlar sıra numarasına göre dizildi (en üstte en küçük sıra). Öğrenci sınava girdiğini adının yanına imzalar.', fN, 8, gen), x, y, 8, fN);
+      y -= G.bs * MM; { let xx = x; for (const [ad, w] of SUT) { T(ad, xx + 1.5 * MM, y + 1.4 * MM, 8, fB); xx += w; } }
+      p.drawLine({ start: { x, y }, end: { x: x + gen, y }, thickness: 1.2, color: SIYAH });
+      const rh = Math.min(6 * MM, (y - 10 * MM - 8 * MM) / L.length), k = Math.max(0.62, Math.min(1, rh / (6 * MM)));
       L.forEach((r, i) => {
-        if (y - rh < ALT) { p = doc.addPage([W, H]); y = H - 15 * MM;
-          p.drawText(`${salon} salonu  ·  ${tarihM}  ·  dizilim ve imza (devam)`, { x, y, size: 11, font: fB, color: SIYAH }); y -= 2 * MM; baslikSat(); }
         y -= rh; const iw = SUT[5][1], ix = x + gen - iw;
         if (i % 2 === 0) p.drawRectangle({ x, y, width: gen - iw, height: rh, color: GRI });
         p.drawLine({ start: { x, y }, end: { x: x + gen, y }, thickness: 0.5, color: CIZGI });
         p.drawLine({ start: { x: ix, y }, end: { x: ix, y: y + rh }, thickness: 0.8, color: SIYAH });
-        const by = y + rh * 0.32, hc = [[`${r.k}/${r.n}`, fB, 8.6], [String(r.sira), fN, 8.6], [r.adY, fN, 9], [r.sinif, fN, 8.6], [kisa(r), fN, 8.4]];
-        let xx = x; hc.forEach(([t, f, pt], j) => { p.drawText(sigdir(t, f, pt, SUT[j][1] - 3 * MM), { x: xx + 1.5 * MM, y: by, size: pt, font: f, color: SIYAH }); xx += SUT[j][1]; });
+        const by = y + rh * 0.3, hc = [[`${r.k}/${r.n}`, fB, 8.6], [String(r.sira), fN, 8.6], [r.adY, fN, 9], [r.sinif, fN, 8.6], [kisa(r), fN, 8.4]];
+        let xx = x; hc.forEach(([t, f, pt], j) => { const z = Math.max(6.5, pt * Math.max(k, 0.85)) * (rh < 4.5 * MM ? 0.92 : 1); p.drawText(sigdir(t, f, z, SUT[j][1] - 3 * MM), { x: xx + 1.5 * MM, y: by, size: z, font: f, color: SIYAH }); xx += SUT[j][1]; });
       });
-      if (y - 9 * MM < ALT) { p = doc.addPage([W, H]); y = H - 15 * MM; }
-      y -= 8 * MM; p.drawText('Sınava giren: ______   ·   Girmeyen: ______   ·   Gözcü öğretmen imzası: ____________________', { x, y, size: 10, font: fN, color: SIYAH });
+      y -= 6.5 * MM; p.drawText('Sınava giren: ______   ·   Girmeyen: ______   ·   Gözcü öğretmen imzası: ____________________', { x, y, size: 10, font: fN, color: SIYAH });
     }
     return doc.save();
   }
