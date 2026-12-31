@@ -1263,6 +1263,14 @@
     const mudur = programAdBul(KB_MUDUR, hocalar), gorev = ad => !ad ? '' : ad === mudur ? 'mudur' : yrd.has(ad) ? 'yrd' : '';
     await UmalEkDers.ciz({ el: I, sb, idare, esc, hocalar, ben, program: ad => UmalEkDers.gunler(P, ad), nobetci, gorev, tatil: tatilOf, bugun: bugunISO() });
   }
+  // 31 Aralık 2026 (Özgür Can): sınav haftasında ders satırında o saatte o şubenin sınavı yazar (takvim yalnız okunur; sınav yoksa yıllık plan konusu eskisi gibi)
+  const OPS = { tk: null, t: 0 };
+  async function ogtSinavTk() { if (!OPS.tk || Date.now() - OPS.t > 600000) { try { OPS.tk = await takvimAl(); OPS.t = Date.now(); } catch (e) { OPS.tk = OPS.tk || { sinavlar: [], subeler: [] }; } } return OPS.tk; }
+  function ogtSinavOf(tk, x, tarih) {
+    if (!tk || !x || x.bos || !x.sinif) return ''; const n = +x.n, es = y => y && y.tarih === tarih && parseInt(y.ders, 10) === n;
+    const sb_ = (tk.subeler || []).find(es); if (sb_) return String((sb_.subeler || {})[x.sinif] || '');
+    const sv = (String(x.sinif).match(/^(\d+)/) || [])[1] || '', sn = (tk.sinavlar || []).find(es); return sn ? String((sn.siniflar || {})[sv] || '') : '';
+  }
   async function ogtProgram() {
     if (!OP.tarih) OP.tarih = bugunISO();
     const I = $('#icerik'), bug = bugunISO(), d0 = new Date(OP.tarih + 'T12:00:00'), pzt = new Date(d0); pzt.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
@@ -1274,6 +1282,7 @@
     I.querySelectorAll('[data-opg]').forEach(b => b.onclick = () => { OP.tarih = b.dataset.opg; ogtProgram(); });
     I.querySelectorAll('[data-opk]').forEach(b => b.onclick = () => kay(+b.dataset.opk));
     const { ben, L, zil } = await ogtDersleriGun(OP.tarih); const E = $('#opListe'); if (!E) return;
+    const TKo = await ogtSinavTk().catch(() => null), snOf = x => ogtSinavOf(TKo, x, OP.tarih);   // 31 Aralık 2026
     const YPh = await ypHafta(ben, OP.tarih).catch(() => null);   // K-1080
     const YMv = await ypMebYukle().catch(() => null), RPv = await rpYukle().catch(() => null); await ypDersYukle().catch(() => null); await ypMebKYukle(L.filter(x => !ypUygun(YPh, x) && !ypDers(x, OP.tarih))).catch(() => null); const ypOf = x => ypUygun(YPh, x) ? YPh : (ypDers(x, OP.tarih) || ypReh(RPv, x, OP.tarih) || ypMebK(x, OP.tarih) || ypMeb(YMv, x, OP.tarih));   // K-1303: kazanım numaralı MEB planı önce   // K-1097; 4 Aralık 2026: rehberlik planı
     if (!ben) { E.innerHTML = '<div class="kart soluk">Adınız ders programında bulunamadı. İdare, Öğretmenler sayfasındaki «Ders programında bulunamayan hesaplar» kartından sizi programdaki adınızla eşleyebilir.</div>'; return; }
@@ -1288,7 +1297,7 @@
     const satir = x => { const su = bugun && dk(x.bas) - 5 <= t && t < dk(x.bit) + 10, gecti = OP.tarih < bug || (bugun && dk(x.bit) + 10 <= t);
       if (x.bos) return `<div class="op-ders op-bosd ${gecti ? 'gecti' : ''}"><span class="op-saat"><small>${x.n}. Ders</small><b>${esc(String(x.bas))}</b><i></i><b>${esc(String(x.bit))}</b></span><span class="op-ic"><b>Boş</b></span></div>`;
       const asil = x.gorev && x.asil ? baslik(String(x.asil).replace(/\s+\d+$/, '')) : '', ek = asil ? (() => { const k = asil.toLocaleLowerCase(tr), v = (k.match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ['e'])[0], u = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' }[v]; return "'" + (/[aeıioöuü]$/.test(k) ? 'n' : '') + u + 'n'; })() : '';   // Kaya'nın, Yılmaz'ın, Öztürk'ün
-      return `<button class="op-ders ${su ? 'su' : ''} ${gecti ? 'gecti' : ''} ${x.gorev ? 'gorevli' : ''}" ${su ? `data-opy="${esc(x.sinif)}|${x.n}"` : (ypOf(x) ? `data-ypd="${x.n}"` : 'disabled')}><span class="op-saat"><small>${x.n}. Ders</small><b>${esc(String(x.bas))}</b><i></i><b>${esc(String(x.bit))}</b></span><span class="op-ic"><b>${esc((x.ders || '').toLocaleUpperCase(tr))}</b><span>${esc(x.sinif.replace('-', '/'))}</span>${x.gorev ? `<em class="op-gv">NÖBET · GÖREVLENDİRME</em>${asil ? `<span class="op-gv-k">${esc(asil + ek)} dersi</span>` : ''}` : ''}${su ? '<em>Şu an · yoklamayı al</em>' : ''}${ypOf(x) ? `<span class="yp-konu" data-ypn="${x.n}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>${ypKisaH(ypOf(x).h)}</span><i><ok-r></ok-r></i></span>` : ''}</span></button>`; };
+      return `<button class="op-ders ${su ? 'su' : ''} ${gecti ? 'gecti' : ''} ${x.gorev ? 'gorevli' : ''}" ${su ? `data-opy="${esc(x.sinif)}|${x.n}"` : (ypOf(x) ? `data-ypd="${x.n}"` : 'disabled')}><span class="op-saat"><small>${x.n}. Ders</small><b>${esc(String(x.bas))}</b><i></i><b>${esc(String(x.bit))}</b></span><span class="op-ic"><b>${esc((x.ders || '').toLocaleUpperCase(tr))}</b><span>${esc(x.sinif.replace('-', '/'))}</span>${x.gorev ? `<em class="op-gv">NÖBET · GÖREVLENDİRME</em>${asil ? `<span class="op-gv-k">${esc(asil + ek)} dersi</span>` : ''}` : ''}${su ? '<em>Şu an · yoklamayı al</em>' : ''}${snOf(x) ? `<span class="op-sinav"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M8.5 13h7M8.5 16.5h4.5"/></svg>SINAV · ${esc(snOf(x))}</span>` : ypOf(x) ? `<span class="yp-konu" data-ypn="${x.n}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>${ypKisaH(ypOf(x).h)}</span><i><ok-r></ok-r></i></span>` : ''}</span></button>`; };
     // K-772: günün bütün ders saatleri; dersi olmayan saat "Boş"
     // K-1056: dersler arasında 20 dk ve üstü ara (öğle arası) kendi satırıyla görünür
     const dkz = v => { const m_ = String(v || '').match(/(\d{1,2})[:.](\d{2})/); return m_ ? +m_[1] * 60 + +m_[2] : null; };
