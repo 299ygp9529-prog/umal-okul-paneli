@@ -291,8 +291,8 @@ window.UmalKbCikti = (() => {
     const W = 595.28, H = 841.89, x = 15 * MM, gen = W - 2 * x, ALT = 14 * MM, tarihM = `${tarihYaz(A.tarih, true)} · ${A.dersNo}. ders`;
     const sigdir = (t, f, pt, w) => { if (f.widthOfTextAtSize(t, pt) <= w) return t; while (t.length > 2 && f.widthOfTextAtSize(t + '…', pt) > w) t = t.slice(0, -1); return t.trimEnd() + '…'; };
     const kisa = r => String(r.kisa).replace(/^Seçmeli Temel Matematik$/, 'S. Temel Mat.').replace(/^Seçmeli /, 'S. ').replace(/^Sağlık Bilgisi.*/, 'Sağlık') + ' ' + r.sv;
-    const SUT = [['', 16], ['Sıra', 11], ['Adı Soyadı', 0], ['Sınıf', 14], ['Ders', 30], ['İmza', 42]].map(([ad, mm]) => [ad, mm * MM]);
-    SUT[2][1] = gen - SUT.reduce((t, c) => t + c[1], 0);
+    const SUT = [['', 16], ['Sıra', 11], ['No', 14], ['Adı Soyadı', 0], ['Sınıf', 14], ['Ders', 30], ['İmza', 40]].map(([ad, mm]) => [ad, mm * MM]);   // 31 Aralık 2026: okul numarası sütunu
+    SUT[3][1] = gen - SUT.reduce((t, c) => t + c[1], 0);
     const salonSay = {}; liste.forEach(r => { (salonSay[r.salon] = salonSay[r.salon] || []).push(r); });
     for (const [salon, L] of Object.entries(salonSay)) {
       const p = doc.addPage([W, H]), T = (t, xx, yy, pt, f, c) => p.drawText(t, { x: xx, y: yy, size: pt, font: f, color: c || SIYAH });
@@ -317,11 +317,11 @@ window.UmalKbCikti = (() => {
       p.drawLine({ start: { x, y }, end: { x: x + gen, y }, thickness: 1.2, color: SIYAH });
       const rh = Math.min(6 * MM, (y - 10 * MM - 8 * MM) / L.length), k = Math.max(0.62, Math.min(1, rh / (6 * MM)));
       L.forEach((r, i) => {
-        y -= rh; const iw = SUT[5][1], ix = x + gen - iw;
+        y -= rh; const iw = SUT[6][1], ix = x + gen - iw;
         if (i % 2 === 0) p.drawRectangle({ x, y, width: gen - iw, height: rh, color: GRI });
         p.drawLine({ start: { x, y }, end: { x: x + gen, y }, thickness: 0.5, color: CIZGI });
         p.drawLine({ start: { x: ix, y }, end: { x: ix, y: y + rh }, thickness: 0.8, color: SIYAH });
-        const by = y + rh * 0.3, hc = [[`${r.k}/${r.n}`, fB, 8.6], [String(r.sira), fN, 8.6], [r.adY, fN, 9], [r.sinif, fN, 8.6], [kisa(r), fN, 8.4]];
+        const by = y + rh * 0.3, hc = [[`${r.k}/${r.n}`, fB, 8.6], [String(r.sira), fN, 8.6], [String(r.no || ''), fB, 8.6], [r.adY, fN, 9], [r.sinif, fN, 8.6], [kisa(r), fN, 8.4]];
         let xx = x; hc.forEach(([t, f, pt], j) => { const z = Math.max(6.5, pt * Math.max(k, 0.85)) * (rh < 4.5 * MM ? 0.92 : 1); p.drawText(sigdir(t, f, z, SUT[j][1] - 3 * MM), { x: xx + 1.5 * MM, y: by, size: z, font: f, color: SIYAH }); xx += SUT[j][1]; });
       });
       y -= 6.5 * MM; p.drawText('Sınava giren: ______   ·   Girmeyen: ______   ·   Gözcü öğretmen imzası: ____________________', { x, y, size: 10, font: fN, color: SIYAH });
