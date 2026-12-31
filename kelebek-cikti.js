@@ -500,7 +500,7 @@ window.UmalKbCikti = (() => {
     const gunler = [...new Set(oturumlar.map(o => o.tarih))];
     if (!gunler.length) { kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Henüz kayıtlı Kelebek planı yok. Planlar Kelebek Sistemi ekranında hazırlanınca günler burada görünür.</div>'; return; }
     const bugun = X.bugunISO();
-    let gun = gunSec(gunler, bugun), tekNo = '', kip = 'adli', aktif = null, yedek = 0, cift = false, PLAN = {}, DURUM = {}, mesgul = false; X.mesgulMu = () => mesgul;   // basım hazırlanırken ekran kilitlenmez
+    let gun = gunSec(gunler, bugun), tekNo = '', kip = 'adli', aktif = null, yedek = 0, cift = Object.values(BELLEK).some(B => Object.entries(B).some(([t, k]) => t[0] !== '_' && k && k.sayfa % 2)), PLAN = {}, DURUM = {}, mesgul = false; X.mesgulMu = () => mesgul;   // basım hazırlanırken ekran kilitlenmez
     if (YER && gunler.includes(YER.gun)) ({ gun, kip, aktif } = YER);
     const SK = X.sinavKagidi || null; let ZK = null, zkHal = '';   // 29 Aralık 2026: zümre başkanının yüklediği şifreli kâğıtlar (SQL kurulu değilse ZK boş kalır, ekran eskisi gibi)
     const dersAd = r => baslik(r.ders), kisaAd = d => X.kisaDers ? X.kisaDers(baslik(d)) : baslik(d);
@@ -599,7 +599,7 @@ window.UmalKbCikti = (() => {
           const zkDug = zk && !(k && k.zk === zk.surum) ? `<button class="${k && !k.zk ? 'ikincil' : 'birincil'}" data-zkal="${esc(o.anahtar)}|${esc(t.tur)}">${k && k.zk ? 'Yenisini al' : 'Kâğıdı al'}</button>` : '';
           let im = 'bos', alt = `${t.n} kâğıt${zk ? ` · ${zk.ad} yükledi, ${SK.zamanYaz(zk.zaman)} · ${zk.sayfa}\u00a0sayfa` : z && z.hesap ? ` · ${z.baskan} henüz yüklemedi` : ''}`, dug = zkDug + `<label class="ikincil">PDF yükle<input type="file" accept="application/pdf,.pdf" data-yukle="${esc(o.anahtar)}|${esc(t.tur)}" hidden></label>`;
           if (k) {
-            const notlar = [`${k.sayfa} sayfa${k.sayfa % 2 ? (cift ? ' · arkalı önlüde 1 boş sayfa eklenir' : ' · arkalı önlü basılacaksa basım ekranındaki "Arkalı önlü" kutusunu işaretleyin') : ''}`];   // videodaki gibi: tek sayıda sayfa uyarısı
+            const notlar = [`${k.sayfa} sayfa${k.sayfa % 2 ? (cift ? ' · arkalı önlüde 1 boş sayfa eklenir (tek tarafa basılacaksa basım ekranındaki "Arkalı önlü" kutusunu kaldırın)' : ' · arkalı önlü basılacaksa basım ekranındaki "Arkalı önlü" kutusunu işaretleyin') : ''}`];   // videodaki gibi: tek sayıda sayfa uyarısı
             if (k.zk) notlar.push(zk && zk.surum !== k.zk ? `${zk.ad} kâğıdı değiştirdi, yenisini alın` : `${zk ? zk.ad : 'zümre başkanı'} yükledi`);
             if (k.uyari) notlar.push(k.uyari);
             if (k.sigmaz) notlar.push(`${k.sigmaz} öğrencinin bilgisi kâğıttaki yerine sığmıyor; bu öğrencilerde bilgiler yalnız ince satıra yazılacak`);
@@ -647,6 +647,7 @@ window.UmalKbCikti = (() => {
         if ((await window.PDFLib.PDFDocument.load(bayt, { ignoreEncryption: true })).isEncrypted) { uyar('Bu PDF şifreli (düzenleme kilitli). Atlas kilitli dosyaya bilgi yazamaz; kilitsiz hâlini yükleyin.'); ciz(); return; }
         const yerYok = !r.sayfalar.some(s => s.ust >= SERIT_GEREK || s.alt >= SERIT_GEREK);
         bellek(a)[tur] = { yz: Date.now(), bayt, ad: dosya.name, sayfa: r.sayfa, sayfalar: r.sayfalar, alanlar: r.alanlar, uyari: !r.metin.trim() ? 'Kâğıtta okunabilir yazı yok (taranmış olabilir); başlığı önizlemede gözle kontrol edin.' : r.don ? 'Sayfa döndürülmüş kaydedilmiş; dik basılacak, önizlemede kontrol edin.' : baslikKontrol(r.metin, ders, sv), yerYok, bos: yerYok && !r.alanlar.ad, onay: false, dx: 0, dy: 0 };
+        if (r.sayfa % 2) cift = true;   // 31 Aralık 2026 (Özgür Can): tek sayıda sayfalı kâğıtta arkalı önlü kendiliğinden işaretlenir; bir sonraki öğrenci boş arka yüze basılmasın (tek tarafa basılacaksa kutu kaldırılır)
         await sigmazSay(a, tur);
       } catch (e) { console.warn('kbcikti oku:', e); uyar(e && e.name === 'PasswordException' ? 'Bu PDF parolalı. Parolasız hâlini yükleyin.' : 'PDF okunamadı. Dosyanın bozuk ya da şifreli olmadığını kontrol edin.'); }
       ciz();
