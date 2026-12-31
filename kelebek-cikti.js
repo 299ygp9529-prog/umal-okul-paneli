@@ -55,6 +55,15 @@ window.UmalKbCikti = (() => {
     sinifKutu: /(^|\s)s[ıi]n[ıi]f[ıi]?(?=\s|$)/i, noKutu: /(^|\s)(no|numaras[ıi]|numara)(?=\s|$)/i,   // iki noktasız çizelge başlığı: yalnız ad satırında ve sağında kutu çizgisi varsa
     no: /(öğrenci\s*)?(numaras[ıi]|no|numara)\s*:/i,
   };
+  // 31 Aralık 2026 (Özgür Can: "sınıfı bile yazsa şubesi bile yazsa anlasın"): öğretmenin yazdığı başka biçimler de alan sayılır — eskiler aynen durur, bunlar ek.
+  // Sınıfınız / Şb. / Sınıf-Şube-No / Şube/No / No. / Nu / Numaranız / Adınız Soyadınız; iki nokta yerine noktalı ya da alt çizgili boşluk ("Sınıfı ........").
+  { const S = 's[ıi]n[ıi]f(?:[ıi]n[ıi]z|[ıi])?', SB = '(?:şube(?:si|niz)?|şb\\.?)', N = '(?:no\\.?|nu\\.?|numaras[ıi]|numara(?:n[ıi]z)?)', AY = '\\s*(?:[-–\\/]|\\s+ve\\s+|\\s)\\s*', SON = '\\s*(?::|(?=\\s*[.…_]{3,}))';
+    const ek = (k, src) => { ETIKET[k] = new RegExp(ETIKET[k].source + '|' + src, 'i'); };
+    ek('sinifno', `(^|\\s)(?:${S}(?:${AY}${SB})?|${SB})${AY}(?:okul\\s+)?${N}${SON}`);
+    ek('sinif', `(^|\\s)${S}(?:${AY}${SB})?${SON}|(^|\\s)${SB}${SON}`);
+    ek('no', `(^|\\s)(?:okul\\s+|öğrenci\\s+)?(?:no\\.|nu\\.?|numaran[ıi]z)\\s*:|(^|\\s)(?:okul\\s+|öğrenci\\s+)?${N}(?=\\s*[.…_]{3,})`);
+    ek('ad', `ad[ıi]n[ıi]z\\s*[-–]?\\s*(ve\\s*)?soyad[ıi]n[ıi]z\\s*:?`);
+    ek('sinifKutu', `(^|\\s)(?:s[ıi]n[ıi]f[ıi]n[ıi]z|şube(?:si)?|şb\\.?)(?=\\s|$)`); }
   // Kâğıdın üst %45'inde etiketleri arar. Dönen: { ad: {x, y, maxX, fs}, ... } (PDF noktası; y taban çizgisi)
   // Ad yeri bulunmazsa hiçbir alan kullanılmaz (bilgilerin hepsi ince satıra). Sınıf ve numara yalnız ad yerinin
   // çevresinde (başlık bandında) aranır: soru metnindeki "kütle numarası:" gibi yazılar alan sanılmaz.
@@ -430,6 +439,30 @@ window.UmalKbCikti = (() => {
   const OK = yon => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${{ sol: 'M14.5 6l-6 6 6 6', sag: 'M9.5 6l6 6-6 6', yukari: 'M6 14.5l6-6 6 6', asagi: 'M6 9.5l6 6 6-6' }[yon]}"/></svg>`;
   let YER = null;   // son bakılan gün ve salon ekranı: kilit açılınca ya da bölüme dönünce kalınan yerden sürer
   const BELLEK = {};   // oturum anahtarı → { [tur]: kâğıt }  (yalnız bu sekmenin belleği)
+  // 31 Aralık 2026 (Özgür Can: "PDF'ler unutuluyor, tekrar yüklememiz gerekiyor"): yüklenen kâğıtlar bu bilgisayarın tarayıcısında da saklanır; sayfa yenilense
+  // ya da tarayıcı kapansa da yüklendiği andan 5 saat sonrasına kadar geri gelir, sonra silinir. Hiçbir yere gönderilmez; yalnız aynı kişi kodla ekranı açınca görünür.
+  const DEPO_SURE = 5 * 3600 * 1000, DEPO_IZ = new Map();
+  const depoAc = () => new Promise((ok, red) => { try { const q = indexedDB.open('umal-kbcikti', 1); q.onupgradeneeded = () => q.result.createObjectStore('kagit', { keyPath: 'id' }); q.onsuccess = () => ok(q.result); q.onerror = () => red(q.error); } catch (e) { red(e); } });
+  const depoIs = async (yaz, f) => { const db = await depoAc(); try { return await new Promise((ok, red) => { const t = db.transaction('kagit', yaz ? 'readwrite' : 'readonly'), st = t.objectStore('kagit'), r = f(st); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => red(t.error); }); } finally { db.close(); } };
+  const depoIz = k => [k.ad, k.onay ? 1 : 0, k.dx || 0, k.dy || 0, k.zk || '', k.bayt && k.bayt.length].join('|');
+  async function depoOku(kim) {   // bu kişinin 5 saatten yeni kâğıtları belleğe geri gelir (bellekte olan ezilmez); eskiler silinir
+    if (!kim || !window.indexedDB) return; const L = await depoIs(false, st => st.getAll()) || [], n = Date.now(), sil = [];
+    for (const r of L) { if (!r || n - r.yz >= DEPO_SURE || !(r.k && r.k.bayt)) { sil.push(r && r.id); continue; } if (r.kim !== kim) continue;
+      const B = BELLEK[r.a] || (BELLEK[r.a] = {}); if (!B[r.tur]) { B[r.tur] = r.k; r.k.yz = r.yz; } DEPO_IZ.set(r.id, depoIz(B[r.tur])); }
+    if (sil.length) await depoIs(true, st => { sil.forEach(id => id && st.delete(id)); });
+  }
+  let depoZam = null;
+  function depoYaz(kim) {   // bellekteki kâğıtlar depoya: yeni ya da değişen yazılır, kaldırılan silinir (art arda çağrılar birleşir)
+    if (!kim || !window.indexedDB) return; clearTimeout(depoZam); depoZam = setTimeout(async () => { try {
+      const n = Date.now(), var_ = new Set(), yaz = [];
+      for (const [a, B] of Object.entries(BELLEK)) for (const [tur, k] of Object.entries(B)) { if (tur[0] === '_' || !k || !k.bayt) continue; const id = `${kim}|${a}|${tur}`; if (!k.yz) k.yz = n; if (n - k.yz >= DEPO_SURE) continue;
+        var_.add(id); const iz = depoIz(k); if (DEPO_IZ.get(id) !== iz) yaz.push({ id, kim, a, tur, yz: k.yz, k, iz }); }
+      const sil = [...DEPO_IZ.keys()].filter(id => id.startsWith(kim + '|') && !var_.has(id));
+      if (!yaz.length && !sil.length) return;
+      await depoIs(true, st => { yaz.forEach(r => st.put({ id: r.id, kim: r.kim, a: r.a, tur: r.tur, yz: r.yz, k: r.k })); sil.forEach(id => st.delete(id)); });
+      yaz.forEach(r => DEPO_IZ.set(r.id, r.iz)); sil.forEach(id => DEPO_IZ.delete(id));
+    } catch (e) { console.warn('kbcikti depo:', e && e.message); } }, 600);
+  }
 
   // 29 Aralık 2026 (Ahmet: "Kelebek ekranı geç açılıyor"): kod ekranı dururken plan listesi, açılacak günün planı ve başkanların kâğıt listesi hazırlanır; kod kabul edilince beklenmez.
   // Kâğıtların kendisi (umal_zk_ac) burada istenmez, onlar yalnız kodla açılır. Bir dakikadan eskiyse ya da gelmediyse her şey yeniden istenir.
@@ -463,6 +496,7 @@ window.UmalKbCikti = (() => {
     catch (e) { console.warn('kbcikti plan listesi:', e && e.message); if (X.bolum() === 'kbcikti' && ben === X._sira) olmadi(e, () => ac(X)); return; }
     if (X.bolum() !== 'kbcikti' || ben !== X._sira) return;
     const oturumlar = ayikla(anahtarlar);
+    try { await Promise.race([depoOku(X.eposta), new Promise(ok => setTimeout(ok, 3000))]); } catch (e) { console.warn('kbcikti depo:', e && e.message); }   // 31 Aralık 2026: saklanan kâğıtlar
     const gunler = [...new Set(oturumlar.map(o => o.tarih))];
     if (!gunler.length) { kutu.innerHTML = '<h1>Kelebek sınav çıktıları</h1><div class="kart soluk">Henüz kayıtlı Kelebek planı yok. Planlar Kelebek Sistemi ekranında hazırlanınca günler burada görünür.</div>'; return; }
     const bugun = X.bugunISO();
@@ -528,7 +562,7 @@ window.UmalKbCikti = (() => {
       if (yedek > 0) for (const t of T) n += yedek * es(B[t].sayfa); return n; };
 
     function ciz() {
-      YER = { gun, kip, aktif };
+      YER = { gun, kip, aktif }; depoYaz(X.eposta);   // 31 Aralık 2026: kâğıtlar 5 saat saklanır
       if (X.bolum() !== 'kbcikti' || kontrolde) return;   // ilk kâğıt kontrolü sayfası açıkken ekran yeniden çizilmez
       const L = oturumlar.filter(o => o.tarih === gun);
       if (aktif && !L.some(o => o.anahtar === aktif && PLAN[o.anahtar] && hazir(o.anahtar, PLAN[o.anahtar]))) aktif = null;   // kâğıt değişti ya da gün değişti: yükleme ekranına dön
@@ -612,7 +646,7 @@ window.UmalKbCikti = (() => {
         const r = await incele(bayt), [ders, sv] = tur.split('|');
         if ((await window.PDFLib.PDFDocument.load(bayt, { ignoreEncryption: true })).isEncrypted) { uyar('Bu PDF şifreli (düzenleme kilitli). Atlas kilitli dosyaya bilgi yazamaz; kilitsiz hâlini yükleyin.'); ciz(); return; }
         const yerYok = !r.sayfalar.some(s => s.ust >= SERIT_GEREK || s.alt >= SERIT_GEREK);
-        bellek(a)[tur] = { bayt, ad: dosya.name, sayfa: r.sayfa, sayfalar: r.sayfalar, alanlar: r.alanlar, uyari: !r.metin.trim() ? 'Kâğıtta okunabilir yazı yok (taranmış olabilir); başlığı önizlemede gözle kontrol edin.' : r.don ? 'Sayfa döndürülmüş kaydedilmiş; dik basılacak, önizlemede kontrol edin.' : baslikKontrol(r.metin, ders, sv), yerYok, bos: yerYok && !r.alanlar.ad, onay: false, dx: 0, dy: 0 };
+        bellek(a)[tur] = { yz: Date.now(), bayt, ad: dosya.name, sayfa: r.sayfa, sayfalar: r.sayfalar, alanlar: r.alanlar, uyari: !r.metin.trim() ? 'Kâğıtta okunabilir yazı yok (taranmış olabilir); başlığı önizlemede gözle kontrol edin.' : r.don ? 'Sayfa döndürülmüş kaydedilmiş; dik basılacak, önizlemede kontrol edin.' : baslikKontrol(r.metin, ders, sv), yerYok, bos: yerYok && !r.alanlar.ad, onay: false, dx: 0, dy: 0 };
         await sigmazSay(a, tur);
       } catch (e) { console.warn('kbcikti oku:', e); uyar(e && e.name === 'PasswordException' ? 'Bu PDF parolalı. Parolasız hâlini yükleyin.' : 'PDF okunamadı. Dosyanın bozuk ya da şifreli olmadığını kontrol edin.'); }
       ciz();

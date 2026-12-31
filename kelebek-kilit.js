@@ -1,10 +1,10 @@
 // 29 Aralık 2026: Kelebek sınav çıktıları ekranı, telefondaki Atlas'a bildirimle gelen 6 haneli kodla açılır.
 // Kod bilgisayara yalnız kişi kodla açtığı ekranda "Bu bilgisayarı hazırla" dediyse gelir. Sunucu kodun doğru olduğuna bakar ve bu sekmeye bir oturum anahtarı verir. Anahtar yalnız
 // bellekte durur. Zümre başkanlarının kâğıtları bu anahtar olmadan sunucudan alınamaz.
-// 2 dakika dokunulmayınca, "Kilitle"ye basılınca ya da başka bölüme geçilince ekran kilitlenir; yüklenmiş PDF'ler silinmez.
+// 2 saat dokunulmayınca, "Kilitle"ye basılınca ya da başka bölüme geçilince ekran kilitlenir; yüklenmiş PDF'ler silinmez.
 // Kurucu kilidi başlatmadıysa ekran eskisi gibi doğrudan açılır.
 window.UmalKelebekKilit = (() => {
-  const BOSTA = 120000, NABIZ = 60000;
+  const BOSTA = 2 * 3600 * 1000, NABIZ = 60000;   // 31 Aralık 2026 (Özgür Can): bilgisayar başındayken kod sık sorulmasın; 2 dakika → 2 saat
   const STIL = `.kkl-ust{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin:0 0 10px}.kkl-ust button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;font-variant-numeric:tabular-nums}
 .kkl{max-width:460px;margin:6vh auto 0;padding:26px 24px;text-align:center}.kkl.dar{margin:0 auto;padding:6px 0;max-width:420px}.kkl h2{margin:14px 0 8px}.kkl p{margin:0 0 16px;color:var(--soluk)}.kkl p b{color:var(--yazi,#fff)}
 .kkl-im{width:62px;height:62px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:var(--neon);border:1px solid var(--neon);background:rgba(34,232,255,.1)}
