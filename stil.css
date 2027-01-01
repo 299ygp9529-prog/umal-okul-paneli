@@ -4621,3 +4621,11 @@ html body .dd-sinif-bas { display: none; }
 .giris .atlas span { opacity: 1; }
 .sifre-goz.acik { color: #22e8ff; }
 @media (max-width: 760px) { .giris .logo-cerceve { width: 76px; height: 76px; margin: 0 auto 6px; } .giris .logo-cerceve img { inset: 0; width: 76px; height: 76px; } .giris .atlas { font-size: 28px; } }
+/* 1 Ocak 2027 (Ahmet): öğretmende Atlas klipleri ekranı (öğrencidekiyle aynı düzen) */
+.okl-ekran { position: fixed; inset: 0; z-index: 9995; background: #0d1726; color: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch; } html.okl-acik, html.okl-acik body { overflow: hidden; }
+.okl-ic { max-width: 640px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px 30px; }
+.okl-ust { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; } .okl-ust h2 { margin: 0; font-size: 20px; } .okl-geri { padding: 8px 14px; border-radius: 12px; }
+.okl-ic video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; }
+.okl-ad { margin: 12px 2px 16px; } .okl-ad b { display: block; font-size: 17px; } .okl-ad small { color: #9fb0c8; font-size: 13px; }
+.okl-sat { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; margin-bottom: 8px; border-radius: 14px; border: 1px solid #23395c; background: #111f36; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.okl-sat.secili { border-color: #22e8ff; } .okl-sat img { width: 96px; height: 54px; border-radius: 10px; object-fit: cover; flex: none; } .okl-sat b { display: block; font-size: 15px; } .okl-sat small { color: #9fb0c8; font-size: 12.5px; }

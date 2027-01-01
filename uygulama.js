@@ -2014,6 +2014,15 @@
   // K-692: telefonda menü — çok kullanılanlar başta, "☰ Tümü" konu gruplu tam ekran menü (masaüstü değişmez)
   // K-756: telefonda alt sekmeler (rol başına). Alttaki bölümler telefondaki menüde yinelenmez.
   MENU_IK.sinavyok = MENU_IK.sinavyok || MENU_IK.dersyoklama;   // K-1134
+  // 1 Ocak 2027 (Ahmet: "atlas videolarını öğretmen paneline de öğrenci panelinde olduğu gibi koy"): Atlas klipleri. Video okulun sitesinden, yalnız dokununca iner; veritabanına istek yok.
+  const OKL = [['Atlas Gel!', '3 dk 50 sn', 'atlas-gel'], ['Okulun Hafızası', '2 dk 1 sn', 'atlas-klip'], ['Atlas Cebinde', '1 dk 20 sn', 'atlas-cebinde']];
+  function oklKapat() { const e = document.querySelector('.okl-ekran'); if (!e) return; const v = e.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } e.remove(); document.documentElement.classList.remove('okl-acik'); }
+  function oklAc(i) { oklKapat(); const [ad, sure, f] = OKL[i], e = document.createElement('div'); e.className = 'okl-ekran'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Atlas klipleri');
+    e.innerHTML = `<div class="okl-ic"><div class="okl-ust"><button type="button" class="ikincil okl-geri" data-okl-geri>‹ Geri</button><h2>Atlas klipleri</h2></div><video controls autoplay playsinline preload="auto" poster="okul/haber/kucuk-${f}.jpg" src="okul/haber/${f}-480.mp4?v=1"></video><div class="okl-ad"><b>${ad}</b><small>${sure}</small></div>`
+      + OKL.map(([a_, s_, f_], j) => `<button type="button" class="okl-sat ${j === i ? 'secili' : ''}" data-okl="${j}"><img src="okul/haber/kucuk-${f_}.jpg" width="96" height="54" alt="" loading="lazy" decoding="async"><span><b>${a_}</b><small>${s_}</small></span></button>`).join('') + '</div>';
+    e.addEventListener('click', ev => { if (ev.target.closest('[data-okl-geri]')) return oklKapat(); const b = ev.target.closest('[data-okl]'); if (b) oklAc(+b.dataset.okl); });
+    document.body.appendChild(e); document.documentElement.classList.add('okl-acik'); }
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') oklKapat(); });
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
   const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'uyesiz', 'telkur', 'print']], ['Sınav', '#ffb867', ['zumrekagit', 'sinav', 'takvim', 'kelebek', 'kbcikti', 'konu']],
@@ -2087,6 +2096,7 @@
       const gsat = ([g, rk, I]) => I.length === 1 ? sat(I[0]) : `<button class="og-sat ${I.includes(sec) ? 'secili' : ''}" data-tg="${grupKod(g)}">${grupIk(g === 'Senaryolar ve Testler' ? 'Sınav' : 'Öğrenci')}<span><b>${g}</b><small>${esc(I.map(id => (ad(id).replace(/<[^>]*>/g, '') || id)).join(', '))}</small></span>${rozetG(I.reduce((a_, id) => a_ + sayi(id), 0), I)}${OK_}</button>`;
       const OG = OGT_G.find(x => x[0] === 'Senaryolar ve Testler'), OS = OGT_G.find(x => x[0] === 'Sınıf ve Öğrenci Araçları');
       const alt = (var_('sinavyok') ? sat('sinavyok', '', 'Bugünün bütün salonları · yalnız sınav günü') : '') + (var_('takvim') ? sat('takvim') : '') + (OG ? gsat(OG) : '') + (OS ? gsat(OS) : '') + ['ekders', 'gb'].filter(var_).map(id => sat(id)).join('')
+        + `<button class="og-sat" data-ogklip><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3v5.4l4.6-2.7z"/></svg></i><span><b>Atlas klipleri</b><small>${OKL.map(x => x[0]).join(', ')}</small></span>${OK_}</button>`   // 1 Ocak 2027 (Ahmet): öğrencideki Atlas klipleri öğretmende de
         + (window.UmalAtlasSor ? `<button class="og-sat" data-ogsor><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12v1.5M15 12v1.5"/></svg></i><span><b>Atlas'a sor</b><small>Yapay zekâ asistanı</small></span>${OK_}</button>` : '');
       d.innerHTML = `<div class="tm-grup og-menu" style="--g:#9fb3cf"><div class="og-bas">Hızlı İşlemler</div><div class="og-iz">${ust}</div><div class="og-bas">Diğer araçlar</div><div class="og-liste">${alt}</div></div>${surumSatiri()}`;
     } else if (!G && (D.rol === 'yonetici' || D.rol === 'rehberlik')) {   // K-1358
@@ -2149,7 +2159,7 @@
     if (!G) { const ms = d.querySelector(':scope > .mod-sat'); if (ms && d.firstElementChild !== ms) d.prepend(ms); }   // 19 Aralık 2026: Kurucu / Öğretmen geçişi her zaman en üstte (aramanın da üstünde)
     D._tmGrup = G ? G[0] : ''; icGeriGuncelle();
     const rozetGit = id => { if (id === 'bildirim') BDP.git = true; if (id === 'yorum') YRP.suz = 'bekliyor'; };   // sayının sebebi olan yeni kayıt açılır
-    d.onclick = ev => { if (ev.target.closest('[data-ogsor]')) { if (window.UmalAtlasSor) window.UmalAtlasSor(); return; } const tek = ev.target.closest('[data-tek]'); if (tek) { const id = tek.dataset.tek; rozetGit(id); D._gridGrup = ''; tumuKapat(); D._gridden = true; return ac(id); }
+    d.onclick = ev => { if (ev.target.closest('[data-ogklip]')) return oklAc(0); if (ev.target.closest('[data-ogsor]')) { if (window.UmalAtlasSor) window.UmalAtlasSor(); return; } const tek = ev.target.closest('[data-tek]'); if (tek) { const id = tek.dataset.tek; rozetGit(id); D._gridGrup = ''; tumuKapat(); D._gridden = true; return ac(id); }
       if (ev.target.closest('[data-icg]')) { history.replaceState(null, '', '#bolumler'); return tumuAc(false); } const g = ev.target.closest('[data-tg]'); if (g) return tumuAc(true, g.dataset.tg); const b = ev.target.closest('[data-tb]'); if (b) { D._gridGrup = D._tmGrup || ''; if (b.querySelector('.mk-sayi')) rozetGit(b.dataset.tb); tumuKapat(); D._gridden = true; ac(b.dataset.tb); } };
   }
   function tumuKapat() { D._araQ = ''; const d = document.querySelector('.tumu-menu'); if (d) d.remove(); document.body.classList.remove('tm-acik'); if (telefon()) $('#telGeri').classList.remove('gizli'); icGeriGuncelle(); }

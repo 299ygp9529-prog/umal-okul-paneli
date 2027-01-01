@@ -811,7 +811,7 @@
     if (!$('#s-grup').classList.contains('gizli')) grCiz();
   }
   // 30 Aralık 2026 (Ahmet: "atlas kliplerimiz ... uygulamanın bu yeni sayfa düzenine mi alsak"): her gün başka klip, tek satır. Video yalnız dokununca iner (okulun sitesinden, küçültülmüş kopya); sunucuya istek yok.
-  const KLIP = [['Atlas Gel!', '3 dk 50 sn', 'atlas-gel'], ['Okulun Hafızası', '2 dk 1 sn', 'atlas-klip']], KL_OY = '<i><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></i>';
+  const KLIP = [['Atlas Gel!', '3 dk 50 sn', 'atlas-gel'], ['Okulun Hafızası', '2 dk 1 sn', 'atlas-klip'], ['Atlas Cebinde', '1 dk 20 sn', 'atlas-cebinde']], KL_OY = '<i><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></i>';
   const klSat = (i, ust) => { const [ad, sure, f] = KLIP[i]; return `<button type="button" class="kart kl" data-kl="${i}"><span class="kl-r"><img src="../okul/haber/kucuk-${f}.jpg" width="96" height="54" alt="" loading="lazy" decoding="async">${KL_OY}</span><span class="au-m"><b>${ust || ad}</b><small>${ust ? ad + ' · ' : ''}${sure}</small></span>${A_OK}</button>`; };
   function klipCiz() { const k = $('#klipKart'); if (!k) return; const s = simdi(), i = Math.round(Date.UTC(s.getFullYear(), s.getMonth(), s.getDate()) / 864e5) % KLIP.length, h = ozel() || !S.kod ? '' : klSat(i, 'Atlas klipleri'); if (k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } }
   function klipKapat() { const e = document.querySelector('.kl-ekran'); if (!e) return; const v = e.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } e.remove(); document.documentElement.classList.remove('kl-acik'); }
