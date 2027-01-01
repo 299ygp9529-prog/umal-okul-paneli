@@ -4589,3 +4589,13 @@ html body .dd-sinif-bas { display: none; }
   .obil-ust { position: relative; overflow: visible !important; } .obil-ust svg { color: #22e8ff; }
   .obil-ust .mk-sayi { position: absolute; top: -5px; right: -5px; margin: 0; font-style: normal; }
 }
+/* K-1356 (1 Ocak 2027, Özgür: "boyut olarak biraz büyük, daha kibar olsunlar"): Hızlı İşlemler kartları küçüldü */
+@media (max-width: 760px) {
+  .og-menu .og-bas { font-size: 18px; margin: 12px 4px 9px; }
+  .og-iz { gap: 10px; }
+  .og-hk { min-height: 100px; padding: 12px 13px; border-radius: 16px; gap: 3px; }
+  .og-hk .mi, .og-hk .mi svg { width: 24px; height: 24px; } .og-hk .mi { margin-bottom: 5px; }
+  .og-hk b { font-size: 15.5px; } .og-hk small { font-size: 12.5px; }
+  .og-hk.og-genis { padding: 11px 13px; gap: 12px; }
+  .og-hk.og-genis .mi, .og-hk.og-genis .mi svg { width: 26px; height: 26px; }
+}

@@ -1655,7 +1655,7 @@
     if (ALT_SEKME[rol]) ogtAltKur();   // K-741 · K-756: idare ve Kurucu da
     const bldSor = tamam => { if (window.UmalBildirim && ['bas', 'yonetici', 'rehberlik', 'ogretmen', 'baski'].includes(D.rol)) UmalBildirim.karsila({ sb, kim: 'personel', no: String(D.eposta || '').toLowerCase(), tamam }); };
     if (!kurulumSonrasi(() => bldSor(() => setTimeout(() => atlasOnay('Kurulum tamam', 'Atlas ana ekranda, bildirimler açık'), 1900)))) bldSor();   // K-850 · K-1155: karekodla kurulduysa sıra: şifre › ana ekran › bildirim › bitti
-    zilKur();   // 29 Aralık 2026: üst çubukta zil, bu cihazda bildirimleri aç / kapat (bütün roller)
+    if (rol !== 'ogretmen') zilKur();   // 29 Aralık 2026: üst çubukta zil, bu cihazda bildirimleri aç / kapat · K-1356 (1 Ocak 2027, Özgür): öğretmende yok, aynı anahtar Okul Bildirimleri'nin en üstünde
     cihazBildir();   // K-856: ana ekran / bildirim durumu Kurucuya   // K-730: girişte bildirim izni   // K-720   // K-716ak: girişte Atlas karşılar (öğrenci panelindeki gibi)
     if (rol === 'rehberlik' || rol === 'bas') mektupZarfi();   // K-551: baş yönetici yalnız randevu hareketlerini görür (mektup içerikleri RLS ile yalnız rehberlikte)
     if (rol !== 'ogretmen' && rol !== 'baski') komutOnar();
