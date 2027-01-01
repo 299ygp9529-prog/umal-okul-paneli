@@ -4565,3 +4565,27 @@ html body .dd-sinif-bas { display: none; }
 @media (max-width: 380px) { body.rol-ogretmen .tumu-menu .tm-gruplar .tm-gk .tm-gad { font-size: 13px; } body.kurucu .tumu-menu.tm-dolu .tm-gk:not(.tm-genis) > .tm-gad { font-size: 15px; } }
 .op-ic .op-sinav { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: #ff8fb1; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; min-width: 0; }   /* 31 Aralık 2026: Ders Programım'da sınav saati */
 .op-ic .op-sinav svg { flex: none; }
+/* 1 Ocak 2027 (Özgür): öğretmenin telefon Menü'sü — Hızlı İşlemler kartları ve Diğer araçlar listesi; üst çubukta Okul Bildirimleri */
+@media (max-width: 760px) {
+  .og-menu .og-bas { font-size: 21px; font-weight: 800; color: #eef4ff; margin: 16px 4px 11px; }
+  .og-menu .og-bas:first-child { margin-top: 6px; }
+  .og-iz { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .og-hk { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; min-height: 138px; padding: 16px 15px; border-radius: 20px; text-align: left; font: inherit; color: #eef4ff; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--g) 16%, transparent); background: color-mix(in srgb, var(--g) 16%, #0f1c30); }
+  .og-hk .mi { display: block; width: 30px; height: 30px; color: var(--g); margin-bottom: 8px; background: none; } .og-hk .mi svg { width: 30px; height: 30px; }
+  .og-hk b { font-size: 18px; font-weight: 800; line-height: 1.2; } .og-hk small { font-size: 13.5px; color: #a9b8cf; line-height: 1.3; }
+  .og-hk .mk-sayi { position: absolute; top: 12px; right: 12px; margin: 0; }
+  .og-hk.og-genis { grid-column: 1 / 3; flex-direction: row; align-items: center; min-height: 0; gap: 14px; padding: 16px; }
+  .og-hk.og-genis .mi { margin: 0; width: 34px; height: 34px; flex: none; } .og-hk.og-genis .mi svg { width: 34px; height: 34px; }
+  .og-hk.og-genis > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .og-hk.og-genis .mk-sayi { position: static; }
+  .og-hk .og-ok { color: var(--g); flex: none; }
+  .og-hk.secili, .og-sat.secili { box-shadow: 0 0 14px color-mix(in srgb, var(--g, #22e8ff) 40%, transparent); }
+  .og-liste { background: #14223a; border: 1px solid #1f3150; border-radius: 20px; padding: 4px 14px; }
+  .og-sat { display: flex; align-items: center; gap: 13px; width: 100%; border: 0; background: none; color: #eef4ff; font: inherit; padding: 13px 2px; text-align: left; cursor: pointer; }
+  .og-sat + .og-sat { border-top: 1px solid rgba(255,255,255,.06); }
+  .og-sat .mi { flex: none; display: grid; place-items: center; width: 26px; height: 26px; color: #9fb3cf; background: none; margin: 0; } .og-sat .mi svg { width: 24px; height: 24px; }
+  .og-sat > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .og-sat b { font-size: 16.5px; font-weight: 600; } .og-sat small { color: #8fa1bb; font-size: 12.5px; line-height: 1.35; }
+  .og-sat .mk-sayi { position: static; margin: 0; } .og-sat .og-ok { color: #6f8099; flex: none; }
+  .obil-ust { position: relative; overflow: visible !important; } .obil-ust svg { color: #22e8ff; }
+  .obil-ust .mk-sayi { position: absolute; top: -5px; right: -5px; margin: 0; font-style: normal; }
+}

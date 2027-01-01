@@ -322,6 +322,15 @@
     };
     ciz();
   }
+  function ogtObilUst() {   // 1 Ocak 2027 (Özgür): öğretmenin telefonunda üst çubukta Okul Bildirimleri (sayısı menüdeki Okul Bildirimleri'nden)
+    const cik = document.getElementById('cikis'); if (!cik || document.getElementById('obilUst')) return;
+    const b = document.createElement('button'); b.id = 'obilUst'; b.className = 'as-tepe obil-ust'; b.type = 'button'; b.title = 'Okul Bildirimleri'; b.setAttribute('aria-label', 'Okul Bildirimleri');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><em class="mk-sayi gizli"></em>';
+    cik.parentNode.insertBefore(b, cik);
+    const say = () => { const m = document.querySelector('#menu .menu-oge[data-b="obil"] .mk-sayi'), n = m ? +m.textContent || 0 : 0, e = b.querySelector('em'); e.textContent = n || ''; e.classList.toggle('gizli', !n); };
+    say(); try { new MutationObserver(say).observe(document.getElementById('menu'), { childList: true, subtree: true, characterData: true }); } catch (e) {}
+    b.onclick = () => { if (document.querySelector('.tumu-menu')) tumuKapat(); D._gridden = true; ac('obil'); };
+  }
   function zilKur() {   // 29 Aralık 2026: öğrencideki zil ile aynı simge ve kutu; kapalıyken üstü çizili
     const y = document.getElementById('yenileDug'); if (!y || !window.UmalBildirim || document.getElementById('bldDug')) return;
     const b = document.createElement('button'); b.id = 'bldDug'; b.className = 'bag'; b.type = 'button'; b.title = 'Bildirimler'; b.setAttribute('aria-label', 'Bildirimler');
@@ -376,7 +385,7 @@
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(o => u.addEventListener(o, iptal));
       u.addEventListener('contextmenu', ev => ev.preventDefault()); u.style.webkitTouchCallout = 'none'; u.style.userSelect = 'none';
       u.onclick = ev => { if (uz) { uz = false; ev.preventDefault(); return; } ac(); }; }
-    const cik = document.getElementById('cikis'); if (cik) cik.parentNode.insertBefore(u, cik);
+    const cik = document.getElementById('cikis'); if (cik && D.rol !== 'ogretmen') cik.parentNode.insertBefore(u, cik);   // 1 Ocak 2027 (Özgür): öğretmende Atlas'a sor üst çubukta değil, telefon Menü'sünün en altında
   }
 
   // K-1134: Sınav yoklaması telefondan — tahta donarsa ya da yoklama gelmezse gözcü öğretmen salonun yoklamasını telefonundan alır.
@@ -1629,6 +1638,7 @@
     document.body.classList.toggle('cift-rol', D.gercekRol === 'bas');   // K-89x: 'ikili' sayfa düzeni sınıfıyla çakışıp Kurucu'da sağda 320 px boşluk açıyordu
     D.rol = rol; document.body.classList.toggle('kurucu', rol === 'bas');
     if (rol !== 'baski') asistanDugme();   // K-716ce: Atlas'a sor
+    if (rol === 'ogretmen') ogtObilUst();   // 1 Ocak 2027: öğretmende üst çubukta Atlas'a sor'un yerinde Okul Bildirimleri
     $('#giris').classList.add('gizli');
     $('#uygulama').classList.remove('gizli');
     $('#kim').textContent = D.eposta;
@@ -2033,17 +2043,32 @@
     const rozetG = (n, L) => { const K = n ? L.filter(sayi) : []; return n ? `<span class="mk-sayi"${K.length === 1 ? ` data-tek="${K[0]}"` : ''}>${n}</span>` : ''; };   // 24 Aralık 2026 (Ahmet: "dokununca neden 1 yazıyorsa ona gitmemiz lazım"): sayı tek bölümden geliyorsa sayıya dokununca doğrudan o bölüm
     const kutu = (id, rk) => altMi(id) ? `<button class="tm-oge ${id === D.bolum ? 'secili' : ''}" style="--g:${rk}" data-tb="${id}">${menuIk(id, ALT_IK[id])}<span>${esc(ALT_AD[id] || (BOLUMLER.find(b => b.id === id) || {}).ad || id)}</span>${n_(id)}</button>`
       : `<button class="tm-oge ${id === sec ? 'secili' : ''} ${id === 'acil' ? 'acil' : ''}" style="--g:${rk}" data-tb="${id}">${menuIk(id)}<span>${ad(id)}</span>${/mk-sayi/.test(ad(id)) ? '' : n_(id)}</button>`;   // 24 Aralık 2026: gruptaki sayının hangi bölümden geldiği içeride de görünür
-    const G = grup && gruplar.find(x => grupKod(x[0]) === grup);
+    // 1 Ocak 2027 (Özgür): öğretmenin telefon Menü'sü gruplu — Hızlı İşlemler kartları, Diğer araçlar listesi; iki liste satırı kendi alt ekranını açar
+    const OGT_UST = ['kus', 'cikti', 'odev', 'otahta', 'takvim', 'ekders', 'gb', 'obil', 'dersyoklama', 'duyuru', 'oprogram', 'mesajlar', 'dosyalar'], OGT_SEN = ['konu', 'testler'];
+    const ogtHep = D.rol === 'ogretmen' ? gruplar.flatMap(x => x[2]).concat(['dosyalar', 'cikti'].filter(id => izin.has(id))) : [];
+    const OGT_G = D.rol === 'ogretmen' ? [['Senaryolar ve Testler', '#ffb867', OGT_SEN.filter(id => ogtHep.includes(id))], ['Sınıf ve Öğrenci Araçları', '#7fd1ff', ogtHep.filter(id => !OGT_UST.includes(id) && !OGT_SEN.includes(id))]].filter(x => x[2].length) : [];
+    const G = grup && (gruplar.find(x => grupKod(x[0]) === grup) || OGT_G.find(x => grupKod(x[0]) === grup));
     let d = document.querySelector('.tumu-menu'); if (!d) { d = document.createElement('div'); d.className = 'tumu-menu'; document.body.appendChild(d); }
     const KISA = { ekders: 'ek ders', obil: 'bildirim', gb: 'tebrik · uyarı', veli: 'veli kodları', dersyoklama: 'yoklama', gorev: 'görevlendirme', dersprog: 'ders programı', dpistek: 'program isteği', cikti: 'Çıktı al', sinav: 'Sınav merkezi', takvim: 'takvim', kelebek: 'kelebek', konu: 'senaryolar', giriskod: 'Giriş kodları', duyuru: 'duyuru', yorum: 'yorumlar', anket: 'anket', gezikayit: 'gezi kaydı', gezi: 'gezi', harita: 'Kim nerede', kontrol: 'tahtalar', ogretmenler: 'öğretmenler', print: 'yazıcılar', notlar: 'Not', soru: 'test hazırla', yazili: 'yazılı hazırla', sinavhaz: 'sınav hazırla', testler: 'testler', pdfhavuz: 'PDF havuzu', kus: 'Kuşa gönder', yonlendir: 'yönlendirme' };
     const grupAck = L => { const t = L.map(id => KISA[id] || '').filter(Boolean).join(', '); return t ? t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) : ''; };   // K-716ai
     const OG_ACK = { ekders: 'Aylık ek ders saatleri ve tahmini ücret', artieksi: 'Kriterlerinizi belirleyin, sınıf listesini PDF alın', odev: 'Sınıfına ödev ver, kimin yaptığını gör', otahta: 'Dersinizdeki tahtayı kilitle, aç, kapat', oprogram: 'Günlük ders programınız', obil: D.rol === 'ogretmen' ? 'İdareden gelen bildirimler' : 'Veliye, öğrenciye, öğretmene bildirim', gb: 'Öğrenciye ve veliye tebrik, uyarı', veli: 'Veli giriş kodları ve kartları', dersyoklama: 'Tahtada alınan yoklamalar', gorev: 'Gelmeyen öğretmenin derslerine görevli', dersprog: 'Dersleri dağıt, taslak, yayın', dpistek: 'Boş gün, uygun olmadığın saatler', cikti: 'PDF seç, okul yazıcısına gönder', takvim: 'Hangi sınav, hangi gün', konu: 'Sınav konusu ve senaryo seç', giriskod: 'Öğrenci giriş kodlarını yazdır', duyuru: 'Sınıfa duyuru, kim okudu', yorum: 'Öğrenci yorumlarını onayla, tahtada göster',
       atlasdas: 'Kitap paylaş, ödünç al', notlar: 'e-Okul notlarını öğrenciye aç', disiplin: 'Kurullar, telafi, veli toplantısı', rehberlik: 'Öğrenci formları ve anketler', randevu: 'Öğrenci randevu istekleri', yonlendirme: 'Öğretmenlerin bildirdikleri', sorutakip: 'Öğrencilerin soru ve netleri', calismaplan: 'Öğrenciye çalışma planı', mektup: 'Öğrencilerden gelen mektuplar', anket: 'Öğrenci anketleri ve sonuçlar', gezikayit: 'İlan, başvuru, ödeme, veli izni', gezi: 'Gezi otobüsleri ve biletler', harita: 'Sınıf, ders ve öğretmen haritası', kontrol: 'Tahtaları kilitle ya da aç', ogretmenler: 'Öğretmen ekle, rol ver, zümreler', print: 'Okul yazıcılarından çıktı', nobet: 'Nöbet çizelgesi', acil: 'Bütün tahtalara acil duyuru', soru: 'Sorulardan PDF test hazırla', testler: 'Hazırlanan testleri indir', pdfhavuz: 'Tahtalara PDF gönder, havuzu gör', kus: 'Tahtalara PDF gönder, havuzu gör', yonlendir: 'Öğrenciyi rehberliğe bildir',
       album: 'Girdiğiniz sınıfların fotoğrafları', sinavhaz: 'Yazılı ve test hazırla', arena: 'Canlı bilgi yarışması planla, izle', sinavyok: 'Sınav günü salon yoklaması', zumrekagit: 'Ortak sınavın PDF\'ini yükle', telsiz: 'Gezi günü canlı grup yazışması', sinifform: 'Sınıfınızın rehberlik formları', oturma: 'Sınıfın sıra düzenini kur', yazili: 'Yazılı kâğıdı hazırla' };   // 15 Aralık 2026: altında yalnız grup adı yazan kartlara işlev açıklaması
-    if (!G && D.rol === 'ogretmen') {   // K-716m: öğretmende bütün bölümler doğrudan kutu: Ders Dosyaları tam satır, diğerleri ikişer
-      const VS = MENU_GRUP.flatMap(g => g[2]).concat(['rehberlik', 'randevu', 'yonlendirme', 'sorutakip', 'calismaplan']), vs = id => { const i = VS.indexOf(id); return i < 0 ? 999 : i; };   // varsayılan sıra
-      const L = gruplar.flatMap(([g, rk, I]) => I.map(id => [id, rk, g])).concat(izin.has('dosyalar') ? [['dosyalar', '#7fb2ff', '']] : []).concat(izin.has('cikti') ? [['cikti', '#22e8ff', '']] : []).sort((a, b) => vs(a[0]) - vs(b[0]));   // 29 Aralık 2026: sabit sıra
-      d.innerHTML = `<div class="tm-grup" style="--g:#9fb3cf"><div class="tm-gruplar">${odKutular()}${L.filter(([id]) => !['dersyoklama', 'duyuru', 'oprogram', 'mesajlar', 'dosyalar', 'odev'].includes(id)).map(([id, rk, g]) => `<button class="tm-gk ${id === sec ? 'secili' : ''}" style="--g:${rk}" data-tb="${id}">${menuIk(id)}<span class="tm-yazi"><span class="tm-gad">${ad(id)}</span><small>${esc(id === 'dosyalar' ? 'Duyuru, dosya, video, test gönder' : OG_ACK[id] || g)}</small></span>${n_(id)}</button>`).join('')}</div></div>${surumSatiri()}`;   // K-716da: Atlas Sınıf da normal kutu
+    if (!G && D.rol === 'ogretmen') {   // 1 Ocak 2027 (Özgür): öğretmenin telefon Menü'sü — Hızlı İşlemler ve Diğer araçlar
+      const var_ = id => ogtHep.includes(id), OK_ = '<svg class="og-ok" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+      const HK = { kus: ['#5cc8ff', 'PDF gönder'], cikti: ['#8fb4ff', 'Okul yazıcısı'] };
+      const hk = id => `<button class="og-hk ${id === sec ? 'secili' : ''}" style="--g:${HK[id][0]}" data-tb="${id}">${menuIk(id)}<b>${ad(id)}</b><small>${HK[id][1]}</small>${n_(id)}</button>`;
+      const odA = odAktif.L, odAlt = odA ? (odA.length ? `${odA.length} ödev · ${new Set(odA.map(o => o.sinif)).size} sınıf` : 'Henüz ödev yok') : 'Ödevleri görüntüle';
+      const ust = ['kus', 'cikti'].filter(var_).map(hk).join('')
+        + `<button class="og-hk" style="--g:#6fe3b5" data-odev="" data-odevders="">${menuIk('odev')}<b>Ödev Ver</b><small>Sınıfına ödev ver</small></button>`
+        + `<button class="og-hk" style="--g:#c6a8ff" data-tb="odev" data-odsay><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><b>Ödevlerim</b><small>${esc(odAlt)}</small></button>`
+        + (var_('otahta') ? `<button class="og-hk og-genis ${sec === 'otahta' ? 'secili' : ''}" style="--g:#5fe0d8" data-tb="otahta">${menuIk('otahta')}<span><b>${ad('otahta')}</b><small>Tahtayı kilitle, aç ve kontrol et</small></span>${n_('otahta')}${OK_}</button>` : '');
+      const sat = (id, a_, alt) => `<button class="og-sat ${id === sec ? 'secili' : ''}" data-tb="${id}">${menuIk(id)}<span><b>${a_ || ad(id)}</b>${alt ? `<small>${esc(alt)}</small>` : ''}</span>${n_(id)}${OK_}</button>`;
+      const gsat = ([g, rk, I]) => I.length === 1 ? sat(I[0]) : `<button class="og-sat ${I.includes(sec) ? 'secili' : ''}" data-tg="${grupKod(g)}">${grupIk(g === 'Senaryolar ve Testler' ? 'Sınav' : 'Öğrenci')}<span><b>${g}</b><small>${esc(I.map(id => (ad(id).replace(/<[^>]*>/g, '') || id)).join(', '))}</small></span>${rozetG(I.reduce((a_, id) => a_ + sayi(id), 0), I)}${OK_}</button>`;
+      const OG = OGT_G.find(x => x[0] === 'Senaryolar ve Testler'), OS = OGT_G.find(x => x[0] === 'Sınıf ve Öğrenci Araçları');
+      const alt = (var_('takvim') ? sat('takvim') : '') + (OG ? gsat(OG) : '') + (OS ? gsat(OS) : '') + ['ekders', 'gb'].filter(var_).map(id => sat(id)).join('')
+        + (window.UmalAtlasSor ? `<button class="og-sat" data-ogsor><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12v1.5M15 12v1.5"/></svg></i><span><b>Atlas'a sor</b><small>Yapay zekâ asistanı</small></span>${OK_}</button>` : '');
+      d.innerHTML = `<div class="tm-grup og-menu" style="--g:#9fb3cf"><div class="og-bas">Hızlı İşlemler</div><div class="og-iz">${ust}</div><div class="og-bas">Diğer araçlar</div><div class="og-liste">${alt}</div></div>${surumSatiri()}`;
     } else     if (G) d.innerHTML = `<div class="tm-grup" style="--g:${G[1]}"><div class="tm-ustsat"><button type="button" class="ic-geri tm-geri" data-icg aria-label="Geri">${ICG_SVG}<span>Geri</span></button><div class="tm-bas">${G[0]}</div></div><div class="tm-izgara tm-ic ${G[2].length % 2 ? 'tek' : ''}">${G[2].map(id => kutu(id, G[1])).join('')}</div></div>`;
     else if (D.rol === 'yonetici') {   // 2 Aralık 2026: idarecinin telefon menüsü — İdare üçerli eş kutular, Bölümler ikişerli eş kartlar
       const SIRA = ['disiplin', 'obil', 'nobet', 'ogretmenler', 'kontrol', 'acil'], KAD = { obil: 'Bildirim' };
@@ -2077,7 +2102,7 @@
     if (!G) { const ms = d.querySelector(':scope > .mod-sat'); if (ms && d.firstElementChild !== ms) d.prepend(ms); }   // 19 Aralık 2026: Kurucu / Öğretmen geçişi her zaman en üstte (aramanın da üstünde)
     D._tmGrup = G ? G[0] : ''; icGeriGuncelle();
     const rozetGit = id => { if (id === 'bildirim') BDP.git = true; if (id === 'yorum') YRP.suz = 'bekliyor'; };   // sayının sebebi olan yeni kayıt açılır
-    d.onclick = ev => { const tek = ev.target.closest('[data-tek]'); if (tek) { const id = tek.dataset.tek; rozetGit(id); D._gridGrup = ''; tumuKapat(); D._gridden = true; return ac(id); }
+    d.onclick = ev => { if (ev.target.closest('[data-ogsor]')) { if (window.UmalAtlasSor) window.UmalAtlasSor(); return; } const tek = ev.target.closest('[data-tek]'); if (tek) { const id = tek.dataset.tek; rozetGit(id); D._gridGrup = ''; tumuKapat(); D._gridden = true; return ac(id); }
       if (ev.target.closest('[data-icg]')) { history.replaceState(null, '', '#bolumler'); return tumuAc(false); } const g = ev.target.closest('[data-tg]'); if (g) return tumuAc(true, g.dataset.tg); const b = ev.target.closest('[data-tb]'); if (b) { D._gridGrup = D._tmGrup || ''; if (b.querySelector('.mk-sayi')) rozetGit(b.dataset.tb); tumuKapat(); D._gridden = true; ac(b.dataset.tb); } };
   }
   function tumuKapat() { D._araQ = ''; const d = document.querySelector('.tumu-menu'); if (d) d.remove(); document.body.classList.remove('tm-acik'); if (telefon()) $('#telGeri').classList.remove('gizli'); icGeriGuncelle(); }
