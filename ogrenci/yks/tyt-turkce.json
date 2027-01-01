@@ -1,0 +1,565 @@
+{
+"ders": "TYT Türkçe",
+"sorular": [
+{
+"id": 2001,
+"dr": "TYT Türkçe",
+"k": "Sözcükte anlam",
+"s": "Aşağıdaki cümlelerin hangisinde \"açık\" sözcüğü \"anlaşılır, belirgin\" anlamında kullanılmıştır?",
+"c": [
+"Kapı bütün gece açık kalmış.",
+"Dükkân pazar günü de açık.",
+"Öğretmen konuyu çok açık anlattı.",
+"Açık renk bir gömlek aldı.",
+"Pencereyi açık bırakma."
+],
+"d": 2
+},
+{
+"id": 2002,
+"dr": "TYT Türkçe",
+"k": "Sözcükte anlam",
+"s": "Aşağıdaki cümlelerin hangisinde \"ağır\" sözcüğü mecaz anlamda kullanılmıştır?",
+"c": [
+"Onun ağır sözleri beni çok kırdı.",
+"Bu valiz taşınamayacak kadar ağır.",
+"Ağır demir kapıyı zor açtık.",
+"Masa düşündüğümden ağır çıktı.",
+"Ağır yükü iki kişi kaldırdık."
+],
+"d": 0
+},
+{
+"id": 2003,
+"dr": "TYT Türkçe",
+"k": "Sözcükte anlam",
+"s": "Aşağıdaki cümlelerin hangisinde eş anlamlı iki sözcük bir arada kullanılmıştır?",
+"c": [
+"Aşağı yukarı on kişiydik.",
+"İrili ufaklı taşlar yolu kapatmıştı.",
+"Er geç buraya gelecek.",
+"Yaşlı ihtiyar adam bankta oturuyordu.",
+"Az çok bilgisi var."
+],
+"d": 3
+},
+{
+"id": 2004,
+"dr": "TYT Türkçe",
+"k": "Sözcükte anlam",
+"s": "\"Küçük hatalarına hep göz yumdu.\" cümlesinde \"göz yummak\" deyimi hangi anlamda kullanılmıştır?",
+"c": [
+"Uyumak",
+"Görmezden gelmek, hoş görmek",
+"Çok sevmek",
+"Kıskanmak",
+"Uzun süre beklemek"
+],
+"d": 1
+},
+{
+"id": 2005,
+"dr": "TYT Türkçe",
+"k": "Cümlede anlam",
+"s": "Aşağıdaki cümlelerin hangisinde neden-sonuç ilişkisi vardır?",
+"c": [
+"Erken kalkmak için saati kurdu.",
+"Kitabı okudu ama anlamadı.",
+"Sabah parkta yürüyüş yaptı.",
+"Akşam arkadaşlarıyla buluştu.",
+"Yağmur yağdığı için maç ertelendi."
+],
+"d": 4
+},
+{
+"id": 2006,
+"dr": "TYT Türkçe",
+"k": "Cümlede anlam",
+"s": "Aşağıdaki cümlelerin hangisinde amaç-sonuç ilişkisi vardır?",
+"c": [
+"Hasta olduğu için gelmedi.",
+"Çok yorulduğundan erken uyudu.",
+"Sınavı kazanmak için çok çalıştı.",
+"Geç kaldığı için otobüsü kaçırdı.",
+"Kar yağdığından yollar kapandı."
+],
+"d": 2
+},
+{
+"id": 2007,
+"dr": "TYT Türkçe",
+"k": "Cümlede anlam",
+"s": "Aşağıdaki cümlelerin hangisi nesnel bir yargı bildirir?",
+"c": [
+"Kitap on iki bölümden oluşuyor.",
+"Bu roman yılın en sürükleyici kitabı.",
+"Yazarın dili çok akıcı.",
+"Kapak tasarımı göz alıcı.",
+"Karakterler hiç inandırıcı değil."
+],
+"d": 0
+},
+{
+"id": 2008,
+"dr": "TYT Türkçe",
+"k": "Cümlede anlam",
+"s": "Aşağıdaki cümlelerin hangisinde koşul anlamı vardır?",
+"c": [
+"Erken geldiği için bekledi.",
+"Erken gelip kapıyı açtı.",
+"Erken gelmesine rağmen yer bulamadı.",
+"Erken gelirsen seninle çıkarım.",
+"Erken gelmek için koştu."
+],
+"d": 3
+},
+{
+"id": 2009,
+"dr": "TYT Türkçe",
+"k": "Paragraf",
+"s": "Okumak yalnızca bilgi edinmek değildir. İyi bir kitap, insanın başkalarının hayatına girmesini, onların duygularını anlamasını sağlar. Bu yüzden çok okuyan insanlar genellikle daha anlayışlı olur.\n\nBu parçada asıl anlatılmak istenen nedir?",
+"c": [
+"Bilgi edinmenin tek yolu okumaktır.",
+"Okumak, başkalarını anlamayı kolaylaştırır.",
+"Herkes her gün roman okumalıdır.",
+"Anlayışlı insanlar az kitap okur.",
+"Kitaplar yalnız bilgi verir."
+],
+"d": 1
+},
+{
+"id": 2010,
+"dr": "TYT Türkçe",
+"k": "Paragraf",
+"s": "Şehirlerde ağaç sayısı azaldıkça yaz aylarında sıcaklık artıyor. Ağaçlar gölge yapmanın yanında havayı nemlendirerek de serinlik sağlıyor.\n\nBu parçadan hangi yargıya ulaşılabilir?",
+"c": [
+"Kışın ağaçlara gerek yoktur.",
+"Köylerde yazın sıcaklık daha yüksektir.",
+"Ağaçlar yalnız gölge için dikilir.",
+"Nemli hava her zaman zararlıdır.",
+"Ağaçlar şehirleri serinletir."
+],
+"d": 4
+},
+{
+"id": 2011,
+"dr": "TYT Türkçe",
+"k": "Paragraf",
+"s": "Bir ekibin başarısı, üyelerin tek tek ne kadar yetenekli olduğundan çok birbirleriyle ne kadar iyi iletişim kurduğuna bağlıdır. Yetenekli ama birbirini dinlemeyen kişilerden oluşan ekipler çoğu zaman hedefe ulaşamaz.\n\nBu parçanın konusu nedir?",
+"c": [
+"Yeteneğin önemi",
+"Liderlik",
+"Ekip çalışmasında iletişim",
+"Bireysel başarı",
+"Hedef belirleme"
+],
+"d": 2
+},
+{
+"id": 2012,
+"dr": "TYT Türkçe",
+"k": "Paragraf",
+"s": "Çay, Türkiye'de 20. yüzyılda yaygınlaşmıştır. Bugün en çok Doğu Karadeniz'de yetiştirilir. Bu bölgenin bol yağış alan iklimi ve eğimli arazileri çay tarımına uygundur.\n\nBu parçada aşağıdakilerin hangisine değinilmemiştir?",
+"c": [
+"Türkiye'de en çok çay tüketen bölgeye",
+"Çayın yetiştiği bölgeye",
+"Çay tarımı için gereken iklime",
+"Çay tarımına uygun araziye",
+"Çayın yaygınlaştığı döneme"
+],
+"d": 0
+},
+{
+"id": 2013,
+"dr": "TYT Türkçe",
+"k": "Ses bilgisi",
+"s": "Aşağıdaki sözcüklerin hangisinde ünsüz yumuşaması vardır?",
+"c": [
+"ağaca",
+"kitapçı",
+"sokakta",
+"kitabı",
+"dolapçı"
+],
+"d": 3
+},
+{
+"id": 2014,
+"dr": "TYT Türkçe",
+"k": "Ses bilgisi",
+"s": "Aşağıdaki sözcüklerin hangisinde ünlü düşmesi vardır?",
+"c": [
+"evi",
+"burnu",
+"kalemi",
+"masası",
+"yolu"
+],
+"d": 1
+},
+{
+"id": 2015,
+"dr": "TYT Türkçe",
+"k": "Ses bilgisi",
+"s": "Aşağıdaki sözcüklerin hangisinde ünsüz benzeşmesi (sertleşmesi) vardır?",
+"c": [
+"evde",
+"okulda",
+"bahçede",
+"yolda",
+"kitapta"
+],
+"d": 4
+},
+{
+"id": 2016,
+"dr": "TYT Türkçe",
+"k": "Ses bilgisi",
+"s": "Aşağıdaki sözcüklerin hangisinde kaynaştırma ünsüzü kullanılmıştır?",
+"c": [
+"evi",
+"kitabı",
+"kapıyı",
+"okulu",
+"kalemi"
+],
+"d": 2
+},
+{
+"id": 2017,
+"dr": "TYT Türkçe",
+"k": "Yazım kuralları",
+"s": "Aşağıdaki cümlelerin hangisinde yazım yanlışı vardır?",
+"c": [
+"Sende bizimle gel.",
+"Evde kimse yok.",
+"O da bizimle geldi.",
+"Okulda toplantı var.",
+"Ben de biliyorum."
+],
+"d": 0
+},
+{
+"id": 2018,
+"dr": "TYT Türkçe",
+"k": "Yazım kuralları",
+"s": "Aşağıdaki cümlelerin hangisinde yazım yanlışı vardır?",
+"c": [
+"Duydum ki gitmişsin.",
+"Evdeki kitaplar eski.",
+"Sanki hiç duymamış.",
+"Öyleki herkes şaşırdı.",
+"Bugünkü ders zordu."
+],
+"d": 3
+},
+{
+"id": 2019,
+"dr": "TYT Türkçe",
+"k": "Yazım kuralları",
+"s": "Aşağıdaki cümlelerin hangisinde büyük harflerin yazımıyla ilgili bir yanlışlık vardır?",
+"c": [
+"Ankara'ya trenle gittik.",
+"Annem türkçe öğretmenidir.",
+"Tatilde Karadeniz'e gittik.",
+"Ahmet Bey az önce geldi.",
+"Atatürk 1881'de doğdu."
+],
+"d": 1
+},
+{
+"id": 2020,
+"dr": "TYT Türkçe",
+"k": "Yazım kuralları",
+"s": "Aşağıdaki cümlelerin hangisinde sayıların yazımıyla ilgili bir yanlışlık vardır?",
+"c": [
+"Toplantıya on beş kişi geldi.",
+"Ders saat 10.30'da başlar.",
+"Sınıfımız 2. kattadır.",
+"Yüz yirmi sayfa okudu.",
+"Toplantıya onbeş kişi geldi."
+],
+"d": 4
+},
+{
+"id": 2021,
+"dr": "TYT Türkçe",
+"k": "Noktalama",
+"s": "Aşağıdaki cümlelerin hangisinin sonuna soru işareti konmalıdır?",
+"c": [
+"Ne güzel bir gün",
+"Kim ne derse desin gideceğim",
+"Bu kitabı kim getirdi",
+"Nereye gittiğini bilmiyorum",
+"Keşke sen de gelseydin"
+],
+"d": 2
+},
+{
+"id": 2022,
+"dr": "TYT Türkçe",
+"k": "Noktalama",
+"s": "Aşağıdaki cümlelerin hangisinde virgül yanlış kullanılmıştır?",
+"c": [
+"Kitabı okudu, ve kütüphaneye geri verdi.",
+"Elma, armut, kiraz aldık.",
+"Ahmet, buraya gel.",
+"Evet, geliyorum.",
+"Yorgun, bitkin eve döndü."
+],
+"d": 0
+},
+{
+"id": 2023,
+"dr": "TYT Türkçe",
+"k": "Noktalama",
+"s": "Aşağıdaki cümlelerin hangisinde kesme işareti yanlış kullanılmıştır?",
+"c": [
+"Dün Ankara'dan geldi.",
+"Türkiye'nin başkenti Ankara'dır.",
+"Çarşıda Ayşe'yi gördüm.",
+"Sabah okul'a erken gittim.",
+"TBMM'de toplantı var."
+],
+"d": 3
+},
+{
+"id": 2024,
+"dr": "TYT Türkçe",
+"k": "Noktalama",
+"s": "Aşağıdaki cümlelerin hangisinin sonuna ünlem işareti konmalıdır?",
+"c": [
+"Yarın okula gideceğim",
+"Eyvah, ocakta yemek yanıyor",
+"Kitabı masaya koydu",
+"Dün yağmur yağdı",
+"Akşam sinemaya gittik"
+],
+"d": 1
+},
+{
+"id": 2025,
+"dr": "TYT Türkçe",
+"k": "Sözcük türleri",
+"s": "\"Güzel bir gün geçirdik.\" cümlesinde \"güzel\" sözcüğünün türü nedir?",
+"c": [
+"İsim",
+"Zarf",
+"Zamir",
+"Edat",
+"Sıfat"
+],
+"d": 4
+},
+{
+"id": 2026,
+"dr": "TYT Türkçe",
+"k": "Sözcük türleri",
+"s": "\"Çocuk hızlı koştu.\" cümlesinde \"hızlı\" sözcüğünün türü nedir?",
+"c": [
+"Sıfat",
+"İsim",
+"Zarf",
+"Zamir",
+"Bağlaç"
+],
+"d": 2
+},
+{
+"id": 2027,
+"dr": "TYT Türkçe",
+"k": "Sözcük türleri",
+"s": "Aşağıdaki cümlelerin hangisinde zamir vardır?",
+"c": [
+"Onu dün çarşıda gördüm.",
+"Güzel bir ev aldı.",
+"Hızlı hızlı koşuyor.",
+"Yeşil elma ekşidir.",
+"Kırmızı kalem kayboldu."
+],
+"d": 0
+},
+{
+"id": 2028,
+"dr": "TYT Türkçe",
+"k": "Sözcük türleri",
+"s": "Aşağıdaki cümlelerin hangisinde edat (ilgeç) vardır?",
+"c": [
+"Evde kaldım.",
+"Kitap okudum.",
+"Bahçe çok büyük.",
+"Senin için geldim.",
+"Güzel bir gündü."
+],
+"d": 3
+},
+{
+"id": 2029,
+"dr": "TYT Türkçe",
+"k": "Cümlenin ögeleri",
+"s": "\"Ali dün kitabı bitirdi.\" cümlesinin öznesi hangisidir?",
+"c": [
+"dün",
+"Ali",
+"kitabı",
+"bitirdi",
+"kitabı bitirdi"
+],
+"d": 1
+},
+{
+"id": 2030,
+"dr": "TYT Türkçe",
+"k": "Cümlenin ögeleri",
+"s": "\"Annem sabah pazardan taze sebze aldı.\" cümlesinde dolaylı tümleç hangisidir?",
+"c": [
+"Annem",
+"sabah",
+"taze sebze",
+"aldı",
+"pazardan"
+],
+"d": 4
+},
+{
+"id": 2031,
+"dr": "TYT Türkçe",
+"k": "Cümlenin ögeleri",
+"s": "\"Kedi sessizce odaya girdi.\" cümlesinde zarf tümleci hangisidir?",
+"c": [
+"Kedi",
+"odaya",
+"sessizce",
+"girdi",
+"odaya girdi"
+],
+"d": 2
+},
+{
+"id": 2032,
+"dr": "TYT Türkçe",
+"k": "Cümlenin ögeleri",
+"s": "\"Bu yıl okulumuzun en başarılı öğrencisi Elif'ti.\" cümlesinin yüklemi hangisidir?",
+"c": [
+"Elif'ti",
+"Bu yıl",
+"okulumuzun",
+"en başarılı öğrencisi",
+"başarılı"
+],
+"d": 0
+},
+{
+"id": 2033,
+"dr": "TYT Türkçe",
+"k": "Fiilimsiler",
+"s": "Aşağıdaki cümlelerin hangisinde isim-fiil vardır?",
+"c": [
+"Koşan çocuk düştü.",
+"Gülerek içeri girdi.",
+"Eve gidince beni ara.",
+"Okumayı çok severim.",
+"Kırılan vazo çok eskiydi."
+],
+"d": 3
+},
+{
+"id": 2034,
+"dr": "TYT Türkçe",
+"k": "Fiilimsiler",
+"s": "Aşağıdaki cümlelerin hangisinde sıfat-fiil vardır?",
+"c": [
+"Yüzmek sağlıklıdır.",
+"Okunacak kitaplar masada.",
+"Koşarak geldi.",
+"Bakıp geçti.",
+"Görünce tanıdı."
+],
+"d": 1
+},
+{
+"id": 2035,
+"dr": "TYT Türkçe",
+"k": "Fiilimsiler",
+"s": "Aşağıdaki cümlelerin hangisinde zarf-fiil vardır?",
+"c": [
+"Gülmek insana iyi gelir.",
+"Yazılan mektup geldi.",
+"Bilinmeyen yollara düştük.",
+"Okumayı sever.",
+"Eve varınca haber ver."
+],
+"d": 4
+},
+{
+"id": 2036,
+"dr": "TYT Türkçe",
+"k": "Fiilimsiler",
+"s": "\"Bakmadan geçip gitti.\" cümlesindeki \"bakmadan\" sözcüğü hangi türdendir?",
+"c": [
+"İsim-fiil",
+"Sıfat-fiil",
+"Zarf-fiil",
+"Çekimli fiil",
+"İsim"
+],
+"d": 2
+},
+{
+"id": 2037,
+"dr": "TYT Türkçe",
+"k": "Anlatım bozukluğu",
+"s": "Aşağıdaki cümlelerin hangisinde gereksiz sözcük kullanımından kaynaklanan bir anlatım bozukluğu vardır?",
+"c": [
+"Toplantıya tahminen yaklaşık elli kişi katıldı.",
+"Sınava yaklaşık on gün kaldı.",
+"Kitabı iki günde bitirdim.",
+"Akşam erkenden yattı.",
+"Yarın sabah yola çıkacağız."
+],
+"d": 0
+},
+{
+"id": 2038,
+"dr": "TYT Türkçe",
+"k": "Anlatım bozukluğu",
+"s": "Aşağıdaki cümlelerin hangisinde anlatım bozukluğu vardır?",
+"c": [
+"İade edilen ürünler sayıldı.",
+"Ürünler depoya kondu.",
+"Depo çok büyüktü.",
+"Geri iade edilen ürünler depoya kondu.",
+"Ürünleri geri getirdi."
+],
+"d": 3
+},
+{
+"id": 2039,
+"dr": "TYT Türkçe",
+"k": "Anlatım bozukluğu",
+"s": "Aşağıdaki cümlelerin hangisinde anlamca çelişen sözcüklerin birlikte kullanılmasından doğan bir anlatım bozukluğu vardır?",
+"c": [
+"Toplantıya belki katılırım.",
+"Toplantıya kesinlikle katılabilirim.",
+"Toplantıya mutlaka katılacağım.",
+"Toplantıya katılmam gerekiyor.",
+"Toplantıya geç katıldım."
+],
+"d": 1
+},
+{
+"id": 2040,
+"dr": "TYT Türkçe",
+"k": "Anlatım bozukluğu",
+"s": "Aşağıdaki cümlelerin hangisinde özne-yüklem uyumsuzluğundan kaynaklanan bir anlatım bozukluğu vardır?",
+"c": [
+"Öğrenciler sınıfa girdi.",
+"Biz erken geldik.",
+"Onlar bahçede oynuyor.",
+"Sen de bizimle gel.",
+"Ben ve arkadaşım sinemaya gittiler."
+],
+"d": 4
+}
+]
+}

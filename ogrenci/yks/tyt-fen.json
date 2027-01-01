@@ -1,0 +1,565 @@
+{
+"ders": "TYT Fen",
+"sorular": [
+{
+"id": 4001,
+"dr": "TYT Fizik",
+"k": "Fizik bilimine giriş",
+"s": "Aşağıdakilerden hangisi temel bir büyüklüktür?",
+"c": [
+"Hız",
+"Kuvvet",
+"Enerji",
+"Basınç",
+"Kütle"
+],
+"d": 4
+},
+{
+"id": 4002,
+"dr": "TYT Kimya",
+"k": "Kimyasal türler",
+"s": "Suyun kimyasal formülü hangisidir?",
+"c": [
+"HO",
+"H₂O₂",
+"H₂O",
+"OH",
+"H₃O"
+],
+"d": 2
+},
+{
+"id": 4003,
+"dr": "TYT Biyoloji",
+"k": "Hücre",
+"s": "Hücrede oksijenli solunumla enerji üretiminin yapıldığı organel hangisidir?",
+"c": [
+"Mitokondri",
+"Ribozom",
+"Golgi cisimciği",
+"Lizozom",
+"Koful"
+],
+"d": 0
+},
+{
+"id": 4004,
+"dr": "TYT Fizik",
+"k": "Hareket",
+"s": "Bir araç 2 saatte 160 km yol alıyor. Aracın ortalama sürati kaç km/sa'tir?",
+"c": [
+"40",
+"120",
+"160",
+"80",
+"320"
+],
+"d": 3
+},
+{
+"id": 4005,
+"dr": "TYT Kimya",
+"k": "Periyodik sistem",
+"s": "Periyodik sistemde aynı A grubunda bulunan elementlerin ortak özelliği hangisidir?",
+"c": [
+"Kütle numaraları aynıdır.",
+"Değerlik elektron sayıları aynıdır.",
+"Proton sayıları aynıdır.",
+"Katman sayıları aynıdır.",
+"Nötron sayıları aynıdır."
+],
+"d": 1
+},
+{
+"id": 4006,
+"dr": "TYT Biyoloji",
+"k": "Hücre",
+"s": "Aşağıdakilerden hangisi bitki hücresinde bulunup hayvan hücresinde bulunmaz?",
+"c": [
+"Hücre zarı",
+"Ribozom",
+"Mitokondri",
+"Çekirdek",
+"Hücre duvarı"
+],
+"d": 4
+},
+{
+"id": 4007,
+"dr": "TYT Fizik",
+"k": "Kuvvet ve hareket",
+"s": "Kütlesi 4 kg olan bir cisme 20 N büyüklüğünde net kuvvet etki ediyor. Cismin ivmesi kaç m/s²'dir?",
+"c": [
+"4",
+"16",
+"5",
+"24",
+"80"
+],
+"d": 2
+},
+{
+"id": 4008,
+"dr": "TYT Kimya",
+"k": "Atom",
+"s": "Atom numarası 11 olan bir elementin atomunda kaç proton vardır?",
+"c": [
+"11",
+"10",
+"12",
+"22",
+"23"
+],
+"d": 0
+},
+{
+"id": 4009,
+"dr": "TYT Biyoloji",
+"k": "Hücre",
+"s": "Bitkilerde fotosentez hangi organelde gerçekleşir?",
+"c": [
+"Mitokondri",
+"Ribozom",
+"Lizozom",
+"Kloroplast",
+"Sentrozom"
+],
+"d": 3
+},
+{
+"id": 4010,
+"dr": "TYT Fizik",
+"k": "Madde ve özellikleri",
+"s": "Hacmi 50 cm³, kütlesi 150 g olan bir cismin öz kütlesi kaç g/cm³'tür?",
+"c": [
+"2",
+"3",
+"5",
+"100",
+"200"
+],
+"d": 1
+},
+{
+"id": 4011,
+"dr": "TYT Kimya",
+"k": "Maddenin değişimi",
+"s": "Aşağıdakilerden hangisi fiziksel bir değişimdir?",
+"c": [
+"Demirin paslanması",
+"Odunun yanması",
+"Sütün ekşimesi",
+"Besinlerin sindirilmesi",
+"Buzun erimesi"
+],
+"d": 4
+},
+{
+"id": 4012,
+"dr": "TYT Biyoloji",
+"k": "Kalıtım",
+"s": "Kalıtsal özellikleri belirleyen ve DNA üzerinde bulunan birim hangisidir?",
+"c": [
+"Ribozom",
+"Enzim",
+"Gen",
+"Hormon",
+"Koful"
+],
+"d": 2
+},
+{
+"id": 4013,
+"dr": "TYT Fizik",
+"k": "Enerji",
+"s": "Yerden 5 m yükseklikteki 2 kg kütleli cismin yere göre potansiyel enerjisi kaç J'dür? (g = 10 m/s²)",
+"c": [
+"100",
+"10",
+"50",
+"25",
+"200"
+],
+"d": 0
+},
+{
+"id": 4014,
+"dr": "TYT Kimya",
+"k": "Maddenin değişimi",
+"s": "Aşağıdakilerden hangisi kimyasal bir değişimdir?",
+"c": [
+"Camın kırılması",
+"Suyun buharlaşması",
+"Şekerin suda çözünmesi",
+"Kâğıdın yanması",
+"Tuzun öğütülmesi"
+],
+"d": 3
+},
+{
+"id": 4015,
+"dr": "TYT Biyoloji",
+"k": "Hücre",
+"s": "Protein sentezinin gerçekleştiği organel hangisidir?",
+"c": [
+"Lizozom",
+"Ribozom",
+"Koful",
+"Kloroplast",
+"Sentrozom"
+],
+"d": 1
+},
+{
+"id": 4016,
+"dr": "TYT Fizik",
+"k": "Enerji",
+"s": "Kütlesi 2 kg olan ve 3 m/s süratle hareket eden bir cismin kinetik enerjisi kaç J'dür?",
+"c": [
+"3",
+"6",
+"12",
+"18",
+"9"
+],
+"d": 4
+},
+{
+"id": 4017,
+"dr": "TYT Kimya",
+"k": "Karışımlar",
+"s": "Aşağıdakilerden hangisi bir karışımdır?",
+"c": [
+"Saf su",
+"Oksijen gazı",
+"Tuzlu su",
+"Demir",
+"Karbondioksit"
+],
+"d": 2
+},
+{
+"id": 4018,
+"dr": "TYT Biyoloji",
+"k": "Hücre bölünmeleri",
+"s": "İnsanın vücut hücrelerinde kaç kromozom bulunur?",
+"c": [
+"46",
+"23",
+"44",
+"48",
+"92"
+],
+"d": 0
+},
+{
+"id": 4019,
+"dr": "TYT Fizik",
+"k": "Elektrik",
+"s": "Bir direncin uçları arasına 12 V gerilim uygulandığında dirençten 3 A akım geçiyor. Direnç kaç ohm'dur?",
+"c": [
+"3",
+"9",
+"15",
+"4",
+"36"
+],
+"d": 3
+},
+{
+"id": 4020,
+"dr": "TYT Kimya",
+"k": "Asitler ve bazlar",
+"s": "Oda sıcaklığında pH değeri 2 olan bir çözelti için hangisi doğrudur?",
+"c": [
+"Baziktir.",
+"Asidiktir.",
+"Nötrdür.",
+"Saf sudur.",
+"Kırmızı turnusolu maviye çevirir."
+],
+"d": 1
+},
+{
+"id": 4021,
+"dr": "TYT Biyoloji",
+"k": "Hücre bölünmeleri",
+"s": "Mayoz bölünme sonucunda oluşan hücrelerin kromozom sayısı, ana hücreye göre nasıldır?",
+"c": [
+"Aynıdır.",
+"İki katıdır.",
+"Dört katıdır.",
+"Bir fazladır.",
+"Yarısı kadardır."
+],
+"d": 4
+},
+{
+"id": 4022,
+"dr": "TYT Fizik",
+"k": "Dalgalar",
+"s": "Ses aşağıdaki ortamların hangisinde yayılamaz?",
+"c": [
+"Hava",
+"Su",
+"Boşluk",
+"Demir",
+"Tahta"
+],
+"d": 2
+},
+{
+"id": 4023,
+"dr": "TYT Kimya",
+"k": "Asitler ve bazlar",
+"s": "Asitlerin ortak özelliği hangisidir?",
+"c": [
+"Mavi turnusol kâğıdını kırmızıya çevirir.",
+"Kırmızı turnusol kâğıdını maviye çevirir.",
+"Tatları acıdır.",
+"pH değerleri 7'den büyüktür.",
+"Ele kayganlık hissi verir."
+],
+"d": 0
+},
+{
+"id": 4024,
+"dr": "TYT Biyoloji",
+"k": "Canlıların ortak özellikleri",
+"s": "Aşağıdakilerden hangisi bütün canlıların ortak özelliklerinden biri değildir?",
+"c": [
+"Hücrelerden oluşmak",
+"Solunum yapmak",
+"Üremek",
+"Fotosentez yapmak",
+"Boşaltım yapmak"
+],
+"d": 3
+},
+{
+"id": 4025,
+"dr": "TYT Fizik",
+"k": "Optik",
+"s": "Düz aynada oluşan görüntü için hangisi doğrudur?",
+"c": [
+"Gerçektir ve terstir.",
+"Sanaldır ve cisimle aynı boydadır.",
+"Cisimden büyüktür.",
+"Cisimden küçüktür.",
+"Gerçektir ve düzdür."
+],
+"d": 1
+},
+{
+"id": 4026,
+"dr": "TYT Kimya",
+"k": "Kimyasal bağlar",
+"s": "Sodyum (Na) ile klor (Cl) arasında oluşan bağın türü hangisidir?",
+"c": [
+"Apolar kovalent bağ",
+"Polar kovalent bağ",
+"Metalik bağ",
+"Hidrojen bağı",
+"İyonik bağ"
+],
+"d": 4
+},
+{
+"id": 4027,
+"dr": "TYT Biyoloji",
+"k": "Dolaşım",
+"s": "Kanın pıhtılaşmasında görev alan kan hücreleri hangileridir?",
+"c": [
+"Alyuvarlar",
+"Akyuvarlar",
+"Kan pulcukları",
+"Kan plazması",
+"Lenf"
+],
+"d": 2
+},
+{
+"id": 4028,
+"dr": "TYT Fizik",
+"k": "Isı ve sıcaklık",
+"s": "Isı ve sıcaklık için aşağıdakilerden hangisi doğrudur?",
+"c": [
+"Isı bir enerji türüdür.",
+"Isı termometreyle ölçülür.",
+"Sıcaklık bir enerji türüdür.",
+"Sıcaklığın birimi jouledür.",
+"Isı ile sıcaklık aynı büyüklüktür."
+],
+"d": 0
+},
+{
+"id": 4029,
+"dr": "TYT Kimya",
+"k": "Kimyasal bağlar",
+"s": "İki hidrojen atomu arasında oluşan H₂ molekülündeki bağ hangisidir?",
+"c": [
+"Polar kovalent bağ",
+"İyonik bağ",
+"Metalik bağ",
+"Apolar kovalent bağ",
+"Hidrojen bağı"
+],
+"d": 3
+},
+{
+"id": 4030,
+"dr": "TYT Biyoloji",
+"k": "Dolaşım",
+"s": "Kanda oksijen taşıyan hücreler hangileridir?",
+"c": [
+"Akyuvarlar",
+"Alyuvarlar",
+"Kan pulcukları",
+"Sinir hücreleri",
+"Kas hücreleri"
+],
+"d": 1
+},
+{
+"id": 4031,
+"dr": "TYT Fizik",
+"k": "Basınç",
+"s": "SI birim sisteminde basıncın birimi hangisidir?",
+"c": [
+"Newton",
+"Joule",
+"Watt",
+"Kilogram",
+"Pascal"
+],
+"d": 4
+},
+{
+"id": 4032,
+"dr": "TYT Kimya",
+"k": "Periyodik sistem",
+"s": "Soy gazlar periyodik sistemin hangi grubunda bulunur?",
+"c": [
+"1A",
+"2A",
+"8A",
+"7A",
+"3A"
+],
+"d": 2
+},
+{
+"id": 4033,
+"dr": "TYT Biyoloji",
+"k": "Ekoloji",
+"s": "Aşağıdakilerden hangisi bir besin zincirinde üretici olarak yer alır?",
+"c": [
+"Ot",
+"Tavşan",
+"Aslan",
+"Kartal",
+"Mantar"
+],
+"d": 0
+},
+{
+"id": 4034,
+"dr": "TYT Fizik",
+"k": "Basınç",
+"s": "Ağırlığı 20 N olan bir cisim 2 m²'lik yüzeye tamamen oturuyor. Cismin yüzeye yaptığı basınç kaç Pa'dır?",
+"c": [
+"2",
+"20",
+"40",
+"10",
+"22"
+],
+"d": 3
+},
+{
+"id": 4035,
+"dr": "TYT Kimya",
+"k": "Atom",
+"s": "Kütle numarası 23, proton sayısı 11 olan bir atomun nötron sayısı kaçtır?",
+"c": [
+"11",
+"12",
+"23",
+"34",
+"10"
+],
+"d": 1
+},
+{
+"id": 4036,
+"dr": "TYT Biyoloji",
+"k": "Canlıların temel bileşenleri",
+"s": "Enzimlerin yapısı temel olarak hangi organik moleküllerden oluşur?",
+"c": [
+"Karbonhidrat",
+"Yağ",
+"Vitamin",
+"Mineral",
+"Protein"
+],
+"d": 4
+},
+{
+"id": 4037,
+"dr": "TYT Fizik",
+"k": "Kuvvet",
+"s": "Bir yay 10 N'luk kuvvetle 5 cm uzuyor. Aynı yay 30 N'luk kuvvetle kaç cm uzar? (Esneklik sınırı aşılmıyor.)",
+"c": [
+"5",
+"10",
+"15",
+"20",
+"30"
+],
+"d": 2
+},
+{
+"id": 4038,
+"dr": "TYT Kimya",
+"k": "Kimyasal türler",
+"s": "Aşağıdakilerden hangisi element değildir?",
+"c": [
+"Su",
+"Demir",
+"Oksijen",
+"Altın",
+"Azot"
+],
+"d": 0
+},
+{
+"id": 4039,
+"dr": "TYT Biyoloji",
+"k": "Canlıların temel bileşenleri",
+"s": "Aşağıdaki bazlardan hangisi DNA'nın yapısında bulunmaz?",
+"c": [
+"Adenin",
+"Timin",
+"Guanin",
+"Urasil",
+"Sitozin"
+],
+"d": 3
+},
+{
+"id": 4040,
+"dr": "TYT Fizik",
+"k": "Elektrostatik",
+"s": "Aynı cins elektrik yükleriyle yüklü iki cisim birbirine yaklaştırılınca ne olur?",
+"c": [
+"Birbirini çeker.",
+"Birbirini iter.",
+"Yükleri sıfırlanır.",
+"Birbirine yapışır.",
+"Hiçbir etki olmaz."
+],
+"d": 1
+}
+]
+}

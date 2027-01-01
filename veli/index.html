@@ -136,9 +136,34 @@ html.aa-gizle [data-aa-hedef]{visibility:hidden}
 }
 </style>
 <style>/* 1 Ocak 2027 (Ahmet): veli ana sayfası yoklama + tebrik ve uyarılar; alt ayraçlar (Ana sayfa, Program, Sınavlar, Ödevler, Duyurular) öteki ekranlardaki gibi */
-  #ana { padding-bottom: 86px; }
+  #ana { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  /* alt çubuk: öğretmen/öğrenci kapsülüyle aynı ölçü ve renk (kapsül 64 px, iç pay 5 px, seçili yüzey 54 px, köşe 27/22); seçili yüzey kaymaz, yerinde durur */
+  #vAlt { position: fixed; z-index: 30; left: clamp(10px, 3.4vw, 16px); right: clamp(10px, 3.4vw, 16px); bottom: max(clamp(16px, 4.6vw, 20px), env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 5px; border-radius: 27px;
+    background: linear-gradient(180deg, rgba(24, 37, 61, .94), rgba(14, 23, 41, .96)); border: .5px solid rgba(176, 208, 242, .17);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055), 0 1px 2px rgba(1, 5, 14, .35), 0 16px 36px -12px rgba(1, 5, 14, .7); transform: translateZ(0); }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { #vAlt { background: linear-gradient(180deg, rgba(23, 36, 59, .86), rgba(13, 22, 39, .92)); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); } }
+  #vAlt[hidden] { display: none; }
+  #vAlt button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; height: 54px; min-width: 0; padding: 8px 0 0; border: 0; border-radius: 22px; background: none; color: #91a5bf; cursor: pointer;
+    font: 500 10.5px/13px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, Roboto, "Segoe UI", sans-serif; letter-spacing: .01em; white-space: nowrap; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  #vAlt button svg { width: 24px; height: 24px; flex: none; }
+  #vAlt button.secili { color: #0b2545; background: linear-gradient(180deg, #d4f5ff 0%, #bcefff 50%, #a9e3f8 100%);
+    box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .8), inset 0 -.5px 0 rgba(11, 37, 69, .1), 0 0 0 .5px rgba(2, 8, 20, .3), 0 1px 2px rgba(2, 8, 20, .28), 0 6px 14px -8px rgba(2, 8, 20, .5); }
+  #vAlt button.secili span { font-weight: 600; } #vAlt button.secili svg { fill: currentColor; fill-opacity: .14; }
+  #vAlt .oa-sayi { position: absolute; top: 3px; left: calc(50% + 3px); min-width: 16px; height: 16px; padding: 0 4.5px; border-radius: 8px; background: #ff453a; color: #fff; font: 600 10px/16px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-style: normal; box-shadow: 0 0 0 1.5px #121d32; }
+  @media (max-width: 374px) { #vAlt button { font-size: 10px; letter-spacing: 0; } }
+  /* ana sayfa: başlıklar ve kutular öğretmen Menü'süyle aynı dil (başlık 18/800, kutu #14223a, köşe 20) */
+  #ana .vbas { margin: 18px 4px 9px; font-size: 18px; font-weight: 800; color: #eef4ff; letter-spacing: -.005em; }
+  #ana .vbas2 { margin: 6px 4px 2px; font-size: 21px; font-weight: 800; color: #eef4ff; } #ana .vbas3 { margin: 0 4px 12px; }
+  #ana > .kart:not(.cocuk):not(.ekdurum):not(.yenimes):not(.ekduy) { background: #14223a; border: 1px solid #1f3150; border-radius: 20px; }
+  #ana .soluk { color: #8fa1bb; } #ana .kart > .soluk:only-child { font-size: 14.5px; line-height: 1.45; padding: 2px 0; }
+  #ana .not { font-size: 12.5px; line-height: 1.45; color: #7f91aa; }
+  #ana .gun > b { font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+  #ana .voz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 4px; }
+  #ana .voz div { display: flex; flex-direction: column; gap: 1px; padding: 11px 12px; border-radius: 18px; background: #14223a; border: 1px solid #1f3150; text-align: left; }
+  #ana .voz b { font-size: 24px; line-height: 1.1; font-weight: 800; } #ana .voz span { font-size: 13.5px; font-weight: 600; color: #eef4ff; } #ana .voz small { font-size: 11px; color: #8fa1bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #ana .vbas { margin: 14px 2px 6px; font-size: 15px; } #ana .vbas2 { margin: 4px 2px 2px; font-size: 21px; } #ana .vbas3 { margin: 0 2px 10px; }
-  .vnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: space-around; gap: 2px; max-width: 640px; margin: 0 auto;
+  .vnav-eski { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: space-around; gap: 2px; max-width: 640px; margin: 0 auto;
     padding: 7px 6px calc(9px + env(safe-area-inset-bottom)); background: rgba(10,22,40,.97); border-top: 1px solid var(--cizgi); }
   .vnav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border: 0; border-radius: 14px; background: none; color: var(--soluk); font: inherit; font-size: 11.5px; cursor: pointer; }
   .vnav button.secili { background: #bff6ff; color: #04202a; font-weight: 700; }
@@ -268,7 +293,7 @@ html.aa-gizle [data-aa-hedef]{visibility:hidden}
   // 17 Aralık 2026: Yenile — sayfa kodu ve veri önbelleği atlanarak baştan yüklenir (oturum açık kalır)
   try { if (location.search.indexOf('?y=') === 0) history.replaceState(null, '', location.pathname); } catch (e) {}
   $('#yen').onclick = () => { $('#yen').classList.add('doner'); location.replace(location.pathname + '?y=' + Date.now()); };
-  const veliCik = () => { if (O && window.UmalBildirim) UmalBildirim.kapat({ sb, kim: 'veli', no: O.no }); BLD = null; bldTaze = false; karsilandi = false; try { localStorage.removeItem('umalVeli'); } catch (e) {} O = V = null; $('#ana').classList.add('gizli'); $('#sifre').classList.add('gizli'); $('#giris').classList.remove('gizli'); $('#sekme').classList.remove('gizli'); $('#cik').classList.add('gizli'); };
+  const veliCik = () => { if (O && window.UmalBildirim) UmalBildirim.kapat({ sb, kim: 'veli', no: O.no }); BLD = null; bldTaze = false; karsilandi = false; try { localStorage.removeItem('umalVeli'); } catch (e) {} O = V = null; { const vn = document.getElementById('vAlt'); if (vn) vn.hidden = true; } $('#ana').classList.add('gizli'); $('#sifre').classList.add('gizli'); $('#giris').classList.remove('gizli'); $('#sekme').classList.remove('gizli'); $('#cik').classList.add('gizli'); };
   $('#cik').onclick = async () => { if (await onayla('Çıkış yapılsın mı?')) veliCik(); };   // 19 Aralık 2026: öğrencideki gibi önce sorar (her bölümde aynı)
   // 16 Aralık 2026 (K-1218): önemli duyuru, bugünün durumu, bugünün dersleri, yaklaşan sınavlar — yalnız eklenir; veri aynı umal_veli_ozet isteğiyle gelir
   // 1 Ocak 2027 (Ahmet): Program ayracı — sınıfın haftalık ders programı; ayraç ilk açılınca bir kez istenir (umal_veli_program)
@@ -305,7 +330,7 @@ html.aa-gizle [data-aa-hedef]{visibility:hidden}
       const c = !y.length ? 'bekle' : yk ? 'kotu' : 'iyi', m = !y.length ? 'Bugün için yoklama henüz alınmadı' : yk ? `Bugün ${yk} derse katılmadı` : 'Bugün okulda, devamsızlık yok';
       const alt = y.length ? `Yoklaması alınan ${y.length} dersin ${y.length - yk} tanesinde derste` : `Bugün ${L.length} ders var`;
       h += `<div class="kart ekdurum ${c}"><i></i><div><b>${m}</b><span class="soluk kucuk">${alt}</span></div></div>`
-        + `<div class="kart"><div class="ekbas">BUGÜNÜN DERSLERİ</div>${L.map(x => `<div class="sat ekders ${x.durum === 'yok' ? 'yoks' : ''}"><span class="eks">${esc(x.saat)}</span><span class="ekd">${esc(x.ders || '')}</span><span class="soluk kucuk">${esc(x.bas || '')}</span>${x.durum && x.yoklandi ? `<span class="etk ${x.durum}">${DUR[x.durum] || ''}</span>` : ''}</div>`).join('')}</div>`;
+        + (ana ? '' : `<div class="kart"><div class="ekbas">BUGÜNÜN DERSLERİ</div>${L.map(x => `<div class="sat ekders ${x.durum === 'yok' ? 'yoks' : ''}"><span class="eks">${esc(x.saat)}</span><span class="ekd">${esc(x.ders || '')}</span><span class="soluk kucuk">${esc(x.bas || '')}</span>${x.durum && x.yoklandi ? `<span class="etk ${x.durum}">${DUR[x.durum] || ''}</span>` : ''}</div>`).join('')}</div>`);
     }
     const S = (V.sinavlar || []).slice(0, 6);
     if (S.length && !ana) h += `<div class="kart"><div class="ekbas">YAKLAŞAN SINAVLAR</div>${S.map(x => `<div class="sat eksin"><span><b>${esc(gun(x.tarih))}</b><span class="soluk kucuk">${esc(x.saat || '')}</span></span><span class="ekd">${esc(x.ders || '')}</span></div>`).join('')}</div>`;
@@ -326,14 +351,18 @@ html.aa-gizle [data-aa-hedef]{visibility:hidden}
     A.innerHTML = (sek === 'ana' ? `<div class="kart cocuk"><span class="av">${esc(bas(V.ad).split(' ').map(w => w[0]).join('').slice(0, 2))}</span><div><b>${esc(bas(V.ad))}</b><span class="soluk">${esc(V.sinif)} · No ${esc(O.no)}</span></div></div>
       ${(() => { try { const h = window.UmalTanit ? UmalTanit.kart('kart') : ''; return h ? `<div class="atn-yer">${h}</div>` : ''; } catch (e) { return ''; } })()}<div id="bldKart"></div>${(() => { const m = (V.mesajlar || [])[0]; let g_ = 0; try { g_ = +localStorage.getItem('umalVeliMes') || 0; } catch (e) {} return m && m.id > g_ ? `<div class="kart yenimes ${m.onemli ? 'onemli' : ''}"><b>${esc(m.baslik)}</b><div class="duy">${esc(m.metin)}</div><button class="ikincil" id="mesTamam">Okudum</button></div>` : ''; })()}${bYok.length ? `<div class="kart" style="border-color:#ff6b6b88"><b style="color:#ff6b6b">Bugün ${bYok.length} derse girmedi</b><div class="soluk kucuk">${bYok.map(x => esc(String(x.saat || '').replace('.', '') + '. ders ' + (x.ders || ''))).join(' · ')}</div></div>` : ''}
       ${ekHtml(true)}
-      <div class="ozet"><div><b style="color:#ff6b6b">${yok.length}</b><span>devamsız ders · 60 gün</span></div><div><b style="color:#3ef08a">${tb}</b><span>tebrik</span></div><div><b style="color:#ffb867">${G.length - tb}</b><span>uyarı</span></div></div>
+      <div class="ozet voz"><div><b style="color:#ff6b6b">${yok.length}</b><span>Devamsızlık</span><small>son 60 gün · ders</small></div><div><b style="color:#3ef08a">${tb}</b><span>Tebrik</span><small>son 4 ay</small></div><div><b style="color:#ffb867">${G.length - tb}</b><span>Uyarı</span><small>son 4 ay</small></div></div>
       <h3 class="vbas">Yoklama</h3><div class="kart">${devamH()}</div>
       <h3 class="vbas">Tebrik ve uyarılar</h3><div class="kart">${gbH()}</div>`
       : `<h2 class="vbas2">${BAS[sek]}</h2><div class="soluk kucuk vbas3">${esc(bas(V.ad))} · ${esc(V.sinif)}</div>`
         + (sek === 'prog' ? `<div class="kart">${progH()}</div>` : sek === 'sinav' ? `<div class="kart">${sinavH()}</div>` : sek === 'odev' ? `<div class="kart">${odVeliHtml()}</div>`
           : (nMes ? `<h3 class="vbas">Okuldan mesajlar</h3><div class="kart">${mesH()}</div><h3 class="vbas">Duyurular</h3>` : '') + `<div class="kart">${duyH()}</div>`))
-      + `<div class="not">Son güncelleme: ${new Date().toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' })} · Sayfa açıkken 5 dakikada bir yenilenir.</div>
-      <nav class="vnav" aria-label="Bölümler">${VN.map(([k, a, ik]) => `<button type="button" class="${sek === k ? 'secili' : ''}" data-s="${k}" aria-current="${sek === k ? 'page' : 'false'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ik}</svg><span>${a}${k === 'duy' && nMes ? ' · ' + nMes : ''}</span></button>`).join('')}</nav>`;
+      + `<div class="not">Son güncelleme: ${new Date().toLocaleTimeString(tr, { hour: '2-digit', minute: '2-digit' })} · Sayfa açıkken 5 dakikada bir yenilenir.</div>`;
+    // 1 Ocak 2027 (Ahmet): alt çubuk öğretmen ve öğrencideki yüzen kapsülün birebir aynısı; kaymaz, ekranın altında sabit (sayfanın dışında, body'de)
+    let vn = document.getElementById('vAlt'); if (!vn) { vn = document.createElement('nav'); vn.id = 'vAlt'; vn.setAttribute('aria-label', 'Alt menü'); document.body.appendChild(vn); document.body.classList.add('v-alt');
+      vn.onclick = ev => { const b = ev.target.closest('[data-s]'); if (!b || b.dataset.s === sek) return; sek = b.dataset.s; if (sek === 'duy' && (V.mesajlar || [])[0]) okudu(); if (sek === 'odev' && !VOD.L && !VOD.yuk) odVeliYukle(); if (sek === 'prog' && !VP.L && !VP.yuk) progYukle(); window.scrollTo(0, 0); ciz(); }; }
+    const vh = VN.map(([k, a, ik]) => `<button type="button" class="${sek === k ? 'secili' : ''}" data-s="${k}" aria-current="${sek === k ? 'page' : 'false'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ik}</svg><span>${a}</span>${k === 'duy' && nMes ? `<i class="oa-sayi">${nMes}</i>` : ''}</button>`).join('');
+    if (vn.dataset.h !== vh) { vn.dataset.h = vh; vn.innerHTML = vh; } vn.hidden = false;
     const okudu = () => { const L = (V.mesajlar || []).map(x => x.id); if (L.length && O) sb.rpc('umal_obil_okudum_kod', { p_kim: 'veli', p_no: O.no, p_kod: O.kod, p_idler: L }).then(() => {}, () => {}); try { localStorage.setItem('umalVeliMes', String(V.mesajlar[0].id)); } catch (e) {} };   // K-725
     A.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sek = b.dataset.s; if ((sek === 'mes' || sek === 'duy') && (V.mesajlar || [])[0]) okudu(); if (sek === 'odev' && !VOD.L && !VOD.yuk) odVeliYukle(); if (sek === 'prog' && !VP.L && !VP.yuk) progYukle(); if (b.closest('.vnav')) window.scrollTo(0, 0); ciz(); }); bldCiz();
     const mt = $('#mesTamam'); if (mt) mt.onclick = () => { okudu(); ciz(); };

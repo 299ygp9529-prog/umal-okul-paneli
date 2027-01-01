@@ -3,7 +3,8 @@
    Günün 5 sorusu yalnız dünden önceki cevaplara göre seçilir: gün içinde sayfa yenilense de aynı 5 soru gelir. */
 (function () {
   'use strict';
-  const GUN = 5, TEKRAR_GUN = 2, TEKRAR_EN = 3, DOSYA = 'yks/tyt-matematik.json?v=202701011200';
+  const GUN = 5, TEKRAR_GUN = 2, TEKRAR_EN = 3, DOSYA = 'yks/tyt-matematik.json?v=202701011200',
+    DIGER = ['yks/tyt-turkce.json?v=202701020100', 'yks/tyt-sosyal.json?v=202701020100', 'yks/tyt-fen.json?v=202701020100'];   // 1 Ocak 2027 (Ahmet): Türkçe, Sosyal, Fen
   const Y = { soru: null, kay: null, bugun: '', set: [], i: 0, sec: null, yaziyor: false, hata: '' };
   const tr = 'tr-TR', HARF = 'ABCDE';
   let C = null;   // { sb, S, esc, el }
@@ -12,7 +13,11 @@
   const kesir = s => C.esc(s).replace(/(^|[^\w/])(\d+)\/(\d+)(?![\w/])/g, '$1<span class="yks-kes"><span>$2</span><span>$3</span></span>');
 
   async function yukle(zorla) {
-    if (!Y.soru) { try { Y.soru = (await (await fetch(DOSYA)).json()).sorular || []; } catch (e) { Y.soru = null; throw new Error('Sorular yüklenemedi.'); } }
+    if (!Y.soru) { try { Y.soru = (await (await fetch(DOSYA)).json()).sorular || []; } catch (e) { Y.soru = null; throw new Error('Sorular yüklenemedi.'); }
+      // öteki dersler: biri inmezse matematik yine çalışır; yeni sorular derslere sırayla dağılır (matematik, Türkçe, sosyal, fen, matematik…)
+      const ek = await Promise.all(DIGER.map(u => fetch(u).then(r => r.ok ? r.json() : null).then(d => (d && d.sorular) || [], () => [])));
+      const akis = [Y.soru].concat(ek.filter(L => L.length)), karisik = []; for (let i = 0; akis.some(L => i < L.length); i++) akis.forEach(L => { if (i < L.length) karisik.push(L[i]); });
+      Y.soru = karisik; }
     if (!Y.kay || zorla) {
       const { data, error } = await C.sb.rpc('umal_yks_al', { p_no: C.S.no, p_kod: C.S.kod });
       if (error || !data || !data.ok) throw new Error((data && data.hata) || 'Kayıtlar yüklenemedi. İnternet bağlantını kontrol et.');
@@ -36,7 +41,7 @@
   }
   const bitti = () => Y.set.length && Y.set.every(x => x.cev);
   function ozet() {
-    if (!Y.kay || !Y.soru) return 'TYT Matematik · günde 5 soru';
+    if (!Y.kay || !Y.soru) return 'TYT · günde 5 karışık soru';
     if (bitti()) return `Bugün tamamlandı · ${Y.set.filter(x => x.cev.d).length} / ${Y.set.length} doğru`;
     const t = Y.set.filter(x => x.tekrar && !x.tekrar.d).length, n = Y.set.length - t, c = Y.set.filter(x => x.cev).length;
     return c ? `${c} / ${Y.set.length} soru çözüldü · devam et` : [n ? n + ' yeni' : '', t ? t + ' tekrar' : ''].filter(Boolean).join(' · ') + ' soru seni bekliyor';
@@ -50,7 +55,7 @@
     const x = Y.set[Y.i], q = x.q, n = Y.set.length;
     const serit = Y.set.map((y, j) => `<i class="${y.cev ? (y.cev.d ? 'd' : 'y') : j === Y.i ? 's' : ''}"></i>`).join('');
     E.innerHTML = `<p class="yks-et">GÜNLÜK YKS TESTİ · ${Y.i + 1} / ${n}</p><div class="yks-serit">${serit}</div>
-      <div class="yks-roz"><span class="yks-r1">TYT Matematik</span><span class="yks-r2">${C.esc(q.k)}</span><span class="yks-r3">TYT tarzı</span>${x.tekrar && !x.tekrar.d ? '<span class="yks-r4">Tekrar</span>' : ''}</div>
+      <div class="yks-roz"><span class="yks-r1">${C.esc(q.dr || 'TYT Matematik')}</span><span class="yks-r2">${C.esc(q.k)}</span><span class="yks-r3">TYT tarzı</span>${x.tekrar && !x.tekrar.d ? '<span class="yks-r4">Tekrar</span>' : ''}</div>
       <div class="yks-soru">${kesir(q.s)}</div>
       <div class="yks-siklar">${q.c.map((c, j) => `<button type="button" class="yks-sik ${Y.sec === j ? 'sec' : ''}" data-yks-sik="${j}"><em>${HARF[j]}</em><span>${kesir(c)}</span></button>`).join('')}</div>
       ${Y.hata_ ? `<div class="yks-hata">${C.esc(Y.hata_)}</div>` : ''}

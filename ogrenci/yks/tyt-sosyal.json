@@ -1,0 +1,565 @@
+{
+"ders": "TYT Sosyal",
+"sorular": [
+{
+"id": 3001,
+"dr": "TYT Tarih",
+"k": "İlk Türk devletleri",
+"s": "İlk Türk devletlerinde hükümdara yönetme yetkisinin Tanrı tarafından verildiğine inanılırdı. Bu anlayışa ne ad verilir?",
+"c": [
+"Töre",
+"Kurultay",
+"Yabgu",
+"Kut",
+"Tigin"
+],
+"d": 3
+},
+{
+"id": 3002,
+"dr": "TYT Coğrafya",
+"k": "Türkiye'nin yer şekilleri",
+"s": "Türkiye'nin en yüksek dağı hangisidir?",
+"c": [
+"Erciyes Dağı",
+"Ağrı Dağı",
+"Uludağ",
+"Kaçkar Dağı",
+"Süphan Dağı"
+],
+"d": 1
+},
+{
+"id": 3003,
+"dr": "TYT Felsefe",
+"k": "Bilgi felsefesi",
+"s": "Doğru bilginin kaynağının akıl olduğunu savunan görüş hangisidir?",
+"c": [
+"Empirizm",
+"Pragmatizm",
+"Sezgicilik",
+"Septisizm",
+"Rasyonalizm"
+],
+"d": 4
+},
+{
+"id": 3004,
+"dr": "TYT Din Kültürü",
+"k": "İbadetler",
+"s": "Aşağıdakilerden hangisi İslam'ın beş şartından biri değildir?",
+"c": [
+"Namaz kılmak",
+"Oruç tutmak",
+"Kurban kesmek",
+"Zekât vermek",
+"Hacca gitmek"
+],
+"d": 2
+},
+{
+"id": 3005,
+"dr": "TYT Tarih",
+"k": "İlk Türk devletleri",
+"s": "Orhun Yazıtları hangi alfabeyle yazılmıştır?",
+"c": [
+"Göktürk alfabesi",
+"Uygur alfabesi",
+"Arap alfabesi",
+"Latin alfabesi",
+"Kiril alfabesi"
+],
+"d": 0
+},
+{
+"id": 3006,
+"dr": "TYT Coğrafya",
+"k": "İklim",
+"s": "Türkiye'de en çok yağış alan bölge hangisidir?",
+"c": [
+"İç Anadolu Bölgesi",
+"Güneydoğu Anadolu Bölgesi",
+"Ege Bölgesi",
+"Karadeniz Bölgesi",
+"Doğu Anadolu Bölgesi"
+],
+"d": 3
+},
+{
+"id": 3007,
+"dr": "TYT Felsefe",
+"k": "Bilgi felsefesi",
+"s": "Bilginin kaynağının deney ve duyular olduğunu savunan görüş hangisidir?",
+"c": [
+"Rasyonalizm",
+"Empirizm",
+"İdealizm",
+"Sezgicilik",
+"Kritisizm"
+],
+"d": 1
+},
+{
+"id": 3008,
+"dr": "TYT Din Kültürü",
+"k": "Kur'an-ı Kerim",
+"s": "Kur'an-ı Kerim'in ilk inen ayetleri hangi surededir?",
+"c": [
+"Fatiha",
+"Bakara",
+"İhlas",
+"Yasin",
+"Alak"
+],
+"d": 4
+},
+{
+"id": 3009,
+"dr": "TYT Tarih",
+"k": "Türk-İslam devletleri",
+"s": "Anadolu'nun kapılarını Türklere açan Malazgirt Savaşı hangi yılda yapılmıştır?",
+"c": [
+"1040",
+"1176",
+"1071",
+"1243",
+"1453"
+],
+"d": 2
+},
+{
+"id": 3010,
+"dr": "TYT Coğrafya",
+"k": "Dünya'nın hareketleri",
+"s": "Aşağıdakilerden hangisi Dünya'nın kendi ekseni etrafında dönmesinin bir sonucudur?",
+"c": [
+"Gece ile gündüzün oluşması",
+"Mevsimlerin oluşması",
+"Gölge boylarının yıl içinde değişmesi",
+"Kutuplarda altı ay gece yaşanması",
+"Güneş ışınlarının yıl içinde farklı açılarla gelmesi"
+],
+"d": 0
+},
+{
+"id": 3011,
+"dr": "TYT Felsefe",
+"k": "Felsefeye giriş",
+"s": "\"Bildiğim tek şey, hiçbir şey bilmediğimdir.\" sözü hangi filozofa aittir?",
+"c": [
+"Platon",
+"Aristoteles",
+"Descartes",
+"Sokrates",
+"Kant"
+],
+"d": 3
+},
+{
+"id": 3012,
+"dr": "TYT Din Kültürü",
+"k": "İnanç",
+"s": "Aşağıdakilerden hangisi imanın şartlarından biri değildir?",
+"c": [
+"Allah'a inanmak",
+"Namaz kılmak",
+"Meleklere inanmak",
+"Ahirete inanmak",
+"Kadere inanmak"
+],
+"d": 1
+},
+{
+"id": 3013,
+"dr": "TYT Tarih",
+"k": "Osmanlı",
+"s": "İstanbul'u fetheden Osmanlı padişahı kimdir?",
+"c": [
+"I. Murat",
+"Yıldırım Bayezid",
+"Yavuz Sultan Selim",
+"Kanuni Sultan Süleyman",
+"II. Mehmet"
+],
+"d": 4
+},
+{
+"id": 3014,
+"dr": "TYT Coğrafya",
+"k": "Harita bilgisi",
+"s": "Ölçeği 1:100.000 olan bir haritada 5 cm olarak gösterilen uzaklık, gerçekte kaç km'dir?",
+"c": [
+"0,5 km",
+"50 km",
+"5 km",
+"500 km",
+"5000 km"
+],
+"d": 2
+},
+{
+"id": 3015,
+"dr": "TYT Felsefe",
+"k": "Felsefenin alanları",
+"s": "Felsefenin varlığı konu alan dalı hangisidir?",
+"c": [
+"Ontoloji",
+"Epistemoloji",
+"Etik",
+"Estetik",
+"Mantık"
+],
+"d": 0
+},
+{
+"id": 3016,
+"dr": "TYT Din Kültürü",
+"k": "Hz. Muhammed'in hayatı",
+"s": "Hz. Muhammed'in Mekke'den Medine'ye göçüne ne ad verilir?",
+"c": [
+"Miraç",
+"Bi'set",
+"Veda Haccı",
+"Hicret",
+"Hudeybiye"
+],
+"d": 3
+},
+{
+"id": 3017,
+"dr": "TYT Tarih",
+"k": "Osmanlı",
+"s": "Osmanlı tımar sisteminde tımarlı sipahinin yanında yetiştirip savaşa götürdüğü atlı askere ne denir?",
+"c": [
+"Yeniçeri",
+"Cebelü",
+"Akıncı",
+"Azap",
+"Sekban"
+],
+"d": 1
+},
+{
+"id": 3018,
+"dr": "TYT Coğrafya",
+"k": "Türkiye'nin akarsuları",
+"s": "Tamamı Türkiye sınırları içinde olan en uzun akarsu hangisidir?",
+"c": [
+"Fırat",
+"Sakarya",
+"Yeşilırmak",
+"Seyhan",
+"Kızılırmak"
+],
+"d": 4
+},
+{
+"id": 3019,
+"dr": "TYT Felsefe",
+"k": "Felsefenin alanları",
+"s": "Güzellik ve sanat üzerine düşünen felsefe dalı hangisidir?",
+"c": [
+"Etik",
+"Ontoloji",
+"Estetik",
+"Epistemoloji",
+"Siyaset felsefesi"
+],
+"d": 2
+},
+{
+"id": 3020,
+"dr": "TYT Din Kültürü",
+"k": "İbadetler",
+"s": "Zekât vermekle yükümlü olmak için sahip olunması gereken en az mal miktarına ne denir?",
+"c": [
+"Nisap",
+"Fitre",
+"Sadaka",
+"Öşür",
+"Vakıf"
+],
+"d": 0
+},
+{
+"id": 3021,
+"dr": "TYT Tarih",
+"k": "Kurtuluş Savaşı",
+"s": "\"Manda ve himaye kabul edilemez.\" kararı ilk kez hangisinde alınmıştır?",
+"c": [
+"Amasya Genelgesi",
+"Balıkesir Kongresi",
+"Alaşehir Kongresi",
+"Erzurum Kongresi",
+"Havza Genelgesi"
+],
+"d": 3
+},
+{
+"id": 3022,
+"dr": "TYT Coğrafya",
+"k": "Yer şekilleri",
+"s": "Mağara, obruk ve polye gibi karstik şekiller en çok hangi kayaç üzerinde oluşur?",
+"c": [
+"Granit",
+"Kalker (kireçtaşı)",
+"Bazalt",
+"Kumtaşı",
+"Andezit"
+],
+"d": 1
+},
+{
+"id": 3023,
+"dr": "TYT Felsefe",
+"k": "Felsefenin alanları",
+"s": "Ahlak felsefesinin diğer adı nedir?",
+"c": [
+"Estetik",
+"Ontoloji",
+"Epistemoloji",
+"Mantık",
+"Etik"
+],
+"d": 4
+},
+{
+"id": 3024,
+"dr": "TYT Din Kültürü",
+"k": "İbadetler",
+"s": "Ramazan ayında verilen ve \"fıtır sadakası\" da denilen yardıma ne ad verilir?",
+"c": [
+"Zekât",
+"Kurban",
+"Fitre",
+"Nisap",
+"Öşür"
+],
+"d": 2
+},
+{
+"id": 3025,
+"dr": "TYT Tarih",
+"k": "Kurtuluş Savaşı",
+"s": "Türkiye Büyük Millet Meclisi hangi tarihte açılmıştır?",
+"c": [
+"23 Nisan 1920",
+"19 Mayıs 1919",
+"30 Ağustos 1922",
+"29 Ekim 1923",
+"24 Temmuz 1923"
+],
+"d": 0
+},
+{
+"id": 3026,
+"dr": "TYT Coğrafya",
+"k": "İklim ve bitki örtüsü",
+"s": "Yazları sıcak ve kurak, kışları ılık ve yağışlı geçen Akdeniz ikliminin doğal bitki örtüsü hangisidir?",
+"c": [
+"Bozkır",
+"Tundra",
+"Savan",
+"Maki",
+"Çayır"
+],
+"d": 3
+},
+{
+"id": 3027,
+"dr": "TYT Felsefe",
+"k": "Felsefeye giriş",
+"s": "Aşağıdakilerden hangisi felsefi düşüncenin özelliklerinden biri değildir?",
+"c": [
+"Eleştirel olması",
+"Dogmatik olması",
+"Sorgulayıcı olması",
+"Evrensel olması",
+"Tutarlı olması"
+],
+"d": 1
+},
+{
+"id": 3028,
+"dr": "TYT Din Kültürü",
+"k": "Kur'an-ı Kerim",
+"s": "Kur'an-ı Kerim'in ilk suresi hangisidir?",
+"c": [
+"Alak",
+"Bakara",
+"Nas",
+"Yasin",
+"Fatiha"
+],
+"d": 4
+},
+{
+"id": 3029,
+"dr": "TYT Tarih",
+"k": "Atatürk ilke ve inkılapları",
+"s": "Cumhuriyet hangi tarihte ilan edilmiştir?",
+"c": [
+"23 Nisan 1920",
+"1 Kasım 1922",
+"29 Ekim 1923",
+"3 Mart 1924",
+"24 Temmuz 1923"
+],
+"d": 2
+},
+{
+"id": 3030,
+"dr": "TYT Coğrafya",
+"k": "Nüfus",
+"s": "Nüfus piramidinin tabanı geniş, tepesi dar olan bir ülke için hangisi söylenebilir?",
+"c": [
+"Doğum oranı yüksektir.",
+"Yaşlı nüfus oranı yüksektir.",
+"Ortalama yaşam süresi çok uzundur.",
+"Nüfus artış hızı düşüktür.",
+"Genç nüfus oranı düşüktür."
+],
+"d": 0
+},
+{
+"id": 3031,
+"dr": "TYT Felsefe",
+"k": "Bilgi felsefesi",
+"s": "Kesin ve doğru bilgiye ulaşmanın mümkün olmadığını savunan görüş hangisidir?",
+"c": [
+"Rasyonalizm",
+"Empirizm",
+"Kritisizm",
+"Septisizm",
+"Pozitivizm"
+],
+"d": 3
+},
+{
+"id": 3032,
+"dr": "TYT Din Kültürü",
+"k": "İbadetler",
+"s": "Hac ibadeti hangi ayda yapılır?",
+"c": [
+"Ramazan",
+"Zilhicce",
+"Muharrem",
+"Şaban",
+"Recep"
+],
+"d": 1
+},
+{
+"id": 3033,
+"dr": "TYT Tarih",
+"k": "Atatürk ilke ve inkılapları",
+"s": "Saltanat hangi yılda kaldırılmıştır?",
+"c": [
+"1920",
+"1921",
+"1923",
+"1924",
+"1922"
+],
+"d": 4
+},
+{
+"id": 3034,
+"dr": "TYT Coğrafya",
+"k": "Tarım",
+"s": "Türkiye'de pamuk üretiminin en fazla yapıldığı bölge hangisidir?",
+"c": [
+"Karadeniz Bölgesi",
+"Doğu Anadolu Bölgesi",
+"Güneydoğu Anadolu Bölgesi",
+"İç Anadolu Bölgesi",
+"Marmara Bölgesi"
+],
+"d": 2
+},
+{
+"id": 3035,
+"dr": "TYT Tarih",
+"k": "Atatürk ilke ve inkılapları",
+"s": "Yeni Türk harfleri hangi yılda kabul edilmiştir?",
+"c": [
+"1928",
+"1924",
+"1926",
+"1930",
+"1934"
+],
+"d": 0
+},
+{
+"id": 3036,
+"dr": "TYT Coğrafya",
+"k": "Dünya'nın hareketleri",
+"s": "İki yer arasındaki yerel saat farkı neye bağlıdır?",
+"c": [
+"Enlem farkına",
+"Yükselti farkına",
+"Denize uzaklığa",
+"Boylam farkına",
+"Bulundukları kıtaya"
+],
+"d": 3
+},
+{
+"id": 3037,
+"dr": "TYT Tarih",
+"k": "Atatürk ilke ve inkılapları",
+"s": "Soyadı Kanunu hangi yılda çıkarılmıştır?",
+"c": [
+"1926",
+"1934",
+"1928",
+"1930",
+"1938"
+],
+"d": 1
+},
+{
+"id": 3038,
+"dr": "TYT Coğrafya",
+"k": "Dünya'nın hareketleri",
+"s": "Ardışık iki boylam arasındaki yerel saat farkı kaç dakikadır?",
+"c": [
+"1",
+"2",
+"15",
+"60",
+"4"
+],
+"d": 4
+},
+{
+"id": 3039,
+"dr": "TYT Tarih",
+"k": "I. Dünya Savaşı",
+"s": "Mondros Ateşkes Antlaşması'nın, İtilaf Devletlerine güvenliklerini tehdit eden bir durumda herhangi bir stratejik yeri işgal etme hakkı veren maddesi hangisidir?",
+"c": [
+"1. madde",
+"5. madde",
+"7. madde",
+"10. madde",
+"24. madde"
+],
+"d": 2
+},
+{
+"id": 3040,
+"dr": "TYT Coğrafya",
+"k": "Türkiye'nin gölleri",
+"s": "Türkiye'nin yüzölçümü en büyük gölü hangisidir?",
+"c": [
+"Van Gölü",
+"Tuz Gölü",
+"Beyşehir Gölü",
+"Eğirdir Gölü",
+"İznik Gölü"
+],
+"d": 0
+}
+]
+}
