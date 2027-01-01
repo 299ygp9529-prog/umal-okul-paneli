@@ -1324,3 +1324,18 @@ html body .au-kart { border-color: rgba(34,232,255,.6); }
 .yy { position: absolute; right: 40px; bottom: 0; width: 230px; height: 56px; z-index: -1; pointer-events: none; } .yy i { position: absolute; top: 0; border-radius: 50%; background: #eaf4ff; opacity: 0; animation: yyKar 18s linear 3; } @keyframes yyKar { 0% { transform: translateY(-14px); opacity: 0; } 15%, 80% { opacity: var(--o); } 100% { transform: translateY(40px); opacity: 0; } }
 html.hafif .yy i { animation: none; transform: translateY(var(--d)); opacity: var(--o); } @media (prefers-reduced-motion: reduce) { .yy i { animation: none; transform: translateY(var(--d)); opacity: var(--o); } }
 #bgTarih.altin { color: #f4dc9a; font-weight: 700; }
+/* 1 Ocak 2027: Günlük YKS testi (yks-gunluk.js) */
+.yks-et { font-size: 11px; letter-spacing: .14em; color: var(--soluk); font-weight: 700; margin: 4px 0 6px; }
+.yks-serit { display: flex; gap: 5px; margin: 4px 0 16px; } .yks-serit i { flex: 1; height: 5px; border-radius: 9px; background: #ffffff1a; } .yks-serit i.d { background: #3ef08a; } .yks-serit i.y { background: #ff6b8a; } .yks-serit i.s { background: #22e8ff; }
+.yks-roz { display: flex; flex-wrap: wrap; gap: 6px; } .yks-roz span { font-size: 11.5px; font-weight: 700; border-radius: 8px; padding: 4px 8px; }
+.yks-r1 { background: #ffd16622; color: #ffd166; } .yks-r2 { background: #7c8cff22; color: #aab4ff; } .yks-r3 { background: #ffffff10; color: #c9d6e8; } .yks-r4 { background: #ff8fb122; color: #ff8fb1; }
+.yks-soru { font-size: 17px; line-height: 1.55; margin: 14px 0 16px; }
+.yks-siklar { display: flex; flex-direction: column; gap: 8px; }
+.yks-sik { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 1px solid #ffffff1c; border-radius: 14px; padding: 11px 12px; background: none; color: inherit; font: inherit; font-size: 16.5px; cursor: pointer; min-height: 52px; }
+.yks-sik em { font-style: normal; flex: none; width: 28px; height: 28px; border-radius: 9px; background: #ffffff12; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.yks-sik.sec { border-color: var(--neon); background: #22e8ff14; } .yks-sik.sec em { background: var(--neon); color: var(--zemin); }
+.yks-kes { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: .85em; line-height: 1.1; margin: 0 2px; } .yks-kes span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+.yks-hata { margin-top: 12px; color: #ff8fa3; font-size: 14px; }
+.yks-h { margin: 0 0 4px; } .yks-buyuk { font-size: 54px; font-weight: 800; margin: 6px 0 12px; } .yks-buyuk small { font-size: 22px; color: var(--soluk); }
+.yks-sat { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid #ffffff12; padding: 11px 0; font-size: 15px; } .yks-sat small { color: var(--soluk); display: block; font-size: 12.5px; margin-top: 2px; }
+.yks-sat b.d { color: #3ef08a; } .yks-sat b.y { color: #ff6b8a; }

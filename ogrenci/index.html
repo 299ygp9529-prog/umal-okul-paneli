@@ -17,7 +17,7 @@
 <script src="../bildirim.js?v=202612211045"></script>
 <script src="../atlas-tanit.js?v=202612242130"></script>
 <script src="../atlas-ofis.js?v=202612250600"></script>
-<link rel="stylesheet" href="ogrenci.css?v=202612300450">
+<link rel="stylesheet" href="ogrenci.css?v=202701011200">
 <style>#acilis { display: none; } html.oturumlu #giris { display: none !important; }
 html.ogr-yenile #acilis:not(.tikli) { display: none !important; }   /* K-788: yenilemede tam ekran açılış yok; Atlas kartı "Yenilendi" der */
 .atl-onay { position: fixed; left: 50%; top: calc(104px + env(safe-area-inset-top)); z-index: 60; display: flex; align-items: center; gap: 12px; width: min(92vw, 380px); padding: 10px 20px 10px 10px; border-radius: 22px; background: linear-gradient(180deg, rgba(22,40,66,.97), rgba(13,25,43,.97)); border: 1px solid rgba(110,231,168,.55); box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 26px rgba(62,240,138,.22); transform: translate(-50%, -30px) scale(.92); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.2,1.4,.4,1), opacity .25s; }
@@ -239,6 +239,7 @@ body.ozel .ust .ust-ad small.aa-alt { font-family: inherit; text-transform: none
       <div class="pl-ozet"><div class="pl-bar"><i id="plBar"></i></div><div class="pl-sayi" id="plSayi"></div></div><div class="pl-hedef" id="plHedef"></div></div>
     <div id="plSinav"></div><div id="plDd"></div><div id="plGunler"></div><div class="not" id="plKayit">Planını yalnız sen görürsün. Değişiklikler kendiliğinden kaydedilir.</div>
   </section>
+  <section id="s-yks" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Günlük YKS testi</h1></div><div id="yksIc"></div></section>
   <section id="s-soru" class="gizli"><div class="ust2"><button class="ikincil geri geri-hap" data-ana><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Geri</button><h1>Soru takibi</h1><button class="ikincil so-pdf" id="soPdf">PDF rapor</button></div>
     <button class="mk-kutu so-izin" id="soIzin" type="button"><i></i><span>Rehberlik servisi haftalık soru özetimi görebilsin <small class="soluk" style="display:block;font-size:12.5px">Rehber öğretmenin sana daha iyi destek olabilir. İstediğin zaman kapatabilirsin.</small></span></button>
     <div class="so-donem" id="soDonem"></div>
@@ -302,7 +303,8 @@ body.ozel .ust .ust-ad small.aa-alt { font-family: inherit; text-transform: none
 <script src="../sohbet-klavye.js?v=202612171740"></script>
 <script src="bilgi.js?v=202611292230"></script>
 <script src="../odev-kart.js?v=202612070615"></script>
-<script src="ogrenci.js?v=202612302330"></script>
+<script src="yks-gunluk.js?v=202701011200"></script>
+<script src="ogrenci.js?v=202701011200"></script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {}));</script>
 </body>
 </html>
