@@ -195,6 +195,9 @@
 @media (max-width: 760px) { #gkGiris.giris .logo-cerceve { width: 76px; height: 76px; margin: 0px auto 6px; } }
 @media (max-width: 760px) { #gkGiris.giris .logo-cerceve img { inset: 0px; width: 76px; height: 76px; } }
 @media (max-width: 760px) { #gkGiris.giris .atlas { font-size: 28px; } }
+@media (max-width: 359px) { :is(#gkGiris,#osUst,#osAlt) .giris-sekme .gs b { font-size: 13.5px; } }
+@media (max-width: 359px) { :is(#gkGiris,#osUst,#osAlt) .giris-sekme .gs small { font-size: 9.5px; letter-spacing: -0.15px; } }
+@media (max-width: 359px) { #gkGiris.giris .pin-gizli::placeholder { letter-spacing: 0.1em; } }
 :is(#gkGiris,#osUst,#osAlt) .aa-ad { display: block; font-family: "UMAL Cormorant", Georgia, "Times New Roman", serif; font-weight: 700; font-size: 30px; line-height: 0.95; letter-spacing: 0.01em; white-space: nowrap; font-style: normal; }
 :is(#gkGiris,#osUst,#osAlt) .aa-ad span { display: inline-block; color: transparent; background-clip: text; background-image: linear-gradient(180deg,var(--u) 0%,var(--a) 100%); filter: drop-shadow(0 0 6px var(--g)); }
 :is(#gkGiris,#osUst,#osAlt) .aa-ad .k1 { --u: #e9cf86; --a: #b98a2c; --g: rgba(214,170,70,.55); }

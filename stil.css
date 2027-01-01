@@ -4629,3 +4629,5 @@ html body .dd-sinif-bas { display: none; }
 .okl-ad { margin: 12px 2px 16px; } .okl-ad b { display: block; font-size: 17px; } .okl-ad small { color: #9fb0c8; font-size: 13px; }
 .okl-sat { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; margin-bottom: 8px; border-radius: 14px; border: 1px solid #23395c; background: #111f36; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .okl-sat.secili { border-color: #22e8ff; } .okl-sat img { width: 96px; height: 54px; border-radius: 10px; object-fit: cover; flex: none; } .okl-sat b { display: block; font-size: 15px; } .okl-sat small { color: #9fb0c8; font-size: 12.5px; }
+/* 1 Ocak 2027: çok dar telefonda (iPhone SE vb., 360 px altı) giriş sekmelerinin alt yazıları birbirine binmesin, şifre ipucu sığsın. Öğrenci ve veli girişi aynı kuralı giris-kalip.css'ten alır. */
+@media (max-width: 359px) { .giris-sekme .gs b { font-size: 13.5px; } .giris-sekme .gs small { font-size: 9.5px; letter-spacing: -.15px; } .giris .pin-gizli::placeholder { letter-spacing: .1em; } }
