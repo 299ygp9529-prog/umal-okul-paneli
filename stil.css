@@ -4599,3 +4599,18 @@ html body .dd-sinif-bas { display: none; }
   .og-hk.og-genis { padding: 11px 13px; gap: 12px; }
   .og-hk.og-genis .mi, .og-hk.og-genis .mi svg { width: 26px; height: 26px; }
 }
+/* K-1357 (1 Ocak 2027): Çıktılarım'da boşluksuz uzun dosya adı durum rozetinin üstüne taşmasın */
+.yz-is b { overflow-wrap: anywhere; word-break: break-word; }
+/* K-1357: zümre başkanı sınav yoklaması kartı */
+.zb-kartlar { margin: 0 0 14px; }
+.zb-kart { border: 1px solid #3a4a6a; border-radius: 18px; padding: 14px 15px; background: #111d31; margin: 0 0 10px; }
+.zb-ust { font-size: 11.5px; letter-spacing: .14em; font-weight: 800; color: #ffb867; }
+.zb-kart h3 { margin: 8px 0 2px; font-size: 16.5px; color: #eef4ff; } .zb-kart .soluk { font-size: 13px; }
+.zb-say { display: flex; gap: 8px; margin: 10px 0; } .zb-say div { flex: 1; background: #ffffff08; border-radius: 12px; padding: 8px 10px; }
+.zb-say b { display: block; font-size: 19px; } .zb-say span { font-size: 11.5px; color: var(--soluk); } .zb-say .e b { color: #ffb867; } .zb-say .t b { color: #3ef08a; }
+.zb-sal { display: flex; flex-wrap: wrap; gap: 8px; } .zb-sal button { border: 1px solid #ffb86766; background: #ffb8671a; color: #ffd7a8; border-radius: 11px; padding: 9px 13px; font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; }
+.zb-not { font-size: 12px; color: var(--soluk); margin-top: 10px; line-height: 1.4; } .zb-not.zb-tamam { color: #3ef08a; font-size: 13px; font-weight: 700; }
+/* K-1357: Verdiğim ödevler (telefon) — Yeni ödev ver kartı */
+.od-yeni { display: flex; align-items: center; gap: 14px; width: 100%; margin: 6px 0 16px; padding: 14px 16px; border-radius: 18px; border: 1px solid #6fe3b566; background: linear-gradient(135deg, #1c4a3f, #173a44); color: #eafff6; font: inherit; text-align: left; box-shadow: 0 6px 18px #0004; cursor: pointer; }
+.od-yeni .od-art { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: #6fe3b5; color: #0d2b24; }
+.od-yeni b { display: block; font-size: 17px; } .od-yeni small { display: block; color: #a9d9c7; font-size: 12.5px; margin-top: 2px; } .od-yeni .od-ok2 { margin-left: auto; flex: none; color: #6fe3b5; }
