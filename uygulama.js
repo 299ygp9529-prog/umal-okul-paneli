@@ -1783,7 +1783,7 @@
     const izle = () => document.querySelectorAll('.tm-gk:not([data-io]), .tm-oge:not([data-io]), .ps-ic:not([data-io])').forEach(e => { e.dataset.io = '1'; io.observe(e); });
     new MutationObserver(() => { clearTimeout(izle.z); izle.z = setTimeout(izle, 150); }).observe(document.body, { childList: true, subtree: true }); izle(); }
   // K-716by: öğretmen girişi — e-posta + kendi şifresi (telefon hatırlar); ilk girişte ve şifre unutulunca e-posta kodu, ardından şifre belirleme
-  $('#sifreGoz').onclick = () => { const i = $('#sifre'); i.classList.toggle('pin-gizli'); i.focus(); };   // K-716cp: şifre alanı düz metin + nokta (Apple güçlü parola önerisi çıkmasın)
+  $('#sifreGoz').onclick = () => { const i = $('#sifre'), v = i.value; i.classList.toggle('pin-gizli'); i.value = ''; i.value = v; $('#sifreGoz').classList.toggle('acik', !i.classList.contains('pin-gizli')); i.focus(); };   // K-1359: iPhone Safari alanı yeniden çizsin diye değer yeniden yazılır   // K-716cp: şifre alanı düz metin + nokta (Apple güçlü parola önerisi çıkmasın)
   $('#sifreGiris').onclick = async () => {
     const e = $('#eposta').value.trim().toLowerCase(), p = $('#sifre').value;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { $('#girisBilgi').textContent = 'E-posta adresini yazın.'; $('#eposta').focus(); return; }

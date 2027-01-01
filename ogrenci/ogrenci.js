@@ -153,6 +153,8 @@
     };
     [$('#gistNo'), $('#gistAd')].forEach(e => e.addEventListener('keydown', ev => { if (ev.key === 'Enter') $('#gistGonder').click(); }));
   }
+  // K-1359 (Ahmet, 1 Ocak 2027): girişte şifreyi göster; iPhone'da alan yeniden çizilsin diye değer yeniden yazılır
+  if ($('#kodGoz')) $('#kodGoz').onclick = () => { const k = $('#kod'), v = k.value; k.classList.toggle('pin-gizli'); k.value = ''; k.value = v; $('#kodGoz').classList.toggle('acik', !k.classList.contains('pin-gizli')); k.focus(); };
   if ($('#kodGec')) $('#kodGec').onclick = () => { const k = $('#kod'), harf = k.getAttribute('inputmode') === 'numeric';
     if (harf) { k.setAttribute('inputmode', 'text'); k.removeAttribute('pattern'); k.type = 'text'; k.classList.remove('pin-gizli'); k.setAttribute('autocapitalize', 'characters'); k.placeholder = 'XXXX-XXXX'; $('#kodGec').textContent = 'Rakam şifremle gireceğim'; }
     else { k.setAttribute('inputmode', 'numeric'); k.setAttribute('pattern', '[0-9]*'); k.type = 'text'; k.classList.add('pin-gizli'); k.setAttribute('autocapitalize', 'off'); k.placeholder = '6 haneli şifren'; $('#kodGec').textContent = 'Eski harfli kodum var'; }

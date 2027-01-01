@@ -4614,3 +4614,10 @@ html body .dd-sinif-bas { display: none; }
 .od-yeni { display: flex; align-items: center; gap: 14px; width: 100%; margin: 6px 0 16px; padding: 14px 16px; border-radius: 18px; border: 1px solid #6fe3b566; background: linear-gradient(135deg, #1c4a3f, #173a44); color: #eafff6; font: inherit; text-align: left; box-shadow: 0 6px 18px #0004; cursor: pointer; }
 .od-yeni .od-art { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: #6fe3b5; color: #0d2b24; }
 .od-yeni b { display: block; font-size: 17px; } .od-yeni small { display: block; color: #a9d9c7; font-size: 12.5px; margin-top: 2px; } .od-yeni .od-ok2 { margin-left: auto; flex: none; color: #6fe3b5; }
+
+/* K-1359 (Ahmet, 1 Ocak 2027: "giriş ekranları çok hareket edip dikkati dağıtıyor"): yönetim girişi durgun — dönen halka, nabız, parıltı ve kayan ışık yok; telefonda logo küçük */
+.giris, .giris::before, .giris::after, .giris *, .giris *::before, .giris *::after { animation: none !important; }
+.giris .halka, .giris .isik { display: none !important; }
+.giris .atlas span { opacity: 1; }
+.sifre-goz.acik { color: #22e8ff; }
+@media (max-width: 760px) { .giris .logo-cerceve { width: 76px; height: 76px; margin: 0 auto 6px; } .giris .logo-cerceve img { inset: 0; width: 76px; height: 76px; } .giris .atlas { font-size: 28px; } }

@@ -1339,3 +1339,8 @@ html.hafif .yy i { animation: none; transform: translateY(var(--d)); opacity: va
 .yks-h { margin: 0 0 4px; } .yks-buyuk { font-size: 54px; font-weight: 800; margin: 6px 0 12px; } .yks-buyuk small { font-size: 22px; color: var(--soluk); }
 .yks-sat { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid #ffffff12; padding: 11px 0; font-size: 15px; } .yks-sat small { color: var(--soluk); display: block; font-size: 12.5px; margin-top: 2px; }
 .yks-sat b.d { color: #3ef08a; } .yks-sat b.y { color: #ff6b8a; }
+
+/* K-1359 (1 Ocak 2027): giriş şifresinde göz düğmesi; masaüstünde giriş kutusu veli ve yönetimle aynı genişlikte */
+.sifre-kutu2 { position: relative; } .sifre-kutu2 input { padding-right: 48px; }
+.sifre-goz2 { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: transparent; color: #9fb3cf; display: grid; place-items: center; cursor: pointer; padding: 0; } .sifre-goz2.acik { color: #22e8ff; }
+@media (min-width: 761px) { main > #sekme, main > #giris { max-width: 440px; margin-left: auto; margin-right: auto; } }
