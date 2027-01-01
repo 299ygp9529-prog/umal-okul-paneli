@@ -2431,7 +2431,7 @@
   }
   let yenileZamanlayici = null;
   window.umalTelafiOtoAta = () => { D._tfOtoAc = true; ac('takvim'); };   // K-958b: Telafi Sınavı ekranından otomatik atama
-  window.umalTelafiGorevAc = (tarih, ders) => { D._tfGorevAc = tarih + '|' + parseInt(ders, 10); ac('takvim'); };   // K-716cs: telafi programından görevli seçimi
+  window.umalTelafiGorevAc = (tarih, ders) => { D._tfGorevAc = tarih + '|' + parseInt(ders, 10); D._tfGorevDon = { y: window.scrollY || 0 }; ac('takvim'); };   // K-716cs: telafi programından görevli seçimi · K-1355: kaydedince telafi programına dönülür
   function ac(id) {
     const b = BOLUMLER.find(x => x.id === id && bolIzin(x));
     if (!b) return;
@@ -10711,6 +10711,11 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
           $('#pencere').classList.add('gizli'); uyar(`${S.size} öğrenci ${baslik(d.ad)} telafi listesine eklendi.`); if (ogrt) ciz(); else takvim(); }; };
       ciz_(); };
     const tfGorevliSec = async i => {   // pencere: gözcüler + her ders için sınav sorumlusu; o saatte dersi olan öğretmen işaretli
+      // K-1355 (1 Ocak 2027, Özgür: "Tekrar takvime atmasın"): pencere Telafi Sınavı programından açıldıysa kaydedince ya da kapatınca programa geri dönülür (aynı kaydırma yerine)
+      const don = D._tfGorevDon; D._tfGorevDon = null; let donuldu = false;
+      const geriDon = async () => { if (!don || donuldu) return; donuldu = true; $('#pencere').classList.add('gizli');
+        try { await idariAc('telafi', { ad: 'Sınav takvimi', fn: () => takvim(), otoAktar: true }); } catch (e) { return; } setTimeout(() => window.scrollTo(0, don.y), 60); };
+      if (don) setTimeout(() => { const pn = $('#pencere'); if (!pn) return; const mo = new MutationObserver(() => { if (pn.classList.contains('gizli')) { mo.disconnect(); geriDon(); } }); mo.observe(pn, { attributes: true, attributeFilter: ['class'] }); }, 0);
       const x = tfOturum[i], k = tfK(x), mev = tfGorev.oturum[k] || {};
       const nk = a => String(a || '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü ]/g, ' ').replace(/\s+/g, ' ').trim();
       // K-716ct: panele kayıtlı öğretmenler + ders programındaki bütün öğretmenler (sonradan kayıt olan adından eşleşir)
@@ -10739,7 +10744,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
         $('#pencere').querySelectorAll('[data-tfge]').forEach(b => b.onclick = () => { const e = b.dataset.tfge; if (S.has(e)) S.delete(e); else S.add(e); ciz_(); });
         $('#tfgKaydet').onclick = async () => { const bul = id => { const o = L.find(z => kim(z) === id) || {}; return { eposta: o.eposta || '', ad: o.ad || id.replace(/^ad:/, '') }; };
           const y = tfOzet(i); y.gozcu = [...sec.gozcu].map(bul); y.sorumlu = DS.flatMap(d => [...sec['s:' + d]].map(id => Object.assign(bul(id), { ders: d })));
-          tfGorev.oturum[k] = y; if (await tfGorevKaydet()) { $('#pencere').classList.add('gizli'); ciz(); } }; };
+          tfGorev.oturum[k] = y; if (await tfGorevKaydet()) { if (don) return geriDon(); $('#pencere').classList.add('gizli'); ciz(); } }; };
       ciz_(); };
     const tfOtoAta = async () => {   // K-958: her telafi dersine o dersin öğretmenlerinden, o gün okulda olup o saatte boş olanı sınav sorumlusu ata (yalnız boş olanlara)
       if (D.rol !== 'bas' && D.rol !== 'yonetici') return;
