@@ -1178,7 +1178,7 @@
     const p = D.program || {}, d = new Date(tarih + 'T12:00:00'), gun = (d.getDay() + 6) % 7, nk = x => String(x || '').toLocaleLowerCase(tr).replace(/[^a-zçğıöşü]/g, '');
     let ben = KISI.get(String(D.eposta).toLowerCase()) || ''; if (!ben) try { ben = localStorage.getItem('umalAd:' + String(D.eposta).toLowerCase()) || ''; } catch (e) {}
     ben = (await ogtEsle()) || ben;
-    const zil = gun > 4 ? [] : ((p.zil || {})[gun === 4 ? 'cuma' : 'normal'] || []).filter(z => parseInt(z.ders, 10) > 0), L = [];
+    const zil = gun > 4 || gunTatil(tarih) ? [] : ((p.zil || {})[gun === 4 ? 'cuma' : 'normal'] || []).filter(z => parseInt(z.ders, 10) > 0), L = [];   // K-1358
     if (ben) { const ad_ = new Set(); Object.values(p.siniflar || {}).forEach(S => Object.values(S || {}).forEach(h => ((h && h.ogretmen) || []).forEach(o => ad_.add(String(o).replace(/\s+\d+$/, '')))));
       ben = programAdBul(ben, [...ad_]) || ben; }   // K-929
     Object.entries(p.siniflar || {}).forEach(([sf, S]) => zil.forEach(z => { const n = parseInt(z.ders, 10), h = (S || {})[`${gun}-${n}`]; if (h && ben && (h.ogretmen || []).some(o => nk(String(o).replace(/\s+\d+$/, '')) === nk(ben))) L.push({ sinif: sf, n, ders: h.ders || '', bas: z.bas, bit: z.bit }); }));
@@ -1381,7 +1381,7 @@
     let ben = KISI.get(String(D.eposta).toLowerCase()) || ''; if (!ben) try { ben = localStorage.getItem('umalAd:' + String(D.eposta).toLowerCase()) || ''; } catch (e) {}
     ben = (await ogtEsle()) || ben;   // K-742: deneme hesabı başka öğretmenin programını kullanır
     if (ben) { const ad_ = new Set(); Object.values(p.siniflar || {}).forEach(S => Object.values(S || {}).forEach(h => ((h && h.ogretmen) || []).forEach(o => ad_.add(String(o).replace(/\s+\d+$/, ''))))); ben = programAdBul(ben, [...ad_]) || ben; }   // K-929
-    const zil = gun > 4 ? [] : ((p.zil || {})[gun === 4 ? 'cuma' : 'normal'] || []).filter(z => parseInt(z.ders, 10) > 0);
+    const zil = gun > 4 || gunTatil(bugunISO()) ? [] : ((p.zil || {})[gun === 4 ? 'cuma' : 'normal'] || []).filter(z => parseInt(z.ders, 10) > 0);   // K-1358: resmî ve okul tatilinde de ders yok (Ahmet, 1 Ocak 2027)
     const D_ = []; Object.entries(p.siniflar || {}).forEach(([sf, S]) => zil.forEach(z => { const n = parseInt(z.ders, 10), h = (S || {})[`${gun}-${n}`]; if (h && ben && (h.ogretmen || []).some(o => nk(String(o).replace(/\s+\d+$/, '')) === nk(ben))) D_.push({ sinif: sf, n, ders: h.ders || '', ogretmen: h.ogretmen || [], bas: z.bas, bit: z.bit }); }));
     try { const { data: gv } = await sb.rpc('umal_gorev_benim', { p_tarih: bugunISO() }); (gv || []).forEach(x => { const z = zil.find(y => parseInt(y.ders, 10) === +x.saat); if (z && !D_.some(y => y.sinif === x.sinif && y.n === +x.saat)) D_.push({ sinif: x.sinif, n: +x.saat, ders: x.ders || '', ogretmen: [ben], bas: z.bas, bit: z.bit, gorev: x.asil || true }); }); } catch (e) {}   // K-700i: görevlendirme
     D_.sort((a, b) => a.n - b.n);
@@ -2064,7 +2064,11 @@
     const OGT_UST = ['kus', 'cikti', 'odev', 'otahta', 'takvim', 'ekders', 'gb', 'obil', 'dersyoklama', 'duyuru', 'oprogram', 'mesajlar', 'dosyalar', 'sinavyok'], OGT_SEN = ['konu', 'testler'];
     const ogtHep = D.rol === 'ogretmen' ? gruplar.flatMap(x => x[2]).concat(['dosyalar', 'cikti'].filter(id => izin.has(id))) : [];
     const OGT_G = D.rol === 'ogretmen' ? [['Senaryolar ve Testler', '#ffb867', OGT_SEN.filter(id => ogtHep.includes(id))], ['Sınıf ve Öğrenci Araçları', '#7fd1ff', ogtHep.filter(id => !OGT_UST.includes(id) && !OGT_SEN.includes(id))]].filter(x => x[2].length) : [];
-    const G = grup && (gruplar.find(x => grupKod(x[0]) === grup) || OGT_G.find(x => grupKod(x[0]) === grup));
+    // K-1358 (1 Ocak 2027, Özgür): idare ve rehberlik telefon Menü'sü de öğretmenle aynı dil — Hızlı İşlemler kartları, Diğer araçlar listesi
+    const rhDuz = D.rol === 'rehberlik' ? gruplar.filter(([g]) => ['Okul', 'İdare', 'Rehberlik', 'Öğrenci'].includes(g)).flatMap(x => x[2]) : [];
+    const RH_OA = ['duyuru', 'yorum', 'ilgi', 'meslek', 'anket', 'rehberlik'];
+    const RH_G = D.rol === 'rehberlik' ? [['Öğrenci Araçları', '#5ee08a', RH_OA.filter(id => rhDuz.includes(id))]].filter(x => x[2].length > 1) : [];
+    const G = grup && (gruplar.find(x => grupKod(x[0]) === grup) || OGT_G.find(x => grupKod(x[0]) === grup) || RH_G.find(x => grupKod(x[0]) === grup));
     let d = document.querySelector('.tumu-menu'); if (!d) { d = document.createElement('div'); d.className = 'tumu-menu'; document.body.appendChild(d); }
     const KISA = { ekders: 'ek ders', obil: 'bildirim', gb: 'tebrik · uyarı', veli: 'veli kodları', dersyoklama: 'yoklama', gorev: 'görevlendirme', dersprog: 'ders programı', dpistek: 'program isteği', cikti: 'Çıktı al', sinav: 'Sınav merkezi', takvim: 'takvim', kelebek: 'kelebek', konu: 'senaryolar', giriskod: 'Giriş kodları', duyuru: 'duyuru', yorum: 'yorumlar', anket: 'anket', gezikayit: 'gezi kaydı', gezi: 'gezi', harita: 'Kim nerede', kontrol: 'tahtalar', ogretmenler: 'öğretmenler', print: 'yazıcılar', notlar: 'Not', soru: 'test hazırla', yazili: 'yazılı hazırla', sinavhaz: 'sınav hazırla', testler: 'testler', pdfhavuz: 'PDF havuzu', kus: 'Kuşa gönder', yonlendir: 'yönlendirme' };
     const grupAck = L => { const t = L.map(id => KISA[id] || '').filter(Boolean).join(', '); return t ? t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) : ''; };   // K-716ai
@@ -2085,6 +2089,33 @@
       const alt = (var_('sinavyok') ? sat('sinavyok', '', 'Bugünün bütün salonları · yalnız sınav günü') : '') + (var_('takvim') ? sat('takvim') : '') + (OG ? gsat(OG) : '') + (OS ? gsat(OS) : '') + ['ekders', 'gb'].filter(var_).map(id => sat(id)).join('')
         + (window.UmalAtlasSor ? `<button class="og-sat" data-ogsor><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12v1.5M15 12v1.5"/></svg></i><span><b>Atlas'a sor</b><small>Yapay zekâ asistanı</small></span>${OK_}</button>` : '');
       d.innerHTML = `<div class="tm-grup og-menu" style="--g:#9fb3cf"><div class="og-bas">Hızlı İşlemler</div><div class="og-iz">${ust}</div><div class="og-bas">Diğer araçlar</div><div class="og-liste">${alt}</div></div>${surumSatiri()}`;
+    } else if (!G && (D.rol === 'yonetici' || D.rol === 'rehberlik')) {   // K-1358
+      const OK_ = '<svg class="og-ok" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+      const RK = {}; gruplar.forEach(([g, rk, L]) => L.forEach(id => { if (!RK[id]) RK[id] = rk; }));
+      const ad2 = id => altMi(id) ? esc(ALT_AD[id] || (BOLUMLER.find(b => b.id === id) || {}).ad || id) : (id === 'obil' ? 'Bildirim' : ad(id));
+      const ik2 = id => menuIk(id, altMi(id) ? ALT_IK[id] : undefined), secM = id => (altMi(id) ? id === D.bolum : id === sec);
+      const HA = { kontrol: 'Kilitle, aç, kontrol et', acil: 'Bütün tahtalara', harita: 'Sınıf ve öğretmen haritası', mesajsikayet: 'Öğrencilerin bildirdikleri' };
+      const hk = id => `<button class="og-hk ${secM(id) ? 'secili' : ''}" style="--g:${id === 'acil' ? '#ff5a6a' : RK[id] || '#8fb4ff'}" data-tb="${id}">${ik2(id)}<b>${ad2(id)}</b><small>${esc(HA[id] || OG_ACK[id] || '')}</small>${/mk-sayi/.test(ad2(id)) ? '' : n_(id)}</button>`;
+      const sat = (id, alt) => `<button class="og-sat ${secM(id) ? 'secili' : ''}" data-tb="${id}">${ik2(id)}<span><b>${ad2(id)}</b>${alt ? `<small>${esc(alt)}</small>` : ''}</span>${/mk-sayi/.test(ad2(id)) ? '' : n_(id)}${OK_}</button>`;
+      const gsat = ([g, rk, L], alt) => `<button class="og-sat ${L.includes(sec) || L.includes(D.bolum) ? 'secili' : ''}" data-tg="${grupKod(g)}">${grupIk(g === 'Öğrenci Araçları' ? 'Öğrenci' : g)}<span><b>${g}</b><small>${esc(alt || grupAck(L) || L.length + ' bölüm')}</small></span>${rozetG(L.reduce((a_, id) => a_ + sayi(id), 0), L)}${OK_}</button>`;
+      const ek = ['dosyalar', 'ozelders', 'cikti'].filter(id => izin.has(id) && !(id === 'dosyalar' && D.rol === 'yonetici')), EKA = { dosyalar: 'Öğrencilere duyuru, dosya, video, test gönder', ozelders: 'Okul dışı özel ders öğrencileri', cikti: 'Okul yazıcısı' };
+      let HZ, LS;
+      if (D.rol === 'yonetici') {
+        const SIRA = ['disiplin', 'obil', 'nobet', 'ogretmenler', 'kontrol', 'acil'];
+        const duz = [...new Set(gruplar.filter(([g]) => g === 'İdare' || g === 'Okul').flatMap(x => x[2]).concat(izin.has('obil') ? ['obil'] : []))].sort((a, b) => (SIRA.indexOf(a) + 1 || 99) - (SIRA.indexOf(b) + 1 || 99));
+        if (!RK.obil) RK.obil = '#ff8a8a';
+        HZ = ['disiplin', 'kontrol', 'acil', 'obil'].filter(id => duz.includes(id));
+        const grp = gruplar.filter(([g]) => g !== 'İdare' && g !== 'Okul').map(([g, rk, L]) => [g, rk, L.filter(id => id !== 'obil')]).filter(x => x[2].length);
+        LS = duz.filter(id => !HZ.includes(id)).map(id => sat(id)).join('') + grp.map(x => gsat(x)).join('') + ek.map(id => sat(id, EKA[id])).join('');
+      } else {
+        HZ = ['harita', 'randevu', 'yonlendirme', 'mesajsikayet'].filter(id => rhDuz.includes(id));
+        const OA = RH_G[0] ? RH_G[0][2] : [], grp = gruplar.filter(([g]) => !['Okul', 'İdare', 'Rehberlik', 'Öğrenci'].includes(g));
+        const duz = rhDuz.filter(id => !HZ.includes(id) && !OA.includes(id));
+        const oaSat = RH_G[0] ? gsat(RH_G[0], OA.map(id => { const t = document.createElement('div'); t.innerHTML = ad2(id); t.querySelectorAll('.mk-sayi').forEach(x => x.remove()); return t.textContent.trim(); }).join(', ')) : '';
+        const iA = duz.findIndex(id => RH_OA.includes(id)), once = iA < 0 ? duz : duz.slice(0, iA), sonra = iA < 0 ? [] : duz.slice(iA);
+        LS = once.map(id => sat(id, OG_ACK[id])).join('') + oaSat + sonra.map(id => sat(id, OG_ACK[id])).join('') + grp.map(x => gsat(x, x[2].length + ' bölüm')).join('') + ek.map(id => sat(id, EKA[id])).join('');
+      }
+      d.innerHTML = `<div class="tm-grup og-menu" style="--g:#9fb3cf">${HZ.length ? `<div class="og-bas">Hızlı İşlemler</div><div class="og-iz">${HZ.map(hk).join('')}</div>` : ''}<div class="og-bas">Diğer araçlar</div><div class="og-liste">${LS}</div></div>${surumSatiri()}`;
     } else     if (G) d.innerHTML = `<div class="tm-grup" style="--g:${G[1]}"><div class="tm-ustsat"><button type="button" class="ic-geri tm-geri" data-icg aria-label="Geri">${ICG_SVG}<span>Geri</span></button><div class="tm-bas">${G[0]}</div></div><div class="tm-izgara tm-ic ${G[2].length % 2 ? 'tek' : ''}">${G[2].map(id => kutu(id, G[1])).join('')}</div></div>`;
     else if (D.rol === 'yonetici') {   // 2 Aralık 2026: idarecinin telefon menüsü — İdare üçerli eş kutular, Bölümler ikişerli eş kartlar
       const SIRA = ['disiplin', 'obil', 'nobet', 'ogretmenler', 'kontrol', 'acil'], KAD = { obil: 'Bildirim' };
@@ -2653,6 +2684,9 @@
     { ad: 'Kurban Bayramı', bas: '2027-05-16', bit: '2027-05-19' }, { ad: 'Kurban Bayramı arifesi', bas: '2027-05-15', bit: '2027-05-15' },
     { ad: '1. dönem ara tatili', bas: '2026-11-16', bit: '2026-11-20' }, { ad: 'Yarıyıl tatili', bas: '2027-01-25', bit: '2027-02-05' },
     { ad: '2. dönem ara tatili', bas: '2027-03-08', bit: '2027-03-12' }];
+  // K-1358 (Ahmet, 1 Ocak 2027: "bugün tatil, Atlas farkında ama yoklama alma aktif"): ders saati hesapları tatili de bilir
+  const isoGunu = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  function gunTatil(iso) { return tatilOf(iso) || (iso === bugunISO() && TATIL && TATIL.tatil ? (typeof TATIL.tatil === 'object' ? TATIL.tatil : { ad: 'Tatil' }) : null); }
   function tatilOf(iso) { if (!iso) return null; const md = iso.slice(5, 10);
     const mb = TATIL_MEB.find(x => iso >= x.bas && iso <= x.bit); if (mb && /Bayram/.test(mb.ad)) return mb;
     if (TATIL_RESMI[md]) return { ad: TATIL_RESMI[md], bas: iso, bit: iso };
@@ -2677,7 +2711,7 @@
   // Zil ve ders programı: şu an hangi ders
   function simdikiDers(sinif, an = new Date()) {
     const p = D.program; if (!p) return null;
-    const gun = (an.getDay() + 6) % 7; if (gun > 4) return null;
+    const gun = (an.getDay() + 6) % 7; if (gun > 4 || gunTatil(isoGunu(an))) return null;   // K-1358
     const zil = (p.zil || {})[gun === 4 ? 'cuma' : 'normal'] || [];
     const t = an.getHours() * 60 + an.getMinutes();
     const dk = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + m; };
@@ -2699,8 +2733,8 @@
     const siniflar = Object.keys(p.siniflar || {}).filter(s => /^\d+\s*-/.test(s)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b, tr));
     const duz = s => String(s || '').toLocaleLowerCase(tr).replace(/[\s\-\/.]/g, '');
     const durum = () => {   // şu anki ders saati; teneffüste / ders öncesinde sıradaki ders
-      const an = new Date(), gun = (an.getDay() + 6) % 7;
-      if (gun > 4) return { gun, yazi: 'Bugün okul yok' };
+      const an = new Date(), gun = (an.getDay() + 6) % 7, tt_ = gunTatil(bugunISO());
+      if (gun > 4 || tt_) return { gun, yazi: tt_ ? 'Bugün okul yok · ' + tt_.ad : 'Bugün okul yok' };   // K-1358
       const zil = ((p.zil || {})[gun === 4 ? 'cuma' : 'normal'] || []).filter(z => parseInt(z.ders, 10) > 0), t = an.getHours() * 60 + an.getMinutes();
       const i = zil.findIndex(z => dk(z.bas) <= t && t < dk(z.bit));
       if (i >= 0) { const z = zil[i], y = zil[i + 1]; return { gun, no: parseInt(z.ders, 10), sonraki: y ? parseInt(y.ders, 10) : null, yazi: `${parseInt(z.ders, 10)}. ders · ${nk(z.bas)}–${nk(z.bit)}` }; }
@@ -2797,8 +2831,8 @@
     const zilGun = g => ((p.zil || {})[g === 4 ? 'cuma' : 'normal'] || []).filter(z => parseInt(z.ders, 10) > 0);
     const zaman = () => {   // seçilen saat ya da şimdi; ders dışındaysa sıradaki ders
       if (kimSecim) { const z = zilGun(kimSecim.gun).find(z => parseInt(z.ders, 10) === kimSecim.no); return { gun: kimSecim.gun, no: kimSecim.no, secili: true, yazi: `${GUNLER[kimSecim.gun]} · ${kimSecim.no}. ders${z ? ' · ' + nk(z.bas) + '–' + nk(z.bit) : ''}` }; }
-      const an = new Date(), gun = (an.getDay() + 6) % 7;
-      if (gun > 4) return { gun, yazi: 'Bugün okul yok' };
+      const an = new Date(), gun = (an.getDay() + 6) % 7, tt_ = gunTatil(bugunISO());
+      if (gun > 4 || tt_) return { gun, yazi: tt_ ? 'Bugün okul yok · ' + tt_.ad : 'Bugün okul yok' };   // K-1358
       const zil = zilGun(gun), t = an.getHours() * 60 + an.getMinutes(), i = zil.findIndex(z => dk(z.bas) <= t && t < dk(z.bit));
       if (i >= 0) { const z = zil[i]; return { gun, no: parseInt(z.ders, 10), simdi: true, yazi: `${parseInt(z.ders, 10)}. ders · ${nk(z.bas)}–${nk(z.bit)}` }; }
       const y = zil.find(z => dk(z.bas) > t);
@@ -11053,6 +11087,7 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
   function zilDurumu(an = new Date()) {
     const p = D.program || {}, gun = (an.getDay() + 6) % 7;
     if (gun > 4) return { tur: 'tatil', ad: 'Hafta sonu' };
+    { const t_ = gunTatil(isoGunu(an)); if (t_) return { tur: 'tatil', ad: t_.ad || 'Tatil' }; }   // K-1358: resmî ve okul tatili
     const zil = (p.zil || {})[gun === 4 ? 'cuma' : 'normal'] || [];
     const dad = z => /ders/i.test(String(z.ders)) ? String(z.ders) : `${z.ders}. ders`;   // veri '1. Ders' de olabilir
     const dk = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + m; };
