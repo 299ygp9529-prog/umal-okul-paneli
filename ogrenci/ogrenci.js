@@ -47,6 +47,7 @@
   const sbRpc = sb.rpc.bind(sb);
   sb.rpc = (f, a, o) => (OB_FN[f] && !o && obArgUygun(f, a) ? obAl(OB_FN[f], () => sbRpc(f, a)) : sbRpc(f, a));
   const $ = s => document.querySelector(s);
+  const YKS_ANA = () => !!(window.UmalYks && UmalYks.aktif(S));   // 1 Ocak 2027: 11–12. sınıf (Günlük YKS testi ana sayfada)
   let ANA_YKS = 0;   // 1 Ocak 2027: ana sayfadaki Günlük YKS kartı bir kez sessizce yüklenir (teste girince yeniden)
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tr = 'tr-TR';
@@ -761,7 +762,7 @@
       const L = [['odev', svg('odev'), '#22e8ff', 'Ödevlerim', od.length ? `Bugün ${od.filter(x => x.ok).length} / ${od.length}` : 'Bugün ödev yok'],
                 ['notlar', svg('not'), '#3ef08a', 'Notlarım', y.length ? 'Yeni: ' + esc(y[0].ders) : 'Yazılı notların', !!y.length]];   // 30 Aralık 2026 (Ahmet): Notlarım burada, Çalışma planım ana sayfada; ana sayfada ya da alt çubukta olan içeride tekrar etmez
       if (soAktif()) L.push(['soru', svg('soru'), '#22e8ff', 'Soru takibi', 'Soru ve net']);
-      if (window.UmalYks && UmalYks.aktif(S)) { L.push(['yks', svg('soru'), '#ffd166', 'Günlük YKS testi', esc(UmalYks.ozet())]);   // 1 Ocak 2027: Günlük YKS testi (yks-gunluk.js); özeti bir kez sessizce yüklenir
+      if (false && window.UmalYks && UmalYks.aktif(S)) { L.push(['yks', svg('soru'), '#ffd166', 'Günlük YKS testi', esc(UmalYks.ozet())]);   // 1 Ocak 2027 (Ahmet): Günlük YKS testi ana sayfada Atlasdaş'ın yerinde; burada tekrar etmez   // 1 Ocak 2027: Günlük YKS testi (yks-gunluk.js); özeti bir kez sessizce yüklenir
         if (!ANA_YKS) { ANA_YKS = 1; UmalYks.on({ sb, S, esc }).then(t => { if (t && !$('#s-grup').classList.contains('gizli')) grCiz(); }); } }
       if (!TEL()) L.push(['dd', svg('dosya'), '#7fb2ff', 'Atlas Sınıf', dy ? dy + ' yeni paylaşım' : 'Ders dosyaları', !!dy], ['s-program', svg('ders'), '#3ef08a', 'Ders programım', 'Haftalık']);   // 30 Aralık 2026 (Ahmet: "zaten Atlas Sınıfa özel aşağıda sekme var"): telefonda ikisi de alt çubukta; bilgisayarda alt çubuk yok
       return L; }
@@ -799,14 +800,16 @@
     const h4 = [['s-sinav', svg('sinav'), '#22e8ff', 'Sınavlarım', svVar ? (kalan ? kalan + ' sınav kaldı' : 'Sınavlar bitti') : 'Takvim yok'],
       ['plan', svg('plan'), '#ff6b8a', 'Çalışma planım', rpYeni() ? 'Yeni plan geldi' : pb && pb.n ? `Bugün ${pb.ok} / ${pb.n}` : 'Haftanı planla', rpYeni()],
       ['a-bilgi', aSvg(AIK.bilgi), '#ffd43b', 'Bilgi yarışması', '10 soru'],   // 30 Aralık 2026 (Ahmet): yalnız burada; Arena, Oyunlar ve başlıklardan kalktı
-      ['atlasdas', svg('atlasdas'), '#f5a742', 'Atlasdaş', 'Kitap paylaş', aYeni('atlasdas')]].map(aKutu).join('');
+      YKS_ANA() ? ['yks', svg('soru'), '#ffd166', 'Günlük YKS testi', esc(UmalYks.ozet())] : ['atlasdas', svg('atlasdas'), '#f5a742', 'Atlasdaş', 'Kitap paylaş', aYeni('atlasdas')]].map(aKutu).join('');   // 1 Ocak 2027 (Ahmet): 11–12'de dördüncü kutu Günlük YKS testi, Atlasdaş en alt satırda
+    if (YKS_ANA() && !ANA_YKS) { ANA_YKS = 1; UmalYks.on({ sb, S, esc }).then(t => { if (t) sadeDuzen(); }); }   // özet bir kez sessizce yüklenir
     const d4 = $('#anaDort'); if (d4.dataset.h !== h4) { d4.dataset.h = h4; d4.innerHTML = h4; }
     const n1 = noYeni().length + (TEL() ? 0 : ddYeni().length), n2 = (rhMesajYeni() ? 1 : 0) + (rvYeni() ? 1 : 0) + S.formlar.filter(f => !f.doldu && !f.ust).length;
     const sat = (g, ik, renk, alt, n, ad) => `<button type="button" class="ab-s" data-ag="${g}"><i class="ik" style="--c:${renk}">${ik}</i><span><b>${ad || A_GRUP[g]}</b><small>${alt}</small></span>${n ? `<em>${n} yeni</em>` : ''}${A_OK}</button>`;
     const hb = `<div class="ab-g">${sat('ders', aSvg(AIK.kep), '#3ef08a', TEL() ? (soAktif() ? 'Ödev, not, soru takibi' : 'Ödev, not') : 'Ödev, not, Atlas Sınıf', n1)}</div>
       <div class="ab-g">${sat('reh', svg('reh'), '#b06bff', TEL() ? 'Mektup, randevu, anket, meslek' : 'Mektup, randevu, anket', n2)}</div>
       <div class="ab-g">${sat('eg', svg('oyun'), '#ffd43b', TEL() ? 'Arena, satranç, Dünya Turu' : 'Canlı yarışma, satranç')}</div>`
-      + (TEL() ? '' : `<div class="ab-g">${MS.L.length ? sat('msj', MS_IK, '#22e8ff', 'Sınıf grubun', msYeni(), 'Mesajlar') : sat('s-program', svg('ders'), '#22e8ff', 'Haftalık', 0, 'Ders programım')}</div>`);   // bilgisayarda alt çubuk yok
+      + (TEL() ? '' : `<div class="ab-g">${MS.L.length ? sat('msj', MS_IK, '#22e8ff', 'Sınıf grubun', msYeni(), 'Mesajlar') : sat('s-program', svg('ders'), '#22e8ff', 'Haftalık', 0, 'Ders programım')}</div>`)
+      + (YKS_ANA() ? `<div class="ab-g">${sat('atlasdas', svg('atlasdas'), '#f5a742', TEL() ? 'Kitabını paylaş, arkadaşının kitabını oku' : 'Kitap paylaş', 0, 'Atlasdaş')}</div>` : '');   // en alt satır   // bilgisayarda alt çubuk yok
     const kb = $('#anaBas'); if (kb.dataset.h !== hb) { kb.dataset.h = hb; kb.innerHTML = hb; }
     if (!$('#s-grup').classList.contains('gizli')) grCiz();
   }
