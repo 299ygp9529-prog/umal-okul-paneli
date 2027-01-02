@@ -133,5 +133,5 @@
     return true;
   }
   function ac(ctx) { C = ctx; dYukle(); bagla(); H.yol = []; if (!H.dizin) C.el.innerHTML = '<div class="kart soluk">Yükleniyor…</div>'; ciz(); }
-  window.UmalYksH = { ac, geri, aktif: S => /^1[12]-/.test((S && S.sinif) || '') };
+  window.UmalYksH = { ac, geri, aktif: S => /^(9|1[0-2])-/.test((S && S.sinif) || '') };   // 2 Ocak 2027 (Ahmet): 9–12. sınıfların hepsi görür
 })();
