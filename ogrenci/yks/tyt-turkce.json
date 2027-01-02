@@ -13,7 +13,11 @@
 "Açık renk bir gömlek aldı.",
 "Pencereyi açık bırakma."
 ],
-"d": 2
+"d": 2,
+"a": "**Açık** çok anlamlı bir sözcüktür. Kapı, dükkân ve pencere cümlelerinde \"kapalı olmayan\", renk cümlesinde \"koyu olmayan\" anlamındadır. \"Anlaşılır, belirgin\" anlamı yalnız \"konuyu açık anlattı\" cümlesindedir. **Yol:** Sözcüğün yerine verilen anlamı koyup dene: \"konuyu anlaşılır anlattı\" olur, \"dükkân anlaşılır\" olmaz.",
+"y": {
+"1": "Dükkânın açık olması \"kapalı değil, hizmet veriyor\" demektir; \"anlaşılır\" anlamı taşımaz."
+}
 },
 {
 "id": 2002,
@@ -27,7 +31,11 @@
 "Masa düşündüğümden ağır çıktı.",
 "Ağır yükü iki kişi kaldırdık."
 ],
-"d": 0
+"d": 0,
+"a": "**Mecaz anlam**, sözcüğün gerçek anlamından uzaklaşıp soyut bir anlam kazanmasıdır. Valiz, kapı, masa ve yük gerçekten ağırdır (kütlesi fazla: gerçek anlam). \"Ağır sözler\" ise tartılamaz; \"kırıcı, incitici\" demektir. **Yol:** Sözcük somut bir nesneyi değil bir duyguyu ya da davranışı niteliyorsa mecazdır.",
+"y": {
+"3": "Masanın ağır olması kütlesinin fazla olmasıdır; bu, sözcüğün gerçek anlamıdır."
+}
 },
 {
 "id": 2003,

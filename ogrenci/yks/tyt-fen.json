@@ -13,7 +13,11 @@
 "Basınç",
 "Kütle"
 ],
-"d": 4
+"d": 4,
+"a": "**Temel büyüklükler** başka büyüklüklerden türetilmez; yedi tanedir: **uzunluk, kütle, zaman, elektrik akımı, sıcaklık, madde miktarı, ışık şiddeti**. Hız, kuvvet, enerji ve basınç bunlardan türetildiği için **türetilmiş** büyüklüktür.",
+"y": {
+"2": "Enerji; kütle, uzunluk ve zamandan türetilir (kinetik enerji = ½·m·v²). Temel değil, türetilmiş büyüklüktür."
+}
 },
 {
 "id": 4002,

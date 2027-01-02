@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const GUN = 5, TEKRAR_GUN = 2, TEKRAR_EN = 3, DOSYA = 'yks/tyt-matematik.json?v=202701011200',
-    DIGER = ['yks/tyt-turkce.json?v=202701020100', 'yks/tyt-sosyal.json?v=202701020100', 'yks/tyt-fen.json?v=202701020100'];   // 1 Ocak 2027 (Ahmet): Türkçe, Sosyal, Fen
+    DIGER = ['yks/tyt-turkce.json?v=202701022200', 'yks/tyt-sosyal.json?v=202701022200', 'yks/tyt-fen.json?v=202701022200'];   // 1 Ocak 2027 (Ahmet): Türkçe, Sosyal, Fen
   const Y = { soru: null, kay: null, bugun: '', set: [], i: 0, sec: null, yaziyor: false, hata: '' };
   const tr = 'tr-TR', HARF = 'ABCDE';
   let C = null;   // { sb, S, esc, el }
@@ -62,11 +62,18 @@
       <button class="birincil" data-yks-onay ${Y.sec == null || Y.yaziyor ? 'disabled' : ''}>${Y.yaziyor ? 'Kaydediliyor…' : 'Cevabı onayla'}</button>
       <div class="not">Yanlış yaptığın soru 2 gün sonra yeniden karşına çıkar. Sorular Atlas'ın kendi sorularıdır; ÖSYM sorusu değildir.</div>`;
   }
+  // 2 Ocak 2027 (Ahmet): yanlış yapılan sorunun altında kısa açıklama. Soru dosyasında a: konu özeti ve kural, y: { şık no: o şık neden değil } (isteğe bağlı)
+  const koyu = s => kesir(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  function neden(q, c) {
+    const y = q.y && c.c >= 0 && q.y[c.c];
+    if (!q.a && !y) return '';
+    return `<div class="yks-neden">${y ? `<p><b class="yks-nb">Senin cevabın (${HARF[c.c]})</b> ${koyu(y)}</p>` : ''}${q.a ? `<p><b class="yks-nb2">Hatırla</b> ${koyu(q.a)}</p>` : ''}</div>`;
+  }
   function sonucCiz() {
     const d = Y.set.filter(x => x.cev.d).length, yan = Y.set.filter(x => !x.cev.d), gelecek = gunEkle(Y.bugun, TEKRAR_GUN);
     const sat = (x, j) => { const q = x.q, c = x.cev, alt = !c.d ? `doğru cevap: ${HARF[q.d]}) ${kesir(q.c[q.d])} · sen ${c.c >= 0 ? HARF[c.c] + ') ' + kesir(q.c[c.c]) : 'boş'} dedin`
         : x.tekrar ? (x.tekrar.d ? 'tekrar' : `tekrar · ${new Date(x.tekrar.t + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long' })}'ta yanlıştı`) : 'yeni';
-      return `<div class="yks-sat"><span>${j + 1}. ${C.esc(q.k)}<small>${alt}</small></span><b class="${c.d ? 'd' : 'y'}">${c.d ? 'Doğru' : 'Yanlış'}</b></div>`; };
+      return `<div class="yks-sat"><span>${j + 1}. ${C.esc(q.k)}<small>${alt}</small></span><b class="${c.d ? 'd' : 'y'}">${c.d ? 'Doğru' : 'Yanlış'}</b></div>${!c.d ? neden(q, c) : ''}`; };
     C.el.innerHTML = `<p class="yks-et">GÜNLÜK YKS TESTİ · BİTTİ</p><h2 class="yks-h">Bugünün sonucu</h2>
       <div class="yks-buyuk">${d} <small>/ ${Y.set.length} doğru</small></div>
       <div class="yks-serit">${Y.set.map(x => `<i class="${x.cev.d ? 'd' : 'y'}"></i>`).join('')}</div>

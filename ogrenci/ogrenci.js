@@ -1777,6 +1777,11 @@
   }
   // K-905: idare mesajı (obYukle) ve acil durum (acilYukle) artık tek canlı turda (aşağıda) yoklanıyor   // K-868: idare/öğretmen mesajı sayfa açıkken 20 sn içinde düşer
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.kod) obYukle(); });
+  // 2 Ocak 2027: salon ve sıra yalnız girişte okunuyordu; uygulama açık kalınca sonradan yayınlanan plan görünmüyordu.
+  // Yeri henüz gelmemiş yaklaşan kelebek sınavı varken, öne gelince ve 3 dakikada bir yeniden okunur (yer gelince durur).
+  const yerBekliyor = () => { try { const b = iso(simdi()); return sinavlarim().some(x => !x.sinifta && !x.yer && x.tarih >= b); } catch (e) { return false; } };
+  const yerTazele = () => { if (!S.kod || document.hidden || !yerBekliyor() || Date.now() - (yerTazele.t || 0) < 60000) return; yerTazele.t = Date.now(); ozetYukle(); };
+  document.addEventListener('visibilitychange', yerTazele); setInterval(yerTazele, 180000);
   async function tuYukle() { if (S.sinif === 'ÖZEL') return; /* K-923 */ let data = null; try { ({ data } = await sb.rpc('umal_ogrenci_gb', { p_no: S.no, p_kod: S.kod })); } catch (e) {} if (!data || !data.ok) return; TU.L = data.liste || []; tuAnaCiz(); setTimeout(kutlamaDenetle, 900); }
   // K-1232: uygulama açıkken tebrik gelirse konfeti beklemeden patlasın (sw.js 'anlik' iletisi gelince tebrik listesi bir kez yenilenir; kutlamaDenetle aynen)
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', ev => { const m = ev.data || {}; if (m.tur === 'anlik' && /^ogr\|gb\|/.test(String(m.tag || '')) && S.kod) tuYukle(); });

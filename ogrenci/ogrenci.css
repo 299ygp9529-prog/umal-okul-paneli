@@ -1377,3 +1377,7 @@ html.hafif .yy i { animation: none; transform: translateY(var(--d)); opacity: va
 #ykshIc .yh-ac { margin-top: 12px; background: rgba(34,232,255,.07); border: 1px solid rgba(34,232,255,.35); border-radius: 14px; padding: 12px; font-size: 14px; line-height: 1.5; }
 #ykshIc .yh-ac b.d { color: #3ef08a; } #ykshIc .yh-ac b.y { color: #ff8fa3; }
 #ykshIc .yh-sek[style*="--n:4"] button { font-size: 12.5px; padding: 10px 1px; letter-spacing: -.1px; }   /* 2 Ocak 2027: İstatistik sekmesiyle dört alan */
+/* 2 Ocak 2027: Günlük YKS testi sonucunda yanlış sorunun açıklaması */
+.yks-neden { margin: -4px 0 10px; padding: 11px 12px; border-radius: 14px; background: rgba(34,232,255,.06); border: 1px solid rgba(34,232,255,.28); font-size: 13.5px; line-height: 1.5; }
+.yks-neden p { margin: 0; } .yks-neden p + p { margin-top: 7px; }
+.yks-neden .yks-nb { color: #ff8fa3; margin-right: 4px; } .yks-neden .yks-nb2 { color: #7ff6ff; margin-right: 4px; }
