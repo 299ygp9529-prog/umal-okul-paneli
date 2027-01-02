@@ -26,6 +26,16 @@
    "dersler": [
     "ing"
    ]
+  },
+  {
+   "k": "ist",
+   "ad": "İstatistik",
+   "dersler": [
+    "ist9",
+    "ist10",
+    "ist11",
+    "ist12"
+   ]
   }
  ],
  "dersler": {
@@ -98,6 +108,42 @@
    "renk": "#7c8cff",
    "alt": "Yabancı Dil · YDT'de 80 soru",
    "dosya": "ing.json",
+   "konu": 1,
+   "soru": 15
+  },
+  "ist9": {
+   "ad": "9. Sınıf İstatistik",
+   "harf": "9",
+   "renk": "#22e8ff",
+   "alt": "Maarif Modeli · İstatistiksel Araştırma Süreci ve Veriden Olasılığa",
+   "dosya": "ist9.json",
+   "konu": 2,
+   "soru": 30
+  },
+  "ist10": {
+   "ad": "10. Sınıf İstatistik",
+   "harf": "10",
+   "renk": "#ffb454",
+   "alt": "Maarif Modeli · İki kategorik değişken, koşullu olasılık ve Bayes",
+   "dosya": "ist10.json",
+   "konu": 2,
+   "soru": 30
+  },
+  "ist11": {
+   "ad": "11. Sınıf İstatistik",
+   "harf": "11",
+   "renk": "#b06bff",
+   "alt": "Maarif Modeli · İki nicel değişken ve korelasyon",
+   "dosya": "ist11.json",
+   "konu": 1,
+   "soru": 15
+  },
+  "ist12": {
+   "ad": "12. Sınıf İstatistik",
+   "harf": "12",
+   "renk": "#3ef08a",
+   "alt": "Maarif Modeli · Hazır verilerle araştırma",
+   "dosya": "ist12.json",
    "konu": 1,
    "soru": 15
   }

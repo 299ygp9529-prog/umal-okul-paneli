@@ -4,7 +4,7 @@
    İçerik: ogrenci/yks/hazirlik/dizin.json + ders dosyaları (Atlas Tahta da aynı dosyaları okuyacak). İlerleme yalnız bu cihazda tutulur (localStorage). */
 (function () {
   'use strict';
-  const KOK = 'yks/hazirlik/', SURUM = '?v=202701021200', HARF = 'ABCDE', ZAD = { 1: 'Kolay', 2: 'Orta', 3: 'Zor' };
+  const KOK = 'yks/hazirlik/', SURUM = '?v=202701022000', HARF = 'ABCDE', ZAD = { 1: 'Kolay', 2: 'Orta', 3: 'Zor' };
   const H = { dizin: null, ders: {}, alan: 'say', yol: [], oturum: null, hata: '' };   // yol: [] alan ekranı, ['d', ders], ['k', ders, konu], ['a', ders, konu, kart]
   let C = null;   // { S, esc, el, baslik }
   const esc = s => C.esc(s), b = s => esc(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
