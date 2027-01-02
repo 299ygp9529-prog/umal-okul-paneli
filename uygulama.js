@@ -482,9 +482,10 @@
     const bas = `<h2 style="margin:0">${esc(g.salon)} salonu · ${esc(parseInt(g.ders, 10))}. ders</h2><div class="soluk kucuk" style="margin:3px 0 12px">${esc([new Date(g.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }), st.aralik, g.sinav].filter(Boolean).join(' · '))}</div>`;
     pencereAc(`<div class="tfy syk">${bas}<div class="soluk">Yükleniyor…</div></div>`);
     let r = null, error = null;
-    try { ({ data: r, error } = await sb.rpc('umal_sinav_gozcu_salon', { p_tarih: g.tarih, p_ders: g.ders, p_salon: g.salon })); } catch (e) { error = e; }
+    try { ({ data: r, error } = await israrla(() => sb.rpc('umal_sinav_gozcu_salon', { p_tarih: g.tarih, p_ders: g.ders, p_salon: g.salon }))); } catch (e) { error = e; }
+    const ilkHata = error;   // 2 Ocak 2027: açılamazsa sunucunun hatası da yazılır (nedeni görülsün)
     if ((error || !r) && bugun) { try { ({ data: r, error } = await israrla(() => sb.rpc('umal_sinav_yoklama_salon', { p_ders: g.ders, p_salon: g.salon }))); } catch (e) { error = e; } }
-    if (error || !r || !r.ok) { pencereAc(`<div class="tfy syk">${bas}<p>${esc(error ? 'Salon listesi şu an açılamadı. Biraz sonra yeniden dene.' : (r && r.hata) || 'Okunamadı')}</p></div>`); return; }
+    if (error || !r || !r.ok) { pencereAc(`<div class="tfy syk">${bas}<p>${esc(error ? 'Salon listesi şu an açılamadı. Biraz sonra yeniden dene.' : (r && r.hata) || 'Okunamadı')}</p>${error || ilkHata ? `<p class="soluk kucuk">Ayrıntı: ${esc(hataYaz(ilkHata || error))}</p>` : ''}</div>`); return; }
     const L = (r.liste || []).map(siraKaydi).sort((a, b) => a.sira - b.sira), sube = new Set(L.map(x => x.sinif).filter(Boolean)).size, enf = L.reduce((m, x) => Math.max(m, x.sira), 0);
     pencereAc(`<div class="tfy syk gzl">${bas}<div class="gzl-oz"><span><b>${L.length}</b>öğrenci</span><span><b>${sube}</b>şube</span><span><b>${enf ? 'Sıra 1–' + enf : '–'}</b>yerleşim</span></div>`
       + (L.length ? L.map(x => `<div class="gzl-sat"><i>${esc(x.sira || '')}</i><span>${esc(x.ad || '—')}<small>${esc([x.sinif, x.no, x.ders].filter(Boolean).join(' · '))}</small></span></div>`).join('') : '<p class="soluk">Bu salonda öğrenci yok.</p>')

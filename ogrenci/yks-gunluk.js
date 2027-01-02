@@ -105,5 +105,5 @@
     ciz();
   }
   async function on(ctx) { C = Object.assign({}, C || {}, ctx); try { await yukle(false); return ozet(); } catch (e) { return ''; } }   // ana sayfa kartı için sessiz yükleme
-  window.UmalYks = { ac, on, ozet, aktif: S => /^1[12]-/.test((S && S.sinif) || '') };
+  window.UmalYks = { ac, on, ozet, aktif: S => /^(9|1[0-2])-/.test((S && S.sinif) || '') };   // 3 Ocak 2027 (Özgür Can): bütün öğrencilere (9–12) açıldı; önce 11–12
 })();
