@@ -462,7 +462,7 @@
     SY.bitZ = setTimeout(() => { if (D.bolum === 'dersyoklama' && I.querySelector('.dya-sy')) dyAl(); }, Math.max(1000, (st.b - syDk()) * 60e3));   // sınav bitince ders yoklamasına döner
   }
   // 24 Aralık 2026: gözcüye görev bilgisi sınavdan 3 takvim günü önce
-  const GZ = { L: [], son: 0 };
+  const GZ = { L: [], son: 0, G: null };
   async function gzYukle() {
     if (Date.now() - GZ.son < 30 * 60e3) return; GZ.son = Date.now();
     let r = null; try { ({ data: r } = await sb.rpc('umal_sinav_gozcu_gorevlerim')); } catch (e) { GZ.son = 0; return; } if (!r || !r.ok) return;
@@ -471,9 +471,27 @@
   function gzKartHtml() {
     const L = GZ.L.filter(g => { if (g.tarih > bugunISO()) return true; const st = sinavSaati(g); return g.tarih === bugunISO() && (st.b == null || syDk() < st.b); });
     if (!L.length) return '';
-    return `<div class="sy-kartlar gz-kartlar"><div class="tfg-kart"><div class="tfg-ust">SINAV GÖZCÜLÜĞÜN</div>${L.map(g => { const st = sinavSaati(g);
-      return `<button type="button" class="tfg-sat"><span><b>${esc(new Date(g.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }))} · ${esc(parseInt(g.ders, 10))}. ders</b><small>${[st.aralik, g.sinav].filter(Boolean).map(esc).join(' · ')}</small></span><em>${esc(g.salon)} salonu</em></button>`; }).join('')}</div></div>`;
+    GZ.G = L;   // 2 Ocak 2027 (Özgür Can): karta dokununca salondaki öğrenciler (gzSalonAc)
+    return `<div class="sy-kartlar gz-kartlar"><div class="tfg-kart"><div class="tfg-ust">SINAV GÖZCÜLÜĞÜN</div>${L.map((g, gi) => { const st = sinavSaati(g);
+      return `<button type="button" class="tfg-sat" data-gzsalon="${gi}"><span><b>${esc(new Date(g.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }))} · ${esc(parseInt(g.ders, 10))}. ders</b><small>${[st.aralik, g.sinav].filter(Boolean).map(esc).join(' · ')}</small></span><em>${esc(g.salon)} salonu</em><i class="gz-ok" aria-hidden="true">›</i></button>`; }).join('')}<div class="gz-ipucu">Dokun: salondaki öğrencileri gör</div></div></div>`;
   }
+  // 2 Ocak 2027 (Özgür Can: "dokununca sınav esnasındaki öğrencileri de görebilsin"): gözcünün salon listesi, yalnız okur.
+  // Sınavdan önceki günler umal_sinav_gozcu_salon ile (yalnız kendi salonu); sınav günü o işlev yoksa var olan umal_sinav_yoklama_salon ile.
+  async function gzSalonAc(g) {
+    if (!g) return; const st = sinavSaati(g), bugun = g.tarih === bugunISO();
+    const bas = `<h2 style="margin:0">${esc(g.salon)} salonu · ${esc(parseInt(g.ders, 10))}. ders</h2><div class="soluk kucuk" style="margin:3px 0 12px">${esc([new Date(g.tarih + 'T12:00:00').toLocaleDateString(tr, { day: 'numeric', month: 'long', weekday: 'long' }), st.aralik, g.sinav].filter(Boolean).join(' · '))}</div>`;
+    pencereAc(`<div class="tfy syk">${bas}<div class="soluk">Yükleniyor…</div></div>`);
+    let r = null, error = null;
+    try { ({ data: r, error } = await sb.rpc('umal_sinav_gozcu_salon', { p_tarih: g.tarih, p_ders: g.ders, p_salon: g.salon })); } catch (e) { error = e; }
+    if ((error || !r) && bugun) { try { ({ data: r, error } = await israrla(() => sb.rpc('umal_sinav_yoklama_salon', { p_ders: g.ders, p_salon: g.salon }))); } catch (e) { error = e; } }
+    if (error || !r || !r.ok) { pencereAc(`<div class="tfy syk">${bas}<p>${esc(error ? 'Salon listesi şu an açılamadı. Biraz sonra yeniden dene.' : (r && r.hata) || 'Okunamadı')}</p></div>`); return; }
+    const L = (r.liste || []).map(siraKaydi).sort((a, b) => a.sira - b.sira), sube = new Set(L.map(x => x.sinif).filter(Boolean)).size, enf = L.reduce((m, x) => Math.max(m, x.sira), 0);
+    pencereAc(`<div class="tfy syk gzl">${bas}<div class="gzl-oz"><span><b>${L.length}</b>öğrenci</span><span><b>${sube}</b>şube</span><span><b>${enf ? 'Sıra 1–' + enf : '–'}</b>yerleşim</span></div>`
+      + (L.length ? L.map(x => `<div class="gzl-sat"><i>${esc(x.sira || '')}</i><span>${esc(x.ad || '—')}<small>${esc([x.sinif, x.no, x.ders].filter(Boolean).join(' · '))}</small></span></div>`).join('') : '<p class="soluk">Bu salonda öğrenci yok.</p>')
+      + (bugun && st.basladi ? '<button class="birincil gzl-yok" data-gzyok>Sınav yoklamasını aç</button>' : '<p class="soluk kucuk" style="margin-top:10px">Sınav günü, sınav başlayınca buradan salonun yoklamasını da açabilirsin.</p>') + '</div>');
+    const y = document.querySelector('#pencereIcerik [data-gzyok]'); if (y) y.onclick = () => syAc(g.ders, g.salon);
+  }
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-gzsalon]'); if (b && GZ.G) gzSalonAc(GZ.G[+b.dataset.gzsalon]); });
   // K-1357 (1 Ocak 2027, Özgür): C planı — zümre başkanı kendi sınavının olduğu gün, sınav başlayınca 17.00'ye kadar yoklaması eksik salonları görür ve girer
   function zbPlanlar() {
     try { if (D.rol !== 'ogretmen' || SY.bugun !== bugunISO() || syDk() >= 17 * 60 || !ZKB.L || !ZKB.L.length) return []; } catch (e) { return []; }
@@ -1936,7 +1954,8 @@
     { id: 'kus', ad: 'Kuşa Gönder', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen'], ciz: pdfHavuzBolumu },   // 8 Aralık: PDF Havuzu sayfasını açar (gönder · havuz · Gönderdiklerim)   // K-1111: PDF tahtadaki kuşa (PDF Havuzu)
     { id: 'ogretmenler', ad: 'Öğretmenler', roller: ['bas', 'yonetici'], ciz: ogretmenlerBolumu },
     { id: 'uyesiz', ad: 'Üye olmayan öğretmenler', roller: ['bas', 'yonetici'], ciz: uyesizBolumu },   // 29 Aralık 2026 · idare de ekler (yalnız henüz üye olmayan öğretmen; sınır sunucuda)
-    { id: 'telkur', ad: 'Telefona Atlas Kur', roller: ['bas'], ciz: telKurBolumu },   // K-855   // K-716y: idareye tam yetki   // K-498: yalnız Soru Hazırla'yı gören öğretmenler
+    { id: 'telkur', ad: 'Telefona Atlas Kur', roller: ['bas'], ciz: telKurBolumu },
+    { id: 'videolar', ad: 'Videolar', roller: ['bas', 'yonetici', 'rehberlik'], ciz: videoBolumu },   // 2 Ocak 2027 (Özgür Can): YouTube videoları; kurucu ekler, siler, ekranını seçer   // K-855   // K-716y: idareye tam yetki   // K-498: yalnız Soru Hazırla'yı gören öğretmenler
     { id: 'cikti', ad: 'Çıktı Al', roller: ['bas', 'yonetici', 'rehberlik', 'ogretmen', 'baski'], ciz: ciktiBolumu },   // K-716bn: okul yazıcısına doğrudan çıktı
     { id: 'print', ad: 'Print', roller: ['bas', 'baski'], ciz: printSayfa },   // K-469
     { id: 'acil', ad: 'Acil Mesaj', roller: ['bas', 'yonetici'], ciz: () => gonder(true), sinif: 'acil-oge' }   // K-341: tahtayı kaplayan mesaj
@@ -1985,6 +2004,7 @@
     artieksi: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9.500h4M10 7.500v4M13 15.500h4"/>',
     cikti: '<path d="M7 9V4h10v5"/><rect x="3.500" y="9" width="17" height="8" rx="2"/><path d="M7 14.500h10V20H7v-5.500Z"/><path d="M17 12h.01"/>',
     uyesiz: '<circle cx="9.500" cy="8" r="3.300" fill="currentColor" fill-opacity=".2"/><path d="M3.500 19.500c.6-3.200 2.900-5 6-5s5.400 1.800 6 5"/><path d="M18.500 7.500v6M15.500 10.500h6"/>',
+    videolar: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3v5.4l4.6-2.7z"/>',
     telkur: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path d="M10.500 18.500h3"/><path d="M9.500 10.500l2 2 3.500-4"/>',
     print: '<path d="M7 9V4h10v5"/><rect x="3.500" y="9" width="17" height="8" rx="2"/><path d="M7 14.500h10V20H7v-5.500Z"/>',
     dosyalar: '<path d="M3.500 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><path d="M12 10.500v5M9.500 13L12 10.500 14.500 13"/>',
@@ -2017,16 +2037,28 @@
   // 1 Ocak 2027 (Ahmet: "atlas videolarını öğretmen paneline de öğrenci panelinde olduğu gibi koy"): Atlas klipleri. Video okulun sitesinden, yalnız dokununca iner; veritabanına istek yok.
   // 2 Ocak 2027 (Özgür Can): öğrenci tanıtım filmi "Atlas Cebinde" öğretmen ekranından kaldırıldı (öğrenci panelinde durur). Video kiminle ilgiliyse yalnız onun ekranında.
   const OKL = [['Atlas Gel!', '3 dk 50 sn', 'atlas-gel'], ['Okulun Hafızası', '2 dk 1 sn', 'atlas-klip']];
+  // 2 Ocak 2027 (Özgür Can): kurucunun Videolar bölümünden eklediği YouTube videoları da buraya gelir (yalnız bu kitleninkiler). Liste küçük, en çok 30 dk'da bir istenir; video yalnız dokununca YouTube'dan açılır.
+  const VID = { L: null, H: null, son: 0 };
+  async function vidYukle(zorla) {
+    if (!zorla && VID.L && Date.now() - VID.son < 30 * 60e3) return VID;
+    try { const { data: r } = await sb.rpc('umal_video_liste'); if (r && r.ok) { VID.L = r.videolar || []; VID.H = r.hepsi || null; VID.son = Date.now(); } } catch (e) {}
+    return VID;
+  }
+  const ytKucuk = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
+  const ytGom = id => `<iframe class="okl-yt" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  const ytOge = v => ({ ad: v.baslik, sure: v.sure || '', yt: v.yt, icerik: v.icerik || '' });
+  const oklHepsi = () => OKL.map(([ad, sure, f]) => ({ ad, sure, f })).concat((VID.L || []).map(ytOge));
   function oklKapat() { const e = document.querySelector('.okl-ekran'); if (!e) return; const v = e.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } e.remove(); document.documentElement.classList.remove('okl-acik'); }
-  function oklAc(i) { oklKapat(); const [ad, sure, f] = OKL[i], e = document.createElement('div'); e.className = 'okl-ekran'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Atlas klipleri');
-    e.innerHTML = `<div class="okl-ic"><div class="okl-ust"><button type="button" class="ikincil okl-geri" data-okl-geri>‹ Geri</button><h2>Atlas klipleri</h2></div><video controls autoplay playsinline preload="auto" poster="okul/haber/kucuk-${f}.jpg" src="okul/haber/${f}-480.mp4?v=1"></video><div class="okl-ad"><b>${ad}</b><small>${sure}</small></div>`
-      + OKL.map(([a_, s_, f_], j) => `<button type="button" class="okl-sat ${j === i ? 'secili' : ''}" data-okl="${j}"><img src="okul/haber/kucuk-${f_}.jpg" width="96" height="54" alt="" loading="lazy" decoding="async"><span><b>${a_}</b><small>${s_}</small></span></button>`).join('') + '</div>';
-    e.addEventListener('click', ev => { if (ev.target.closest('[data-okl-geri]')) return oklKapat(); const b = ev.target.closest('[data-okl]'); if (b) oklAc(+b.dataset.okl); });
+  function oklAc(i, L_, bas_) { oklKapat(); const L = L_ || oklHepsi(), x = L[i]; if (!x) return; const e = document.createElement('div'); e.className = 'okl-ekran'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', bas_ || 'Atlas klipleri');
+    const oyn = x.yt ? ytGom(x.yt) : `<video controls autoplay playsinline preload="auto" poster="okul/haber/kucuk-${x.f}.jpg" src="okul/haber/${x.f}-480.mp4?v=1"></video>`;
+    e.innerHTML = `<div class="okl-ic"><div class="okl-ust"><button type="button" class="ikincil okl-geri" data-okl-geri>‹ Geri</button><h2>${esc(bas_ || 'Atlas klipleri')}</h2></div>${oyn}<div class="okl-ad"><b>${esc(x.ad)}</b><small>${esc(x.sure)}</small>${x.icerik ? `<p>${esc(x.icerik)}</p>` : ''}</div>`
+      + L.map((y, j) => `<button type="button" class="okl-sat ${j === i ? 'secili' : ''}" data-okl="${j}"><img src="${y.yt ? ytKucuk(y.yt) : `okul/haber/kucuk-${y.f}.jpg`}" width="96" height="54" alt="" loading="lazy" decoding="async"><span><b>${esc(y.ad)}</b><small>${esc(y.sure)}</small></span></button>`).join('') + '</div>';
+    e.addEventListener('click', ev => { if (ev.target.closest('[data-okl-geri]')) return oklKapat(); const b = ev.target.closest('[data-okl]'); if (b) oklAc(+b.dataset.okl, L, bas_); });
     document.body.appendChild(e); document.documentElement.classList.add('okl-acik'); }
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') oklKapat(); });
   const ALT_SEKME = { ogretmen: ['dersyoklama', 'oprogram', 'dosyalar', 'mesajlar', 'menu'], yonetici: ['dersyoklama', 'gorev', 'harita', 'oprogram', 'menu'], bas: ['harita', 'dersyoklama', 'dosyalar', 'mesajlar', 'menu'] };
   const altta = id => telefon() && (ALT_SEKME[D.rol] || []).includes(id);
-  const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'uyesiz', 'telkur', 'print']], ['Sınav', '#ffb867', ['zumrekagit', 'sinav', 'takvim', 'kelebek', 'kbcikti', 'konu']],
+  const MENU_GRUP = [['Okul', '#22e8ff', ['harita', 'kontrol', 'ogretmenler', 'uyesiz', 'telkur', 'videolar', 'print']], ['Sınav', '#ffb867', ['zumrekagit', 'sinav', 'takvim', 'kelebek', 'kbcikti', 'konu']],
     ['Öğrenci', '#5ee08a', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'anket', 'gezikayit', 'gezi', 'telsiz', 'bildirim', 'mesajlar']], ['Öğretmen', '#7fb2ff', ['ekders', 'dersyoklama', 'sinavyok', 'album', 'gb', 'obil', 'notlar', 'sinavhaz', 'testler', 'odev', 'kus', 'yonlendir', 'sinifform', 'oturma', 'dpistek', 'atlasdas', 'arena', 'artieksi']], ['Rehberlik', '#c99bff', ['rehberlik', 'mektup', 'mesajsikayet']], ['İdare', '#ff8a8a', ['disiplin', 'nobet', 'gorev', 'dersprog', 'sinifduzen', 'acil']]];
   const telefon = () => window.matchMedia('(max-width: 760px)').matches;
   const menuSayAnahtar = () => 'atlasMenuSay:' + (D.eposta || '');
@@ -2160,7 +2192,7 @@
     if (!G) { const ms = d.querySelector(':scope > .mod-sat'); if (ms && d.firstElementChild !== ms) d.prepend(ms); }   // 19 Aralık 2026: Kurucu / Öğretmen geçişi her zaman en üstte (aramanın da üstünde)
     D._tmGrup = G ? G[0] : ''; icGeriGuncelle();
     const rozetGit = id => { if (id === 'bildirim') BDP.git = true; if (id === 'yorum') YRP.suz = 'bekliyor'; };   // sayının sebebi olan yeni kayıt açılır
-    d.onclick = ev => { if (ev.target.closest('[data-ogklip]')) return oklAc(0); if (ev.target.closest('[data-ogsor]')) { if (window.UmalAtlasSor) window.UmalAtlasSor(); return; } const tek = ev.target.closest('[data-tek]'); if (tek) { const id = tek.dataset.tek; rozetGit(id); D._gridGrup = ''; tumuKapat(); D._gridden = true; return ac(id); }
+    d.onclick = ev => { if (ev.target.closest('[data-ogklip]')) return vidYukle().then(() => oklAc(0)); if (ev.target.closest('[data-ogsor]')) { if (window.UmalAtlasSor) window.UmalAtlasSor(); return; } const tek = ev.target.closest('[data-tek]'); if (tek) { const id = tek.dataset.tek; rozetGit(id); D._gridGrup = ''; tumuKapat(); D._gridden = true; return ac(id); }
       if (ev.target.closest('[data-icg]')) { history.replaceState(null, '', '#bolumler'); return tumuAc(false); } const g = ev.target.closest('[data-tg]'); if (g) return tumuAc(true, g.dataset.tg); const b = ev.target.closest('[data-tb]'); if (b) { D._gridGrup = D._tmGrup || ''; if (b.querySelector('.mk-sayi')) rozetGit(b.dataset.tb); tumuKapat(); D._gridden = true; ac(b.dataset.tb); } };
   }
   function tumuKapat() { D._araQ = ''; const d = document.querySelector('.tumu-menu'); if (d) d.remove(); document.body.classList.remove('tm-acik'); if (telefon()) $('#telGeri').classList.remove('gizli'); icGeriGuncelle(); }
@@ -2309,7 +2341,7 @@
     ['sinav', 'Sınav', ['sinav', 'takvim', 'kelebek', 'kbcikti', 'zumrekagit', 'konu', 'sinavhaz', 'testler', 'notlar']],
     ['ogrenci', 'Öğrenci ve Veli', ['giriskod', 'veli', 'duyuru', 'yorum', 'ilgi', 'meslek', 'bildirim', 'gb', 'anket', 'mesajlar', 'yonlendir', 'sinifform', 'oturma', 'gezikayit', 'telsiz', 'arena']],
     ['rehberlik', 'Rehberlik', ['rehberlik', 'mektup', 'mesajsikayet']],
-    ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve İdare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'uyesiz', 'telkur', 'print', 'ozelders', 'acil']]]; }
+    ['okul', I => I.some(id => ['ogretmenler', 'nobet', 'gorev', 'dersprog', 'disiplin', 'acil'].includes(id)) ? 'Okul ve İdare' : 'Okul', ['harita', 'ogretmenler', 'obil', 'nobet', 'gorev', 'dersprog', 'dpistek', 'disiplin', 'atlasdas', 'uyesiz', 'telkur', 'videolar', 'print', 'ozelders', 'acil']]]; }
   function menuGrupAnahtar() { return 'atlasMenuGrup:' + (D.eposta || '') + ':' + (D.rol || ''); }
   function menuGrupAcik() { try { const a = JSON.parse(localStorage.getItem(menuGrupAnahtar()) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } }
   function menuSonYaz() { const m_ = $('#menu'), k = m_ && m_.querySelector('.mn-son'); if (!k || telefon()) return;
@@ -11549,6 +11581,36 @@ ${imzali && satir.length ? `<div class="imza"><h3>ZÜMRE BAŞKANLARI</h3><p clas
     try { ciz(await uyesizVeri(true)); } catch (e) { I.innerHTML = `<h1>Üye olmayan öğretmenler</h1><div class="kart">Liste alınamadı: ${esc(hataYaz(e))}</div>`; }
   }
   // K-855: Okul › Telefona Atlas Kur (Kurucu) — öğretmenin telefonuna anında kurulum
+  // 2 Ocak 2027 (Özgür Can): Videolar — kurucu YouTube'a "liste dışı" yüklediği videonun bağlantısını ekler, ekranlarını ve tanıtım içeriğini seçer, siler.
+  // İdare ve rehberlik yalnız kendilerine ait videoları izler. Video okulun sunucusunda durmaz.
+  const VD_KIT = [['ogrenci', 'Öğrenci'], ['ogretmen', 'Öğretmen'], ['veli', 'Veli'], ['idare', 'İdare'], ['rehberlik', 'Rehberlik']];
+  const ytKimlik = t => { t = String(t || '').trim(); if (/^[A-Za-z0-9_-]{11}$/.test(t)) return t;
+    const m = /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/.exec(t); return m ? m[1] : ''; };
+  async function videoBolumu() {
+    const I = $('#icerik'); I.innerHTML = '<h1>Videolar</h1><div class="kart soluk">Yükleniyor…</div>';
+    await vidYukle(true); const kur = D.rol === 'bas', H = (kur ? VID.H : VID.L) || [], kAd = k => (VD_KIT.find(x => x[0] === k) || [k, k])[1];
+    const sat = (v, j) => `<div class="vd-sat"><button type="button" class="vd-ac" data-vdac="${j}"><img src="${ytKucuk(v.yt)}" width="96" height="54" alt="" loading="lazy" decoding="async"><span><b>${esc(v.baslik)}</b><small>${esc([(v.kitle || []).map(kAd).join(', '), v.sure].filter(Boolean).join(' · '))}</small>${v.icerik ? `<em>${esc(v.icerik)}</em>` : ''}</span></button>${kur ? `<button type="button" class="vd-sil" data-vdsil="${j}">Sil</button>` : ''}</div>`;
+    const form = kur ? `<div class="kart vd-form"><b class="neon">Yeni video</b>
+      <label>YouTube bağlantısı<input id="vdYt" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label>
+      <label>Başlık<input id="vdBas" maxlength="120" autocomplete="off"></label>
+      <div class="vd-et">Hangi ekranda görünsün</div><div class="vd-kit">${VD_KIT.map(([k, a]) => `<label><input type="checkbox" value="${k}"><span>${a}</span></label>`).join('')}</div>
+      <label>Tanıtım içeriği (ne anlatıyor)<textarea id="vdIc" rows="3" maxlength="1000"></textarea></label>
+      <label>Süre (isteğe bağlı)<input id="vdSu" maxlength="20" placeholder="2 dk 10 sn" autocomplete="off"></label>
+      <button type="button" class="birincil" id="vdEkle">Videoyu ekle</button><div class="soluk kucuk" id="vdBilgi">Videoyu önce YouTube'a "liste dışı" olarak yükle, bağlantısını buraya yapıştır. Video yalnız seçilen ekranlarda, dokununca YouTube'dan açılır; okulun sunucusuna yük olmaz.</div></div>` : '';
+    I.innerHTML = '<h1>Videolar</h1>' + form + `<div class="kart vd-liste"><b class="neon">${kur ? 'Yayındaki videolar' : 'Videolar'}</b>${H.length ? H.map(sat).join('') : '<div class="soluk kucuk" style="margin-top:8px">Henüz video yok.</div>'}</div>`;
+    I.querySelectorAll('[data-vdac]').forEach(b => b.onclick = () => oklAc(+b.dataset.vdac, H.map(ytOge), 'Videolar'));
+    I.querySelectorAll('[data-vdsil]').forEach(b => b.onclick = async () => { const v = H[+b.dataset.vdsil]; if (!v || !await onayla(`"${v.baslik}" videosu bütün ekranlardan kaldırılsın mı? (YouTube'daki video silinmez.)`)) return;
+      b.disabled = true; let r = null, error = null; try { ({ data: r, error } = await sb.rpc('umal_video_sil', { p_id: v.id })); } catch (e) { error = e; }
+      if (error || !r || !r.ok) { b.disabled = false; uyar('Silinemedi: ' + (error ? hataYaz(error) : (r && r.hata) || '')); return; } videoBolumu(); });
+    const ek = $('#vdEkle'); if (ek) ek.onclick = async () => {
+      const yt = ytKimlik($('#vdYt').value), bas = $('#vdBas').value.trim(), kit = [...I.querySelectorAll('.vd-kit input:checked')].map(x => x.value), bl = $('#vdBilgi');
+      const hata = !yt ? 'YouTube bağlantısı okunamadı.' : !bas ? 'Başlık yazılmalı.' : !kit.length ? 'En az bir ekran seçilmeli.' : '';
+      if (hata) { bl.textContent = hata; bl.style.color = 'var(--kirmizi)'; return; }
+      ek.disabled = true; let r = null, error = null;
+      try { ({ data: r, error } = await sb.rpc('umal_video_ekle', { p_yt: yt, p_baslik: bas, p_icerik: $('#vdIc').value.trim(), p_sure: $('#vdSu').value.trim(), p_kitle: kit })); } catch (e) { error = e; }
+      if (error || !r || !r.ok) { ek.disabled = false; bl.textContent = 'Eklenemedi: ' + (error ? hataYaz(error) : (r && r.hata) || ''); bl.style.color = 'var(--kirmizi)'; return; }
+      videoBolumu(); };
+  }
   async function telKurBolumu() {
     $('#icerik').innerHTML = '<h1>Telefona Atlas Kur</h1><div class="kart soluk">Yükleniyor…</div>';
     const adVar = true, zAnah = a => String(a || '').toLocaleUpperCase(tr).replace(/[^A-ZÇĞİÖŞÜ]/g, '');

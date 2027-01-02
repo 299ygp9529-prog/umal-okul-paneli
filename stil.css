@@ -4631,3 +4631,20 @@ html body .dd-sinif-bas { display: none; }
 .okl-sat.secili { border-color: #22e8ff; } .okl-sat img { width: 96px; height: 54px; border-radius: 10px; object-fit: cover; flex: none; } .okl-sat b { display: block; font-size: 15px; } .okl-sat small { color: #9fb0c8; font-size: 12.5px; }
 /* 1 Ocak 2027: çok dar telefonda (iPhone SE vb., 360 px altı) giriş sekmelerinin alt yazıları birbirine binmesin, şifre ipucu sığsın. Öğrenci ve veli girişi aynı kuralı giris-kalip.css'ten alır. */
 @media (max-width: 359px) { .giris-sekme .gs b { font-size: 13.5px; } .giris-sekme .gs small { font-size: 9.5px; letter-spacing: -.15px; } .giris .pin-gizli::placeholder { letter-spacing: .1em; } }
+/* 2 Ocak 2027 (Özgür Can): gözcülük kartı dokununca salon listesi; Videolar bölümü (YouTube) */
+.gz-kartlar .tfg-sat { cursor: pointer; } .gz-kartlar .gz-ok { font-style: normal; color: #7ff6ff; font-size: 22px; line-height: 1; margin-left: 2px; }
+.gz-ipucu { font-size: 12px; color: #7ff6ff; margin-top: 6px; }
+.gzl-oz { display: flex; gap: 8px; margin-bottom: 10px; } .gzl-oz span { flex: 1; background: #ffffff0a; border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 12px; color: #8fa6c4; } .gzl-oz b { display: block; font-size: 17px; color: #e8f1ff; }
+.gzl-sat { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; padding: 8px 2px; border-top: 1px solid #ffffff12; font-size: 14px; }
+.gzl-sat i { font-style: normal; background: #22e8ff1f; color: #7ff6ff; border-radius: 9px; text-align: center; padding: 4px 0; font-weight: 800; font-size: 13px; } .gzl-sat small { display: block; color: #8fa6c4; font-size: 12px; }
+.gzl-yok { width: 100%; margin-top: 12px; }
+.okl-ic .okl-yt { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #000; } .okl-ad p { margin: 6px 0 0; color: #c9d6ea; font-size: 13.5px; line-height: 1.45; }
+.vd-form label { display: block; font-size: 12.5px; color: #8fa6c4; font-weight: 700; margin-top: 10px; } .vd-form input:not([type=checkbox]), .vd-form textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; }
+.vd-et { font-size: 12.5px; color: #8fa6c4; font-weight: 700; margin-top: 10px; } .vd-kit { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.vd-kit label { margin: 0; } .vd-kit input { position: absolute; opacity: 0; pointer-events: none; } .vd-kit span { display: inline-block; border: 1px solid #ffffff2a; border-radius: 999px; padding: 7px 12px; font-size: 13px; color: #e8f1ff; cursor: pointer; }
+.vd-kit input:checked + span { background: #22e8ff; border-color: #22e8ff; color: #07121f; font-weight: 800; } .vd-kit input:focus-visible + span { outline: 2px solid #7ff6ff; outline-offset: 2px; }
+#vdEkle { width: 100%; margin: 14px 0 8px; }
+.vd-sat { display: flex; align-items: center; gap: 8px; border-top: 1px solid #ffffff12; padding: 10px 0; } .vd-sat:first-of-type { margin-top: 8px; }
+.vd-ac { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: center; background: transparent; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; }
+.vd-ac img { width: 96px; height: 54px; object-fit: cover; border-radius: 10px; flex: none; background: #0b1424; } .vd-ac b { display: block; font-size: 14px; } .vd-ac small { display: block; color: #8fa6c4; font-size: 12px; } .vd-ac em { display: block; font-style: normal; color: #c9d6ea; font-size: 12.5px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vd-sil { flex: none; color: #ff8fa3; background: transparent; border: 1px solid #ff8fa355; border-radius: 10px; padding: 6px 10px; font-size: 12.5px; }

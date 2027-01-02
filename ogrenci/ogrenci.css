@@ -1381,3 +1381,5 @@ html.hafif .yy i { animation: none; transform: translateY(var(--d)); opacity: va
 .yks-neden { margin: -4px 0 10px; padding: 11px 12px; border-radius: 14px; background: rgba(34,232,255,.06); border: 1px solid rgba(34,232,255,.28); font-size: 13.5px; line-height: 1.5; }
 .yks-neden p { margin: 0; } .yks-neden p + p { margin-top: 7px; }
 .yks-neden .yks-nb { color: #ff8fa3; margin-right: 4px; } .yks-neden .yks-nb2 { color: #7ff6ff; margin-right: 4px; }
+/* 2 Ocak 2027: Atlas kliplerinde YouTube videosu */
+.kl-ic .kl-yt { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #000; } .kl-ad p { margin: 6px 0 0; color: var(--soluk); font-size: 13.5px; line-height: 1.45; }
