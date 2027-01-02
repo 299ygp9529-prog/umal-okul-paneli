@@ -1344,3 +1344,35 @@ html.hafif .yy i { animation: none; transform: translateY(var(--d)); opacity: va
 .sifre-kutu2 { position: relative; } .sifre-kutu2 input { padding-right: 48px; }
 .sifre-goz2 { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: transparent; color: #9fb3cf; display: grid; place-items: center; cursor: pointer; padding: 0; } .sifre-goz2.acik { color: #22e8ff; }
 @media (min-width: 761px) { main > #sekme, main > #giris { max-width: 440px; margin-left: auto; margin-right: auto; } }
+/* 2 Ocak 2027: YKS Hazırlık (yks-hazirlik.js) */
+#ykshIc { padding-bottom: 120px; }
+#ykshIc .yh-alt { margin: -4px 2px 12px; font-size: 13px; }
+#ykshIc .yh-sek { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); padding: 5px; border-radius: 16px; background: rgba(8,16,30,.55); border: 1px solid rgba(34,232,255,.22); margin: 2px 0 14px; }
+#ykshIc .yh-sek button { padding: 10px 2px; border: 0; border-radius: 12px; background: none; color: var(--soluk); font-weight: 700; font-size: 13.5px; line-height: 1.2; font-family: inherit; cursor: pointer; white-space: nowrap; }
+#ykshIc .yh-sek button.s { color: #fff; background: linear-gradient(180deg, rgba(34,232,255,.22), rgba(34,232,255,.1)); box-shadow: inset 0 0 0 1.5px #22e8ff; }
+#ykshIc .yh-bas { font-size: 11.5px; letter-spacing: .14em; color: #7ff6ff; font-weight: 700; margin: 4px 2px 8px; }
+#ykshIc .yh-zr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+#ykshIc .yh-zr button { padding: 9px 0; border-radius: 11px; background: #13233a; border: 1px solid #23395c; color: var(--soluk); font-weight: 700; font-size: 12.5px; line-height: 1.2; font-family: inherit; cursor: pointer; }
+#ykshIc .yh-zr button.s { background: var(--neon); border-color: var(--neon); color: var(--zemin); }
+#ykshIc .yh-not { font-size: 12.5px; margin: 0 2px 14px; line-height: 1.45; }
+#ykshIc .yh-kart { background: #14223a; border: 1px solid #1f3150; border-radius: 20px; padding: 2px 14px; margin-bottom: 12px; }
+#ykshIc .yh-bos { padding: 16px; }
+#ykshIc .yh-sat { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid #1f3150; background: none; color: #fff; text-align: left; font: inherit; cursor: pointer; }
+#ykshIc .yh-sat:last-child { border-bottom: 0; } #ykshIc .yh-sat:disabled { opacity: .55; cursor: default; }
+#ykshIc .yh-ik { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 17px; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+#ykshIc .yh-ic { flex: 1; min-width: 0; } #ykshIc .yh-ic b { display: block; font-size: 16px; font-weight: 700; } #ykshIc .yh-ic small { display: block; color: #8fa1bb; font-size: 12.5px; margin-top: 1px; }
+#ykshIc .yh-ok { color: #6f88aa; font-size: 20px; }
+#ykshIc .yh-bar { display: block; height: 5px; border-radius: 3px; background: #1f3150; margin-top: 7px; overflow: hidden; } #ykshIc .yh-bar i { display: block; height: 100%; background: var(--neon); border-radius: 3px; }
+#ykshIc .yh-et { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 7px; margin-right: 6px; background: rgba(62,240,138,.15); color: #3ef08a; }
+#ykshIc .yh-ak { background: #14223a; border: 1px solid #1f3150; border-radius: 20px; padding: 18px; }
+#ykshIc .yh-ak h3 { margin: 0 0 10px; font-size: 19px; } #ykshIc .yh-ak p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; }
+#ykshIc .yh-ak ul { margin: 0; padding-left: 18px; } #ykshIc .yh-ak li { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+#ykshIc .yh-nok { display: flex; gap: 6px; justify-content: center; margin: 14px 0 4px; } #ykshIc .yh-nok i { width: 8px; height: 8px; border-radius: 4px; background: #2a4468; } #ykshIc .yh-nok i.s { width: 22px; background: var(--neon); }
+#ykshIc .yh-genis { display: block; width: 100%; margin-top: 10px; }
+#ykshIc .yh-bag { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--neon); font-weight: 700; font-size: 14px; font-family: inherit; cursor: pointer; }
+#ykshIc .yh-z1 { background: #3ef08a22; color: #3ef08a; } #ykshIc .yh-z2 { background: #ffd16622; color: #ffd166; } #ykshIc .yh-z3 { background: #ff6b8a22; color: #ff8fa3; }
+#ykshIc .yh-sik.d { border-color: #3ef08a; background: rgba(62,240,138,.1); } #ykshIc .yh-sik.d em { background: #3ef08a; color: #05241a; }
+#ykshIc .yh-sik.y { border-color: #ff6b6b; background: rgba(255,107,107,.1); } #ykshIc .yh-sik.y em { background: #ff6b6b; color: #2a0606; }
+#ykshIc .yh-sik.p { opacity: .6; } #ykshIc .yh-sik:disabled { cursor: default; color: inherit; }
+#ykshIc .yh-ac { margin-top: 12px; background: rgba(34,232,255,.07); border: 1px solid rgba(34,232,255,.35); border-radius: 14px; padding: 12px; font-size: 14px; line-height: 1.5; }
+#ykshIc .yh-ac b.d { color: #3ef08a; } #ykshIc .yh-ac b.y { color: #ff8fa3; }

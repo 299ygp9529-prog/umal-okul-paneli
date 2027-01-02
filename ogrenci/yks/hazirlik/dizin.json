@@ -1,0 +1,105 @@
+{
+ "alanlar": [
+  {
+   "k": "say",
+   "ad": "Sayısal",
+   "dersler": [
+    "mat",
+    "fiz",
+    "kim",
+    "biy"
+   ]
+  },
+  {
+   "k": "ea",
+   "ad": "Eşit Ağırlık",
+   "dersler": [
+    "mat",
+    "edb",
+    "tar",
+    "cog"
+   ]
+  },
+  {
+   "k": "dil",
+   "ad": "Yabancı Dil",
+   "dersler": [
+    "ing"
+   ]
+  }
+ ],
+ "dersler": {
+  "mat": {
+   "ad": "AYT Matematik",
+   "harf": "∫",
+   "renk": "#22e8ff",
+   "alt": "Sayısal ve Eşit Ağırlık · AYT'de 30 matematik ve 10 geometri sorusu",
+   "dosya": "mat.json",
+   "konu": 1,
+   "soru": 15
+  },
+  "fiz": {
+   "ad": "Fizik",
+   "harf": "F",
+   "renk": "#ffb454",
+   "alt": "Sayısal · AYT'de 14 soru",
+   "dosya": "fiz.json",
+   "konu": 1,
+   "soru": 15
+  },
+  "kim": {
+   "ad": "Kimya",
+   "harf": "K",
+   "renk": "#b06bff",
+   "alt": "Sayısal · AYT'de 13 soru",
+   "dosya": "kim.json",
+   "konu": 1,
+   "soru": 15
+  },
+  "biy": {
+   "ad": "Biyoloji",
+   "harf": "B",
+   "renk": "#3ef08a",
+   "alt": "Sayısal · AYT'de 13 soru",
+   "dosya": "biy.json",
+   "konu": 1,
+   "soru": 15
+  },
+  "edb": {
+   "ad": "Türk Dili ve Edebiyatı",
+   "harf": "E",
+   "renk": "#ff8fb1",
+   "alt": "Eşit Ağırlık · AYT'de 24 soru",
+   "dosya": "edb.json",
+   "konu": 2,
+   "soru": 30
+  },
+  "tar": {
+   "ad": "Tarih-1",
+   "harf": "T",
+   "renk": "#ffd166",
+   "alt": "Eşit Ağırlık · AYT'de 10 soru",
+   "dosya": "tar.json",
+   "konu": 1,
+   "soru": 15
+  },
+  "cog": {
+   "ad": "Coğrafya-1",
+   "harf": "C",
+   "renk": "#5ad1a8",
+   "alt": "Eşit Ağırlık · AYT'de 6 soru",
+   "dosya": "cog.json",
+   "konu": 1,
+   "soru": 15
+  },
+  "ing": {
+   "ad": "YDT İngilizce",
+   "harf": "İ",
+   "renk": "#7c8cff",
+   "alt": "Yabancı Dil · YDT'de 80 soru",
+   "dosya": "ing.json",
+   "konu": 1,
+   "soru": 15
+  }
+ }
+}
