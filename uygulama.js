@@ -2015,7 +2015,8 @@
   // K-756: telefonda alt sekmeler (rol başına). Alttaki bölümler telefondaki menüde yinelenmez.
   MENU_IK.sinavyok = MENU_IK.sinavyok || MENU_IK.dersyoklama;   // K-1134
   // 1 Ocak 2027 (Ahmet: "atlas videolarını öğretmen paneline de öğrenci panelinde olduğu gibi koy"): Atlas klipleri. Video okulun sitesinden, yalnız dokununca iner; veritabanına istek yok.
-  const OKL = [['Atlas Gel!', '3 dk 50 sn', 'atlas-gel'], ['Okulun Hafızası', '2 dk 1 sn', 'atlas-klip'], ['Atlas Cebinde', '1 dk 20 sn', 'atlas-cebinde']];
+  // 2 Ocak 2027 (Özgür Can): öğrenci tanıtım filmi "Atlas Cebinde" öğretmen ekranından kaldırıldı (öğrenci panelinde durur). Video kiminle ilgiliyse yalnız onun ekranında.
+  const OKL = [['Atlas Gel!', '3 dk 50 sn', 'atlas-gel'], ['Okulun Hafızası', '2 dk 1 sn', 'atlas-klip']];
   function oklKapat() { const e = document.querySelector('.okl-ekran'); if (!e) return; const v = e.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } e.remove(); document.documentElement.classList.remove('okl-acik'); }
   function oklAc(i) { oklKapat(); const [ad, sure, f] = OKL[i], e = document.createElement('div'); e.className = 'okl-ekran'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Atlas klipleri');
     e.innerHTML = `<div class="okl-ic"><div class="okl-ust"><button type="button" class="ikincil okl-geri" data-okl-geri>‹ Geri</button><h2>Atlas klipleri</h2></div><video controls autoplay playsinline preload="auto" poster="okul/haber/kucuk-${f}.jpg" src="okul/haber/${f}-480.mp4?v=1"></video><div class="okl-ad"><b>${ad}</b><small>${sure}</small></div>`
